@@ -46,7 +46,7 @@ Kolory z plansz, których **nie przenosimy**:
 | Gradient na przyciskach, paskach postępu, pierścieniach i dniach passy | decyzja: gradient tylko jako ozdoba | jednolite `primary` |
 | `#1B2A5C`, `#2B3A70`, `#17204A` i inne odcienie granatu | niepotrzebne warianty | najbliższa rola z tabeli wyżej |
 
-Gradient zostaje w trzech miejscach: linia pod górnym paskiem, logo, avatar.
+Gradient zostaje w dwóch miejscach: logo i avatar. Linii pod górnym paskiem **nie ma** (decyzja z 23.12.2026), choć plansze ją pokazują.
 
 **Jeden ciemny motyw.** Aplikacja jest ciemna także przy jasnym systemie, bez kolorów dynamicznych. Wynika z tego:
 
@@ -74,7 +74,9 @@ Stałe ikony: „w zakresie” ✓, „poniżej” ↓, „powyżej” ↑, reko
 
 ### 1.3 Typografia
 
-Domyślna `Typography()`, Roboto. Nie ustawiamy ręcznie `fontSize` ani `fontWeight` ([skala](https://m3.material.io/styles/typography/type-scale-tokens)).
+**Poppins** (decyzja z 23.12.2026) w skali Material 3: `AwareTypography` podmienia tylko czcionkę, a rozmiary, wiersze i wagi są domyślne ([skala](https://m3.material.io/styles/typography/type-scale-tokens)). MD3 dopuszcza własny krój. Używamy wag 400 i 500, pliki są w aplikacji. Nie ustawiamy ręcznie `fontSize` ani `fontWeight`.
+
+Poppins jest szerszy od Roboto, więc każdy ekran sprawdzamy z najdłuższą nazwą i na szerokości 360 dp. Etykieta, która musi zostać w jednym wierszu (dolny pasek, licznik), zmniejsza się przez `autoSize`, zamiast tracić litery.
 
 | Styl | Rozmiar / wiersz / waga | Zastosowanie |
 |---|---|---|
@@ -90,7 +92,9 @@ Domyślna `Typography()`, Roboto. Nie ustawiamy ręcznie `fontSize` ani `fontWei
 | `labelLarge` | 14 / 20 / 500 | przycisk, chip |
 | `labelMedium` | 12 / 16 / 500 | nagłówek kolumny, zakładka na dole |
 
-Rozmiary 13, 15, 18, 20, 32, 44, 48 px i waga 600 z plansz przechodzą na najbliższy styl. Zmieniające się liczby (czas, odliczanie) mają cyfry równej szerokości: `fontFeatureSettings = "tnum"` **[zalecenie]**.
+Rozmiary 13, 15, 18, 20, 32, 44, 48 px i waga 600 z plansz przechodzą na najbliższy styl. **Liczniki.** Cyfry Poppins mają różną szerokość („1” jest o połowę węższe od „0”) i czcionka nie ma odmiany równej (`tnum`), więc zwykły tekst skakałby co sekundę. Stoper i odliczanie pokazuje wspólny element `TimeText`: każda cyfra stoi w polu o szerokości najszerszej cyfry, a TalkBack czyta całość jako jeden tekst. Kolumny liczb w tabelach wyrównujemy do środka lub do prawej, nie spacjami.
+
+Znaków ✓, ↑ i ↓ nie ma w czcionce: to zawsze ikony, nie litery w tekście.
 
 ### 1.4 Kształty i odstępy
 
@@ -110,8 +114,8 @@ Rozmiary 13, 15, 18, 20, 32, 44, 48 px i waga 600 z plansz przechodzą na najbli
 | Element | Czym zbudować | Zasady |
 |---|---|---|
 | Ekran | `Scaffold` | `innerPadding` zawsze użyty; treść przewijana |
-| Górny pasek | `TopAppBar` | Tytuł jednowierszowy, najwyżej 2 akcje ([app bar](https://m3.material.io/components/app-bars/guidelines)). Strzałka = cofnij, ✕ = porzuć edycję |
-| Dolny pasek | `ShortNavigationBar` + `ShortNavigationBarItem` | Zastępuje `NavigationBar`, który jest „no longer recommended” ([specs](https://m3.material.io/components/navigation-bar/specs)). Aktywna ikona wypełniona, pozostałe konturowe; etykieta zawsze, bez zawijania. Pasek tylko na 4 ekranach głównych |
+| Górny pasek | `AwareTopBar` (`TopAppBar`) | Na 4 ekranach głównych logo po lewej od tytułu (`showLogo = true`). Bez linii pod paskiem. Tytuł jednowierszowy, najwyżej 2 akcje ([app bar](https://m3.material.io/components/app-bars/guidelines)). Strzałka = cofnij, ✕ = porzuć edycję |
+| Dolny pasek | `ShortNavigationBar` + `ShortNavigationBarItem` | Zastępuje `NavigationBar`, który jest „no longer recommended” ([specs](https://m3.material.io/components/navigation-bar/specs)). Aktywna ikona wypełniona, pozostałe konturowe; etykieta zawsze, bez zawijania. **Napis wybranej zakładki** to `onSurface` w wadze 500, pozostałych `onSurfaceVariant` w wadze 400 (decyzja z 23.12.2026, zamiast domyślnego koloru akcentu). Jedyne miejsce, gdzie ustawiamy `fontWeight` ręcznie. Pasek tylko na 4 ekranach głównych |
 | Baner sesji | karta nad dolnym paskiem, w `bottomBar` | Dzięki temu nie zasłania końca listy |
 | Zakładki w ekranie | `PrimaryTabRow`; niżej w treści `SecondaryTabRow` | Dla powiązanych treści, etykieta krótka ([tabs](https://m3.material.io/components/tabs/guidelines)) |
 | Plakietka powiadomień | `BadgedBox` + `Badge` | Domyślne kolory; licznik także w opisie ikony ([badges](https://m3.material.io/components/badges/guidelines)) |
@@ -336,7 +340,7 @@ Przyjęta 23.12.2026. Ustawiamy **wszystkie** role od razu, przed pierwszym ekra
 
 ## 8. Do decyzji autora
 
-Do czasu odpowiedzi stosujemy rekomendację.
+Do czasu odpowiedzi stosujemy rekomendację; jest już wpisana przy etapach w `etapy.md`.
 
 | Nr | Sprawa | Rekomendacja | Potrzebne |
 |---|---|---|---|

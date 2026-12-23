@@ -1,0 +1,193 @@
+# AwareFit – etapy wdrożenia
+
+Lista, według której powstaje aplikacja. Autor pisze **„kolejny etap”**, a kolejność pracy opisuje `../android/CLAUDE.md`. Terminy i ryzyko są w `plan_wdrozenia.md` (rozdział 7).
+
+Przy każdym etapie: **Plansze** pokazują, skąd bierzemy wygląd i działanie; **Korekty** mówią, co robimy inaczej niż na planszy (oprócz ogólnych zasad z `zasady_ui.md`); **Bez** to elementy widoczne na planszy, które dojdą później. Takich elementów nie rysujemy jako nieaktywnych ani pustych.
+
+F-95–F-99 (motyw, statusy, cele dotykowe, stany puste, potwierdzenia) obowiązują w każdym etapie.
+
+## Stan
+
+| Etap | Nazwa | Stan |
+|---|---|---|
+| 1 | Fundament | **zaakceptowany** (23.12.2026) |
+| 2 | Słownik ćwiczeń | |
+| 3 | Pusty trening: serie i zapis | |
+| 4 | Liczniki i ciągłość treningu | |
+| 5a | Systemy i plany: tworzenie | |
+| 5b | Zakładka Trening i trening z planu | |
+| 6 | Historia i Start | |
+| 7 | Sprawdzenie rdzenia | |
+| 8 | Rekordy i balans | |
+| 9 | Progres | |
+| 10 | Konta i dane gościa | |
+| 11 | Edycja zapisanych treningów | |
+| 12 | Zamiana, pomijanie, notatki, kolejność | |
+| 13 | Własne ćwiczenia, pomiary, Ustawienia | |
+| 14 | Poziom 3 | |
+| 15 | Poprawki i testy | |
+
+Do commita etapu 1 należą też porządki w plikach z 23.12.2026 (przeniesienia do `_archiwum/` i `docs/opisy/`, mapa w `../CLAUDE.md`).
+
+Stany: puste, **w trakcie**, **czeka na akceptację**, **zaakceptowany** (z datą).
+
+---
+
+## Rdzeń
+
+### 1. Fundament
+
+- **Funkcje:** F-02, F-95.
+- **Zakres:** projekt, baza z pełnym schematem, motyw i czcionka Poppins, cztery zakładki, gość tworzony przy pierwszym uruchomieniu.
+- **Plansze:** górny i dolny pasek z B4.
+- **Gotowe, gdy:** Room otwiera gotową bazę i potwierdzają to testy; zakładki się przełączają; gość powstaje raz.
+
+### 2. Słownik ćwiczeń
+
+- **Funkcje:** F-34, F-35 (Informacje), F-94; źródła i licencje.
+- **Plansze:** O1, O2, D3, D4, D5, D6, D7, D8, D9, D11, D12.
+- **Korekty:**
+  - 14 kafelków partii z bazy oraz cardio; można zaznaczyć kilka partii naraz (plansze pokazują jedną);
+  - nazwy partii i funkcji z bazy, nie z plansz;
+  - brak rysunku, instrukcji lub wskazówki opisany jako „brak”;
+  - wejście do słownika z zakładki Start, a do źródeł i licencji z menu słownika, dopóki nie ma Ustawień (etap 13).
+- **Bez:** „Ostatnio używane” i „Dodaj do treningu” (etap 3), zakładka Historia (6), rekordy (8), wykres (14).
+- **Gotowe, gdy:** wyszukiwanie działa bez polskich znaków i wielkich liter; filtr po kilku partiach i funkcji zgadza się z bazą; źródła zawierają rysunki i czcionkę z treścią licencji.
+
+### 3. Pusty trening: serie i zapis
+
+- **Funkcje:** F-33, F-34 (dodawanie), F-36, F-38, F-39, F-41, F-42, F-51, F-52, F-53.
+- **Plansze:** D1, D2, D10, D14, D15, D17, D18, F7, F8.
+- **Korekty:**
+  - tabela serii ma kolumny zależne od trybu 1–7 (plansze pokazują tylko tryb 1);
+  - wypełniony jest jeden przycisk: „Zakończ”, a w treningu bez ćwiczeń „Dodaj ćwiczenie”;
+  - pustego treningu nie można zapisać: komunikat i tylko odrzucenie;
+  - przy próbie startu drugiego treningu: „Wróć do treningu” / „Odrzuć i rozpocznij nowy”.
+- **Bez:** „Poprzednio” i przerwa (etap 4), rekordy (8), menu ⋮ w podsumowaniu (11), notatka do ćwiczenia, menu ćwiczenia i kolejność (12).
+- **Gotowe, gdy:** da się zapisać trening w każdym używanym trybie; serie bez ✓ znikają; zamknięcie aplikacji w trakcie nie gubi wpisanych danych.
+
+### 4. Liczniki i ciągłość treningu
+
+- **Funkcje:** F-16, F-37, F-58, F-59, F-60, F-61, F-62, F-100; dźwięk, wibracja i powiadomienie na koniec przerwy.
+- **Plansze:** B3, M1, M2, M3, M4, M5, M6; „Poprzednio” z D14 i przerwa z D15.
+- **Korekty:**
+  - liczniki przez wspólny element z cyframi równej szerokości (`zasady_ui.md` 1.3);
+  - ±15 s tylko na M4 i jako „Dodaj 15 s przerwy” na M5;
+  - o zgodę na powiadomienia pytamy przy pierwszej przerwie.
+- **Gotowe, gdy:** po zamknięciu aplikacji czas się zgadza; koniec przerwy słychać przy zablokowanym telefonie; bez zgody na powiadomienia aplikacja działa.
+
+### 5a. Systemy i plany: tworzenie
+
+- **Funkcje:** F-25, F-26, F-27 (bez duplikowania), F-28, F-29, F-30.
+- **Plansze:** I1, I2, I3, I4, I5, I6, I7, I8, I9, I10, I11.
+- **Korekty:**
+  - plan może mieć kilka dni tygodnia albo żadnego, więc zamiast listy z jednym dniem jest siedem chipów;
+  - przy wyborze systemu jest pozycja „Bez systemu”;
+  - to samo ćwiczenie może wystąpić w planie kilka razy.
+- **Bez:** balans mięśniowy (etap 8), kolejność ćwiczeń (12), „Duplikuj system” (14).
+- **Gotowe, gdy:** system i plan można utworzyć, zmienić i usunąć; edycja planu zmienia istniejące wiersze.
+
+### 5b. Zakładka Trening i trening z planu
+
+- **Funkcje:** F-19, F-20, F-21, F-22, F-23, F-24, F-43, F-44, F-45, F-46, F-48.
+- **Plansze:** C1, C2, C3, C4, C5, C6, C7, C8, E1, E2, E3, E4, E6, E7, F5, F6.
+- **Korekty:** zakres powtórzeń trzeba zastąpić liczbą, zanim seria zostanie zatwierdzona (W-8).
+- **Bez:** rekordy na F5 (etap 8), „Zapisz zmiany w planie” na E6 (12).
+- **Gotowe, gdy:** trening z planu ma jego serie, cele i przerwy; usunięcie planu nie zmienia zapisanego treningu.
+
+### 6. Historia i Start
+
+- **Funkcje:** F-09, F-13, F-14, F-15, F-35 (Historia ćwiczenia), F-68, F-69, F-71 (brak treningów), F-73.
+- **Plansze:** H1, H2, H3, H4, H5, H9, H10, H11, B1, B4, D13.
+- **Korekty:**
+  - podsumowanie miesiąca liczone z danych (na planszach się nie zgadza);
+  - gdy nie ma planu na dziś, karta „Brak planu na dziś” z przyciskiem pustego treningu;
+  - w menu ⋮ na razie tylko „Usuń trening”.
+- **Bez:** rekordy (etap 8), passa i wykres na Starcie (9), avatar z panelem „Konto” (10), „Dodaj pomiar” (13), filtry dat i dzwonek (14).
+- **Gotowe, gdy:** zapisany trening od razu widać w historii; usunięcie pyta; Start pokazuje plan na dziś albo jego brak.
+
+### 7. Sprawdzenie rdzenia
+
+- **Zakres:** bez nowych ekranów. Automatyczny test głównej ścieżki (plan → trening → zapis → historia), przegląd całego kodu, lista kontrolna z `zasady_ui.md` na wszystkich dotychczasowych ekranach.
+- **Gotowe, gdy:** test przechodzi, a znalezione błędy są poprawione.
+
+## Poziom 2
+
+### 8. Rekordy i balans
+
+- **Funkcje:** F-32, F-54, F-55, F-56, F-57, F-82, F-83.
+- **Plansze:** G1, G2, G3, J5, J6, J12, J13, I13, I14, I15, I16, I17, I18; rekordy na D11, F5 i H1.
+- **Korekty:**
+  - Z-1: balans to zwykły ekran z zakładkami, nie boczny panel;
+  - Z-2: „Nowy rekord” to zwykły snackbar z akcją „Szczegóły”; złoto i puchar w wierszu serii;
+  - pierwsze wykonanie ćwiczenia nie jest rekordem (W-5); barki liczą się raz (W-6);
+  - plan bez systemu ma tylko „Ten dzień”.
+- **Gotowe, gdy:** testy obejmują rekordy w każdym trybie, remis i zmianę starego treningu; balans zgadza się z ręcznym przykładem.
+
+### 9. Progres
+
+- **Funkcje:** F-10, F-11, F-78, F-79, F-80, F-81, F-86.
+- **Plansze:** J1, J2, J3, J4, J9, J10, J11; passa i wykres na B1 i B4.
+- **Korekty:**
+  - passa liczona w tygodniach: wystarczy jeden trening; bieżący tydzień jej nie zeruje (W-11);
+  - wykresy bez gradientu, z podpisaną wartością i opisem dla TalkBacka;
+  - objętości na Starcie i w Progresie z tego samego obliczenia.
+- **Bez:** ćwiczenie w czasie (etap 14); zmiana celu tygodniowego (13), do tego czasu cel wynosi 3.
+- **Gotowe, gdy:** testy obejmują przełom roku i miesiąca, tydzień od poniedziałku i brak danych.
+
+### 10. Konta i dane gościa
+
+- **Funkcje:** F-01, F-03, F-04, F-05, F-06, F-07, F-08, F-18, F-87, F-88, F-89, F-90.
+- **Plansze:** A1, A2, A3, A4, A5, A6, A7, A8, A9, B2, B5, K1, K4, K6, K7, K8, K9, K10.
+- **Korekty:**
+  - Z-1: panel „Konto” jako arkusz od dołu;
+  - P-2: bez „Usuń dane” na A9; P-5: treść błędu z A3; P-6: „Pozostań zalogowany” działa;
+  - P-4: rejestracja jak na A4, resztę danych uzupełnia się w edycji profilu;
+  - hasło zapisywane tylko jako skrót z solą.
+- **Bez:** pomiary w profilu i w panelu, pozycja Ustawienia (etap 13).
+- **Gotowe, gdy:** testy przenoszenia i usuwania konta przechodzą, także gdy obie strony mają trwający trening; jedno konto nie widzi danych drugiego.
+
+### 11. Edycja zapisanych treningów
+
+- **Funkcje:** F-72, F-74, F-75, F-76, F-77.
+- **Plansze:** L1, L2, L3, L4, L5, L6, L7, L8, L9; pełne menu z H9.
+- **Korekty:**
+  - data i godzina w standardowych oknach Material 3; czas trwania w polach liczbowych, bez ±15 s;
+  - edycja w historii nie proponuje zapisu zmian w planie.
+- **Bez:** zamiana ćwiczenia w menu (etap 12).
+- **Gotowe, gdy:** po zmianie serii przeliczają się objętość i rekordy; wyjście bez zapisu pyta.
+
+### 12. Zamiana, pomijanie, notatki, kolejność
+
+- **Funkcje:** F-31, F-40, F-47, F-49, F-50, F-63, F-64, F-65, F-66, F-67; „Zapisz zmiany w planie”.
+- **Plansze:** N1, N2, N3, N4, N5, N6, E5, D16, F1, F2, F3, F4, I12; opcja z E6 i zamiana w menu z L2 i L8.
+- **Korekty:**
+  - Z-4: w pasku sesji tylko notatka i „Zakończ”; kolejność w menu ćwiczenia;
+  - oprócz przeciągania są „Przesuń w górę” i „Przesuń w dół”;
+  - do planu trafiają tylko zamienione i dodane ćwiczenia; pominięte zostają w planie.
+- **Gotowe, gdy:** zamiana z zaliczonymi seriami pyta; pominięcie zostawia zaliczone serie (W-9); historia się nie zmienia.
+
+### 13. Własne ćwiczenia, pomiary, Ustawienia
+
+- **Funkcje:** F-12, F-91, F-92, F-93; własne ćwiczenia i Ustawienia (spoza listy).
+- **Plansze:** K2, K3, K5, K11, K12, K13, K14, K15; „Dodaj pomiar” na B1 i B4. Własne ćwiczenie i Ustawienia nie mają plansz: powstają w stylu reszty.
+- **Korekty:**
+  - pomiary tylko do dodawania i podglądu; data w standardowym oknie;
+  - własne ćwiczenie: jedno opcjonalne zdjęcie, po pierwszym użyciu nie można zmienić trybu zapisu serii;
+  - Ustawienia: cel tygodniowy (1–7), sygnał końca przerwy, powiadomienia, źródła i licencje.
+- **Gotowe, gdy:** własne ćwiczenie działa w treningu, planie i filtrach; tryb 6 sprawdzony; masa ciała liczy się w trybie 5.
+
+## Na końcu
+
+### 14. Poziom 3
+
+Tylko jeśli zostanie czas przed 7.01.
+
+- **Funkcje:** F-17, F-27 (duplikowanie), F-35 (wykres), F-70, F-71 (brak wyników filtra), F-84, F-85.
+- **Plansze:** H6, H7, H8, H12, J7, J8, J14, J15, J16, J17; wykres z D11, „Duplikuj system” z I5, dzwonek z B1.
+- **Korekty:** Z-3: regresja w kolorze pomocniczym ze strzałką ↓, nie na czerwono; kalendarz zakresu bez kropek z treningami.
+- **Przed startem:** autor ustala rodzaje powiadomień w aplikacji (F-17).
+
+### 15. Poprawki i testy (7–10.01)
+
+- **Zakres:** testy, poprawki, dane przykładowe do pokazu, dokumentacja projektowa, próba prezentacji. Bez nowych funkcji.

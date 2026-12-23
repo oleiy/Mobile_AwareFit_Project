@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Emblemat z assets/logo/emblemat_strzalka.png, przerysowany bez poświaty. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.053" android:scaleY="0.053" android:translateX="11.33" android:translateY="26.65">
+        <path android:pathData="M277,793L700,312C745,262 790,240 840,240H990C1010,240 1022,248 1035,262L1146,392H870L520,780C512,789 502,793 490,793Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="700" android:startY="300" android:endX="700" android:endY="793"
+                    android:startColor="#00D0FF" android:endColor="#0060FF" />
+            </aapt:attr>
+        </path>
+        <path android:pathData="M900,457H1334L1024,781V580H790Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="800" android:startY="520" android:endX="1200" android:endY="520"
+                    android:startColor="#0091FF" android:endColor="#7138EB" />
+            </aapt:attr>
+        </path>
+        <path android:pathData="M745,638H957L825,778C814,789 802,793 785,793H598Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="640" android:startY="720" android:endX="900" android:endY="720"
+                    android:startColor="#0080FF" android:endColor="#7138EB" />
+            </aapt:attr>
+        </path>
+    </group>
+</vector>

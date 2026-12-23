@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo z plansz (nagłówek ekranów głównych). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="32dp"
+    android:height="17dp"
+    android:viewportWidth="1070"
+    android:viewportHeight="565">
+    <group android:translateX="-270" android:translateY="-235">
+    <path android:pathData="M275 793 L470 793 Q495 793 512 775 L850 410 Q868 392 890 392 L1147 392 L1040 265 Q1018 240 988 240 L840 240 Q780 242 720 300 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="700" android:startY="240" android:endX="1260" android:endY="790">
+                <item android:offset="0" android:color="#00B9F0" />
+                <item android:offset="0.5" android:color="#087BFA" />
+                <item android:offset="1" android:color="#7138EB" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M900 457 L1335 457 L1025 781 L1025 580 L787 580 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="700" android:startY="240" android:endX="1260" android:endY="790">
+                <item android:offset="0" android:color="#00B9F0" />
+                <item android:offset="0.5" android:color="#087BFA" />
+                <item android:offset="1" android:color="#7138EB" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M747 638 L960 638 L825 770 Q805 793 780 793 L597 793 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="700" android:startY="240" android:endX="1260" android:endY="790">
+                <item android:offset="0" android:color="#00B9F0" />
+                <item android:offset="0.5" android:color="#087BFA" />
+                <item android:offset="1" android:color="#7138EB" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    </group>
+</vector>

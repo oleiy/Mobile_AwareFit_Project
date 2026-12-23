@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">AwareFit</string>
+
+    <string name="tab_start">Start</string>
+    <string name="tab_training">Trening</string>
+    <string name="tab_progress">Progres</string>
+    <string name="tab_history">Historia</string>
+
+    <string name="coming_soon_title">W przygotowaniu</string>
+    <string name="coming_soon_body">Ta część aplikacji jeszcze powstaje.</string>
+</resources>

@@ -1,0 +1,27 @@
+package pl.hedrzak.awarefit.ui.navigation
+
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import kotlinx.serialization.Serializable
+import pl.hedrzak.awarefit.R
+
+/** Cztery zakładki z dolnym paskiem. Pozostałe ekrany otwierają się nad nimi. */
+@Serializable data object MainRoute
+
+@Serializable data object StartRoute
+@Serializable data object TrainingRoute
+@Serializable data object ProgressRoute
+@Serializable data object HistoryRoute
+
+// Material ma osobną wersję wypełnioną tylko dla domu; pozostałe trzy ikony są kreskowe.
+enum class MainTab(
+    val route: Any,
+    @StringRes val label: Int,
+    @DrawableRes val icon: Int,
+    @DrawableRes val selectedIcon: Int = icon,
+) {
+    START(StartRoute, R.string.tab_start, R.drawable.ic_nav_start, R.drawable.ic_nav_start_filled),
+    TRAINING(TrainingRoute, R.string.tab_training, R.drawable.ic_nav_training),
+    PROGRESS(ProgressRoute, R.string.tab_progress, R.drawable.ic_nav_progress),
+    HISTORY(HistoryRoute, R.string.tab_history, R.drawable.ic_nav_history),
+}

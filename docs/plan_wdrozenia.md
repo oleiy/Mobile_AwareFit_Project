@@ -2,7 +2,7 @@
 
 **Zaakceptowany 23.12.2026** razem z rekomendacjami W-1–W-11.
 
-Dokument obejmuje architekturę, nazewnictwo, bazę danych, reguły obliczeń i harmonogram. Zastępuje `model_danych.md` i `plan_rdzenia.md` (oba zostają w folderze bez zmian). Co aplikacja robi, mówi `../AwareFit_funkcjonalnosci.md`; jak budować ekrany, mówi `zasady_ui.md`.
+Dokument obejmuje architekturę, nazewnictwo, bazę danych, reguły obliczeń i harmonogram. Zastępuje `model_danych.md` i `plan_rdzenia.md` (oba w `../_archiwum/dokumenty/`). Co aplikacja robi, mówi `../AwareFit_funkcjonalnosci.md`; jak budować ekrany, mówi `zasady_ui.md`.
 
 ## 1. Decyzje
 
@@ -70,7 +70,7 @@ Zależności idą tylko w dół. `domain` nie zależy od niczego, dlatego testuj
 pl.hedrzak.awarefit
 ├─ AwareFitApp.kt, AppContainer.kt, MainActivity.kt
 ├─ data
-│  ├─ db            AppDatabase, Migrations, Converters
+│  ├─ db            AppDatabase, Converters
 │  │  ├─ entity     po jednym pliku na grupę tabel
 │  │  └─ dao
 │  └─ repository    User, Exercise, Plan, Workout, Session, Measurement
@@ -168,141 +168,27 @@ Jedno pojęcie ma jedną nazwę w interfejsie i jedną w kodzie.
 
 ## 4. Baza danych
 
-### 4.1 Zasady
+### 4.1 Model
 
-- Jedna baza Room z gotowego pliku `awarefit.db` (wersja 1). Tabele użytkownika dochodzą migracją do wersji 2, słownik zostaje bez zmian.
-- **Nie zapisujemy tego, co da się policzyć:** rekordów, objętości, 1RM, passy, balansu.
-- Właściciela mają tabele nadrzędne; podrzędne znikają razem z rodzicem.
-- Trening kopiuje z planu nazwy i cele, więc zmiana planu nie rusza historii.
-- Kolejność to `position` od 0. Po zmianie numerujemy całą listę w jednej transakcji.
-- Room nie opisuje w encjach warunków `CHECK`, więc zakresy wartości sprawdza `domain/validation`.
+Tabele, zasady i diagramy opisuje `projekt_bazy.md`, a dokładne pola `projekt_bazy.sql` (zaakceptowane 23.12.2026). Schemat w kodzie ma się z nimi zgadzać; zmiana bazy najpierw trafia do tych plików.
 
-### 4.2 Co się zmienia względem modelu z 19.12
+Gotowy plik bazy zawiera od razu cały schemat: słownik i puste tabele użytkownika. Migracje zaczną się dopiero przy zmianach po wydaniu aplikacji.
 
-| Było | Jest | Dlaczego |
-|---|---|---|
-| `workout.status`, a jednego trwającego treningu pilnował tylko kod | Tabela `active_session` z kluczem `user_id` | Baza sama nie pozwala na drugi trwający trening |
-| Jedno pole `rest_ends_at` | Cztery pola przerwy w `active_session` | M4 ma wstrzymanie, „01:12 / 02:00” i nazwę ćwiczenia; jedno pole tego nie zapisze |
-| E-mail bez ograniczenia | Unikalny bez względu na wielkość liter | F-05 |
-| `password_hash` i `password_salt` | Jedno pole z algorytmem, liczbą iteracji, solą i skrótem | Liczbę iteracji można później zmienić bez psucia starych haseł |
-| `current_user_id` wymagany | Może być pusty | Po wylogowaniu i usunięciu konta pokazujemy A1 |
-| `workout_exercise.rest_seconds` może być puste | Zawsze wypełnione przy starcie | Zmiana ustawień w trakcie treningu nie zmienia jego przerw |
-| Nazwa systemu rozróżnia wielkość liter | Nie rozróżnia | „PPL” i „ppl” to dla użytkownika to samo |
-
-### 4.3 Powiązania
-
-```
-app_state ── user ─┬─ user_settings (1:1)
-                   ├─ measurement
-                   ├─ exercise (własne) ── exercise_muscle
-                   ├─ exercise_preference ── exercise
-                   ├─ training_system ── plan ── plan_exercise ── plan_set
-                   ├─ plan (bez systemu)
-                   ├─ workout ── workout_exercise ── workout_set
-                   └─ active_session (najwyżej 1) ── workout
-```
-
-### 4.4 Tabele
-
-`?` = pole może być puste. Wszystkie `id` nadaje baza, bez ponownego użycia numerów.
-
-**user**
-
-| Pole | Uwagi |
-|---|---|
-| id, is_guest, created_at | gość to jeden zwykły wiersz |
-| username? | 3–20 znaków: litery, cyfry, podkreślnik; unikalna |
-| password_hash? | PBKDF2 z solą, nigdy samo hasło |
-| email? | unikalny |
-| first_name?, last_name?, gender? | |
-
-**app_state** (jeden wiersz, id = 1): `current_user_id?`
-
-**user_settings**: `user_id`, `weekly_goal` (1–7, domyślnie 3), `selected_system_id?` (puste = „Bez systemu”), `is_rest_signal_enabled`, `is_notifications_enabled`
-
-**measurement**: `id, owner_user_id, measured_at, weight_kg?, height_cm?, chest_cm?, waist_cm?, biceps_cm?, thigh_cm?, hips_cm?, neck_cm?`. Przynajmniej jedna wartość. Bez edycji i usuwania.
-
-**training_system**: `id, owner_user_id, name` (≤ 40, unikalna u właściciela)`, description?` (≤ 200)`, created_at`
-
-**plan**: `id, owner_user_id, system_id?, name, weekday?` (1 = poniedziałek)`, position`
-
-**plan_exercise**: `id, plan_id, exercise_id, position, rest_seconds?, note?` (≤ 500)
-
-**plan_set**: `id, plan_exercise_id, position, reps_min?, reps_max?, rir?, duration_seconds?, distance_m?`
-
-**workout**
-
-| Pole | Uwagi |
-|---|---|
-| id, owner_user_id | |
-| plan_id? | tylko do „Zapisz zmiany w planie”; usunięcie planu czyści pole |
-| title? | kopia nazwy planu, ≤ 60; wymagany przy zapisie |
-| system_name? | kopia |
-| note? | ≤ 500 |
-| started_at | |
-| duration_seconds | w trakcie: czas naliczony do ostatniego wstrzymania |
-
-**active_session**
-
-| Pole | Uwagi |
-|---|---|
-| user_id | klucz, więc najwyżej jedna sesja na użytkownika |
-| workout_id | unikalny |
-| running_since? | puste = stoper wstrzymany |
-| rest_exercise_id? | ćwiczenie, po którym trwa przerwa |
-| rest_total_seconds? | „z 02:00”; puste = nie ma przerwy |
-| rest_ends_at? | gdy odlicza |
-| rest_left_seconds? | gdy wstrzymana |
-
-Trening jest **zapisany**, gdy nie ma go w `active_session`. Ten warunek jest zapisany w kodzie raz, jako stała używana w zapytaniach.
-
-**workout_exercise**: `id, workout_id, exercise_id, plan_exercise_id?, position, rest_seconds, note?, is_skipped`
-
-- puste `plan_exercise_id`: dodane w trakcie (albo planu już nie ma),
-- inne ćwiczenie niż w pozycji planu: zamienione.
-
-**workout_set**
-
-| Pole | Uwagi |
-|---|---|
-| id, workout_exercise_id, position, is_done | |
-| weight_kg? | w trybie 5: dodatkowy ciężar |
-| assist_kg? | tylko tryb 5; nigdy razem z `weight_kg` |
-| reps?, duration_seconds?, distance_m?, rir? | |
-| target_reps_min?, target_reps_max?, target_rir?, target_duration_seconds?, target_distance_m? | kopia celu z planu |
-
-**exercise_preference**: `user_id, exercise_id, rest_seconds` (domyślna przerwa z M6)
-
-**Indeksy:** każdy klucz obcy oraz pary `(owner_user_id, started_at)` w `workout` i `(owner_user_id, measured_at)` w `measurement`.
-
-**Powiadomienia w aplikacji (F-17)** nie mają tabeli, bo nie ustalono, co zawierają. Dojdzie osobną migracją.
-
-### 4.5 Operacje wymagające uwagi
+### 4.2 Operacje wymagające uwagi
 
 Każda w jednej transakcji.
 
 | Operacja | Przebieg |
 |---|---|
-| **Start z planu** | Utwórz trening i sesję, skopiuj ćwiczenia, serie i cele. Przerwa: plan → `exercise_preference` → 180 s |
+| **Start z planu** | Utwórz trening i sesję, skopiuj nazwę planu i systemu, ćwiczenia, notatki, serie i cele. Przerwa: plan → `exercise_preference` → 180 s |
 | **Zapis treningu** (F-53) | Usuń niezatwierdzone serie i ćwiczenia bez serii, zapisz czas, usuń `active_session`. Gdy nie została żadna seria, nic nie zapisuj (komunikat) |
 | **Zmiana przerwy w sesji** (M6, E5) | Zapisz w `workout_exercise` **i** w `exercise_preference`. Planu nie zmieniaj, więc następny trening z planu znowu weźmie wartość z planu |
 | **Zamiana ćwiczenia** (N6) | Usuń zaliczone serie, wstaw nowe ćwiczenie. Przy tym samym trybie przejmij cele, przy innym tylko liczbę serii |
-| **Własne ćwiczenie** | Numer od 1 000 000: największy użyty + 1. Usunięcie tylko archiwizuje |
-| **Usunięcie konta** | Usuń użytkownika, potem jego własne ćwiczenia. Tabela `exercise` nie ma klucza obcego do użytkownika, więc baza nie zrobi tego sama |
-| **Przeniesienie danych gościa** | Zmień właściciela systemów, planów, treningów, pomiarów i własnych ćwiczeń. Powtórzona nazwa systemu dostaje „(2)”. Domyślne przerwy konta mają pierwszeństwo. Gościowi wyczyść wybrany system |
-| **Przeniesienie w trakcie treningu** | Sesja gościa przechodzi na konto. Gdy konto ma już własną, trening gościa zostaje u gościa, a jego powiązania z planem są czyszczone, żeby gość nie zmienił planu konta |
-
-### 4.6 Co sprawdzono
-
-Schemat utworzyłem na kopii `awarefit.db` w SQLite. Potwierdzone:
-
-- baza odrzuca drugą trwającą sesję, powtórzony login, e-mail i nazwę systemu (także inną wielkością liter), a wiele kont bez e-maila przyjmuje;
-- usunięcie systemu usuwa jego plany, a treningi zostają z nazwą systemu;
-- nie da się usunąć ćwiczenia, które jest w historii;
-- usunięcie konta nie zostawia żadnych jego danych, a słownik nadal ma 326 ćwiczeń;
-- zapytanie o „Poprzednio” pomija trwający trening.
-
-**Nie sprawdzono:** samego Room z nowymi encjami. To warunek ukończenia etapu 1. Operacji z 4.5 poza usunięciem konta też jeszcze nie próbowałem; dostają testy w swoich etapach. Bez względu na wielkość liter SQLite porównuje tylko litery bez polskich znaków, więc „Łydki” i „łydki” rozróżni; dla nazw systemów sprawdza to dodatkowo repozytorium.
+| **Edycja planu** | Zmieniaj istniejące wiersze, nie twórz ich od nowa. Inaczej trwający trening straci powiązanie z planem |
+| **Własne ćwiczenie** | Numer od 1 000 000: największy użyty + 1. Użyte tylko archiwizuj, nieużywane można skasować razem ze zdjęciem |
+| **Usunięcie konta** | Jedno usunięcie użytkownika; resztę danych usuwa baza. Potem usuń pliki zdjęć |
+| **Przeniesienie danych gościa** | Zmień właściciela systemów, planów, treningów, pomiarów, własnych ćwiczeń, powiadomień i trwającej sesji. Powtórzona nazwa systemu dostaje „(2)”. Domyślne przerwy konta mają pierwszeństwo. Gościowi wyczyść wybrany system |
+| **Przeniesienie, gdy obie strony mają trwający trening** | Nic nie przenoś; komunikat, pytanie wróci przy następnym logowaniu |
 
 ## 5. Reguły obliczeń
 
@@ -334,7 +220,7 @@ Wzór Wathena: `100 × ciężar / (48,8 + 53,8 × e^(−0,075 × powtórzenia))`
 
 ### 5.4 Pozostałe
 
-- **Balans:** partia główna 1, drugorzędna ½; barki według W-6. „Cały system” sumuje plany systemu.
+- **Balans:** partia główna 1, drugorzędna ½; barki według W-6. „Cały system” sumuje plany systemu, każdy tyle razy, ile ma dni tygodnia (bez dnia: raz).
 - **Czas planu:** serie × (60 s + przerwa), zaokrąglony do 5 minut.
 - **Tydzień:** od poniedziałku, w strefie czasowej telefonu.
 - **Godzina końca treningu** (F5): początek + czas trwania. Przy wstrzymaniach różni się od zegara.
@@ -344,7 +230,7 @@ Wzór Wathena: `100 × ciężar / (48,8 + 53,8 × e^(−0,075 × powtórzenia))`
 | Rodzaj | Co | Kiedy |
 |---|---|---|
 | Jednostkowe (bez emulatora) | cały `domain`: obliczenia, walidacja, filtrowanie | razem z kodem |
-| Bazy (emulator) | migracja 1 → 2, transakcje z 4.5 | etapy 1, 3, 5, 10 |
+| Bazy (emulator) | zgodność Room ze schematem, transakcje z 4.2 | etapy 1, 3, 5, 10 |
 | Funkcjonalne | główna ścieżka: plan → trening → zapis → historia | etap 7, potem 15 |
 | Ręczne | lista kontrolna z `zasady_ui.md`, rozdział 6 | każdy ekran |
 
@@ -352,40 +238,27 @@ Testy bazy działają na osobnej bazie, nie na danych aplikacji. Komputer ma ma�
 
 ## 7. Harmonogram
 
-Etap kończy się działającą aplikacją i Twoją akceptacją na emulatorze. Dopiero wtedy zaczyna się następny. F-95–F-99 (motyw, statusy, cele dotykowe, stany puste, potwierdzenia) obowiązują w każdym.
+Zakres, plansze, korekty i stan każdego etapu są w `etapy.md`. Etap kończy się działającą aplikacją i Twoją akceptacją na emulatorze; dopiero wtedy zaczyna się następny.
 
-### Rdzeń: do 1.01.2027
-
-| Etap | Termin | Zakres | Gotowe, gdy |
-|---|---|---|---|
-| **1. Fundament** | 24–25.12 | F-02; projekt, baza, motyw z `zasady_ui.md`, nawigacja, gość | Room otwiera gotową bazę po migracji; test migracji przechodzi; cztery zakładki działają; gość powstaje raz |
-| **2. Słownik** | 26.12 | F-34, F-35 (informacje), F-94; źródła i licencje | Wyszukiwanie i filtr po kilku partiach działają; braki opisane jako „brak” |
-| **3. Serie i zapis** | 27–28.12 | F-33, F-36, F-38, F-39, F-41, F-42, F-51, F-52, F-53 | Da się zapisać trening w każdym używanym trybie; pustego nie; serie bez ✓ znikają |
-| **4. Liczniki i ciągłość** | 29.12 | F-16, F-37, F-58, F-59, F-60, F-61, F-62, F-100 | Po zamknięciu aplikacji czas się zgadza; koniec przerwy słychać przy zablokowanym telefonie; bez zgody na powiadomienia aplikacja działa |
-| **5. Systemy i plany** | 30–31.12 | F-19, F-20, F-21, F-22, F-23, F-24, F-25, F-26, F-27 (bez duplikowania), F-28, F-29, F-30, F-43, F-44, F-45, F-46, F-48 | Trening z planu ma jego serie, cele i przerwy; usunięcie planu nie zmienia historii |
-| **6. Historia i Start** | 1.01 | F-09, F-13, F-14, F-15, F-68, F-69, F-71, F-73 | Trening widać w historii; usunięcie pyta; Start pokazuje plan na dziś albo jego brak |
-| **7. Sprawdzenie rdzenia** | 1.01 | cała ścieżka | Test głównej ścieżki przechodzi |
+| Termin | Etapy |
+|---|---|
+| 24–25.12 | 1. Fundament |
+| 26.12 | 2. Słownik ćwiczeń |
+| 27–28.12 | 3. Pusty trening: serie i zapis |
+| 29.12 | 4. Liczniki i ciągłość treningu |
+| 30–31.12 | 5a. Tworzenie systemów i planów, 5b. Zakładka Trening i trening z planu |
+| 1.01 | 6. Historia i Start, 7. Sprawdzenie rdzenia |
+| 2.01 | 8. Rekordy i balans |
+| 3.01 | 9. Progres |
+| 4.01 | 10. Konta i dane gościa |
+| 5.01 | 11. Edycja zapisanych treningów |
+| 5–6.01 | 12. Zamiana, pomijanie, notatki, kolejność |
+| 6.01 | 13. Własne ćwiczenia, pomiary, Ustawienia |
+| tylko jeśli zostanie czas przed 7.01 | 14. Poziom 3 |
+| 7–10.01 | 15. Poprawki i testy |
+| **11.01** | **Oddanie** |
 
 W bazie nie ma ćwiczeń w trybie 6 (czas i ciężar). Tabela serii go obsłuży, ale sprawdzimy go dopiero przy własnych ćwiczeniach.
-
-### Poziom 2: 2–6.01.2027
-
-| Etap | Termin | Zakres |
-|---|---|---|
-| **8. Rekordy i balans** | 2.01 | F-54, F-55, F-56, F-57, F-82, F-32, F-83 |
-| **9. Progres** | 3.01 | F-10, F-11, F-78, F-79, F-80, F-81, F-86 |
-| **10. Konta i dane gościa** | 4.01 | F-01, F-03, F-04, F-05, F-06, F-07, F-08, F-18, F-87, F-88, F-89, F-90 |
-| **11. Edycja zapisanych treningów** | 5.01 | F-72, F-74, F-75, F-76, F-77 |
-| **12. Zamiana, pomijanie, notatki, kolejność** | 5–6.01 | F-31, F-40, F-47, F-49, F-50, F-63, F-64, F-65, F-66, F-67; „Zapisz zmiany w planie” |
-| **13. Własne ćwiczenia, pomiary, Ustawienia** | 6.01 | F-12, F-91, F-92, F-93 |
-
-### Na końcu
-
-| Etap | Termin | Zakres |
-|---|---|---|
-| **14. Poziom 3** | tylko jeśli zostanie czas przed 7.01 | F-70, F-84, F-85, F-17, duplikowanie systemu (F-27), wykres z F-35 |
-| **15. Poprawki i testy** | 7–10.01 | testy, dane przykładowe do pokazu, dokumentacja projektowa, próba prezentacji |
-| **Oddanie** | **11.01** | |
 
 ### Ryzyko i co obcinamy
 
@@ -399,10 +272,6 @@ Jeśli rdzeń nie będzie gotowy do 2.01 wieczorem, ustalamy zakres poziomu 2 od
 
 ## 8. Jak pracujemy nad etapem
 
-1. Czytam numery F-xx, plansze i zasady; wątpliwości zgłaszam **przed** kodem.
-2. Kolejność: obliczenia z testami → baza i repozytorium → ViewModel → ekran.
-3. Uruchamiam testy i sprawdzam ekran na emulatorze według listy kontrolnej.
-4. Dostajesz krótkie podsumowanie: co działa, czego nie sprawdziłem, co kliknąć.
-5. Po Twojej akceptacji zapisujemy wersję (jeśli W-4) i przechodzimy dalej.
+Piszesz „kolejny etap”: to akceptacja poprzedniego (zapisuję go lokalnym commitem) i start następnego. Dokładna kolejność pracy i warunki ukończenia są w `../android/CLAUDE.md`.
 
 Zmiana bazy, nazw ze słowniczka albo architektury w trakcie prac najpierw trafia do tego dokumentu, potem do kodu.
