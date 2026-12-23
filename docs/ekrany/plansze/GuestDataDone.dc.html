@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>AwareFit – dane przeniesione</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
+<style>
+body{margin:0;font-family:'Poppins','Roboto',system-ui,sans-serif;background:#090D1B;color:#F4F5F7}
+button,input{font-family:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #00B9F0;outline-offset:2px}
+.btn{height:40px;margin:4px 0;border:0;border-radius:20px;padding:0 24px;font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px;box-sizing:border-box}
+.fb{background:linear-gradient(135deg,#00B9F0,#087BFA);color:#06122B}
+.tb{background:#1E2F66;color:#D6E4FF}
+.xb{background:transparent;color:#00B9F0;padding:0 12px}
+.tf{position:relative;height:56px;box-sizing:border-box}
+.tf input{width:100%;height:56px;box-sizing:border-box;padding:0 16px;background:transparent;border:1px solid #7F89B0;border-radius:4px;color:#F4F5F7;font-size:16px;line-height:24px;letter-spacing:.5px;outline:none}
+.tf.pw input{padding-right:56px}
+.tf input:focus{border:2px solid #00B9F0;padding-left:15px}
+.tf label{position:absolute;left:12px;top:16px;padding:0 4px;background:#090D1B;font-size:16px;line-height:24px;color:#A9B3D0;pointer-events:none}
+.tf input:focus+label,.tf input:not(:placeholder-shown)+label{top:-8px;font-size:12px;line-height:16px;letter-spacing:.4px}
+.tf input:focus+label{color:#00B9F0}
+.tf.err input{border:2px solid #FF6B6B;padding-left:15px}
+.tf.err label{color:#FF6B6B}
+.tf .tr{position:absolute;right:4px;top:4px;width:48px;height:48px;border:0;border-radius:24px;background:transparent;display:flex;align-items:center;justify-content:center}
+.sup{padding:4px 16px 0;font-size:12px;line-height:16px;letter-spacing:.4px;color:#A9B3D0;min-height:16px}
+.sup.e{color:#FF6B6B}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#090D1B;overflow:hidden;display:flex;flex-direction:column;padding:40px 16px 16px 16px;font-family:'Poppins','Roboto',system-ui,sans-serif;color:#F4F5F7">
+  <div style="height:64px;display:flex;align-items:center"></div>
+  <div style="flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center">
+    <div style="width:96px;height:96px;border-radius:48px;background:linear-gradient(135deg,#00B9F0 0%,#087BFA 55%,#7138EB 100%);display:flex;align-items:center;justify-content:center"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#06122B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h1 style="margin:16px 0 0;font-size:28px;line-height:36px;font-weight:400">Dane są na Twoim koncie</h1>
+    <p style="margin:0;font-size:14px;line-height:20px;letter-spacing:.25px;color:#A9B3D0;max-width:300px">Przeniesiono 14 treningów, 3 plany, 2 własne ćwiczenia i 6 pomiarów. Konto gościa zostało wyczyszczone.</p>
+  </div>
+    <button type="button" class="btn fb" style="width:100%">Przejdź do aplikacji</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

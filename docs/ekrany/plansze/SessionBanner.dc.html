@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>AwareFit – baner aktywnej sesji</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
+<style>
+body{margin:0;font-family:'Poppins','Roboto',system-ui,sans-serif;background:#090D1B;color:#F4F5F7}
+button,input{font-family:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #00B9F0;outline-offset:2px}
+.btn{height:40px;margin:4px 0;border:0;border-radius:20px;padding:0 24px;font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px;box-sizing:border-box}
+.fb{background:linear-gradient(135deg,#00B9F0,#087BFA);color:#06122B}
+.tb{background:#1E2F66;color:#D6E4FF}
+.xb{background:transparent;color:#00B9F0;padding:0 12px}
+.tf{position:relative;height:56px;box-sizing:border-box}
+.tf input{width:100%;height:56px;box-sizing:border-box;padding:0 16px;background:transparent;border:1px solid #7F89B0;border-radius:4px;color:#F4F5F7;font-size:16px;line-height:24px;letter-spacing:.5px;outline:none}
+.tf.pw input{padding-right:56px}
+.tf input:focus{border:2px solid #00B9F0;padding-left:15px}
+.tf label{position:absolute;left:12px;top:16px;padding:0 4px;background:#090D1B;font-size:16px;line-height:24px;color:#A9B3D0;pointer-events:none}
+.tf input:focus+label,.tf input:not(:placeholder-shown)+label{top:-8px;font-size:12px;line-height:16px;letter-spacing:.4px}
+.tf input:focus+label{color:#00B9F0}
+.tf.err input{border:2px solid #FF6B6B;padding-left:15px}
+.tf.err label{color:#FF6B6B}
+.tf .tr{position:absolute;right:4px;top:4px;width:48px;height:48px;border:0;border-radius:24px;background:transparent;display:flex;align-items:center;justify-content:center}
+.sup{padding:4px 16px 0;font-size:12px;line-height:16px;letter-spacing:.4px;color:#A9B3D0;min-height:16px}
+.sup.e{color:#FF6B6B}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#090D1B;font-family:'Poppins','Roboto',system-ui,sans-serif;color:#F4F5F7;padding-top:8px;overflow:hidden">
+  <div style="padding:16px 16px 0"><h1 style="margin:0;font-size:24px;line-height:32px;font-weight:400">Baner aktywnej sesji</h1>
+  <p style="margin:8px 0 0;font-size:14px;line-height:20px;letter-spacing:.25px;color:#A9B3D0">Widoczny nad dolną nawigacją na każdym ekranie po zalogowaniu, dopóki trwa trening. Dotknięcie banera wraca do sesji.</p></div>
+<div style="margin:24px 16px 8px"><div style="font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px">Trening trwa</div><div style="font-size:12px;line-height:16px;letter-spacing:.4px;color:#A9B3D0">Pierścień pokazuje postęp ćwiczeń (3 z 6), przycisk wstrzymuje licznik.</div></div>  <div role="region" aria-label="Aktywny trening Push A, czas 42 minuty 17 sekund. Dotknij, aby wrócić do treningu" style="flex:none;height:64px;box-sizing:border-box;margin:0 16px 0;padding:0 4px 0 12px;border:1px solid #2B3A70;border-radius:16px;background:#1B2A5C;display:flex;align-items:center;gap:12px;font-family:'Poppins','Roboto',system-ui,sans-serif">
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" style="flex:none"><defs><linearGradient id="rga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00B9F0"/><stop offset=".55" stop-color="#087BFA"/><stop offset="1" stop-color="#7138EB"/></linearGradient></defs><circle cx="20" cy="20" r="17" fill="none" stroke="#3A4575" stroke-width="3"/><circle cx="20" cy="20" r="17" fill="none" stroke="url(#rga)" stroke-width="3" stroke-linecap="round" stroke-dasharray="53.4 106.8" transform="rotate(-90 20 20)"/><g transform="translate(10 10)"><svg width="20" height="20" viewBox="0 0 24 24" fill="#D6E4FF" aria-hidden="true"><path d="M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z"/></svg></g></svg>
+    <div style="flex:1;min-width:0"><div style="font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Push A</div><div style="font-size:12px;line-height:16px;letter-spacing:.4px;color:#A9B3D0;white-space:nowrap">Ćwiczenie 3 z 6</div></div>
+    <span style="flex:none;font-size:20px;line-height:28px;font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums;color:#F4F5F7">42:17</span>
+    <button type="button" aria-label="Wstrzymaj trening" style="flex:none;width:48px;height:48px;border:0;background:transparent;display:flex;align-items:center;justify-content:center"><span style="width:40px;height:40px;border-radius:20px;background:linear-gradient(135deg,#00B9F0 0%,#087BFA 55%,#7138EB 100%);display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="#06122B" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg></span></button>
+  </div>
+
+<div style="margin:24px 16px 8px"><div style="font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px">Trening wstrzymany</div><div style="font-size:12px;line-height:16px;letter-spacing:.4px;color:#A9B3D0">Licznik przygaszony, przycisk wznawia.</div></div>  <div role="region" aria-label="Aktywny trening Push A · wstrzymany, czas 42 minuty 17 sekund. Dotknij, aby wrócić do treningu" style="flex:none;height:64px;box-sizing:border-box;margin:0 16px 0;padding:0 4px 0 12px;border:1px solid #2B3A70;border-radius:16px;background:#1B2A5C;display:flex;align-items:center;gap:12px;font-family:'Poppins','Roboto',system-ui,sans-serif">
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" style="flex:none"><defs><linearGradient id="rgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00B9F0"/><stop offset=".55" stop-color="#087BFA"/><stop offset="1" stop-color="#7138EB"/></linearGradient></defs><circle cx="20" cy="20" r="17" fill="none" stroke="#3A4575" stroke-width="3"/><circle cx="20" cy="20" r="17" fill="none" stroke="url(#rgb)" stroke-width="3" stroke-linecap="round" stroke-dasharray="53.4 106.8" transform="rotate(-90 20 20)"/><g transform="translate(10 10)"><svg width="20" height="20" viewBox="0 0 24 24" fill="#D6E4FF" aria-hidden="true"><path d="M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z"/></svg></g></svg>
+    <div style="flex:1;min-width:0"><div style="font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Push A · wstrzymany</div><div style="font-size:12px;line-height:16px;letter-spacing:.4px;color:#A9B3D0;white-space:nowrap">Ćwiczenie 3 z 6</div></div>
+    <span style="flex:none;font-size:20px;line-height:28px;font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums;color:#A9B3D0">42:17</span>
+    <button type="button" aria-label="Wznów trening" style="flex:none;width:48px;height:48px;border:0;background:transparent;display:flex;align-items:center;justify-content:center"><span style="width:40px;height:40px;border-radius:20px;background:linear-gradient(135deg,#00B9F0 0%,#087BFA 55%,#7138EB 100%);display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="#06122B" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button>
+  </div>
+
+<div style="margin:24px 16px 8px"><div style="font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px">Przerwa między seriami</div><div style="font-size:12px;line-height:16px;letter-spacing:.4px;color:#A9B3D0">Odliczanie przerwy w drugiej linii, licznik treningu dalej biegnie.</div></div>  <div role="region" aria-label="Aktywny trening Push A, czas 42 minuty 17 sekund. Dotknij, aby wrócić do treningu" style="flex:none;height:64px;box-sizing:border-box;margin:0 16px 0;padding:0 4px 0 12px;border:1px solid #2B3A70;border-radius:16px;background:#1B2A5C;display:flex;align-items:center;gap:12px;font-family:'Poppins','Roboto',system-ui,sans-serif">
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" style="flex:none"><defs><linearGradient id="rgc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00B9F0"/><stop offset=".55" stop-color="#087BFA"/><stop offset="1" stop-color="#7138EB"/></linearGradient></defs><circle cx="20" cy="20" r="17" fill="none" stroke="#3A4575" stroke-width="3"/><circle cx="20" cy="20" r="17" fill="none" stroke="url(#rgc)" stroke-width="3" stroke-linecap="round" stroke-dasharray="53.4 106.8" transform="rotate(-90 20 20)"/><g transform="translate(10 10)"><svg width="20" height="20" viewBox="0 0 24 24" fill="#D6E4FF" aria-hidden="true"><path d="M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z"/></svg></g></svg>
+    <div style="flex:1;min-width:0"><div style="font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Push A</div><div style="font-size:12px;line-height:16px;letter-spacing:.4px;color:#A9B3D0;white-space:nowrap"><span style="color:#00B9F0">Przerwa 01:12</span> · seria 2 z 4</div></div>
+    <span style="flex:none;font-size:20px;line-height:28px;font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums;color:#F4F5F7">42:17</span>
+    <button type="button" aria-label="Wstrzymaj trening" style="flex:none;width:48px;height:48px;border:0;background:transparent;display:flex;align-items:center;justify-content:center"><span style="width:40px;height:40px;border-radius:20px;background:linear-gradient(135deg,#00B9F0 0%,#087BFA 55%,#7138EB 100%);display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="#06122B" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg></span></button>
+  </div>
+
+<div style="margin:24px 16px 8px"><div style="font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px">Układ</div><div style="font-size:12px;line-height:16px;letter-spacing:.4px;color:#A9B3D0">Wysokość 64 dp, marginesy 16 dp, odstęp 12 dp od nawigacji i od treści. Cały baner jest celem dotykowym; ikona po prawej ma cel 48 dp. Na ekranie sesji i przed zalogowaniem baner nie jest pokazywany.</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

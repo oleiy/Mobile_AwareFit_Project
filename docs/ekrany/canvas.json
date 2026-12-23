@@ -1,0 +1,1284 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-19T13:49:05Z"
+  },
+  "title": "AwareFit – projekt ekranów",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "A1 · Powitanie"
+    },
+    "Login.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "A2 · Logowanie"
+    },
+    "LoginError.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "A3 · Logowanie – błąd"
+    },
+    "Register.dc.html": {
+      "x": 0,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "title": "A4 · Rejestracja"
+    },
+    "RegisterError.dc.html": {
+      "x": 470,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "title": "A5 · Rejestracja – błędy walidacji"
+    },
+    "GuestData.dc.html": {
+      "x": 940,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "title": "A6 · Wykryto dane gościa"
+    },
+    "GuestDataProgress.dc.html": {
+      "x": 1410,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "title": "A7 · Przenoszenie danych"
+    },
+    "GuestDataDone.dc.html": {
+      "x": 0,
+      "y": 1928,
+      "w": 390,
+      "h": 844,
+      "title": "A8 · Dane przeniesione"
+    },
+    "GuestDataLater.dc.html": {
+      "x": 470,
+      "y": 1928,
+      "w": 390,
+      "h": 844,
+      "title": "A9 · Nie teraz – potwierdzenie"
+    },
+    "Dashboard.dc.html": {
+      "x": 0,
+      "y": 2892,
+      "w": 390,
+      "h": 844,
+      "title": "B1 · Start – z aktywną sesją"
+    },
+    "DashboardSheet.dc.html": {
+      "x": 470,
+      "y": 2892,
+      "w": 390,
+      "h": 844,
+      "title": "B2 · Panel konta – z aktywną sesją"
+    },
+    "Training.dc.html": {
+      "x": 0,
+      "y": 4070,
+      "w": 390,
+      "h": 844,
+      "title": "C1 · Trening – z aktywną sesją"
+    },
+    "TrainingSwiped.dc.html": {
+      "x": 470,
+      "y": 4070,
+      "w": 390,
+      "h": 844,
+      "title": "C2 · Trening, kolejny plan – z aktywną sesją"
+    },
+    "TrainingMenu.dc.html": {
+      "x": 940,
+      "y": 4070,
+      "w": 390,
+      "h": 844,
+      "title": "C3 · Trening, wybór systemu – z aktywną sesją"
+    },
+    "TrainingEmpty.dc.html": {
+      "x": 1410,
+      "y": 4070,
+      "w": 390,
+      "h": 844,
+      "title": "C4 · Trening, brak planów – z aktywną sesją"
+    },
+    "SessionBanner.dc.html": {
+      "x": 940,
+      "y": 2892,
+      "w": 390,
+      "h": 844,
+      "title": "B3 · Baner aktywnej sesji"
+    },
+    "DashboardNoSession.dc.html": {
+      "x": 1410,
+      "y": 2892,
+      "w": 390,
+      "h": 844,
+      "title": "B4 · Start – bez sesji"
+    },
+    "DashboardSheetNoSession.dc.html": {
+      "x": 1880,
+      "y": 2892,
+      "w": 390,
+      "h": 844,
+      "title": "B5 · Panel konta – bez sesji"
+    },
+    "TrainingNoSession.dc.html": {
+      "x": 0,
+      "y": 5034,
+      "w": 390,
+      "h": 844,
+      "title": "C5 · Trening – bez sesji"
+    },
+    "TrainingSwipedNoSession.dc.html": {
+      "x": 470,
+      "y": 5034,
+      "w": 390,
+      "h": 844,
+      "title": "C6 · Trening, kolejny plan – bez sesji"
+    },
+    "TrainingMenuNoSession.dc.html": {
+      "x": 940,
+      "y": 5034,
+      "w": 390,
+      "h": 844,
+      "title": "C7 · Trening, wybór systemu – bez sesji"
+    },
+    "TrainingEmptyNoSession.dc.html": {
+      "x": 1410,
+      "y": 5034,
+      "w": 390,
+      "h": 844,
+      "title": "C8 · Trening, brak planów – bez sesji"
+    },
+    "SessionEmpty.dc.html": {
+      "x": 2598,
+      "y": 1145,
+      "w": 390,
+      "h": 844,
+      "title": "D1 · Pusty trening"
+    },
+    "PickerList.dc.html": {
+      "x": 3068,
+      "y": 1145,
+      "w": 390,
+      "h": 844,
+      "title": "D2 · Dodaj ćwiczenie – lista"
+    },
+    "PickerPartia.dc.html": {
+      "x": 3538,
+      "y": 1145,
+      "w": 390,
+      "h": 844,
+      "title": "D3 · Dodaj ćwiczenie – wybór partii (kafelki)"
+    },
+    "PickerFiltered.dc.html": {
+      "x": 4008,
+      "y": 1145,
+      "w": 390,
+      "h": 844,
+      "title": "D4 · Dodaj ćwiczenie – wybrana partia"
+    },
+    "PickerFunction.dc.html": {
+      "x": 2598,
+      "y": 2109,
+      "w": 390,
+      "h": 844,
+      "title": "D5 · Dodaj ćwiczenie – wybór funkcji"
+    },
+    "PickerFunctionSelected.dc.html": {
+      "x": 3068,
+      "y": 2109,
+      "w": 390,
+      "h": 844,
+      "title": "D6 · Dodaj ćwiczenie – partia i funkcja"
+    },
+    "PickerCardio.dc.html": {
+      "x": 3538,
+      "y": 2109,
+      "w": 390,
+      "h": 844,
+      "title": "D7 · Dodaj ćwiczenie – cardio (bez funkcji)"
+    },
+    "PickerSearch.dc.html": {
+      "x": 4008,
+      "y": 2109,
+      "w": 390,
+      "h": 844,
+      "title": "D8 · Dodaj ćwiczenie – wyszukiwanie"
+    },
+    "PickerEmpty.dc.html": {
+      "x": 2598,
+      "y": 3073,
+      "w": 390,
+      "h": 844,
+      "title": "D9 · Dodaj ćwiczenie – brak wyników"
+    },
+    "PickerSelected.dc.html": {
+      "x": 3068,
+      "y": 3073,
+      "w": 390,
+      "h": 844,
+      "title": "D10 · Dodaj ćwiczenie – zaznaczone"
+    },
+    "DetailsInfo.dc.html": {
+      "x": 3538,
+      "y": 3073,
+      "w": 390,
+      "h": 844,
+      "title": "D11 · Szczegóły ćwiczenia – informacje"
+    },
+    "DetailsInfo2.dc.html": {
+      "x": 4008,
+      "y": 3073,
+      "w": 390,
+      "h": 844,
+      "title": "D12 · Szczegóły ćwiczenia – instrukcja i wskazówka"
+    },
+    "DetailsHistory.dc.html": {
+      "x": 2598,
+      "y": 4037,
+      "w": 390,
+      "h": 844,
+      "title": "D13 · Szczegóły ćwiczenia – historia"
+    },
+    "SessionExercise.dc.html": {
+      "x": 3068,
+      "y": 4037,
+      "w": 390,
+      "h": 844,
+      "title": "D14 · Sesja – ćwiczenie z seriami"
+    },
+    "SessionTwo.dc.html": {
+      "x": 3538,
+      "y": 4037,
+      "w": 390,
+      "h": 844,
+      "title": "D15 · Sesja – kilka ćwiczeń i przerwa"
+    },
+    "SessionNote.dc.html": {
+      "x": 4008,
+      "y": 4037,
+      "w": 390,
+      "h": 844,
+      "title": "D16 · Notatka do ćwiczenia"
+    },
+    "SessionDiscard.dc.html": {
+      "x": 2598,
+      "y": 5001,
+      "w": 390,
+      "h": 844,
+      "title": "D17 · Odrzucić trening?"
+    },
+    "SessionFinish.dc.html": {
+      "x": 3068,
+      "y": 5001,
+      "w": 390,
+      "h": 844,
+      "title": "D18 · Zakończyć trening?"
+    },
+    "PlanSessionStart.dc.html": {
+      "x": 4868,
+      "y": 1335,
+      "w": 390,
+      "h": 844,
+      "title": "E1 · Start sesji"
+    },
+    "PlanSessionActive.dc.html": {
+      "x": 5338,
+      "y": 1335,
+      "w": 390,
+      "h": 844,
+      "title": "E2 · Pierwsze ćwiczenie w trakcie"
+    },
+    "PlanSessionNext.dc.html": {
+      "x": 5808,
+      "y": 1335,
+      "w": 390,
+      "h": 844,
+      "title": "E3 · Kolejne ćwiczenie z przerwą"
+    },
+    "PlanSessionDone.dc.html": {
+      "x": 6278,
+      "y": 1335,
+      "w": 390,
+      "h": 844,
+      "title": "E4 · Wszystkie ćwiczenia ukończone"
+    },
+    "PlanSessionMenu.dc.html": {
+      "x": 4868,
+      "y": 2299,
+      "w": 390,
+      "h": 844,
+      "title": "E5 · Opcje ćwiczenia"
+    },
+    "PlanSessionFinish.dc.html": {
+      "x": 5338,
+      "y": 2299,
+      "w": 390,
+      "h": 844,
+      "title": "E6 · Zakończyć trening?"
+    },
+    "PlanSessionDiscard.dc.html": {
+      "x": 5808,
+      "y": 2299,
+      "w": 390,
+      "h": 844,
+      "title": "E7 · Odrzucić trening?"
+    },
+    "ReorderList.dc.html": {
+      "x": 4868,
+      "y": 3685,
+      "w": 390,
+      "h": 844,
+      "title": "F1 · Kolejność ćwiczeń – lista"
+    },
+    "ReorderDrag.dc.html": {
+      "x": 5338,
+      "y": 3685,
+      "w": 390,
+      "h": 844,
+      "title": "F2 · Kolejność ćwiczeń – przeciąganie"
+    },
+    "ReorderDragEmpty.dc.html": {
+      "x": 5808,
+      "y": 3685,
+      "w": 390,
+      "h": 844,
+      "title": "F3 · Kolejność ćwiczeń – pusty trening"
+    },
+    "WorkoutNote.dc.html": {
+      "x": 6278,
+      "y": 3685,
+      "w": 390,
+      "h": 844,
+      "title": "F4 · Notatka do treningu"
+    },
+    "SummaryPlan.dc.html": {
+      "x": 4868,
+      "y": 4649,
+      "w": 390,
+      "h": 844,
+      "title": "F5 · Podsumowanie – trening z planu"
+    },
+    "SummaryPlanList.dc.html": {
+      "x": 5338,
+      "y": 4649,
+      "w": 390,
+      "h": 844,
+      "title": "F6 · Podsumowanie – lista ćwiczeń"
+    },
+    "SummaryEmptyName.dc.html": {
+      "x": 5808,
+      "y": 4649,
+      "w": 390,
+      "h": 844,
+      "title": "F7 · Podsumowanie – pusty trening, nazwa do wpisania"
+    },
+    "SummaryEmptyFilled.dc.html": {
+      "x": 6278,
+      "y": 4649,
+      "w": 390,
+      "h": 844,
+      "title": "F8 · Podsumowanie – pusty trening, nazwa wpisana"
+    },
+    "RecordSnack.dc.html": {
+      "x": 7109,
+      "y": 4561,
+      "w": 390,
+      "h": 844,
+      "title": "G1 · Rekord w serii – powiadomienie (trening z planu)"
+    },
+    "RecordSnackEmpty.dc.html": {
+      "x": 7579,
+      "y": 4561,
+      "w": 390,
+      "h": 844,
+      "title": "G2 · Rekord w serii – powiadomienie (pusty trening)"
+    },
+    "RecordSheet.dc.html": {
+      "x": 8049,
+      "y": 4561,
+      "w": 390,
+      "h": 844,
+      "title": "G3 · Rekord w serii – szczegóły"
+    },
+    "History.dc.html": {
+      "x": 7109,
+      "y": 1289,
+      "w": 390,
+      "h": 844,
+      "title": "H1 · Historia – lista, z aktywną sesją"
+    },
+    "HistoryOpen.dc.html": {
+      "x": 7579,
+      "y": 1289,
+      "w": 390,
+      "h": 844,
+      "title": "H2 · Historia – rozwinięty trening, z aktywną sesją"
+    },
+    "HistoryOpenScroll.dc.html": {
+      "x": 8049,
+      "y": 1289,
+      "w": 390,
+      "h": 844,
+      "title": "H3 · Historia – rozwinięty trening, tabele ćwiczeń"
+    },
+    "HistoryNoSession.dc.html": {
+      "x": 8519,
+      "y": 1289,
+      "w": 390,
+      "h": 844,
+      "title": "H4 · Historia – lista, bez sesji"
+    },
+    "HistoryOpenNoSession.dc.html": {
+      "x": 7109,
+      "y": 2253,
+      "w": 390,
+      "h": 844,
+      "title": "H5 · Historia – rozwinięty trening, bez sesji"
+    },
+    "HistoryMonth.dc.html": {
+      "x": 7579,
+      "y": 2253,
+      "w": 390,
+      "h": 844,
+      "title": "H6 · Historia – filtr miesiąca"
+    },
+    "HistoryRange.dc.html": {
+      "x": 8049,
+      "y": 2253,
+      "w": 390,
+      "h": 844,
+      "title": "H7 · Historia – filtr zakresu dat"
+    },
+    "HistoryFiltered.dc.html": {
+      "x": 8519,
+      "y": 2253,
+      "w": 390,
+      "h": 844,
+      "title": "H8 · Historia – aktywny filtr zakresu"
+    },
+    "HistoryMenu.dc.html": {
+      "x": 7109,
+      "y": 3217,
+      "w": 390,
+      "h": 844,
+      "title": "H9 · Historia – menu treningu (⋮)"
+    },
+    "HistoryDelete.dc.html": {
+      "x": 7579,
+      "y": 3217,
+      "w": 390,
+      "h": 844,
+      "title": "H10 · Historia – usuwanie treningu"
+    },
+    "HistoryEmpty.dc.html": {
+      "x": 8049,
+      "y": 3217,
+      "w": 390,
+      "h": 844,
+      "title": "H11 · Historia – brak treningów"
+    },
+    "HistoryNoResults.dc.html": {
+      "x": 8519,
+      "y": 3217,
+      "w": 390,
+      "h": 844,
+      "title": "H12 · Historia – brak wyników filtra"
+    },
+    "SystemNew.dc.html": {
+      "x": 9358,
+      "y": 1178,
+      "w": 390,
+      "h": 844,
+      "title": "I1 · Nowy system – nazwa"
+    },
+    "SystemNewError.dc.html": {
+      "x": 9828,
+      "y": 1178,
+      "w": 390,
+      "h": 844,
+      "title": "I2 · Nowy system – błąd nazwy"
+    },
+    "SystemEmpty.dc.html": {
+      "x": 10298,
+      "y": 1178,
+      "w": 390,
+      "h": 844,
+      "title": "I3 · System – pusty"
+    },
+    "SystemPlans.dc.html": {
+      "x": 10768,
+      "y": 1178,
+      "w": 390,
+      "h": 844,
+      "title": "I4 · System – plany dni i balans"
+    },
+    "SystemMenu.dc.html": {
+      "x": 9358,
+      "y": 2142,
+      "w": 390,
+      "h": 844,
+      "title": "I5 · System – menu ⋮"
+    },
+    "SystemDelete.dc.html": {
+      "x": 9828,
+      "y": 2142,
+      "w": 390,
+      "h": 844,
+      "title": "I6 · System – usuwanie"
+    },
+    "PlanNew.dc.html": {
+      "x": 10298,
+      "y": 2142,
+      "w": 390,
+      "h": 844,
+      "title": "I7 · Nowy plan dnia – pusty"
+    },
+    "PlanPickerPartia.dc.html": {
+      "x": 10768,
+      "y": 2142,
+      "w": 390,
+      "h": 844,
+      "title": "I8 · Plan dnia – wybór partii (kafelki)"
+    },
+    "PlanEditor.dc.html": {
+      "x": 9358,
+      "y": 3106,
+      "w": 390,
+      "h": 844,
+      "title": "I9 · Plan dnia – serie, zakres powtórzeń i RIR"
+    },
+    "PlanEditorEdit.dc.html": {
+      "x": 9828,
+      "y": 3106,
+      "w": 390,
+      "h": 844,
+      "title": "I10 · Plan dnia – edycja serii"
+    },
+    "PlanNote.dc.html": {
+      "x": 10298,
+      "y": 3106,
+      "w": 390,
+      "h": 844,
+      "title": "I11 · Plan dnia – notatka do ćwiczenia"
+    },
+    "PlanReorder.dc.html": {
+      "x": 10768,
+      "y": 3106,
+      "w": 390,
+      "h": 844,
+      "title": "I12 · Plan dnia – kolejność ćwiczeń"
+    },
+    "PanelDay.dc.html": {
+      "x": 9358,
+      "y": 4070,
+      "w": 390,
+      "h": 844,
+      "title": "I13 · Panel balansu – ten dzień"
+    },
+    "PanelDayOpen.dc.html": {
+      "x": 9828,
+      "y": 4070,
+      "w": 390,
+      "h": 844,
+      "title": "I14 · Panel balansu – ten dzień, funkcje partii"
+    },
+    "PanelDayEmpty.dc.html": {
+      "x": 10298,
+      "y": 4070,
+      "w": 390,
+      "h": 844,
+      "title": "I15 · Panel balansu – pusty plan"
+    },
+    "PanelSystem.dc.html": {
+      "x": 10768,
+      "y": 4070,
+      "w": 390,
+      "h": 844,
+      "title": "I16 · Panel balansu – cały system"
+    },
+    "PanelSystemOpen.dc.html": {
+      "x": 9358,
+      "y": 5034,
+      "w": 390,
+      "h": 844,
+      "title": "I17 · Panel balansu – cały system, funkcje partii"
+    },
+    "PanelSystemFromSystem.dc.html": {
+      "x": 9828,
+      "y": 5034,
+      "w": 390,
+      "h": 844,
+      "title": "I18 · Panel balansu – z poziomu systemu, partie bez serii"
+    },
+    "Progres.dc.html": {
+      "x": 11667,
+      "y": 1178,
+      "w": 390,
+      "h": 844,
+      "title": "J1 · Progres – z aktywną sesją"
+    },
+    "ProgresNoSession.dc.html": {
+      "x": 12137,
+      "y": 1178,
+      "w": 390,
+      "h": 844,
+      "title": "J2 · Progres – bez sesji"
+    },
+    "ProgresCalendar.dc.html": {
+      "x": 12607,
+      "y": 1178,
+      "w": 390,
+      "h": 844,
+      "title": "J3 · Progres – kalendarz i passa"
+    },
+    "ProgresDay.dc.html": {
+      "x": 13077,
+      "y": 1178,
+      "w": 390,
+      "h": 844,
+      "title": "J4 · Progres – trening z wybranego dnia"
+    },
+    "ProgresRecords.dc.html": {
+      "x": 11667,
+      "y": 2142,
+      "w": 390,
+      "h": 844,
+      "title": "J5 · Progres – rekordy"
+    },
+    "ProgresBalance.dc.html": {
+      "x": 12137,
+      "y": 2142,
+      "w": 390,
+      "h": 844,
+      "title": "J6 · Progres – balans partii"
+    },
+    "ProgresExercise.dc.html": {
+      "x": 12607,
+      "y": 2142,
+      "w": 390,
+      "h": 844,
+      "title": "J7 · Progres – ćwiczenie w czasie"
+    },
+    "ProgresExercisePick.dc.html": {
+      "x": 13077,
+      "y": 2142,
+      "w": 390,
+      "h": 844,
+      "title": "J8 · Progres – wybór ćwiczenia"
+    },
+    "ProgresYear.dc.html": {
+      "x": 11667,
+      "y": 3106,
+      "w": 390,
+      "h": 844,
+      "title": "J9 · Progres – widok roczny, wybrany słupek"
+    },
+    "ProgresLittle.dc.html": {
+      "x": 12137,
+      "y": 3106,
+      "w": 390,
+      "h": 844,
+      "title": "J10 · Progres – mało danych"
+    },
+    "ProgresEmpty.dc.html": {
+      "x": 12607,
+      "y": 3106,
+      "w": 390,
+      "h": 844,
+      "title": "J11 · Progres – brak danych"
+    },
+    "RecordsList.dc.html": {
+      "x": 13077,
+      "y": 3106,
+      "w": 390,
+      "h": 844,
+      "title": "J12 · Wszystkie rekordy"
+    },
+    "BalanceFull.dc.html": {
+      "x": 11667,
+      "y": 4070,
+      "w": 390,
+      "h": 844,
+      "title": "J13 · Balans partii – szczegóły"
+    },
+    "ExerciseDetail.dc.html": {
+      "x": 12137,
+      "y": 4070,
+      "w": 390,
+      "h": 844,
+      "title": "J14 · Ćwiczenie – progres"
+    },
+    "ExerciseDetailTable.dc.html": {
+      "x": 12607,
+      "y": 4070,
+      "w": 390,
+      "h": 844,
+      "title": "J15 · Ćwiczenie – rekordy i sesje"
+    },
+    "ExerciseDetailDown.dc.html": {
+      "x": 13077,
+      "y": 4070,
+      "w": 390,
+      "h": 844,
+      "title": "J16 · Ćwiczenie – regresja"
+    },
+    "ExerciseDetailNew.dc.html": {
+      "x": 11667,
+      "y": 5034,
+      "w": 390,
+      "h": 844,
+      "title": "J17 · Ćwiczenie – nowe"
+    },
+    "Profile.dc.html": {
+      "x": 13976,
+      "y": 1178,
+      "w": 390,
+      "h": 844,
+      "title": "K1 · Profil"
+    },
+    "ProfileScroll.dc.html": {
+      "x": 14446,
+      "y": 1178,
+      "w": 390,
+      "h": 844,
+      "title": "K2 · Profil – pomiary i akcje"
+    },
+    "ProfileEmpty.dc.html": {
+      "x": 14916,
+      "y": 1178,
+      "w": 390,
+      "h": 844,
+      "title": "K3 · Profil – brak pomiarów"
+    },
+    "ProfileGuest.dc.html": {
+      "x": 15386,
+      "y": 1178,
+      "w": 390,
+      "h": 844,
+      "title": "K4 · Profil gościa"
+    },
+    "ProfileSaved.dc.html": {
+      "x": 13976,
+      "y": 2142,
+      "w": 390,
+      "h": 844,
+      "title": "K5 · Profil – pomiar zapisany"
+    },
+    "ProfileEdit.dc.html": {
+      "x": 14446,
+      "y": 2142,
+      "w": 390,
+      "h": 844,
+      "title": "K6 · Edycja profilu"
+    },
+    "ProfileEditError.dc.html": {
+      "x": 14916,
+      "y": 2142,
+      "w": 390,
+      "h": 844,
+      "title": "K7 · Edycja profilu – błąd e-maila"
+    },
+    "ProfileEditDiscard.dc.html": {
+      "x": 15386,
+      "y": 2142,
+      "w": 390,
+      "h": 844,
+      "title": "K8 · Edycja profilu – odrzucić zmiany?"
+    },
+    "ProfileLogout.dc.html": {
+      "x": 13976,
+      "y": 3106,
+      "w": 390,
+      "h": 844,
+      "title": "K9 · Wylogowanie"
+    },
+    "ProfileDelete.dc.html": {
+      "x": 14446,
+      "y": 3106,
+      "w": 390,
+      "h": 844,
+      "title": "K10 · Usuwanie konta"
+    },
+    "MeasureNew.dc.html": {
+      "x": 14916,
+      "y": 3106,
+      "w": 390,
+      "h": 844,
+      "title": "K11 · Dodaj pomiar – pusty"
+    },
+    "MeasureFilled.dc.html": {
+      "x": 15386,
+      "y": 3106,
+      "w": 390,
+      "h": 844,
+      "title": "K12 · Dodaj pomiar – wypełniony"
+    },
+    "MeasureError.dc.html": {
+      "x": 13976,
+      "y": 4070,
+      "w": 390,
+      "h": 844,
+      "title": "K13 · Dodaj pomiar – błąd"
+    },
+    "MeasureHistory.dc.html": {
+      "x": 14446,
+      "y": 4070,
+      "w": 390,
+      "h": 844,
+      "title": "K14 · Historia pomiarów"
+    },
+    "MeasureHistoryOpen.dc.html": {
+      "x": 14916,
+      "y": 4070,
+      "w": 390,
+      "h": 844,
+      "title": "K15 · Historia pomiarów – rozwinięty wpis"
+    },
+    "SummaryMenu.dc.html": {
+      "x": 16285,
+      "y": 1178,
+      "w": 390,
+      "h": 844,
+      "title": "L1 · Podsumowanie – menu treningu (⋮)"
+    },
+    "SummaryExMenu.dc.html": {
+      "x": 16755,
+      "y": 1178,
+      "w": 390,
+      "h": 844,
+      "title": "L2 · Podsumowanie – menu ćwiczenia (⋮)"
+    },
+    "SummaryExDelete.dc.html": {
+      "x": 17225,
+      "y": 1178,
+      "w": 390,
+      "h": 844,
+      "title": "L3 · Podsumowanie – usuwanie ćwiczenia"
+    },
+    "SeriesEdit.dc.html": {
+      "x": 17695,
+      "y": 1178,
+      "w": 390,
+      "h": 844,
+      "title": "L4 · Edycja serii ćwiczenia"
+    },
+    "SeriesEditDiscard.dc.html": {
+      "x": 16285,
+      "y": 2142,
+      "w": 390,
+      "h": 844,
+      "title": "L5 · Edycja serii – zapisać zmiany?"
+    },
+    "WorkoutEdit.dc.html": {
+      "x": 16755,
+      "y": 2142,
+      "w": 390,
+      "h": 844,
+      "title": "L6 · Edycja treningu – tytuł, data, notatka"
+    },
+    "WorkoutEditDuration.dc.html": {
+      "x": 17225,
+      "y": 2142,
+      "w": 390,
+      "h": 844,
+      "title": "L7 · Edycja treningu – czas trwania"
+    },
+    "HistoryExMenu.dc.html": {
+      "x": 17695,
+      "y": 2142,
+      "w": 390,
+      "h": 844,
+      "title": "L8 · Historia – menu ćwiczenia (⋮)"
+    },
+    "HistoryExDelete.dc.html": {
+      "x": 16285,
+      "y": 3106,
+      "w": 390,
+      "h": 844,
+      "title": "L9 · Historia – usuwanie ćwiczenia"
+    },
+    "TimerSheet.dc.html": {
+      "x": 18594,
+      "y": 1178,
+      "w": 390,
+      "h": 844,
+      "title": "M1 · Licznik czasu treningu"
+    },
+    "TimerPaused.dc.html": {
+      "x": 19064,
+      "y": 1178,
+      "w": 390,
+      "h": 844,
+      "title": "M2 · Licznik czasu – wstrzymany"
+    },
+    "TimerEdit.dc.html": {
+      "x": 19534,
+      "y": 1178,
+      "w": 390,
+      "h": 844,
+      "title": "M3 · Licznik czasu – edycja"
+    },
+    "RestTimer.dc.html": {
+      "x": 20004,
+      "y": 1178,
+      "w": 390,
+      "h": 844,
+      "title": "M4 · Minutnik przerwy (−15 s / +15 s)"
+    },
+    "RestTimerDone.dc.html": {
+      "x": 18594,
+      "y": 2142,
+      "w": 390,
+      "h": 844,
+      "title": "M5 · Minutnik przerwy – koniec"
+    },
+    "RestTimeSheet.dc.html": {
+      "x": 19064,
+      "y": 2142,
+      "w": 390,
+      "h": 844,
+      "title": "M6 · Domyślny czas przerwy"
+    },
+    "SwapChoose.dc.html": {
+      "x": 20903,
+      "y": 1178,
+      "w": 390,
+      "h": 844,
+      "title": "N1 · Zamień – wybór sposobu"
+    },
+    "SwapSimilar.dc.html": {
+      "x": 21373,
+      "y": 1178,
+      "w": 390,
+      "h": 844,
+      "title": "N2 · Zamień – podobne ćwiczenia"
+    },
+    "SwapSimilarSel.dc.html": {
+      "x": 21843,
+      "y": 1178,
+      "w": 390,
+      "h": 844,
+      "title": "N3 · Zamień – podobne, wybrane"
+    },
+    "SwapNone.dc.html": {
+      "x": 22313,
+      "y": 1178,
+      "w": 390,
+      "h": 844,
+      "title": "N4 · Zamień – brak podobnych"
+    },
+    "SwapAny.dc.html": {
+      "x": 20903,
+      "y": 2142,
+      "w": 390,
+      "h": 844,
+      "title": "N5 · Zamień – dowolne ćwiczenie"
+    },
+    "SwapConfirm.dc.html": {
+      "x": 21373,
+      "y": 2142,
+      "w": 390,
+      "h": 844,
+      "title": "N6 · Zamień – potwierdzenie"
+    },
+    "Dictionary.dc.html": {
+      "x": 23212,
+      "y": 1178,
+      "w": 390,
+      "h": 844,
+      "title": "O1 · Słownik ćwiczeń"
+    },
+    "DictionaryFiltered.dc.html": {
+      "x": 23682,
+      "y": 1178,
+      "w": 390,
+      "h": 844,
+      "title": "O2 · Słownik – filtr partii i funkcji"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Login.dc.html",
+    "LoginError.dc.html",
+    "Register.dc.html",
+    "RegisterError.dc.html",
+    "GuestData.dc.html",
+    "GuestDataProgress.dc.html",
+    "GuestDataDone.dc.html",
+    "GuestDataLater.dc.html",
+    "Dashboard.dc.html",
+    "DashboardSheet.dc.html",
+    "SessionBanner.dc.html",
+    "Training.dc.html",
+    "TrainingSwiped.dc.html",
+    "TrainingMenu.dc.html",
+    "TrainingEmpty.dc.html",
+    "DashboardNoSession.dc.html",
+    "DashboardSheetNoSession.dc.html",
+    "TrainingNoSession.dc.html",
+    "TrainingSwipedNoSession.dc.html",
+    "TrainingMenuNoSession.dc.html",
+    "TrainingEmptyNoSession.dc.html",
+    "SessionEmpty.dc.html",
+    "PickerList.dc.html",
+    "PickerPartia.dc.html",
+    "PickerFiltered.dc.html",
+    "PickerFunction.dc.html",
+    "PickerFunctionSelected.dc.html",
+    "PickerCardio.dc.html",
+    "PickerSearch.dc.html",
+    "PickerEmpty.dc.html",
+    "PickerSelected.dc.html",
+    "DetailsInfo.dc.html",
+    "DetailsInfo2.dc.html",
+    "DetailsHistory.dc.html",
+    "SessionExercise.dc.html",
+    "SessionTwo.dc.html",
+    "SessionNote.dc.html",
+    "SessionDiscard.dc.html",
+    "SessionFinish.dc.html",
+    "PlanSessionStart.dc.html",
+    "PlanSessionActive.dc.html",
+    "PlanSessionNext.dc.html",
+    "PlanSessionDone.dc.html",
+    "PlanSessionMenu.dc.html",
+    "PlanSessionFinish.dc.html",
+    "PlanSessionDiscard.dc.html",
+    "ReorderList.dc.html",
+    "ReorderDrag.dc.html",
+    "ReorderDragEmpty.dc.html",
+    "WorkoutNote.dc.html",
+    "SummaryPlan.dc.html",
+    "SummaryPlanList.dc.html",
+    "SummaryEmptyName.dc.html",
+    "SummaryEmptyFilled.dc.html",
+    "RecordSnack.dc.html",
+    "RecordSnackEmpty.dc.html",
+    "RecordSheet.dc.html",
+    "History.dc.html",
+    "HistoryOpen.dc.html",
+    "HistoryOpenScroll.dc.html",
+    "HistoryNoSession.dc.html",
+    "HistoryOpenNoSession.dc.html",
+    "HistoryMonth.dc.html",
+    "HistoryRange.dc.html",
+    "HistoryFiltered.dc.html",
+    "HistoryMenu.dc.html",
+    "HistoryDelete.dc.html",
+    "HistoryEmpty.dc.html",
+    "HistoryNoResults.dc.html",
+    "SystemNew.dc.html",
+    "SystemNewError.dc.html",
+    "SystemEmpty.dc.html",
+    "SystemPlans.dc.html",
+    "SystemMenu.dc.html",
+    "SystemDelete.dc.html",
+    "PlanNew.dc.html",
+    "PlanPickerPartia.dc.html",
+    "PlanEditor.dc.html",
+    "PlanEditorEdit.dc.html",
+    "PlanNote.dc.html",
+    "PlanReorder.dc.html",
+    "PanelDay.dc.html",
+    "PanelDayOpen.dc.html",
+    "PanelDayEmpty.dc.html",
+    "PanelSystem.dc.html",
+    "PanelSystemOpen.dc.html",
+    "PanelSystemFromSystem.dc.html",
+    "Progres.dc.html",
+    "ProgresNoSession.dc.html",
+    "ProgresCalendar.dc.html",
+    "ProgresDay.dc.html",
+    "ProgresRecords.dc.html",
+    "ProgresBalance.dc.html",
+    "ProgresExercise.dc.html",
+    "ProgresExercisePick.dc.html",
+    "ProgresYear.dc.html",
+    "ProgresLittle.dc.html",
+    "ProgresEmpty.dc.html",
+    "RecordsList.dc.html",
+    "BalanceFull.dc.html",
+    "ExerciseDetail.dc.html",
+    "ExerciseDetailTable.dc.html",
+    "ExerciseDetailDown.dc.html",
+    "ExerciseDetailNew.dc.html",
+    "Profile.dc.html",
+    "ProfileScroll.dc.html",
+    "ProfileEmpty.dc.html",
+    "ProfileGuest.dc.html",
+    "ProfileSaved.dc.html",
+    "ProfileEdit.dc.html",
+    "ProfileEditError.dc.html",
+    "ProfileEditDiscard.dc.html",
+    "ProfileLogout.dc.html",
+    "ProfileDelete.dc.html",
+    "MeasureNew.dc.html",
+    "MeasureFilled.dc.html",
+    "MeasureError.dc.html",
+    "MeasureHistory.dc.html",
+    "MeasureHistoryOpen.dc.html",
+    "SummaryMenu.dc.html",
+    "SummaryExMenu.dc.html",
+    "SummaryExDelete.dc.html",
+    "SeriesEdit.dc.html",
+    "SeriesEditDiscard.dc.html",
+    "WorkoutEdit.dc.html",
+    "WorkoutEditDuration.dc.html",
+    "HistoryExMenu.dc.html",
+    "HistoryExDelete.dc.html",
+    "TimerSheet.dc.html",
+    "TimerPaused.dc.html",
+    "TimerEdit.dc.html",
+    "RestTimer.dc.html",
+    "RestTimerDone.dc.html",
+    "RestTimeSheet.dc.html",
+    "SwapChoose.dc.html",
+    "SwapSimilar.dc.html",
+    "SwapSimilarSel.dc.html",
+    "SwapNone.dc.html",
+    "SwapAny.dc.html",
+    "SwapConfirm.dc.html",
+    "Dictionary.dc.html",
+    "DictionaryFiltered.dc.html"
+  ],
+  "notes": {
+    "ta": {
+      "x": 0,
+      "y": -260,
+      "text": "A. Wejście i konto",
+      "kind": "title1",
+      "maxW": 1330,
+      "w": 240
+    },
+    "tc": {
+      "x": 0,
+      "y": 3880,
+      "text": "C. Trening",
+      "kind": "title1",
+      "maxW": 1330,
+      "w": 240
+    },
+    "td": {
+      "kind": "title1",
+      "maxW": 1330,
+      "text": "D. Aktywna sesja (pusty trening)",
+      "w": 240,
+      "x": 2598,
+      "y": 955
+    },
+    "te": {
+      "kind": "title1",
+      "maxW": 1330,
+      "text": "E. Aktywna sesja (trening z planu)",
+      "w": 240,
+      "x": 4868,
+      "y": 1145
+    },
+    "tf": {
+      "kind": "title1",
+      "maxW": 1330,
+      "text": "F. Kolejność, notatka i podsumowanie treningu",
+      "w": 240,
+      "x": 4868,
+      "y": 3495
+    },
+    "tg": {
+      "kind": "title1",
+      "maxW": 1330,
+      "text": "G. Rekord w trakcie treningu",
+      "w": 240,
+      "x": 7109,
+      "y": 4371
+    },
+    "th": {
+      "kind": "title1",
+      "maxW": 1330,
+      "text": "H. Historia",
+      "w": 240,
+      "x": 7109,
+      "y": 1099
+    },
+    "ti": {
+      "kind": "title1",
+      "maxW": 1330,
+      "text": "I. Tworzenie systemu i planu",
+      "w": 240,
+      "x": 9358,
+      "y": 988
+    },
+    "tj": {
+      "kind": "title1",
+      "maxW": 1330,
+      "text": "J. Progres",
+      "w": 240,
+      "x": 11667,
+      "y": 988
+    },
+    "tk": {
+      "kind": "title1",
+      "maxW": 1330,
+      "text": "K. Profil i pomiary ciała",
+      "w": 240,
+      "x": 13976,
+      "y": 988
+    },
+    "tl": {
+      "kind": "title1",
+      "maxW": 1330,
+      "text": "L. Edycja treningu",
+      "w": 240,
+      "x": 16285,
+      "y": 988
+    },
+    "tm": {
+      "kind": "title1",
+      "maxW": 1330,
+      "text": "M. Liczniki czasu",
+      "w": 240,
+      "x": 18594,
+      "y": 988
+    },
+    "tn": {
+      "kind": "title1",
+      "maxW": 1330,
+      "text": "N. Zamiana ćwiczenia",
+      "w": 240,
+      "x": 20903,
+      "y": 988
+    },
+    "to": {
+      "kind": "title1",
+      "maxW": 1330,
+      "text": "O. Słownik ćwiczeń",
+      "w": 240,
+      "x": 23212,
+      "y": 988
+    }
+  },
+  "designSystems": [
+    {
+      "title": "AwareFit – system wizualny",
+      "namespace": "awarefit",
+      "artifact": "https://claude.ai/artifact/9fnmPXaARkTTBFKGpNvdax",
+      "version": null,
+      "copiedAt": "2026-11-19T13:49:05Z"
+    }
+  ],
+  "attachments": {}
+}

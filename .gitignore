@@ -1,0 +1,9 @@
+# Wyniki budowania i ustawienia komputera
+build/
+.gradle/
+.kotlin/
+.idea/
+*.iml
+local.properties
+*.log
+.claude/settings.local.json

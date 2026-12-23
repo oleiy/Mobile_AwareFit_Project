@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>AwareFit – zamiana ćwiczenia, brak podobnych</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
+<style>
+body{margin:0;font-family:'Poppins','Roboto',system-ui,sans-serif;background:#090D1B;color:#F4F5F7}
+button,input{font-family:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #00B9F0;outline-offset:2px}
+.btn{height:40px;margin:4px 0;border:0;border-radius:20px;padding:0 24px;font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px;box-sizing:border-box}
+.fb{background:linear-gradient(135deg,#00B9F0,#087BFA);color:#06122B}
+.tb{background:#1E2F66;color:#D6E4FF}
+.xb{background:transparent;color:#00B9F0;padding:0 12px}
+.tf{position:relative;height:56px;box-sizing:border-box}
+.tf input{width:100%;height:56px;box-sizing:border-box;padding:0 16px;background:transparent;border:1px solid #7F89B0;border-radius:4px;color:#F4F5F7;font-size:16px;line-height:24px;letter-spacing:.5px;outline:none}
+.tf.pw input{padding-right:56px}
+.tf input:focus{border:2px solid #00B9F0;padding-left:15px}
+.tf label{position:absolute;left:12px;top:16px;padding:0 4px;background:#090D1B;font-size:16px;line-height:24px;color:#A9B3D0;pointer-events:none}
+.tf input:focus+label,.tf input:not(:placeholder-shown)+label{top:-8px;font-size:12px;line-height:16px;letter-spacing:.4px}
+.tf input:focus+label{color:#00B9F0}
+.tf.err input{border:2px solid #FF6B6B;padding-left:15px}
+.tf.err label{color:#FF6B6B}
+.tf .tr{position:absolute;right:4px;top:4px;width:48px;height:48px;border:0;border-radius:24px;background:transparent;display:flex;align-items:center;justify-content:center}
+.sup{padding:4px 16px 0;font-size:12px;line-height:16px;letter-spacing:.4px;color:#A9B3D0;min-height:16px}
+.sup.e{color:#FF6B6B}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden"><div style="width:390px;height:844px;box-sizing:border-box;background:#090D1B;display:flex;flex-direction:column;font-family:'Poppins','Roboto',system-ui,sans-serif;color:#F4F5F7">
+  <header style="flex:none;height:56px;box-sizing:border-box;background:#141C3A;display:flex;align-items:center;gap:4px;padding:0 12px 0 4px">
+    <button type="button" aria-label="Wróć" style="flex:none;width:48px;height:48px;border:0;border-radius:24px;background:transparent;display:flex;align-items:center;justify-content:center;"><svg width="24" height="24" viewBox="0 0 24 24" fill="#F4F5F7" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
+    <h1 style="margin:0;flex:1;font-size:22px;line-height:28px;font-weight:400">Zamień ćwiczenie</h1>
+  </header>
+  <div style="flex:none;margin:12px 16px 0;background:#111830;border:1px solid #222C4A;border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:12px"><span style="flex:none;width:40px;height:40px;border-radius:20px;background:#1E2F66;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="#D6E4FF" aria-hidden="true"><path d="M6.99 11 3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></svg></span><div style="flex:1;min-width:0"><div style="font-size:12px;line-height:16px;letter-spacing:.4px;color:#A9B3D0">Zamieniasz</div><div style="font-size:16px;line-height:24px;font-weight:500;letter-spacing:.15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Wyciskanie sztangi leżąc</div><div style="font-size:12px;line-height:16px;letter-spacing:.4px;color:#A9B3D0">Funkcja: <span style="color:#D6E4FF">brak</span></div></div></div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:0 24px 0px"><div style="width:96px;height:96px;border-radius:48px;box-sizing:border-box;padding:2px;background:linear-gradient(135deg,#00B9F0 0%,#087BFA 55%,#7138EB 100%);display:flex"><span style="flex:1;border-radius:46px;background:#111830;display:flex;align-items:center;justify-content:center"><svg width="44" height="44" viewBox="0 0 24 24" fill="#00B9F0" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></span></div><h2 style="margin:12px 0 0;font-size:24px;line-height:32px;font-weight:400">Brak podobnych ćwiczeń</h2><p style="margin:0;max-width:290px;font-size:14px;line-height:20px;letter-spacing:.25px;color:#A9B3D0">To ćwiczenie nie ma przypisanej funkcji mięśnia (np. cardio), więc nie mamy z czym go porównać.</p><div style="margin-top:12px;width:100%;max-width:290px"><button type="button" class="btn fb" style="width:100%;margin:4px 0;display:flex;align-items:center;justify-content:center;gap:8px">Wybierz dowolne ćwiczenie</button></div></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>AwareFit – przenoszenie danych</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
+<style>
+body{margin:0;font-family:'Poppins','Roboto',system-ui,sans-serif;background:#090D1B;color:#F4F5F7}
+button,input{font-family:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #00B9F0;outline-offset:2px}
+.btn{height:40px;margin:4px 0;border:0;border-radius:20px;padding:0 24px;font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px;box-sizing:border-box}
+.fb{background:linear-gradient(135deg,#00B9F0,#087BFA);color:#06122B}
+.tb{background:#1E2F66;color:#D6E4FF}
+.xb{background:transparent;color:#00B9F0;padding:0 12px}
+.tf{position:relative;height:56px;box-sizing:border-box}
+.tf input{width:100%;height:56px;box-sizing:border-box;padding:0 16px;background:transparent;border:1px solid #7F89B0;border-radius:4px;color:#F4F5F7;font-size:16px;line-height:24px;letter-spacing:.5px;outline:none}
+.tf.pw input{padding-right:56px}
+.tf input:focus{border:2px solid #00B9F0;padding-left:15px}
+.tf label{position:absolute;left:12px;top:16px;padding:0 4px;background:#090D1B;font-size:16px;line-height:24px;color:#A9B3D0;pointer-events:none}
+.tf input:focus+label,.tf input:not(:placeholder-shown)+label{top:-8px;font-size:12px;line-height:16px;letter-spacing:.4px}
+.tf input:focus+label{color:#00B9F0}
+.tf.err input{border:2px solid #FF6B6B;padding-left:15px}
+.tf.err label{color:#FF6B6B}
+.tf .tr{position:absolute;right:4px;top:4px;width:48px;height:48px;border:0;border-radius:24px;background:transparent;display:flex;align-items:center;justify-content:center}
+.sup{padding:4px 16px 0;font-size:12px;line-height:16px;letter-spacing:.4px;color:#A9B3D0;min-height:16px}
+.sup.e{color:#FF6B6B}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#090D1B;overflow:hidden;display:flex;flex-direction:column;padding:40px 16px 16px 16px;font-family:'Poppins','Roboto',system-ui,sans-serif;color:#F4F5F7">
+  <div style="height:64px;display:flex;align-items:center"></div>
+  <div style="display:flex;flex-direction:column;gap:8px;padding:8px 0 0">
+    <h1 style="margin:0;font-size:28px;line-height:36px;font-weight:400">Przenoszę dane</h1>
+    <p style="margin:0;font-size:14px;line-height:20px;letter-spacing:.25px;color:#A9B3D0">To potrwa chwilę. Nie zamykaj aplikacji.</p>
+  </div>
+  <div style="margin-top:32px">
+    <div style="display:flex;justify-content:flex-end;font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px;margin-bottom:8px">62%</div>
+    <div role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" aria-label="Postęp przenoszenia" style="height:4px;border-radius:2px;background:#1E2F66;overflow:hidden"><div style="width:62%;height:4px;border-radius:2px;background:linear-gradient(135deg,#00B9F0 0%,#087BFA 55%,#7138EB 100%)"></div></div>
+  </div>
+  <div style="margin-top:24px;background:#111830;border:1px solid #222C4A;border-radius:12px;overflow:hidden">
+    <div style="display:flex;align-items:center;gap:16px;height:56px;padding:0 16px;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00B9F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#00B9F0" stroke="none"/><path d="M7.5 12.5l3 3 6-6.5" stroke="#090D1B" stroke-width="2.4"/></svg><span style="flex:1;font-size:16px;line-height:24px;letter-spacing:.5px">Treningi</span><span style="font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px;color:#A9B3D0">gotowe</span></div>
+    <div style="display:flex;align-items:center;gap:16px;height:56px;padding:0 16px;border-top:1px solid #222C4A;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00B9F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#00B9F0" stroke="none"/><path d="M7.5 12.5l3 3 6-6.5" stroke="#090D1B" stroke-width="2.4"/></svg><span style="flex:1;font-size:16px;line-height:24px;letter-spacing:.5px">Plany treningowe</span><span style="font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px;color:#A9B3D0">gotowe</span></div>
+    <div style="display:flex;align-items:center;gap:16px;height:56px;padding:0 16px;border-top:1px solid #222C4A;"><svg width="24" height="24" viewBox="0 0 24 24" role="img" aria-label="W toku"><circle cx="12" cy="12" r="9" fill="none" stroke="#1E2F66" stroke-width="3"/><path d="M12 3a9 9 0 0 1 9 9" fill="none" stroke="#00B9F0" stroke-width="3" stroke-linecap="round"/></svg><span style="flex:1;font-size:16px;line-height:24px;letter-spacing:.5px">Własne ćwiczenia</span><span style="font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px;color:#A9B3D0">w toku</span></div>
+    <div style="display:flex;align-items:center;gap:16px;height:56px;padding:0 16px;border-top:1px solid #222C4A;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7F89B0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg><span style="flex:1;font-size:16px;line-height:24px;letter-spacing:.5px">Pomiary ciała</span><span style="font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px;color:#A9B3D0">czeka</span></div>
+  </div>
+  <div style="flex:1 1 auto"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
