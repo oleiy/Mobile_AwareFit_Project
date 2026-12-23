@@ -29,18 +29,32 @@ import androidx.navigation.compose.rememberNavController
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.EmptyState
+import pl.hedrzak.awarefit.ui.exercise.ExercisesScreen
+import pl.hedrzak.awarefit.ui.settings.SourcesScreen
+import pl.hedrzak.awarefit.ui.start.StartScreen
 import pl.hedrzak.awarefit.ui.theme.AwareColors
 
 @Composable
 fun AwareFitNavHost() {
     val navController = rememberNavController()
     NavHost(navController, startDestination = MainRoute) {
-        composable<MainRoute> { MainTabs() }
+        composable<MainRoute> {
+            MainTabs(onExercisesClick = { navController.navigate(ExercisesRoute) { launchSingleTop = true } })
+        }
+        composable<ExercisesRoute> {
+            ExercisesScreen(
+                onBack = { navController.popBackStack<ExercisesRoute>(inclusive = true) },
+                onSourcesClick = { navController.navigate(SourcesRoute) { launchSingleTop = true } },
+            )
+        }
+        composable<SourcesRoute> {
+            SourcesScreen(onBack = { navController.popBackStack<SourcesRoute>(inclusive = true) })
+        }
     }
 }
 
 @Composable
-private fun MainTabs() {
+private fun MainTabs(onExercisesClick: () -> Unit) {
     val tabController = rememberNavController()
     val entry by tabController.currentBackStackEntryAsState()
     val current = entry?.destination.toTab()
@@ -59,7 +73,7 @@ private fun MainTabs() {
             startDestination = StartRoute,
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
         ) {
-            composable<StartRoute> { ComingSoon(MainTab.START) }
+            composable<StartRoute> { StartScreen(onExercisesClick) }
             composable<TrainingRoute> { ComingSoon(MainTab.TRAINING) }
             composable<ProgressRoute> { ComingSoon(MainTab.PROGRESS) }
             composable<HistoryRoute> { ComingSoon(MainTab.HISTORY) }

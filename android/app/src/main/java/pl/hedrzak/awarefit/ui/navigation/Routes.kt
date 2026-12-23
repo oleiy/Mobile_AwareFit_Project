@@ -13,6 +13,9 @@ import pl.hedrzak.awarefit.R
 @Serializable data object ProgressRoute
 @Serializable data object HistoryRoute
 
+@Serializable data object ExercisesRoute
+@Serializable data object SourcesRoute
+
 // Material ma osobną wersję wypełnioną tylko dla domu; pozostałe trzy ikony są kreskowe.
 enum class MainTab(
     val route: Any,

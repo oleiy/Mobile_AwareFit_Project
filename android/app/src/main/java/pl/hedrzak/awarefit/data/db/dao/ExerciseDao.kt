@@ -1,0 +1,107 @@
+package pl.hedrzak.awarefit.data.db.dao
+
+import androidx.room.Dao
+import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
+import pl.hedrzak.awarefit.data.db.entity.AttributionEntity
+import pl.hedrzak.awarefit.data.db.entity.MuscleGroupEntity
+
+data class ExerciseRow(val id: Long, val name: String, val pattern: String, val imagePath: String?)
+
+data class ExerciseMuscleRow(
+    val exerciseId: Long,
+    val groupId: Long,
+    val groupName: String,
+    val muscleName: String,
+    val weight: Double,
+    /** Ile mięśni ma partia: przy jednym wystarczy nazwa partii. */
+    val musclesInGroup: Int,
+)
+
+data class ExerciseFunctionRow(val exerciseId: Long, val functionId: Long)
+
+data class MuscleFunctionRow(val id: Long, val groupId: Long, val name: String)
+
+data class ExerciseTextRow(val name: String, val pattern: String, val instruction: String?, val tip: String?)
+
+private const val VISIBLE = "e.is_archived = 0 AND (e.owner_user_id IS NULL OR e.owner_user_id = :userId)"
+
+@Dao
+interface ExerciseDao {
+    @Query(
+        """
+        SELECT e.id, e.name_pl AS name, p.code AS pattern,
+            (SELECT i.path FROM exercise_image i WHERE i.exercise_id = e.id ORDER BY i.frame_no LIMIT 1) AS imagePath
+        FROM exercise e JOIN movement_pattern p ON p.id = e.movement_pattern_id
+        WHERE $VISIBLE
+        """,
+    )
+    fun observeExercises(userId: Long): Flow<List<ExerciseRow>>
+
+    @Query(
+        """
+        SELECT em.exercise_id AS exerciseId, g.id AS groupId, g.name_pl AS groupName, m.name_pl AS muscleName,
+            em.weight, (SELECT COUNT(*) FROM muscle x WHERE x.group_id = g.id) AS musclesInGroup
+        FROM exercise_muscle em
+        JOIN muscle m ON m.id = em.muscle_id
+        JOIN muscle_group g ON g.id = m.group_id
+        JOIN exercise e ON e.id = em.exercise_id
+        WHERE $VISIBLE
+        ORDER BY m.sort_order
+        """,
+    )
+    fun observeExerciseMuscles(userId: Long): Flow<List<ExerciseMuscleRow>>
+
+    @Query(
+        """
+        SELECT ef.exercise_id AS exerciseId, ef.muscle_function_id AS functionId
+        FROM exercise_function ef JOIN exercise e ON e.id = ef.exercise_id
+        WHERE $VISIBLE
+        ORDER BY ef.is_primary DESC, ef.muscle_function_id
+        """,
+    )
+    fun observeExerciseFunctions(userId: Long): Flow<List<ExerciseFunctionRow>>
+
+    @Query("SELECT * FROM muscle_group ORDER BY sort_order")
+    fun observeGroups(): Flow<List<MuscleGroupEntity>>
+
+    @Query(
+        """
+        SELECT f.id, m.group_id AS groupId, mv.name_pl AS name
+        FROM muscle_function f
+        JOIN muscle m ON m.id = f.muscle_id
+        JOIN movement mv ON mv.id = f.movement_id
+        WHERE f.in_awarefit = 1
+        ORDER BY m.sort_order, f.id
+        """,
+    )
+    fun observeFunctions(): Flow<List<MuscleFunctionRow>>
+
+    @Query(
+        """
+        SELECT e.name_pl AS name, p.code AS pattern, e.instruction, e.tip
+        FROM exercise e JOIN movement_pattern p ON p.id = e.movement_pattern_id
+        WHERE e.id = :id AND (e.owner_user_id IS NULL OR e.owner_user_id = :userId)
+        """,
+    )
+    suspend fun getText(id: Long, userId: Long): ExerciseTextRow?
+
+    @Query(
+        """
+        SELECT em.exercise_id AS exerciseId, g.id AS groupId, g.name_pl AS groupName, m.name_pl AS muscleName,
+            em.weight, (SELECT COUNT(*) FROM muscle x WHERE x.group_id = g.id) AS musclesInGroup
+        FROM exercise_muscle em
+        JOIN muscle m ON m.id = em.muscle_id
+        JOIN muscle_group g ON g.id = m.group_id
+        WHERE em.exercise_id = :id
+        ORDER BY m.sort_order
+        """,
+    )
+    suspend fun getMuscles(id: Long): List<ExerciseMuscleRow>
+
+    @Query("SELECT path FROM exercise_image WHERE exercise_id = :id ORDER BY frame_no")
+    suspend fun getImagePaths(id: Long): List<String>
+
+    @Query("SELECT * FROM attribution ORDER BY id")
+    suspend fun getAttributions(): List<AttributionEntity>
+}

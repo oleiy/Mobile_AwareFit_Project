@@ -3,7 +3,10 @@ package pl.hedrzak.awarefit.ui.component
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -21,9 +24,17 @@ import pl.hedrzak.awarefit.ui.theme.AwareColors
 /** Górny pasek wspólny dla wszystkich ekranów. Logo pokazują tylko ekrany główne. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AwareTopBar(title: String, modifier: Modifier = Modifier, showLogo: Boolean = false) {
+fun AwareTopBar(
+    title: String,
+    modifier: Modifier = Modifier,
+    showLogo: Boolean = false,
+    navigationIcon: @Composable () -> Unit = {},
+    actions: @Composable RowScope.() -> Unit = {},
+) {
     TopAppBar(
         modifier = modifier,
+        navigationIcon = navigationIcon,
+        actions = actions,
         title = {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -31,8 +42,11 @@ fun AwareTopBar(title: String, modifier: Modifier = Modifier, showLogo: Boolean 
             ) {
                 // Ozdoba obok tytułu, więc bez opisu dla czytnika ekranu.
                 if (showLogo) Image(painterResource(R.drawable.ic_logo), contentDescription = null)
+                // Przy dużym tekście tytuł się zmniejsza, zamiast tracić litery.
+                val maxSize = LocalTextStyle.current.fontSize
                 Text(
                     title,
+                    autoSize = TextAutoSize.StepBased(minFontSize = maxSize * 0.6f, maxFontSize = maxSize),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.semantics { heading() },

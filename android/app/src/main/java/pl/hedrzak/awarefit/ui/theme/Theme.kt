@@ -4,13 +4,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
 // Paleta z docs/zasady_ui.md, rozdział 7. Ustawione są wszystkie role, bo dla pominiętej
 // biblioteka wstawia własny kolor. Kształty są domyślne z Material 3, typografia w Type.kt.
+private val Accent = Color(0xFF6C9BF5)
+
+// Kolor z logo; zostaje tylko w gradiencie.
 private val Cyan = Color(0xFF00B9F0)
 private val Blue = Color(0xFF087BFA)
+private val Violet = Color(0xFF7138EB)
 private val DarkNavy = Color(0xFF06122B)
 private val Background = Color(0xFF090D1B)
 private val Card = Color(0xFF111830)
@@ -32,16 +37,25 @@ object AwareColors {
     /** „Powyżej zakresu” w balansie. */
     val above = Color(0xFFB69CFF)
 
+    /** Poświata na ekranie powitalnym. */
+    fun welcomeGlow(center: Offset, radius: Float) = Brush.radialGradient(
+        0f to Blue.copy(alpha = 0.24f),
+        0.6f to Violet.copy(alpha = 0.14f),
+        1f to Color.Transparent,
+        center = center,
+        radius = radius,
+    )
+
     /** Tylko ozdoba: logo i avatar. */
-    val brandGradient = Brush.horizontalGradient(0f to Cyan, 0.55f to Blue, 1f to Color(0xFF7138EB))
+    val brandGradient = Brush.horizontalGradient(0f to Cyan, 0.55f to Blue, 1f to Violet)
 }
 
 private val colors = darkColorScheme(
-    primary = Cyan,
+    primary = Accent,
     onPrimary = DarkNavy,
     primaryContainer = Tonal,
     onPrimaryContainer = OnTonal,
-    secondary = Cyan,
+    secondary = Accent,
     onSecondary = DarkNavy,
     secondaryContainer = Tonal,
     onSecondaryContainer = OnTonal,
@@ -55,7 +69,7 @@ private val colors = darkColorScheme(
     onSurface = Text,
     surfaceVariant = CardHigh,
     onSurfaceVariant = TextMuted,
-    surfaceTint = Cyan,
+    surfaceTint = Accent,
     surfaceDim = Background,
     surfaceBright = Color(0xFF2A3563),
     surfaceContainerLowest = Background,

@@ -1,0 +1,82 @@
+package pl.hedrzak.awarefit.data
+
+import android.content.Context
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import pl.hedrzak.awarefit.data.db.AppDatabase
+import pl.hedrzak.awarefit.data.repository.ExerciseRepository
+import pl.hedrzak.awarefit.data.repository.UserRepository
+import pl.hedrzak.awarefit.domain.calc.ExerciseFilter
+import pl.hedrzak.awarefit.domain.calc.filterExercises
+
+@RunWith(AndroidJUnit4::class)
+class ExerciseRepositoryTest {
+    private val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
+    private lateinit var database: AppDatabase
+    private lateinit var repository: ExerciseRepository
+
+    @Before
+    fun open() = runBlocking {
+        context.deleteDatabase(TEST_FILE)
+        database = AppDatabase.create(context, TEST_FILE)
+        val users = UserRepository(database)
+        users.ensureSignedIn()
+        repository = ExerciseRepository(database, users)
+    }
+
+    @After
+    fun close() {
+        database.close()
+        context.deleteDatabase(TEST_FILE)
+    }
+
+    @Test
+    fun filtr_partii_i_funkcji_zgadza_sie_z_baza() = runBlocking {
+        val catalog = repository.observeCatalog().first()
+        val chest = catalog.groups.first { it.name == "Klatka piersiowa" }.id
+        val triceps = catalog.groups.first { it.name == "Triceps" }.id
+        val primary = "SELECT DISTINCT em.exercise_id FROM exercise_muscle em JOIN muscle m ON m.id = em.muscle_id " +
+            "WHERE em.weight = 1 AND m.group_id IN ($chest, $triceps)"
+
+        val both = ExerciseFilter(groupIds = setOf(chest, triceps))
+        assertEquals(count("SELECT COUNT(*) FROM ($primary)"), filterExercises(catalog.exercises, both).size)
+
+        val function = catalog.functions.first { it.groupId == triceps }.id
+        assertEquals(
+            count(
+                "SELECT COUNT(*) FROM ($primary) p JOIN exercise_function f " +
+                    "ON f.exercise_id = p.exercise_id AND f.muscle_function_id = $function",
+            ),
+            filterExercises(catalog.exercises, both.copy(functionId = function)).size,
+        )
+        assertEquals(25, filterExercises(catalog.exercises, ExerciseFilter(isCardio = true)).size)
+    }
+
+    @Test
+    fun szczegoly_i_zrodla_maja_dane() = runBlocking {
+        val details = repository.getDetails(1)!!
+        assertEquals(listOf("Klatka piersiowa"), details.primaryMuscles)
+        assertTrue("Bark przód" in details.secondaryMuscles)
+        assertEquals(3, details.imagePaths.size)
+        assertEquals(4, details.instructionSteps.size)
+        assertEquals(76, repository.getAttributions().size)
+    }
+
+    private fun count(sql: String): Int =
+        database.openHelper.readableDatabase.query(sql).use {
+            it.moveToFirst()
+            it.getInt(0)
+        }
+
+    private companion object {
+        const val TEST_FILE = "exercise-test.db"
+    }
+}

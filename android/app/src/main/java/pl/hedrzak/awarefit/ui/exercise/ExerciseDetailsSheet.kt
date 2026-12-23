@@ -1,0 +1,146 @@
+package pl.hedrzak.awarefit.ui.exercise
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
+import pl.hedrzak.awarefit.R
+import pl.hedrzak.awarefit.domain.model.ExerciseDetails
+import pl.hedrzak.awarefit.ui.component.AwareCard
+import pl.hedrzak.awarefit.ui.component.SheetHeader
+import pl.hedrzak.awarefit.ui.component.assetUri
+
+/** Informacje o ćwiczeniu. Historia, rekordy i wykres dojdą w kolejnych etapach. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ExerciseDetailsSheet(details: ExerciseDetails, onDismiss: () -> Unit) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        SheetHeader(details.name, onDismiss)
+        Column(
+            Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Drawings(details)
+            Muscles(details)
+            SheetCard(stringResource(R.string.details_instruction)) {
+                if (details.instructionSteps.isEmpty()) Missing()
+                details.instructionSteps.forEachIndexed { index, step ->
+                    Text("${index + 1}. $step", style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            SheetCard(stringResource(R.string.details_tip), icon = R.drawable.ic_tip) {
+                val tip = details.tip
+                if (tip == null) Missing() else Text(tip, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Drawings(details: ExerciseDetails) {
+    if (details.imagePaths.isEmpty()) {
+        SheetCard(stringResource(R.string.details_drawing)) { Missing() }
+        return
+    }
+    // Duże rysunki przewijane w bok; kawałek następnego pokazuje, że jest ich więcej.
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        itemsIndexed(details.imagePaths) { index, path ->
+            AsyncImage(
+                assetUri(path),
+                contentDescription = stringResource(R.string.details_drawing_frame, index + 1, details.name),
+                modifier = Modifier.fillParentMaxWidth(0.75f).aspectRatio(1f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun Muscles(details: ExerciseDetails) {
+    SheetCard(stringResource(R.string.details_muscles)) {
+        if (details.isCardio) {
+            Text(stringResource(R.string.exercises_cardio), style = MaterialTheme.typography.bodyMedium)
+            return@SheetCard
+        }
+        MuscleList(stringResource(R.string.details_primary), details.primaryMuscles, isPrimary = true)
+        MuscleList(stringResource(R.string.details_secondary), details.secondaryMuscles, isPrimary = false)
+    }
+}
+
+/** Etykiety bez akcji; główne od drugorzędnych odróżnia nagłówek, tło i obrys. */
+@Composable
+private fun MuscleList(title: String, muscles: List<String>, isPrimary: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    Text(title, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+    if (muscles.isEmpty()) {
+        Missing()
+        return
+    }
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        muscles.forEach {
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = if (isPrimary) colors.secondaryContainer else colors.surfaceContainerHigh,
+                border = if (isPrimary) null else BorderStroke(1.dp, colors.outline),
+            ) {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SheetCard(title: String, icon: Int? = null, content: @Composable ColumnScope.() -> Unit) {
+    AwareCard(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (icon != null) {
+                Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            }
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.fillMaxWidth().semantics { heading() },
+            )
+        }
+        content()
+    }
+}
+
+@Composable
+private fun Missing() {
+    Text(
+        stringResource(R.string.value_missing_word),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}

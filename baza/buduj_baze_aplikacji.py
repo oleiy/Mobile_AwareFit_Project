@@ -18,6 +18,8 @@ WYNIK = PROJEKT / "android" / "app" / "src" / "main" / "assets" / "database" / "
 WERSJA = 1
 
 BARKI = {"front_delt", "side_delt", "rear_delt"}
+# Nazwy partii inne niż nazwa mięśnia w słowniku.
+NAZWY_PARTII = {"shoulders": "Barki", "chest": "Klatka piersiowa"}
 DOL_CIALA = {"quads", "hamstrings", "glutes", "adductors", "calves"}
 # Cel serii tygodniowo na partię (W-7); cel jednego dnia to połowa.
 CEL_MIN, CEL_MAX = 10, 20
@@ -47,7 +49,7 @@ def przenies_partie(db):
         if partia not in partie:
             partie[partia] = len(partie) + 1
             obraz, zrodlo = obrazki["side_delt" if partia == "shoulders" else kod]
-            nazwa_partii = "Barki" if partia == "shoulders" else nazwa[0].upper() + nazwa[1:]
+            nazwa_partii = NAZWY_PARTII.get(partia, nazwa[0].upper() + nazwa[1:])
             db.execute(
                 "INSERT INTO muscle_group VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (partie[partia], partia, nazwa_partii, partia in DOL_CIALA, partie[partia],

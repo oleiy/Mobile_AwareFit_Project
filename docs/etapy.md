@@ -11,7 +11,7 @@ F-95–F-99 (motyw, statusy, cele dotykowe, stany puste, potwierdzenia) obowiąz
 | Etap | Nazwa | Stan |
 |---|---|---|
 | 1 | Fundament | **zaakceptowany** (23.12.2026) |
-| 2 | Słownik ćwiczeń | |
+| 2 | Słownik ćwiczeń | zaakceptowany (23.12.2026) |
 | 3 | Pusty trening: serie i zapis | |
 | 4 | Liczniki i ciągłość treningu | |
 | 5a | Systemy i plany: tworzenie | |
@@ -49,6 +49,13 @@ Stany: puste, **w trakcie**, **czeka na akceptację**, **zaakceptowany** (z dat�
 - **Korekty:**
   - 14 kafelków partii z bazy oraz cardio; można zaznaczyć kilka partii naraz (plansze pokazują jedną);
   - nazwy partii i funkcji z bazy, nie z plansz;
+  - filtr partii pokazuje tylko ćwiczenia, w których partia jest główna; kilka partii daje jedną listę alfabetyczną (decyzja z 23.12.2026);
+  - wyszukiwarka i filtry są przypięte nad listą; filtry to dwa równe przyciski Material 3 otwierające arkusz, nie pola rozwijane jak na planszach (decyzja z 23.12.2026);
+  - kafelek partii pokazuje przybliżony fragment sylwetki (jedno powiększenie dla wszystkich) i wyśrodkowaną nazwę przy dolnej krawędzi; pliki rysunków bez zmian;
+  - miniatury ćwiczeń mają przycięte marginesy i są wyśrodkowane; w szczegółach rysunki są duże i przewijane w bok;
+  - wiersz listy: rysunek na ciemnym kwadracie, nazwa, pod nią partia (w kolorze) i funkcja, po prawej ⓘ otwierające informacje; treść wyśrodkowana w pionie. Od etapu 3 dotknięcie wiersza wybiera ćwiczenie, a ⓘ zostaje do informacji;
+  - partia „Klatka” nazywa się „Klatka piersiowa” (decyzja z 23.12.2026, ustawiane w `baza/buduj_baze_aplikacji.py`);
+  - ekran powitalny według planszy A1 (`Main.dc.html`): poświata, logo, „AwareFit” z „Fit” w gradiencie i tekst zachęty, bez przycisków i dopisku o gościu (dojdą w etapie 10); widoczny ok. 1,5 s po systemowym ekranie z logo (dodane 23.12.2026);
   - brak rysunku, instrukcji lub wskazówki opisany jako „brak”;
   - wejście do słownika z zakładki Start, a do źródeł i licencji z menu słownika, dopóki nie ma Ustawień (etap 13).
 - **Bez:** „Ostatnio używane” i „Dodaj do treningu” (etap 3), zakładka Historia (6), rekordy (8), wykres (14).
@@ -143,7 +150,8 @@ Stany: puste, **w trakcie**, **czeka na akceptację**, **zaakceptowany** (z dat�
   - Z-1: panel „Konto” jako arkusz od dołu;
   - P-2: bez „Usuń dane” na A9; P-5: treść błędu z A3; P-6: „Pozostań zalogowany” działa;
   - P-4: rejestracja jak na A4, resztę danych uzupełnia się w edycji profilu;
-  - hasło zapisywane tylko jako skrót z solą.
+  - hasło zapisywane tylko jako skrót z solą;
+  - A1 jest już w aplikacji bez przycisków (etap 2): tu dochodzą przyciski i dopisek o gościu.
 - **Bez:** pomiary w profilu i w panelu, pozycja Ustawienia (etap 13).
 - **Gotowe, gdy:** testy przenoszenia i usuwania konta przechodzą, także gdy obie strony mają trwający trening; jedno konto nie widzi danych drugiego.
 

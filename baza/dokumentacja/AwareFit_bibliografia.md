@@ -11,7 +11,7 @@ Stan na 2026-12-19. Numery pozycji są te same co w `Bibliografia_i_zrodla.md` p
 | Polskie nazwy | własne (AI, poprawki autora) | – | – |
 | Rysunki ćwiczeń (828 plików SVG) | Workout Guide (39), część na podstawie Everkinetic (38) | pobrane bez zmian, commit aac599224bb9 | CC BY-SA 4.0 |
 | Instrukcje i wskazówki | napisane przez AI; 83 porównane z Everkinetic (54) | tekst nie został skopiowany | własne |
-| Obrazki 16 partii | sylwetka body-muscles (53) | przerobione skryptem `miesnie.py`, kolor #00B9F0 | Apache 2.0 |
+| Obrazki 16 partii | sylwetka body-muscles (53) | przerobione skryptem `miesnie.py`, kolor #6C9BF5 | Apache 2.0 |
 
 Atrybucja każdego obrazka jest w tabeli `attribution` w `awarefit.db`; aplikacja powinna mieć ekran ze źródłami. Plików LICENSE i ATTRIBUTION repozytorium Workout Guide nie przeczytano w całości: warto to zrobić przed publikacją aplikacji. Obrazki partii mają `LICENSE` i `NOTICE` obok siebie. To nie jest porada prawna.
 

@@ -12,12 +12,20 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.delay
 import pl.hedrzak.awarefit.ui.navigation.AwareFitNavHost
+import pl.hedrzak.awarefit.ui.start.WelcomeScreen
 import pl.hedrzak.awarefit.ui.theme.AwareFitTheme
 import java.util.Locale
+
+private const val WELCOME_MILLIS = 1500L
 
 class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels { MainViewModel.Factory }
@@ -41,7 +49,16 @@ class MainActivity : ComponentActivity() {
             AwareFitTheme {
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
-                    if (uiState.isReady) AwareFitNavHost()
+                    var isWelcomeDone by rememberSaveable { mutableStateOf(false) }
+                    LaunchedEffect(Unit) {
+                        delay(WELCOME_MILLIS)
+                        isWelcomeDone = true
+                    }
+                    if (!isWelcomeDone) {
+                        WelcomeScreen()
+                    } else if (uiState.isReady) {
+                        AwareFitNavHost()
+                    }
                 }
             }
         }

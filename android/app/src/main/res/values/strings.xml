@@ -9,4 +9,76 @@
 
     <string name="coming_soon_title">W przygotowaniu</string>
     <string name="coming_soon_body">Ta część aplikacji jeszcze powstaje.</string>
+
+    <string name="action_back">Wróć</string>
+    <string name="action_close">Zamknij</string>
+    <string name="action_clear">Wyczyść</string>
+    <string name="action_more">Więcej opcji</string>
+    <string name="value_missing">–</string>
+    <string name="value_missing_word">brak</string>
+
+    <string name="welcome_tagline">Trenuj świadomie. Zapisuj serie, śledź objętość i rekordy.</string>
+    <string name="exercises_info">Informacje: %1$s</string>
+    <string name="exercises_title">Słownik ćwiczeń</string>
+    <string name="exercises_search">Szukaj ćwiczenia</string>
+    <string name="exercises_muscle_group">Partia mięśniowa</string>
+    <string name="exercises_all_groups">Wszystkie partie</string>
+    <string name="exercises_upper_body">Góra ciała</string>
+    <string name="exercises_lower_body">Dół ciała</string>
+    <string name="exercises_other">Inne</string>
+    <string name="exercises_cardio">Cardio</string>
+    <string name="exercises_function">Funkcja mięśnia</string>
+    <string name="exercises_filter_muscle">Partia</string>
+    <string name="exercises_filter_function">Funkcja</string>
+    <string name="exercises_groups_selected">Partie: %1$d</string>
+    <string name="exercises_all_functions">Wszystkie funkcje</string>
+    <string name="exercises_function_of_group">%1$s (%2$s)</string>
+    <string name="exercises_all">Wszystkie ćwiczenia</string>
+    <string name="exercises_header">%1$s · %2$s</string>
+    <plurals name="exercises_results">
+        <item quantity="one">%1$d wynik dla „%2$s”</item>
+        <item quantity="few">%1$d wyniki dla „%2$s”</item>
+        <item quantity="many">%1$d wyników dla „%2$s”</item>
+        <item quantity="other">%1$d wyniku dla „%2$s”</item>
+    </plurals>
+    <string name="exercises_clear_filters">Wyczyść filtry</string>
+    <string name="exercises_clear_search">Wyczyść wyszukiwanie</string>
+    <string name="exercises_empty_title">Nie ma takiego ćwiczenia</string>
+    <string name="exercises_empty_query">Brak wyników dla „%1$s”. Sprawdź pisownię albo zmień filtry.</string>
+    <string name="exercises_empty_filters">Żadne ćwiczenie nie pasuje do filtrów</string>
+    <plurals name="exercises_count">
+        <item quantity="one">%1$d ćwiczenie</item>
+        <item quantity="few">%1$d ćwiczenia</item>
+        <item quantity="many">%1$d ćwiczeń</item>
+        <item quantity="other">%1$d ćwiczenia</item>
+    </plurals>
+    <plurals name="exercises_show">
+        <item quantity="one">Pokaż %1$d ćwiczenie</item>
+        <item quantity="few">Pokaż %1$d ćwiczenia</item>
+        <item quantity="many">Pokaż %1$d ćwiczeń</item>
+        <item quantity="other">Pokaż %1$d ćwiczenia</item>
+    </plurals>
+
+    <string name="details_drawing">Rysunek</string>
+    <string name="details_drawing_frame">Rysunek %1$d: %2$s</string>
+    <string name="details_muscles">Mięśnie</string>
+    <string name="details_primary">Główne</string>
+    <string name="details_secondary">Drugorzędne</string>
+    <string name="details_instruction">Instrukcja wykonania</string>
+    <string name="details_tip">Wskazówka</string>
+
+    <string name="sources_title">Źródła i licencje</string>
+    <string name="sources_drawings">Rysunki ćwiczeń</string>
+    <string name="sources_silhouettes">Sylwetki partii mięśniowych</string>
+    <string name="sources_font">Czcionka Poppins</string>
+    <string name="sources_author">Autor: %1$s</string>
+    <string name="sources_license">Licencja: %1$s</string>
+    <string name="sources_changes">Zmiany: %1$s</string>
+    <string name="sources_drawing_changes">przerysowane na przezroczystym tle, przekolorowane na jeden kolor i zamienione na grafikę wektorową</string>
+    <string name="sources_link_error">Nie udało się otworzyć odnośnika</string>
+    <string name="sources_license_link">Otwórz stronę licencji</string>
+    <string name="sources_show_text">Pokaż treść licencji</string>
+    <string name="sources_hide_text">Ukryj treść licencji</string>
+    <string name="sources_show_urls">Pokaż adresy źródeł (%1$d)</string>
+    <string name="sources_hide_urls">Ukryj adresy źródeł (%1$d)</string>
 </resources>

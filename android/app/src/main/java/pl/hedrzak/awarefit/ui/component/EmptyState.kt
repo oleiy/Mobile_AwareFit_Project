@@ -25,11 +25,15 @@ fun EmptyState(
     title: String,
     body: String,
     modifier: Modifier = Modifier,
+    /** Na liście przewija już lista. */
+    isScrollable: Boolean = true,
     action: (@Composable () -> Unit)? = null,
 ) {
     // Przewijanie jest potrzebne przy bardzo dużym tekście.
     Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        modifier
+            .then(if (isScrollable) Modifier.fillMaxSize().verticalScroll(rememberScrollState()) else Modifier)
+            .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
     ) {

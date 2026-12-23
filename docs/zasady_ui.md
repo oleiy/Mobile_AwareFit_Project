@@ -22,7 +22,7 @@ W kodzie ekranu nie ma wartości hex. Kolor pochodzi z `MaterialTheme.colorSchem
 | Karty, menu | `surfaceContainer` | `#111830` | 1,10 do tła, dlatego karta ma obrys |
 | Dialogi, karty w arkuszu | `surfaceContainerHigh` | `#182247` | 1,25 do tła |
 | Paski: górny i dolny | `AwareColors.surfaceBar` | `#141C3A` | |
-| Główny przycisk, link, zaznaczenie, bieżący słupek | `primary` / `onPrimary` | `#00B9F0` / `#06122B` | 8,15 |
+| Główny przycisk, link, zaznaczenie, bieżący słupek | `primary` / `onPrimary` | `#6C9BF5` / `#06122B` | 6,77 |
 | Przycisk tonalny, wybrany chip, wskaźnik zakładki | `secondaryContainer` / `onSecondaryContainer` | `#1E2F66` / `#D6E4FF` | 9,92 |
 | Pozostałe słupki wykresu | `tertiary` | `#087BFA` | 4,36 na karcie |
 | Tekst główny | `onSurface` | `#F4F5F7` | 16,08 na karcie |
@@ -46,7 +46,7 @@ Kolory z plansz, których **nie przenosimy**:
 | Gradient na przyciskach, paskach postępu, pierścieniach i dniach passy | decyzja: gradient tylko jako ozdoba | jednolite `primary` |
 | `#1B2A5C`, `#2B3A70`, `#17204A` i inne odcienie granatu | niepotrzebne warianty | najbliższa rola z tabeli wyżej |
 
-Gradient zostaje w dwóch miejscach: logo i avatar. Linii pod górnym paskiem **nie ma** (decyzja z 23.12.2026), choć plansze ją pokazują.
+Gradient zostaje w dwóch miejscach: logo (także „Fit” w nazwie i poświata na ekranie powitalnym) i avatar. Linii pod górnym paskiem **nie ma** (decyzja z 23.12.2026), choć plansze ją pokazują.
 
 **Jeden ciemny motyw.** Aplikacja jest ciemna także przy jasnym systemie, bez kolorów dynamicznych. Wynika z tego:
 
@@ -154,6 +154,7 @@ Jedna wypełniona akcja w trwającym treningu **[zalecenie]**: „Zakończ” wy
 | Pole | `OutlinedTextField` z `label` | Jeden wariant w całej aplikacji; jednostka w `suffix`; etykieta nie znika, `placeholder` jej nie zastępuje |
 | Lista rozwijana | `ExposedDropdownMenuBox` | System treningowy, dzień tygodnia |
 | Wyszukiwanie | `SearchBarDefaults.InputField` w pasku pod tytułem (jedna z trzech wersji jest stabilna, pozostałe OptIn) | Kontener pełny, ikona lupy, „Wyczyść” po wpisaniu ([search](https://m3.material.io/components/search/guidelines)) |
+| Filtr listy (partia, funkcja) | Dwa przyciski obok siebie (`weight(1f)`): `OutlinedButton`, po wyborze `FilledTonalButton`, ikona rozwijania; otwierają `ModalBottomSheet` | Zamiast pól rozwijanych i chipów (decyzja z 23.12.2026). Zawsze oba, tej samej szerokości; niedostępny wyłączony. Długa nazwa kończy się wielokropkiem, kilka wartości to „Partie: 3”. Pełne zaokrąglenie jak w wyszukiwarce. Wyszukiwarka i przyciski są przypięte nad listą |
 | Data | `DatePickerDialog` | |
 | Zakres dat | `DateRangePicker` na pełnym ekranie | Kropek z treningami (H7) nie robimy: standardowe okno ich nie ma, a decyzja mówi o standardowym |
 | Godzina rozpoczęcia | `TimePickerDialog`, tryb 24 h | |
@@ -299,9 +300,9 @@ Przyjęta 23.12.2026. Ustawiamy **wszystkie** role od razu, przed pierwszym ekra
 
 | Rola | Wartość |
 |---|---|
-| `primary` / `onPrimary` | `#00B9F0` / `#06122B` |
+| `primary` / `onPrimary` | `#6C9BF5` / `#06122B` |
 | `primaryContainer` / `onPrimaryContainer` | `#1E2F66` / `#D6E4FF` |
-| `secondary` / `onSecondary` | `#00B9F0` / `#06122B` |
+| `secondary` / `onSecondary` | `#6C9BF5` / `#06122B` |
 | `secondaryContainer` / `onSecondaryContainer` | `#1E2F66` / `#D6E4FF` |
 | `tertiary` / `onTertiary` | `#087BFA` / `#06122B` |
 | `background`, `surface`, `surfaceContainerLowest` | `#090D1B` |
@@ -331,6 +332,8 @@ Przyjęta 23.12.2026. Ustawiamy **wszystkie** role od razu, przed pierwszym ekra
 | `AwareColors.above` | `#B69CFF` (z plansz) | 7,68 na karcie |
 
 ### 7.3 Uzasadnienie
+
+Od 23.12.2026 `primary` to `#6C9BF5` (decyzja autora: poprzedni cyan był za jaskrawy). Poniższe porównanie i liczby o rozróżnianiu cyanu dotyczą koloru z logo, `#00B9F0`, i nie były przeliczane.
 
 **Porównanie ze schematem Google.** Dla koloru startowego `#00B9F0` algorytm Tonal Spot dałby `primary` `#8DCFF1`, tło `#0F1417` i `secondaryContainer` `#364954`: bledszy cyan i prawie szare powierzchnie. (Przeliczyłem to własnym skryptem według modelu HCT, sprawdzonym na schemacie bazowym `#6750A4`; samego Material Theme Buildera nie uruchamiałem.) Nasza paleta jest bardziej nasycona, ale role i kontrast tekstu spełniają wymagania, więc nie ma powodu jej wymieniać.
 

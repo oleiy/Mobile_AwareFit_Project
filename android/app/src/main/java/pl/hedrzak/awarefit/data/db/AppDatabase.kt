@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import pl.hedrzak.awarefit.data.db.dao.ExerciseDao
 import pl.hedrzak.awarefit.data.db.dao.UserDao
 import pl.hedrzak.awarefit.data.db.entity.*
 
@@ -24,6 +25,7 @@ import pl.hedrzak.awarefit.data.db.entity.*
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
+    abstract fun exerciseDao(): ExerciseDao
 
     companion object {
         private const val FILE_NAME = "awarefit.db"
