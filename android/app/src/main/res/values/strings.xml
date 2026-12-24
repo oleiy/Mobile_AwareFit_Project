@@ -7,9 +7,6 @@
     <string name="tab_progress">Progres</string>
     <string name="tab_history">Historia</string>
 
-    <string name="coming_soon_title">W przygotowaniu</string>
-    <string name="coming_soon_body">Ta część aplikacji jeszcze powstaje.</string>
-
     <string name="action_back">Wróć</string>
     <string name="action_close">Zamknij</string>
     <string name="action_clear">Wyczyść</string>
@@ -304,7 +301,7 @@
 
     <string name="training_create_system">Utwórz system treningowy</string>
     <string name="training_create_plan">Utwórz plan na jeden dzień</string>
-    <string name="training_open_system">Otwórz system %1$s</string>
+    <string name="training_manage_system">Zarządzaj systemem</string>
     <string name="training_page">Plan %1$d z %2$d</string>
     <string name="training_today">Dziś</string>
     <string name="training_more">+ %1$d więcej</string>
@@ -408,5 +405,105 @@
         <item quantity="few">System „%2$s” i jego %1$d plany dni zostaną usunięte. Zapisane treningi w historii zostaną bez zmian.</item>
         <item quantity="many">System „%2$s” i jego %1$d planów dni zostanie usuniętych. Zapisane treningi w historii zostaną bez zmian.</item>
         <item quantity="other">System „%2$s” i jego %1$d planu dni zostaną usunięte. Zapisane treningi w historii zostaną bez zmian.</item>
+    </plurals>
+
+    <string name="record_weight">Największy ciężar</string>
+    <string name="record_load">Największy dodatkowy ciężar</string>
+    <string name="record_one_rep_max">Szacowane 1RM</string>
+    <string name="record_volume">Najlepsza objętość serii</string>
+    <string name="record_reps">Najwięcej powtórzeń</string>
+    <string name="record_time">Najdłuższy czas</string>
+    <string name="record_distance">Największy dystans</string>
+    <string name="record_filter_weight">Ciężar</string>
+    <string name="record_filter_one_rep_max">1RM</string>
+    <string name="record_filter_volume">Objętość</string>
+    <string name="record_filter_reps">Powtórzenia</string>
+    <string name="record_filter_time">Czas</string>
+    <string name="record_filter_distance">Dystans</string>
+    <string name="record_gain">+%1$s</string>
+    <string name="record_new">Nowy rekord: %1$s</string>
+    <string name="record_new_many">Nowe rekordy w tej serii: %1$d</string>
+    <string name="record_details">Szczegóły</string>
+    <string name="record_set_details">Szczegóły rekordu</string>
+    <string name="record_set_number">Seria %1$d, rekord</string>
+    <string name="record_value_description">%1$s, rekord</string>
+    <string name="record_sheet_title">Rekord w tej serii</string>
+    <string name="record_sheet_set">%1$s · seria %2$d · %3$s</string>
+    <string name="record_sheet_previous">%1$s · wcześniej %2$s</string>
+    <plurals name="record_count">
+        <item quantity="one">%1$d rekord</item>
+        <item quantity="few">%1$d rekordy</item>
+        <item quantity="many">%1$d rekordów</item>
+        <item quantity="other">%1$d rekordu</item>
+    </plurals>
+    <string name="summary_records">Nowe rekordy</string>
+    <string name="details_records">Rekordy</string>
+    <string name="details_records_empty">Najlepsze wyniki pojawią się po zapisaniu treningu z tym ćwiczeniem.</string>
+    <string name="records_title">Rekordy</string>
+    <string name="records_empty_title">Brak rekordów</string>
+    <string name="records_empty_body">Pierwszy trening z ćwiczeniem to punkt odniesienia. Rekord pojawi się, gdy przebijesz swój wynik.</string>
+
+    <string name="progress_empty_title">Jeszcze nie ma czego pokazać</string>
+    <string name="progress_empty_body">Zapisz pierwszy trening, a tutaj pojawią się rekordy i balans partii.</string>
+    <string name="progress_records">Ostatnie rekordy</string>
+    <string name="progress_all_records">Wszystkie</string>
+    <string name="progress_last_week">Ostatnie 7 dni</string>
+    <string name="progress_all_groups">Wszystkie partie</string>
+    <string name="progress_skipped">Pominięte w 7 dniach: %1$s.</string>
+    <string name="progress_skipped_more">Pominięte w 7 dniach: %1$s i jeszcze %2$d.</string>
+    <string name="progress_last_legs">Ostatni trening nóg: %1$s.</string>
+
+    <string name="share_title">Balans partii</string>
+    <string name="share_days">%1$d dni</string>
+    <string name="share_sets">Serie na partie</string>
+    <string name="share_groups">Partie z seriami</string>
+    <string name="share_skipped">Pominięte</string>
+    <string name="share_header">Udział w objętości · %1$s</string>
+    <string name="share_skipped_header">Pominięte w ostatnich %1$d dniach · %2$d</string>
+    <string name="share_last">ostatnio %1$s</string>
+    <string name="share_never">nigdy</string>
+    <string name="share_weekly_average">%1$s · średnio %2$s tygodniowo</string>
+    <string name="share_empty">Brak serii w ostatnich %1$d dniach.</string>
+    <string name="share_empty_week">Brak serii w ostatnich 7 dniach.</string>
+
+    <string name="balance_title">Balans mięśniowy</string>
+    <string name="balance_tab_day">Ten dzień</string>
+    <string name="balance_tab_system">Cały system</string>
+    <string name="balance_day_subtitle">%1$s · plan dnia</string>
+    <string name="balance_sets_weekly">Serie / tydz.</string>
+    <string name="balance_groups">Partie</string>
+    <string name="balance_functions">Funkcje</string>
+    <string name="balance_of">%1$d/%2$d</string>
+    <string name="balance_share">%1$d%% · %2$s</string>
+    <string name="balance_info_day">Cel: %1$d–%2$d serii na partię w dniu. Serie pomocnicze liczą się jako ½.</string>
+    <string name="balance_info_system">Cel: %1$d–%2$d serii na partię tygodniowo. Serie pomocnicze liczą się jako ½.</string>
+    <string name="balance_helpers">Serie pomocnicze liczą się jako ½.</string>
+    <string name="balance_helpers_only">Tylko serie pomocnicze (×½) z ćwiczeń: %1$s.</string>
+    <string name="balance_trained">Partie z seriami · %1$d</string>
+    <string name="balance_skipped_day">Bez serii w tym dniu · %1$d</string>
+    <string name="balance_skipped_system">Bez serii w systemie · %1$d</string>
+    <string name="balance_sets_fraction">%1$s serii</string>
+    <string name="balance_in_range">W zakresie</string>
+    <string name="balance_below">Poniżej zakresu</string>
+    <string name="balance_above">Powyżej zakresu</string>
+    <string name="balance_status_target">%1$s · cel %2$d–%3$d</string>
+    <string name="balance_count_in_range">%1$d w zakresie</string>
+    <string name="balance_count_below">%1$d poniżej</string>
+    <string name="balance_count_above">%1$d powyżej</string>
+    <string name="balance_functions_of">Funkcje mięśni: %1$d z %2$d</string>
+    <string name="balance_functions_count">Funkcje %1$d/%2$d</string>
+    <string name="balance_functions_description">%1$s, %2$s. %3$s</string>
+    <string name="balance_function_missing">Brak ćwiczenia</string>
+    <string name="balance_add">Dodaj</string>
+    <string name="balance_add_description">Dodaj ćwiczenie: %1$s</string>
+    <string name="balance_no_sets">Brak serii</string>
+    <string name="balance_empty_day">Brak serii w tym planie</string>
+    <string name="balance_empty_system">Brak serii w tym systemie</string>
+    <string name="balance_empty_body">Dodaj ćwiczenia z seriami, a tutaj zobaczysz liczbę serii na partię i pokryte funkcje mięśni.</string>
+    <plurals name="plan_count">
+        <item quantity="one">%1$d plan</item>
+        <item quantity="few">%1$d plany</item>
+        <item quantity="many">%1$d planów</item>
+        <item quantity="other">%1$d planu</item>
     </plurals>
 </resources>

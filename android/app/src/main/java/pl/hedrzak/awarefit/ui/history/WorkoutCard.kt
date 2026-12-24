@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.calc.HistoryExercise
 import pl.hedrzak.awarefit.domain.calc.HistoryWorkout
+import pl.hedrzak.awarefit.domain.model.PersonalRecord
 import pl.hedrzak.awarefit.domain.model.Workout
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.ConfirmDialog
@@ -36,6 +37,7 @@ import pl.hedrzak.awarefit.ui.component.GroupLabel
 import pl.hedrzak.awarefit.ui.component.MenuOption
 import pl.hedrzak.awarefit.ui.component.NoteText
 import pl.hedrzak.awarefit.ui.component.OptionsMenu
+import pl.hedrzak.awarefit.ui.component.RecordCount
 import pl.hedrzak.awarefit.ui.component.SetTable
 import pl.hedrzak.awarefit.ui.component.Stat
 import pl.hedrzak.awarefit.ui.component.SystemNameText
@@ -77,7 +79,7 @@ fun WorkoutCard(item: HistoryWorkout, onDelete: () -> Unit) {
         if (isExpanded) {
             Stats(item)
             workout.note?.let { NoteText(it) }
-            item.exercises.forEach { ExerciseSets(it) }
+            item.exercises.forEach { ExerciseSets(it, item.records) }
         }
     }
 }
@@ -106,6 +108,9 @@ private fun Summary(item: HistoryWorkout, isExpanded: Boolean, modifier: Modifie
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
             )
+        }
+        if (item.records.isNotEmpty()) {
+            RecordCount(pluralStringResource(R.plurals.record_count, item.records.size, item.records.size))
         }
         // Po rozwinięciu te same liczby są w kafelkach.
         if (isExpanded) return@Column
@@ -157,7 +162,7 @@ private fun StatTile(value: String, label: String, modifier: Modifier) {
 }
 
 @Composable
-private fun ExerciseSets(item: HistoryExercise) {
+private fun ExerciseSets(item: HistoryExercise, records: List<PersonalRecord>) {
     val exercise = item.exercise
     Row(
         Modifier.padding(top = 8.dp),
@@ -180,7 +185,7 @@ private fun ExerciseSets(item: HistoryExercise) {
         }
     }
     exercise.note?.let { NoteText(it) }
-    SetTable(exercise)
+    SetTable(exercise, records = records)
 }
 
 @Composable

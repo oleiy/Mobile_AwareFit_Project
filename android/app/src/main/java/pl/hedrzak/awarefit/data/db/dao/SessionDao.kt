@@ -59,6 +59,15 @@ data class PreviousSetRow(
     @Embedded val set: WorkoutSetEntity,
 )
 
+data class ResultRow(
+    val exerciseId: Long,
+    val weightKg: Double?,
+    val assistKg: Double?,
+    val reps: Int?,
+    val durationSeconds: Int?,
+    val distanceM: Int?,
+)
+
 /** Zapytania trwającego treningu. */
 @Dao
 interface SessionDao {
@@ -105,6 +114,23 @@ interface SessionDao {
         """,
     )
     suspend fun getPreviousSets(userId: Long, workoutId: Long): List<PreviousSetRow>
+
+    /**
+     * Różne wyniki ćwiczeń z treningu we wszystkich zapisanych treningach, do wykrywania rekordów.
+     * Bez powtórek, bo zapytanie idzie po każdej zmianie w sesji.
+     */
+    @Query(
+        """
+        SELECT DISTINCT we.exercise_id AS exerciseId, s.weight_kg AS weightKg, s.assist_kg AS assistKg, s.reps,
+            s.duration_seconds AS durationSeconds, s.distance_m AS distanceM
+        FROM workout_exercise we
+        JOIN workout w ON w.id = we.workout_id
+        JOIN workout_set s ON s.workout_exercise_id = we.id AND s.is_done = 1
+        WHERE w.owner_user_id = :userId AND w.id != :workoutId
+            AND we.exercise_id IN (SELECT exercise_id FROM workout_exercise WHERE workout_id = :workoutId)
+        """,
+    )
+    suspend fun getEarlierResults(userId: Long, workoutId: Long): List<ResultRow>
 
     /** Partie główne ćwiczeń z treningu. */
     @Query(

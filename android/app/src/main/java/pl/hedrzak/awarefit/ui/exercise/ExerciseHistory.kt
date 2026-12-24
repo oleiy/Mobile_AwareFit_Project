@@ -88,7 +88,7 @@ private fun PerformanceCard(item: ExercisePerformance) {
             Tag(item.workoutTitle)
         }
         exercise.note?.let { NoteText(it) }
-        SetTable(exercise)
+        SetTable(exercise, records = item.records)
         Column {
             Text(
                 setsAndTotalText(exercise.sets.size, item.total, exercise.logType),

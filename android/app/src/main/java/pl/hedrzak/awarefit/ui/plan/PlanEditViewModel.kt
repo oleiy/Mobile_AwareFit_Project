@@ -19,8 +19,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import pl.hedrzak.awarefit.appContainer
+import pl.hedrzak.awarefit.data.repository.ExerciseRepository
 import pl.hedrzak.awarefit.data.repository.PlanRepository
 import pl.hedrzak.awarefit.domain.calc.hasRepsError
+import pl.hedrzak.awarefit.domain.model.MuscleProfile
 import pl.hedrzak.awarefit.domain.model.Plan
 import pl.hedrzak.awarefit.domain.model.PlanExercise
 import pl.hedrzak.awarefit.domain.model.PlanSet
@@ -36,6 +38,7 @@ data class PlanEditUiState(
     /** Nazwa zapisanego planu; pusta = nowy plan. */
     val savedName: String = "",
     val systems: List<TrainingSystem> = emptyList(),
+    val muscles: MuscleProfile = MuscleProfile(),
     /** Rozwinięte jest najwyżej jedno ćwiczenie. */
     val expandedId: Long? = null,
     val isNameError: Boolean = false,
@@ -59,6 +62,7 @@ private const val LAST_TEMP_ID = "lastTempId"
 /** Edytor pracuje na kopii planu; do bazy trafia dopiero po „Zapisz”. */
 class PlanEditViewModel(
     private val plans: PlanRepository,
+    private val exercises: ExerciseRepository,
     private val writeScope: CoroutineScope,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
@@ -92,7 +96,8 @@ class PlanEditViewModel(
                 change { loaded.copy(exercises = loaded.exercises + it.exercises) }
             }
             val systems = plans.observeOverview().first().systems
-            state.update { it.copy(isLoading = false, savedName = initial.name, systems = systems) }
+            val muscles = exercises.observeMuscleProfile().first()
+            state.update { it.copy(isLoading = false, savedName = initial.name, systems = systems, muscles = muscles) }
         }
     }
 
@@ -225,7 +230,12 @@ class PlanEditViewModel(
     companion object {
         val Factory = viewModelFactory {
             initializer {
-                PlanEditViewModel(appContainer.planRepository, appContainer.writeScope, createSavedStateHandle())
+                PlanEditViewModel(
+                    appContainer.planRepository,
+                    appContainer.exerciseRepository,
+                    appContainer.writeScope,
+                    createSavedStateHandle(),
+                )
             }
         }
     }

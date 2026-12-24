@@ -55,6 +55,11 @@ class MainPathTest {
         type(field(R.string.exercises_search), EXERCISE)
         click(hasText(EXERCISE) and hasClickAction() and !hasSetTextAction())
         click(hasText(rule.activity.resources.getQuantityString(R.plurals.exercises_add, 1, 1)) and hasClickAction())
+        // Panel balansu obejmuje niezapisany plan, a zamyka się przyciskiem.
+        click(hasContentDescription(string(R.string.balance_title)))
+        waitFor(hasText(string(R.string.balance_day_subtitle).format(PLAN)))
+        click(hasContentDescription(string(R.string.action_close)))
+        rule.waitUntil(TIMEOUT) { rule.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
         click(button(R.string.action_save))
 
         click(button(R.string.training_start))
@@ -77,6 +82,17 @@ class MainPathTest {
         click(hasText(PLAN) and hasClickAction())
         waitFor(hasText(EXERCISE, substring = true))
         waitFor(hasContentDescription("62,5", substring = true))
+
+        // Drugi trening: ćwiczenie ma już historię, więc cięższa seria jest rekordem.
+        click(button(R.string.tab_training))
+        click(button(R.string.training_start))
+        type(setField(R.string.set_field_weight), "65")
+        type(setField(R.string.set_field_reps), "8")
+        click(hasContentDescription(rule.activity.getString(R.string.set_confirm, 1)))
+        waitFor(hasText(rule.activity.getString(R.string.record_new_many, 3)))
+        click(button(R.string.record_details))
+        waitFor(hasText(string(R.string.record_sheet_title)))
+        waitFor(hasText(string(R.string.record_one_rep_max)))
     }
 
     private fun recreate() = rule.activityRule.scenario.recreate()

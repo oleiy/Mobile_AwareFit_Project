@@ -116,6 +116,8 @@ data class ActiveSession(
     /** Z ostatniego pomiaru przed treningiem; potrzebna w trybie [LogType.LOAD_REPS]. */
     val bodyWeightKg: Double?,
     val rest: Rest? = null,
+    /** Rekordy pobite dotąd w tym treningu. */
+    val records: List<PersonalRecord> = emptyList(),
 ) {
     /** Numer pierwszego nieukończonego ćwiczenia, a gdy wszystkie są gotowe, ostatniego; 0 = brak ćwiczeń. */
     val currentExerciseNumber: Int

@@ -8,12 +8,16 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import pl.hedrzak.awarefit.data.db.AppDatabase
 import pl.hedrzak.awarefit.data.db.dao.ExerciseMuscleRow
+import pl.hedrzak.awarefit.data.db.dao.MuscleFunctionRow
+import pl.hedrzak.awarefit.data.db.entity.MuscleGroupEntity
 import pl.hedrzak.awarefit.domain.model.Attribution
 import pl.hedrzak.awarefit.domain.model.Exercise
 import pl.hedrzak.awarefit.domain.model.ExerciseCatalog
 import pl.hedrzak.awarefit.domain.model.ExerciseDetails
+import pl.hedrzak.awarefit.domain.model.LogType
 import pl.hedrzak.awarefit.domain.model.MuscleFunction
 import pl.hedrzak.awarefit.domain.model.MuscleGroup
+import pl.hedrzak.awarefit.domain.model.MuscleProfile
 
 private const val CARDIO_PATTERN = "cardio"
 private const val PRIMARY_WEIGHT = 1.0
@@ -45,11 +49,26 @@ class ExerciseRepository(database: AppDatabase, private val users: UserRepositor
                             imagePath = row.imagePath,
                         )
                     },
-                    groups = groups.map { MuscleGroup(it.id, it.namePl, it.isLowerBody, it.imagePath) },
-                    functions = allFunctions.map { MuscleFunction(it.id, it.groupId, it.name) },
+                    groups = groups.map { it.toModel() },
+                    functions = allFunctions.map { it.toModel() },
                 )
             }
         }
+
+    /** Partie i funkcje wszystkich ćwiczeń, do balansu. */
+    fun observeMuscleProfile(): Flow<MuscleProfile> = combine(
+        dao.observeGroups(),
+        dao.observeFunctions(),
+        dao.observeGroupWeights(),
+        dao.observeAllExerciseFunctions(),
+    ) { groups, functions, weights, exerciseFunctions ->
+        MuscleProfile(
+            groups = groups.map { it.toModel() },
+            functions = functions.map { it.toModel() },
+            groupWeights = weights.groupBy { it.exerciseId }.mapValues { (_, rows) -> rows.associate { it.groupId to it.weight } },
+            functionIds = exerciseFunctions.groupBy({ it.exerciseId }, { it.functionId }).mapValues { it.value.toSet() },
+        )
+    }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     fun observeRecentIds(limit: Int): Flow<List<Long>> =
@@ -62,6 +81,7 @@ class ExerciseRepository(database: AppDatabase, private val users: UserRepositor
         return ExerciseDetails(
             id = id,
             name = text.name,
+            logType = LogType.of(text.logTypeId),
             isCardio = text.pattern == CARDIO_PATTERN,
             primaryMuscles = primary.map { it.label },
             secondaryMuscles = secondary.map { it.label },
@@ -73,6 +93,10 @@ class ExerciseRepository(database: AppDatabase, private val users: UserRepositor
 
     suspend fun getAttributions(): List<Attribution> =
         dao.getAttributions().map { Attribution(it.author, it.license, it.licenseUrl, it.sourceUrl, it.changes) }
+
+    private fun MuscleGroupEntity.toModel() = MuscleGroup(id, namePl, isLowerBody, imagePath)
+
+    private fun MuscleFunctionRow.toModel() = MuscleFunction(id, groupId, name)
 
     /** „Triceps”, a przy barkach z podziałem: „Bark przód”. */
     private val ExerciseMuscleRow.label: String

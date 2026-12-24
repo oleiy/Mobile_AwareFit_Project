@@ -169,6 +169,7 @@ Jedna wypełniona akcja w trwającym treningu **[zalecenie]**: „Zakończ” wy
 |---|---|---|
 | Dialog `AlertDialog` | Decyzja, której nie wolno przeoczyć | Najwyżej 2 akcje, potwierdzająca przy krawędzi ([dialogi](https://m3.material.io/components/dialogs/guidelines)) |
 | Arkusz `ModalBottomSheet` (OptIn) | Lista akcji z opisami, szczegóły, wybór | Domyślne tło i uchwyt; karty w środku `surfaceContainerHigh`. Otwiera się najwyżej do połowy ekranu, dalej przeciągnięciem ([arkusze](https://m3.material.io/components/bottom-sheets/guidelines)). Na pełnej wysokości przycisk ✕ |
+| Boczny arkusz `SideSheet` | Balans mięśniowy | Decyzja autora, 24.12.2026. Własny komponent, bo `material3` 1.5.0 go nie ma: z prawej, do 400 dp, zostaje co najmniej 48 dp ekranu, tło `surfaceContainerLow`, lewe rogi 16 dp. Zamyka go ✕, gest w prawo, dotknięcie obok i wstecz |
 | Opcje ćwiczenia w sesji (⋮ w prawym górnym rogu karty) | `ModalBottomSheet` z listą akcji | Decyzja autora, 24.12.2026. Usuwanie na końcu, w `error`, zawsze z pytaniem; zamiana pyta tylko przy zatwierdzonych seriach |
 | Menu `DropdownMenuPopup` + `DropdownMenuGroup` | Do ok. 5 krótkich akcji pod ⋮ | Akcja niszcząca na końcu, w osobnej grupie. Akcję chwilowo niedostępną wyłączamy, nie ukrywamy ([menu](https://m3.material.io/components/menus/guidelines)) |
 | Snackbar | Potwierdzenie, które można przeoczyć | Do 2 wierszy, jedna akcja, bez ikon i ozdobnego tekstu, kolory domyślne ([snackbar](https://m3.material.io/components/snackbar/guidelines)) |
@@ -322,7 +323,7 @@ Do czasu odpowiedzi stosujemy rekomendację; jest już wpisana przy etapach w `e
 
 | Nr | Sprawa | Rekomendacja | Potrzebne |
 |---|---|---|---|
-| Z-1 | Panel „Konto” (B2) i panel balansu (I13–I18) wysuwają się z boku. MD3 dopuszcza boczny arkusz na telefonie ([side sheets](https://m3.material.io/components/side-sheets/guidelines)), ale `material3` 1.5.0 nie ma takiego komponentu | „Konto” jako `ModalBottomSheet`, balans jako zwykły ekran z zakładkami | poziom 2 |
+| Z-1 | Panel „Konto” (B2) i panel balansu (I13–I18) wysuwają się z boku. MD3 dopuszcza boczny arkusz na telefonie ([side sheets](https://m3.material.io/components/side-sheets/guidelines)), ale `material3` 1.5.0 nie ma takiego komponentu | **Rozstrzygnięte dla balansu (24.12.2026):** boczny arkusz `SideSheet` własnej roboty według opisu MD3. „Konto” jako `ModalBottomSheet` | konta: poziom 2 |
 | Z-2 | „Nowy rekord!” (G1) to snackbar z pucharem, złotem i 3 wierszami, a MD3 odradza ikony i ozdobny tekst w snackbarze | Zwykły snackbar „Nowy rekord: 102,5 kg” z akcją „Szczegóły”; złoto i puchar w wierszu serii | poziom 2 |
 | Z-3 | F-95: czerwień tylko dla akcji destrukcyjnych, ale J16 pokazuje regresję na czerwono, a plansze i `tokens.json` także błędy pól | Czerwień dla usuwania i błędów; regresja w `onSurfaceVariant` ze strzałką ↓ i tekstem | poziom 2 |
 | Z-4 | Pasek sesji (D15) ma trzy akcje: notatkę, kolejność i „Zakończ” | Notatka i „Zakończ”; kolejność w menu ćwiczenia | poziom 2 |

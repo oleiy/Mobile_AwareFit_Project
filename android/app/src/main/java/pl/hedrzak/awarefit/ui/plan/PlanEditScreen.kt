@@ -23,6 +23,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -52,9 +53,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import pl.hedrzak.awarefit.R
+import pl.hedrzak.awarefit.domain.model.MuscleFunction
 import pl.hedrzak.awarefit.domain.model.Plan
 import pl.hedrzak.awarefit.domain.model.PlanExercise
 import pl.hedrzak.awarefit.domain.validation.PLAN_NAME_MAX
+import pl.hedrzak.awarefit.ui.balance.BalanceSheet
+import pl.hedrzak.awarefit.ui.balance.dayBalance
+import pl.hedrzak.awarefit.ui.balance.systemBalance
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
@@ -81,7 +86,8 @@ private const val ROWS_BEFORE_EXERCISES = 2
 @Composable
 fun PlanEditScreen(
     onClose: () -> Unit,
-    onAddExerciseClick: () -> Unit,
+    /** Puste = bez ustawionego filtra. */
+    onAddExerciseClick: (missing: MuscleFunction?) -> Unit,
     viewModel: PlanEditViewModel = viewModel(factory = PlanEditViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -92,11 +98,13 @@ fun PlanEditScreen(
     var restId by rememberSaveable { mutableStateOf<Long?>(null) }
     var noteId by rememberSaveable { mutableStateOf<Long?>(null) }
     var deletedId by rememberSaveable { mutableStateOf<Long?>(null) }
-    val onAddClick = {
+    var isBalanceOpen by rememberSaveable { mutableStateOf(false) }
+    val onAdd = { missing: MuscleFunction? ->
         // Po powrocie z wyboru ćwiczeń „Cofnij” dotyczyłoby dawnej czynności.
         state.deletedSet?.let(viewModel::onDeletedSetShown)
-        onAddExerciseClick()
+        onAddExerciseClick(missing)
     }
+    val onAddClick = { onAdd(null) }
     val onGuardedBack = rememberGuardedBack(viewModel.hasChanges && !state.isClosed, onClose)
 
     LaunchedEffect(state.isClosed) { if (state.isClosed) onClose() }
@@ -115,6 +123,15 @@ fun PlanEditScreen(
                 title = state.savedName.ifEmpty { stringResource(R.string.plan_new) },
                 navigationIcon = { BackButton(onGuardedBack) },
                 actions = {
+                    // W górnym pasku jest pod ręką także przy długiej liście ćwiczeń.
+                    IconButton(
+                        onClick = {
+                            focusManager.clearFocus()
+                            isBalanceOpen = true
+                        },
+                    ) {
+                        Icon(painterResource(R.drawable.ic_balance), stringResource(R.string.balance_title))
+                    }
                     val onSave = {
                         focusManager.clearFocus()
                         viewModel.onSave()
@@ -190,6 +207,18 @@ fun PlanEditScreen(
                 }
             }
         }
+    }
+
+    if (isBalanceOpen && !state.isLoading) {
+        // Nowy plan nie ma jeszcze nazwy, a balans systemu wymienia plany z nazwy.
+        val newPlanName = stringResource(R.string.plan_new)
+        val named = remember(plan, newPlanName) { plan.copy(name = plan.name.ifBlank { newPlanName }) }
+        BalanceSheet(
+            day = remember(named, state.muscles) { named.dayBalance(state.muscles) },
+            system = remember(named, state.systems, state.muscles) { named.systemBalance(state.systems, state.muscles) },
+            onAddClick = onAdd,
+            onDismiss = { isBalanceOpen = false },
+        )
     }
 
     fun find(id: Long?) = plan.exercises.find { it.id == id }

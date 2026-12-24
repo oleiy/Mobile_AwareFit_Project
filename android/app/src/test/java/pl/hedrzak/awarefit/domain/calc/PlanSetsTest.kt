@@ -47,7 +47,7 @@ class PlanSetsTest {
 
     @Test
     fun `czas planu to serie z przerwami, zaokrąglony do 5 minut`() {
-        fun exercise(sets: Int, rest: Int) = PlanSummaryExercise("", LogType.WEIGHT_REPS, List(sets) { PlanSet() }, rest)
+        fun exercise(sets: Int, rest: Int) = PlanSummaryExercise(0, "", LogType.WEIGHT_REPS, List(sets) { PlanSet() }, rest)
         assertEquals(0, planDurationMinutes(emptyList()))
         assertEquals(0, planDurationMinutes(listOf(exercise(0, 180))))
         assertEquals(5, planDurationMinutes(listOf(exercise(1, 30))))

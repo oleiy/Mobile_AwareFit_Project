@@ -59,6 +59,7 @@ data class PlanSummary(
 
 /** Ćwiczenie na karcie planu. */
 data class PlanSummaryExercise(
+    val exerciseId: Long,
     val name: String,
     val logType: LogType,
     val sets: List<PlanSet>,

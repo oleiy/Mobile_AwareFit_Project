@@ -37,6 +37,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.calc.weeklySetCount
 import pl.hedrzak.awarefit.domain.model.TrainingSystem
+import pl.hedrzak.awarefit.ui.balance.BalanceCard
+import pl.hedrzak.awarefit.ui.balance.BalanceSheet
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.BackButton
@@ -60,6 +62,7 @@ fun SystemScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var isDeleting by rememberSaveable { mutableStateOf(false) }
+    var isBalanceOpen by rememberSaveable { mutableStateOf(false) }
     val system = state.system
     val hasDescription = system?.description != null
 
@@ -120,6 +123,7 @@ fun SystemScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 if (system.description != null) item(key = "description") { Description(system) }
+                state.balance?.let { item(key = "balance") { BalanceCard(it.balance, onClick = { isBalanceOpen = true }) } }
                 item(key = "header") { PlansHeader(system) }
                 items(system.plans, key = { it.id }) { plan ->
                     PlanCard(plan, onEdit = { onPlanClick(plan.id) }, onDelete = { viewModel.onPlanDelete(plan.id) })
@@ -128,6 +132,9 @@ fun SystemScreen(
         }
     }
 
+    state.balance?.let {
+        if (isBalanceOpen) BalanceSheet(day = null, system = it, onDismiss = { isBalanceOpen = false })
+    }
     if (isDeleting && system != null) {
         val count = system.plans.size
         ConfirmDialog(

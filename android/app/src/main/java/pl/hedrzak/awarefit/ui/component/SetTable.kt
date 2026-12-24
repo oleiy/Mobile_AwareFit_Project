@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.model.LogType
+import pl.hedrzak.awarefit.domain.model.PersonalRecord
 import pl.hedrzak.awarefit.domain.model.PlanSet
 import pl.hedrzak.awarefit.domain.model.SetField
 import pl.hedrzak.awarefit.domain.model.SetValues
@@ -107,6 +108,7 @@ class SetTableActions(
     val onReopen: (setId: Long) -> Unit,
     val onDelete: (setId: Long) -> Unit,
     val onFocusHandled: () -> Unit,
+    val onRecordClick: (setId: Long) -> Unit,
 )
 
 /**
@@ -119,6 +121,8 @@ fun SetTable(
     modifier: Modifier = Modifier,
     actions: SetTableActions? = null,
     focus: SetFocus? = null,
+    /** Rekordy z tego treningu; ich serie mają puchar zamiast numeru. */
+    records: List<PersonalRecord> = emptyList(),
 ) {
     val logType = exercise.logType
     val sets = exercise.sets
@@ -139,6 +143,8 @@ fun SetTable(
         Header(logType, fields, isStacked, hasPreviousColumn, hasButtons = actions != null)
         sets.forEachIndexed { index, set ->
             key(set.id) {
+                val recordFields = records.filter { it.setId == set.id }.flatMap { it.fields }
+                val isRecord = recordFields.isNotEmpty()
                 val shape = MaterialTheme.shapes.small
                 val rowModifier = Modifier
                     .fillMaxWidth()
@@ -165,7 +171,7 @@ fun SetTable(
                                 actions = actions,
                             )
                         } else {
-                            ValueCell(logType, field, set.values, index + 1)
+                            ValueCell(logType, field, set.values, index + 1, isRecord = field in recordFields)
                         }
                     }
                 }
@@ -173,7 +179,17 @@ fun SetTable(
                     if (actions != null) CheckButton(set, index + 1, actions)
                 }
                 val number: @Composable (String, Alignment, Modifier) -> Unit = { text, alignment, numberModifier ->
-                    SetNumber(text, index + 1, actions?.let { { it.onDelete(set.id) } }, alignment, numberModifier)
+                    SetNumber(
+                        text = text,
+                        number = index + 1,
+                        isRecord = isRecord,
+                        // W osobnym wierszu puchar i numer mieszczą się razem.
+                        showsBoth = isStacked,
+                        onDelete = actions?.let { { it.onDelete(set.id) } },
+                        onRecordClick = actions?.let { { it.onRecordClick(set.id) } },
+                        alignment = alignment,
+                        modifier = numberModifier,
+                    )
                 }
                 val previousLine: @Composable () -> Unit = {
                     if (actions != null && !hasPreviousColumn) {
@@ -235,18 +251,33 @@ fun SetTable(
 private fun SetNumber(
     text: String,
     number: Int,
+    isRecord: Boolean,
+    showsBoth: Boolean,
     onDelete: (() -> Unit)?,
+    onRecordClick: (() -> Unit)?,
     alignment: Alignment,
     modifier: Modifier = Modifier,
 ) {
-    val description = stringResource(R.string.set_number, number)
+    val description = stringResource(if (isRecord) R.string.record_set_number else R.string.set_number, number)
     val label = @Composable {
-        Text(
-            text,
-            Modifier.clearAndSetSemantics {},
-            style = MaterialTheme.typography.titleMedium,
-            color = if (onDelete == null) MaterialTheme.colorScheme.primary else Color.Unspecified,
-        )
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (isRecord) {
+                Icon(
+                    painterResource(R.drawable.ic_trophy),
+                    contentDescription = null,
+                    Modifier.size(20.dp),
+                    tint = AwareColors.record,
+                )
+            }
+            if (!isRecord || showsBoth) {
+                Text(
+                    text,
+                    Modifier.clearAndSetSemantics {},
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (onDelete == null) MaterialTheme.colorScheme.primary else Color.Unspecified,
+                )
+            }
+        }
     }
     if (onDelete == null) {
         Box(modifier.semantics { contentDescription = description }, contentAlignment = alignment) { label() }
@@ -271,6 +302,16 @@ private fun SetNumber(
         }
         DropdownMenuPopup(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             DropdownMenuGroup(MenuDefaults.groupShapes(), containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                if (isRecord && onRecordClick != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.record_set_details)) },
+                        leadingIcon = { Icon(painterResource(R.drawable.ic_trophy), contentDescription = null) },
+                        onClick = {
+                            isOpen = false
+                            onRecordClick()
+                        },
+                    )
+                }
                 val error = MaterialTheme.colorScheme.error
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.set_delete, number)) },
@@ -380,7 +421,7 @@ private fun fieldName(logType: LogType, field: SetField, isAssist: Boolean): Str
 )
 
 @Composable
-private fun RowScope.ValueCell(logType: LogType, field: SetField, values: SetValues, number: Int) {
+private fun RowScope.ValueCell(logType: LogType, field: SetField, values: SetValues, number: Int, isRecord: Boolean) {
     val input = values.inputText(logType, field)
     val isAssist = field == SetField.LOAD && values.assistKg != null
     val sign = when {
@@ -393,10 +434,11 @@ private fun RowScope.ValueCell(logType: LogType, field: SetField, values: SetVal
         number,
         fieldName(logType, field, isAssist),
         input.ifEmpty { stringResource(R.string.value_missing_word) },
-    )
+    ).let { if (isRecord) stringResource(R.string.record_value_description, it) else it }
     Text(
         if (input.isEmpty()) stringResource(R.string.value_missing) else sign + input,
         style = MaterialTheme.typography.titleMedium,
+        color = if (isRecord) AwareColors.record else Color.Unspecified,
         textAlign = TextAlign.Center,
         modifier = Modifier.weight(field.weight).clearAndSetSemantics { contentDescription = description },
     )

@@ -6,20 +6,21 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -32,6 +33,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import pl.hedrzak.awarefit.R
+import pl.hedrzak.awarefit.ui.balance.BalanceSheet
+import pl.hedrzak.awarefit.ui.balance.balance
+import pl.hedrzak.awarefit.ui.balance.dayBalance
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.EmptyState
 import pl.hedrzak.awarefit.ui.component.IconLabel
@@ -63,22 +67,29 @@ fun TrainingScreen(
     val system = state.selectedSystem
     // Wspólne dla systemów: nowy plan mógł trafić do innego niż ten, który było widać.
     var knownIds by rememberSaveable { mutableStateOf(state.allPlanIds) }
+    var shownPlanId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var isBalanceOpen by rememberSaveable { mutableStateOf(false) }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             SystemField(
                 selectedId = system?.id,
                 systems = state.systems,
                 onSelect = viewModel::onSystemSelected,
                 modifier = Modifier.weight(1f),
                 hasNone = state.hasLoosePlans,
+                onManageClick = onSystemClick,
                 onNewClick = onNewSystemClick,
             )
-            if (system != null) {
-                IconButton(onClick = { onSystemClick(system.id) }, Modifier.offset(x = 12.dp)) {
-                    Icon(painterResource(R.drawable.ic_folder), stringResource(R.string.training_open_system, system.name))
+            if (state.plans.isNotEmpty()) {
+                FilledTonalIconButton({ isBalanceOpen = true }, Modifier.size(56.dp)) {
+                    Icon(painterResource(R.drawable.ic_balance), stringResource(R.string.balance_title))
                 }
             }
         }
@@ -101,6 +112,7 @@ fun TrainingScreen(
                     plans = state.plans,
                     today = state.today,
                     knownIds = knownIds,
+                    onPlanShown = { shownPlanId = it },
                     onShown = { knownIds = (knownIds + it).distinct() },
                     onStart = starter::onPlanClick,
                     onEdit = onPlanClick,
@@ -112,6 +124,16 @@ fun TrainingScreen(
             Shortcuts(onNewSystemClick, { onNewPlanClick(system?.id) })
             EmptyWorkoutButton(starter::onEmptyWorkoutClick)
         }
+    }
+    if (isBalanceOpen && state.plans.isNotEmpty()) {
+        // Przycisk stoi przy systemie, więc zaczynamy od całego tygodnia; druga zakładka to widoczny plan.
+        val shownPlan = state.plans.find { it.id == shownPlanId } ?: state.plans.first()
+        BalanceSheet(
+            day = remember(shownPlan, state.muscles) { shownPlan.dayBalance(state.muscles) },
+            system = remember(system, state.muscles) { system?.balance(state.muscles) },
+            startsWithSystem = true,
+            onDismiss = { isBalanceOpen = false },
+        )
     }
 }
 

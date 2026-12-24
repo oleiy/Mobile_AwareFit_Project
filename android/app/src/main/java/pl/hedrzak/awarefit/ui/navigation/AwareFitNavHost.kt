@@ -37,7 +37,6 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
-import pl.hedrzak.awarefit.ui.component.EmptyState
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.exercise.ExercisesScreen
 import pl.hedrzak.awarefit.ui.history.HistoryScreen
@@ -45,6 +44,9 @@ import pl.hedrzak.awarefit.ui.plan.PlanEditScreen
 import pl.hedrzak.awarefit.ui.plan.PlanEditViewModel
 import pl.hedrzak.awarefit.ui.plan.SystemEditScreen
 import pl.hedrzak.awarefit.ui.plan.SystemScreen
+import pl.hedrzak.awarefit.ui.progress.ProgressScreen
+import pl.hedrzak.awarefit.ui.progress.RecordsScreen
+import pl.hedrzak.awarefit.ui.progress.ShareScreen
 import pl.hedrzak.awarefit.ui.session.SessionScreen
 import pl.hedrzak.awarefit.ui.session.SessionViewModel
 import pl.hedrzak.awarefit.ui.session.SummaryScreen
@@ -75,6 +77,8 @@ fun AwareFitNavHost() {
                 onNewPlanClick = { systemId ->
                     navController.navigate(PlanEditRoute(systemId = systemId ?: NEW_ID)) { launchSingleTop = true }
                 },
+                onRecordsClick = { navController.navigate(RecordsRoute) { launchSingleTop = true } },
+                onShareClick = { navController.navigate(ShareRoute) { launchSingleTop = true } },
             )
         }
         composable<SessionRoute> { entry ->
@@ -169,11 +173,22 @@ fun AwareFitNavHost() {
             }
             PlanEditScreen(
                 onClose = { navController.popBackStack<PlanEditRoute>(inclusive = true) },
-                onAddExerciseClick = {
-                    navController.navigate(ExercisesRoute(ExerciseTarget.PLAN)) { launchSingleTop = true }
+                onAddExerciseClick = { missing ->
+                    val route = ExercisesRoute(
+                        ExerciseTarget.PLAN,
+                        groupId = missing?.groupId ?: NEW_ID,
+                        functionId = missing?.id ?: NEW_ID,
+                    )
+                    navController.navigate(route) { launchSingleTop = true }
                 },
                 viewModel = viewModel,
             )
+        }
+        composable<RecordsRoute> {
+            RecordsScreen(onBack = { navController.popBackStack<RecordsRoute>(inclusive = true) })
+        }
+        composable<ShareRoute> {
+            ShareScreen(onBack = { navController.popBackStack<ShareRoute>(inclusive = true) })
         }
         composable<SourcesRoute> {
             SourcesScreen(onBack = { navController.popBackStack<SourcesRoute>(inclusive = true) })
@@ -191,6 +206,8 @@ private fun MainTabs(
     onNewSystemClick: () -> Unit,
     onPlanClick: (Long) -> Unit,
     onNewPlanClick: (systemId: Long?) -> Unit,
+    onRecordsClick: () -> Unit,
+    onShareClick: () -> Unit,
 ) {
     val snackbar = remember { SnackbarHostState() }
     val savedMessage = stringResource(R.string.workout_saved)
@@ -231,7 +248,7 @@ private fun MainTabs(
             composable<TrainingRoute> {
                 TrainingScreen(onOpenSession, onSystemClick, onNewSystemClick, onPlanClick, onNewPlanClick, snackbar)
             }
-            composable<ProgressRoute> { ComingSoon(MainTab.PROGRESS) }
+            composable<ProgressRoute> { ProgressScreen(onRecordsClick, onShareClick) }
             composable<HistoryRoute> {
                 HistoryScreen(onStartClick = { tabController.switchTo(MainTab.TRAINING) }, snackbar)
             }
@@ -276,16 +293,6 @@ private fun TabLabel(text: String, isSelected: Boolean) {
         fontWeight = if (isSelected) FontWeight.Medium else FontWeight.Normal,
         maxLines = 1,
         autoSize = TextAutoSize.StepBased(minFontSize = maxSize * 0.6f, maxFontSize = maxSize),
-    )
-}
-
-// Tymczasowa treść zakładki; zastąpi ją ekran z etapu 9.
-@Composable
-private fun ComingSoon(tab: MainTab) {
-    EmptyState(
-        icon = tab.icon,
-        title = stringResource(R.string.coming_soon_title),
-        body = stringResource(R.string.coming_soon_body),
     )
 }
 

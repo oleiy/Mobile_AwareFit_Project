@@ -29,6 +29,7 @@ data class ExerciseCatalog(
 data class ExerciseDetails(
     val id: Long,
     val name: String,
+    val logType: LogType,
     val isCardio: Boolean,
     val primaryMuscles: List<String>,
     val secondaryMuscles: List<String>,

@@ -73,6 +73,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.calc.REST_STEP_SECONDS
+import pl.hedrzak.awarefit.domain.model.PersonalRecord
 import pl.hedrzak.awarefit.domain.model.WorkoutExercise
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
@@ -90,6 +91,7 @@ import pl.hedrzak.awarefit.ui.component.SetTableActions
 import pl.hedrzak.awarefit.ui.component.Stat
 import pl.hedrzak.awarefit.ui.component.SystemNameText
 import pl.hedrzak.awarefit.ui.component.TimeText
+import pl.hedrzak.awarefit.ui.component.recordValueText
 import pl.hedrzak.awarefit.ui.component.setsAndTotalText
 import pl.hedrzak.awarefit.ui.format.formatCountdown
 import pl.hedrzak.awarefit.ui.format.formatDuration
@@ -117,6 +119,7 @@ fun SessionScreen(
     var deletedId by rememberSaveable { mutableStateOf<Long?>(null) }
     var sheet by rememberSaveable { mutableStateOf<SessionSheet?>(null) }
     var restTimeId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var recordSetId by rememberSaveable { mutableStateOf<Long?>(null) }
     var editedDuration by rememberSaveable { mutableStateOf<Long?>(null) }
     val focusManager = LocalFocusManager.current
     val snackbar = remember { SnackbarHostState() }
@@ -128,7 +131,9 @@ fun SessionScreen(
     // Komunikat o wykonanym planie jest na górze, a ostatnie ćwiczenie na dole listy.
     LaunchedEffect(state.isPlanCompleted) { if (state.isPlanCompleted) listState.animateScrollToItem(0) }
     val isCovered = sheet != null || dialog != null || state.pendingSwap != null ||
-        listOf(optionsId, deletedId, restTimeId, editedDuration).any { it != null }
+        listOf(optionsId, deletedId, restTimeId, editedDuration, recordSetId).any { it != null }
+    // Przed końcem przerwy: rekord dotyczy serii, która właśnie się skończyła.
+    NewRecordEffect(state, viewModel, isCovered, snackbar, onDetailsClick = { recordSetId = it })
     RestEndEffect(viewModel, isCovered = isCovered, snackbar)
 
     val onFinishClick = {
@@ -180,7 +185,12 @@ fun SessionScreen(
                         number = index + 1,
                         isRestHost = item.exercise.id == state.restHostId,
                         focus = state.focus,
+                        records = state.records,
                         viewModel = viewModel,
+                        onRecordClick = {
+                            focusManager.clearFocus()
+                            recordSetId = it
+                        },
                         onOptionsClick = {
                             focusManager.clearFocus()
                             optionsId = item.exercise.id
@@ -224,6 +234,13 @@ fun SessionScreen(
             },
             onDismiss = { optionsId = null },
         )
+    }
+    recordSetId?.let { setId ->
+        val records = state.records.filter { it.setId == setId }
+        val exercise = state.exercises.map { it.exercise }.find { exercise -> exercise.sets.any { it.id == setId } }
+        if (exercise != null && records.isNotEmpty()) {
+            RecordSheet(exercise, setId, records, onDismiss = { recordSetId = null })
+        }
     }
     find(restTimeId)?.let { exercise ->
         RestTimeSheet(
@@ -584,7 +601,9 @@ private fun ExerciseCard(
     number: Int,
     isRestHost: Boolean,
     focus: SetFocus?,
+    records: List<PersonalRecord>,
     viewModel: SessionViewModel,
+    onRecordClick: (setId: Long) -> Unit,
     onOptionsClick: () -> Unit,
     onRestClick: (isRunning: Boolean) -> Unit,
 ) {
@@ -629,10 +648,11 @@ private fun ExerciseCard(
                     onReopen = { viewModel.onSetReopened(exercise.id, it) },
                     onDelete = { viewModel.onSetDeleted(exercise.id, it) },
                     onFocusHandled = viewModel::onFocusHandled,
+                    onRecordClick = onRecordClick,
                 )
             }
             // Po usunięciu ostatniej serii same nagłówki nic by nie mówiły.
-            if (exercise.sets.isNotEmpty()) SetTable(exercise, actions = actions, focus = focus)
+            if (exercise.sets.isNotEmpty()) SetTable(exercise, actions = actions, focus = focus, records = records)
             OutlinedButton(
                 onClick = { viewModel.onAddSet(exercise.id) },
                 modifier = Modifier.fillMaxWidth(),
@@ -710,6 +730,34 @@ private fun RestEndEffect(viewModel: SessionViewModel, isCovered: Boolean, snack
                 SnackbarResult.ActionPerformed -> viewModel.onRestShift(REST_STEP_SECONDS)
                 SnackbarResult.Dismissed -> viewModel.onRestEnd()
             }
+        }
+    }
+}
+
+/** „Nowy rekord” nie zatrzymuje treningu (F-55); szczegóły są też w menu pod pucharem. */
+@Composable
+private fun NewRecordEffect(
+    state: SessionUiState,
+    viewModel: SessionViewModel,
+    isCovered: Boolean,
+    snackbar: SnackbarHostState,
+    onDetailsClick: (setId: Long) -> Unit,
+) {
+    val setId = state.newRecordSetId
+    val records = state.records.filter { it.setId == setId }
+    val message = when (records.size) {
+        0 -> null
+        1 -> records.single().let {
+            stringResource(R.string.record_new, recordValueText(it.type, it.value, it.logType))
+        }
+        else -> stringResource(R.string.record_new_many, records.size)
+    }
+    val action = stringResource(R.string.record_details)
+    LaunchedEffect(setId, message, isCovered) {
+        if (setId != null && message != null && !isCovered) {
+            val result = snackbar.showSnackbar(message, action, duration = SnackbarDuration.Long)
+            viewModel.onNewRecordShown()
+            if (result == SnackbarResult.ActionPerformed) onDetailsClick(setId)
         }
     }
 }

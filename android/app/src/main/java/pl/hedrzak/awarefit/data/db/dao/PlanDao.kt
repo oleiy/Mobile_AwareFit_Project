@@ -24,6 +24,7 @@ data class PlanGroupRow(val planId: Long, val groupName: String)
 data class PlanSummaryExerciseRow(
     val id: Long,
     val planId: Long,
+    val exerciseId: Long,
     val name: String,
     val logTypeId: Long,
     /** Z planu albo domyślna użytkownika; puste = żadnej nie ustawiono. */
@@ -83,7 +84,7 @@ interface PlanDao {
 
     @Query(
         """
-        SELECT pe.id, pe.plan_id AS planId, e.name_pl AS name, e.log_type_id AS logTypeId,
+        SELECT pe.id, pe.plan_id AS planId, pe.exercise_id AS exerciseId, e.name_pl AS name, e.log_type_id AS logTypeId,
             COALESCE(pe.rest_seconds, x.rest_seconds) AS restSeconds
         FROM plan_exercise pe
         JOIN plan p ON p.id = pe.plan_id

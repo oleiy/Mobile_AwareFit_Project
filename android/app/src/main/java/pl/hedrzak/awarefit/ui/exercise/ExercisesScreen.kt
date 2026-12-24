@@ -240,10 +240,10 @@ fun ExercisesScreen(
         )
     }
     details?.let { shown ->
-        val history by viewModel.history.collectAsStateWithLifecycle()
+        val results by viewModel.results.collectAsStateWithLifecycle()
         ExerciseDetailsSheet(
             details = shown,
-            history = history,
+            results = results,
             onDismiss = viewModel::onDetailsDismiss,
             // Razem z ćwiczeniami zaznaczonymi wcześniej, żeby wybór nie przepadł.
             onAdd = onPicked?.let { pick ->

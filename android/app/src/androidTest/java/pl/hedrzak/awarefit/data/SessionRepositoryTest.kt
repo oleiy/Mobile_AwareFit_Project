@@ -25,6 +25,7 @@ import pl.hedrzak.awarefit.domain.model.ActiveSession
 import pl.hedrzak.awarefit.domain.model.LogType
 import pl.hedrzak.awarefit.domain.model.Plan
 import pl.hedrzak.awarefit.domain.model.PlanSet
+import pl.hedrzak.awarefit.domain.model.RecordType
 import pl.hedrzak.awarefit.domain.model.SetField
 import pl.hedrzak.awarefit.domain.model.SetValues
 
@@ -530,6 +531,27 @@ class SessionRepositoryTest {
             assertNull(sessions.confirmSet(set.id))
         }
         assertEquals(listOf(5L, 3L), ExerciseRepository(database, users).observeRecentIds(5).first())
+    }
+
+    @Test
+    fun rekord_pada_dopiero_po_przebiciu_zapisanego_wyniku() = runBlocking {
+        save(1L to listOf(SetValues(weightKg = 100.0, reps = 5)))
+        // Pierwsze wykonanie jest tylko punktem odniesienia.
+        save(2L to listOf(SetValues(weightKg = 50.0, reps = 5)))
+        sessions.startEmpty()
+        sessions.addExercises(listOf(1, 3))
+        val set = session().exercises[0].sets.single()
+
+        sessions.updateSet(set.id) { SetValues(weightKg = 102.5, reps = 3) }
+        assertEquals(emptyList<Any>(), session().records)
+        assertNull(sessions.confirmSet(set.id))
+        val record = session().records.single()
+        assertEquals(listOf(RecordType.WEIGHT, 102.5, 100.0, set.id), listOf(record.type, record.value, record.previous, record.setId))
+
+        sessions.reopenSet(set.id)
+        sessions.updateSet(set.id) { SetValues(weightKg = 100.0, reps = 5) }
+        assertNull(sessions.confirmSet(set.id))
+        assertEquals(emptyList<Any>(), session().records)
     }
 
     private suspend fun session(): ActiveSession = sessions.observeSession().first().also { assertNotNull(it) }!!

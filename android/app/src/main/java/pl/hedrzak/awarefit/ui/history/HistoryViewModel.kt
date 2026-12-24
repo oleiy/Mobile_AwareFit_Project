@@ -6,10 +6,12 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -33,7 +35,7 @@ class HistoryViewModel(
     private val failedId = MutableStateFlow<Long?>(null)
 
     val uiState: StateFlow<HistoryUiState> =
-        combine(workouts.observeHistory().map { historyMonths(it) }, failedId) { months, failed ->
+        combine(workouts.observeHistory().map { historyMonths(it) }.flowOn(Dispatchers.Default), failedId) { months, failed ->
             HistoryUiState(isLoading = false, months = months, hasSaveError = failed != null)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HistoryUiState())
 

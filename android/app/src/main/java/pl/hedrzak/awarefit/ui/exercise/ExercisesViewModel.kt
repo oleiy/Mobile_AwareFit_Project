@@ -9,12 +9,15 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.navigation.toRoute
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
@@ -22,9 +25,11 @@ import kotlinx.coroutines.flow.stateIn
 import pl.hedrzak.awarefit.appContainer
 import pl.hedrzak.awarefit.data.repository.ExerciseRepository
 import pl.hedrzak.awarefit.data.repository.WorkoutRepository
+import pl.hedrzak.awarefit.domain.calc.BestResult
 import pl.hedrzak.awarefit.domain.calc.ExerciseFilter
 import pl.hedrzak.awarefit.domain.calc.ExerciseHistoryMonth
 import pl.hedrzak.awarefit.domain.calc.availableFunctions
+import pl.hedrzak.awarefit.domain.calc.currentBests
 import pl.hedrzak.awarefit.domain.calc.exerciseHistory
 import pl.hedrzak.awarefit.domain.calc.filterExercises
 import pl.hedrzak.awarefit.domain.calc.keptFunction
@@ -32,6 +37,12 @@ import pl.hedrzak.awarefit.domain.model.Exercise
 import pl.hedrzak.awarefit.domain.model.ExerciseDetails
 import pl.hedrzak.awarefit.domain.model.MuscleFunction
 import pl.hedrzak.awarefit.domain.model.MuscleGroup
+import pl.hedrzak.awarefit.domain.model.RecordType
+import pl.hedrzak.awarefit.ui.navigation.ExercisesRoute
+import pl.hedrzak.awarefit.ui.navigation.NEW_ID
+
+/** Wykonania i najlepsze wyniki otwartego ćwiczenia. */
+data class ExerciseResults(val months: List<ExerciseHistoryMonth>, val bests: Map<RecordType, BestResult>)
 
 data class ExercisesUiState(
     val isLoading: Boolean = true,
@@ -52,6 +63,7 @@ private const val GROUPS = "groups"
 private const val CARDIO = "cardio"
 private const val FUNCTION = "function"
 private const val DETAILS = "details"
+private const val IS_PRESET_USED = "isPresetUsed"
 private const val SELECTED = "selected"
 private const val RECENT_LIMIT = 5
 
@@ -74,6 +86,16 @@ class ExercisesViewModel(
     ) { query, groups, cardio, function ->
         ExerciseFilter(query, groups.toSet(), cardio, function.takeIf { it != NO_FUNCTION })
     }.stateIn(viewModelScope, SharingStarted.Eagerly, ExerciseFilter())
+
+    init {
+        // Balans otwiera wybór od razu z partią i funkcją, której brakuje.
+        val route = savedState.toRoute<ExercisesRoute>()
+        if (route.functionId != NEW_ID && !savedState.contains(IS_PRESET_USED)) {
+            savedState[IS_PRESET_USED] = true
+            savedState[GROUPS] = longArrayOf(route.groupId)
+            savedState[FUNCTION] = route.functionId
+        }
+    }
 
     val uiState: StateFlow<ExercisesUiState> =
         combine(repository.observeCatalog(), filter, repository.observeRecentIds(RECENT_LIMIT)) { catalog, filter, recentIds ->
@@ -99,13 +121,15 @@ class ExercisesViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Poprzednie wykonania otwartego ćwiczenia; puste = arkusz zamknięty albo jeszcze się wczytuje. */
-    val history: StateFlow<List<ExerciseHistoryMonth>?> = savedState.getStateFlow(DETAILS, NO_EXERCISE)
+    val results: StateFlow<ExerciseResults?> = savedState.getStateFlow(DETAILS, NO_EXERCISE)
         .flatMapLatest { id ->
             if (id == NO_EXERCISE) {
                 flowOf(null)
             } else {
                 // Puste na początku, żeby nie mignęła historia poprzednio otwartego ćwiczenia.
-                workouts.observeHistoryOf(id).map<_, List<ExerciseHistoryMonth>?> { exerciseHistory(id, it) }
+                workouts.observeHistoryOf(id)
+                    .map<_, ExerciseResults?> { ExerciseResults(exerciseHistory(id, it), currentBests(id, it)) }
+                    .flowOn(Dispatchers.Default)
                     .onStart { emit(null) }
             }
         }

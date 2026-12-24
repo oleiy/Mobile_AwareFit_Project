@@ -88,6 +88,7 @@ class PlanRepository(private val database: AppDatabase, private val users: UserR
             val setsByExercise = sets.groupBy({ it.planExerciseId }, { it.toModel() })
             exercises.groupBy({ it.planId }) {
                 PlanSummaryExercise(
+                    exerciseId = it.exerciseId,
                     name = it.name,
                     logType = LogType.of(it.logTypeId),
                     sets = setsByExercise[it.id].orEmpty(),

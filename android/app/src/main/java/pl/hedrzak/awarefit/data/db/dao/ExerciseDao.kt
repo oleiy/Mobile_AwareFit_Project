@@ -18,11 +18,20 @@ data class ExerciseMuscleRow(
     val musclesInGroup: Int,
 )
 
+/** Waga partii w ćwiczeniu; z kilku mięśni partii (barki) liczy się największa (W-6). */
+data class GroupWeightRow(val exerciseId: Long, val groupId: Long, val weight: Double)
+
 data class ExerciseFunctionRow(val exerciseId: Long, val functionId: Long)
 
 data class MuscleFunctionRow(val id: Long, val groupId: Long, val name: String)
 
-data class ExerciseTextRow(val name: String, val pattern: String, val instruction: String?, val tip: String?)
+data class ExerciseTextRow(
+    val name: String,
+    val logTypeId: Long,
+    val pattern: String,
+    val instruction: String?,
+    val tip: String?,
+)
 
 private const val VISIBLE = "e.is_archived = 0 AND (e.owner_user_id IS NULL OR e.owner_user_id = :userId)"
 
@@ -62,6 +71,19 @@ interface ExerciseDao {
     )
     fun observeExerciseFunctions(userId: Long): Flow<List<ExerciseFunctionRow>>
 
+    /** Także zarchiwizowane ćwiczenia, bo zostają w historii. */
+    @Query(
+        """
+        SELECT em.exercise_id AS exerciseId, m.group_id AS groupId, MAX(em.weight) AS weight
+        FROM exercise_muscle em JOIN muscle m ON m.id = em.muscle_id
+        GROUP BY em.exercise_id, m.group_id
+        """,
+    )
+    fun observeGroupWeights(): Flow<List<GroupWeightRow>>
+
+    @Query("SELECT exercise_id AS exerciseId, muscle_function_id AS functionId FROM exercise_function")
+    fun observeAllExerciseFunctions(): Flow<List<ExerciseFunctionRow>>
+
     /** Ćwiczenia z zatwierdzoną serią, od ostatnio wykonywanego. */
     @Query(
         """
@@ -92,7 +114,7 @@ interface ExerciseDao {
 
     @Query(
         """
-        SELECT e.name_pl AS name, p.code AS pattern, e.instruction, e.tip
+        SELECT e.name_pl AS name, e.log_type_id AS logTypeId, p.code AS pattern, e.instruction, e.tip
         FROM exercise e JOIN movement_pattern p ON p.id = e.movement_pattern_id
         WHERE e.id = :id AND (e.owner_user_id IS NULL OR e.owner_user_id = :userId)
         """,

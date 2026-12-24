@@ -26,6 +26,7 @@ import pl.hedrzak.awarefit.domain.calc.ExerciseTotal
 import pl.hedrzak.awarefit.domain.calc.exerciseTotal
 import pl.hedrzak.awarefit.domain.calc.workoutVolumeKg
 import pl.hedrzak.awarefit.domain.model.ActiveSession
+import pl.hedrzak.awarefit.domain.model.PersonalRecord
 import pl.hedrzak.awarefit.domain.model.SetField
 import pl.hedrzak.awarefit.domain.model.SetValues
 import pl.hedrzak.awarefit.domain.model.WorkoutExercise
@@ -58,6 +59,9 @@ data class SessionUiState(
     val pendingSwap: PendingSwap? = null,
     val hasSaveError: Boolean = false,
     val isTimerPaused: Boolean = false,
+    val records: List<PersonalRecord> = emptyList(),
+    /** Właśnie zatwierdzona seria z rekordem, o której trzeba powiedzieć. */
+    val newRecordSetId: Long? = null,
 ) {
     /** Cały plan wykonany (F-46). */
     val isPlanCompleted: Boolean
@@ -76,6 +80,7 @@ class SessionViewModel(
         val focus: SetFocus? = null,
         val pendingSwap: PendingSwap? = null,
         val hasSaveError: Boolean = false,
+        val newRecordSetId: Long? = null,
     )
 
     private val extras = MutableStateFlow(Extras())
@@ -141,6 +146,8 @@ class SessionViewModel(
             pendingSwap = extras.pendingSwap,
             hasSaveError = extras.hasSaveError,
             isTimerPaused = runningSince == null,
+            records = records,
+            newRecordSetId = extras.newRecordSetId,
         )
     }
 
@@ -171,14 +178,16 @@ class SessionViewModel(
             if (missing != null) {
                 extras.update { it.copy(focus = SetFocus(setId, missing)) }
             } else {
-                goToNextExercise(exerciseId)
+                val session = sessions.observeSession().first() ?: return@write
+                if (session.records.any { it.setId == setId }) extras.update { it.copy(newRecordSetId = setId) }
+                goToNextExercise(session, exerciseId)
             }
         }
     }
 
     /** Po ostatniej serii ćwiczenia plan prowadzi do następnego (F-45). */
-    private suspend fun goToNextExercise(exerciseId: Long) {
-        val session = sessions.observeSession().first()?.takeIf { it.isFromPlan } ?: return
+    private fun goToNextExercise(session: ActiveSession, exerciseId: Long) {
+        if (!session.isFromPlan) return
         val isCompleted = session.exercises.find { it.id == exerciseId }?.isCompleted == true
         // W międzyczasie użytkownik mógł otworzyć inne ćwiczenie.
         if (isCompleted && savedState.get<Long>(ACTIVE) == exerciseId) {
@@ -223,6 +232,8 @@ class SessionViewModel(
     }
 
     fun onSwapDismissed() = extras.update { it.copy(pendingSwap = null) }
+
+    fun onNewRecordShown() = extras.update { it.copy(newRecordSetId = null) }
 
     fun onFocusHandled() = extras.update { it.copy(focus = null) }
 

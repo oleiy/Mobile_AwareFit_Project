@@ -29,6 +29,7 @@ import pl.hedrzak.awarefit.domain.calc.elapsedSeconds
 import pl.hedrzak.awarefit.domain.calc.exerciseTotal
 import pl.hedrzak.awarefit.domain.calc.workoutVolumeKg
 import pl.hedrzak.awarefit.domain.model.ActiveSession
+import pl.hedrzak.awarefit.domain.model.PersonalRecord
 import pl.hedrzak.awarefit.domain.model.WorkoutExercise
 import pl.hedrzak.awarefit.domain.validation.WORKOUT_TITLE_MAX
 import pl.hedrzak.awarefit.domain.validation.isWorkoutTitleValid
@@ -50,6 +51,7 @@ data class SummaryUiState(
     val volumeKg: Double = 0.0,
     val setCount: Int = 0,
     val exercises: List<SummaryExerciseUi> = emptyList(),
+    val records: List<PersonalRecord> = emptyList(),
     val isTitleError: Boolean = false,
     /** Po nieudanej próbie zapisu kursor wraca do nazwy. */
     val shouldFocusTitle: Boolean = false,
@@ -121,6 +123,7 @@ class SummaryViewModel(
             volumeKg = workoutVolumeKg(done, bodyWeightKg),
             setCount = doneSetCount,
             exercises = done.map { SummaryExerciseUi(it, exerciseTotal(it, bodyWeightKg)) },
+            records = records,
         )
     }
 

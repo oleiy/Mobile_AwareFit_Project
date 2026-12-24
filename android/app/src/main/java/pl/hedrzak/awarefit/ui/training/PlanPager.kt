@@ -61,6 +61,8 @@ fun PlanPager(
     /** Plany, które już były na ekranie. */
     knownIds: List<Long>,
     onShown: (ids: List<Long>) -> Unit,
+    /** Karta, na której zatrzymało się przewijanie. */
+    onPlanShown: (planId: Long) -> Unit,
     onStart: (planId: Long) -> Unit,
     onEdit: (planId: Long) -> Unit,
     onDelete: (planId: Long) -> Unit,
@@ -72,6 +74,8 @@ fun PlanPager(
         if (added >= 0) pager.scrollToPage(added)
         onShown(ids)
     }
+    val shownId = ids.getOrNull(pager.settledPage)
+    LaunchedEffect(shownId) { if (shownId != null) onPlanShown(shownId) }
     // Karty mają wspólną wysokość, żeby przyciski nie skakały przy przewijaniu.
     val density = LocalDensity.current
     var contentHeight by remember(plans, density) { mutableIntStateOf(0) }

@@ -23,10 +23,15 @@ data class ExercisesRoute(
     val target: ExerciseTarget = ExerciseTarget.DICTIONARY,
     /** Nazwa zamienianego ćwiczenia, tylko przy [ExerciseTarget.SWAP]. */
     val replacedName: String? = null,
+    /** Filtr ustawiony na początku; [NEW_ID] = bez filtra. */
+    val groupId: Long = NEW_ID,
+    val functionId: Long = NEW_ID,
 )
 @Serializable data object SessionRoute
 @Serializable data object SummaryRoute
 @Serializable data object SourcesRoute
+@Serializable data object RecordsRoute
+@Serializable data object ShareRoute
 
 /** Numer w trasie, gdy rzecz dopiero powstaje; numery w bazie zaczynają się od 1. */
 const val NEW_ID = 0L

@@ -17,9 +17,9 @@ import pl.hedrzak.awarefit.ui.format.formatMonth
 
 /** Nagłówek miesiąca z podsumowaniem; przy dużym tekście schodzi ono do drugiego wiersza. */
 @Composable
-fun MonthHeader(month: YearMonth, summary: String) {
+fun MonthHeader(month: YearMonth, summary: String, modifier: Modifier = Modifier) {
     FlowRow(
-        Modifier.fillMaxWidth().semantics(mergeDescendants = true) { heading() },
+        modifier.fillMaxWidth().semantics(mergeDescendants = true) { heading() },
         horizontalArrangement = Arrangement.SpaceBetween,
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {

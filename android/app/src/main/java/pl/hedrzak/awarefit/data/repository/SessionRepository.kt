@@ -11,17 +11,19 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import pl.hedrzak.awarefit.data.db.AppDatabase
+import pl.hedrzak.awarefit.data.db.dao.ResultRow
 import pl.hedrzak.awarefit.data.db.dao.SessionWithWorkout
 import pl.hedrzak.awarefit.data.db.entity.ActiveSessionEntity
 import pl.hedrzak.awarefit.data.db.entity.ExercisePreferenceEntity
 import pl.hedrzak.awarefit.data.db.entity.WorkoutEntity
 import pl.hedrzak.awarefit.data.db.entity.WorkoutExerciseEntity
 import pl.hedrzak.awarefit.data.db.entity.WorkoutSetEntity
-import pl.hedrzak.awarefit.domain.calc.isExpired
 import pl.hedrzak.awarefit.domain.calc.DEFAULT_REST_SECONDS
 import pl.hedrzak.awarefit.domain.calc.REST_MAX_SECONDS
 import pl.hedrzak.awarefit.domain.calc.REST_MIN_SECONDS
+import pl.hedrzak.awarefit.domain.calc.bestsOf
 import pl.hedrzak.awarefit.domain.calc.elapsedSeconds
+import pl.hedrzak.awarefit.domain.calc.isExpired
 import pl.hedrzak.awarefit.domain.calc.isFinished
 import pl.hedrzak.awarefit.domain.calc.matchPrevious
 import pl.hedrzak.awarefit.domain.calc.paused
@@ -29,6 +31,7 @@ import pl.hedrzak.awarefit.domain.calc.resumed
 import pl.hedrzak.awarefit.domain.calc.setHint
 import pl.hedrzak.awarefit.domain.calc.shifted
 import pl.hedrzak.awarefit.domain.calc.withHints
+import pl.hedrzak.awarefit.domain.calc.workoutRecords
 import pl.hedrzak.awarefit.domain.model.ActiveSession
 import pl.hedrzak.awarefit.domain.model.LogType
 import pl.hedrzak.awarefit.domain.model.PlanSet
@@ -61,7 +64,7 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
                     groupNames = dao.getPrimaryGroups(row.workout.workout.id)
                         .groupBy({ it.exerciseId }, { it.groupName }),
                     previousSets = getPreviousSets(user.id, row.workout.workout.id),
-                )
+                )?.withRecords(dao.getEarlierResults(user.id, row.workout.workout.id))
             }
         }
 
@@ -415,6 +418,15 @@ private fun WorkoutSetEntity.withValues(values: SetValues) = copy(
     distanceM = values.distanceM,
     rir = values.rir,
 )
+
+private fun ActiveSession.withRecords(earlier: List<ResultRow>): ActiveSession {
+    val results = earlier.groupBy({ it.exerciseId }) {
+        SetValues(it.weightKg, it.assistKg, it.reps, it.durationSeconds, it.distanceM)
+    }
+    // Wyniki są czytane po treningu, więc mogą już mieć ćwiczenie, którego ten odczyt jeszcze nie zna.
+    val bests = exercises.associate { it.exerciseId to bestsOf(it.logType, results[it.exerciseId].orEmpty()) }
+    return copy(records = workoutRecords(workoutId, startedAt, exercises, bests))
+}
 
 private fun SessionWithWorkout.toModel(
     bodyWeightKg: Double?,

@@ -42,6 +42,8 @@ fun SystemField(
     modifier: Modifier = Modifier,
     /** Czy na liście jest „Bez systemu”. */
     hasNone: Boolean = true,
+    /** Nazwa, usuwanie i lista planów wybranego systemu. */
+    onManageClick: ((systemId: Long) -> Unit)? = null,
     onNewClick: (() -> Unit)? = null,
 ) {
     var isOpen by remember { mutableStateOf(false) }
@@ -95,6 +97,16 @@ fun SystemField(
                     MenuDefaults.groupShape(1, 2),
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 ) {
+                    if (onManageClick != null && selectedId != null) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.training_manage_system)) },
+                            leadingIcon = { Icon(painterResource(R.drawable.ic_folder), contentDescription = null) },
+                            onClick = {
+                                close()
+                                onManageClick(selectedId)
+                            },
+                        )
+                    }
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.system_new)) },
                         leadingIcon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },

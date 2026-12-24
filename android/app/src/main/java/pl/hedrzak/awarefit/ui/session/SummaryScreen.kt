@@ -46,15 +46,21 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import pl.hedrzak.awarefit.R
+import pl.hedrzak.awarefit.domain.model.PersonalRecord
 import pl.hedrzak.awarefit.domain.validation.WORKOUT_TITLE_MAX
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.CountedTextField
+import pl.hedrzak.awarefit.ui.component.RecordCount
+import pl.hedrzak.awarefit.ui.component.RecordRow
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.component.SetTable
 import pl.hedrzak.awarefit.ui.component.Stat
 import pl.hedrzak.awarefit.ui.component.SystemNameText
+import pl.hedrzak.awarefit.ui.component.recordGainText
+import pl.hedrzak.awarefit.ui.component.recordName
+import pl.hedrzak.awarefit.ui.component.recordValueText
 import pl.hedrzak.awarefit.ui.component.setsAndTotalText
 import pl.hedrzak.awarefit.ui.format.formatDuration
 import pl.hedrzak.awarefit.ui.format.formatNumber
@@ -113,7 +119,8 @@ fun SummaryScreen(
         ) {
             TitleCard(state, viewModel)
             Stats(state)
-            Exercises(state.exercises)
+            if (state.records.isNotEmpty()) Records(state.records)
+            Exercises(state.exercises, state.records)
         }
     }
 }
@@ -200,7 +207,30 @@ private fun Stats(state: SummaryUiState) {
 }
 
 @Composable
-private fun Exercises(exercises: List<SummaryExerciseUi>) {
+private fun Records(records: List<PersonalRecord>) {
+    Row(
+        Modifier.padding(top = 4.dp).semantics(mergeDescendants = true) { heading() },
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(R.string.summary_records), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+        RecordCount(formatNumber(records.size))
+    }
+    AwareCard {
+        records.forEachIndexed { index, record ->
+            if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            RecordRow(
+                title = record.exerciseName,
+                subtitle = recordName(record.type, record.logType),
+                value = recordValueText(record.type, record.value, record.logType),
+                gain = recordGainText(record),
+            )
+        }
+    }
+}
+
+@Composable
+private fun Exercises(exercises: List<SummaryExerciseUi>, records: List<PersonalRecord>) {
     Text(
         stringResource(R.string.summary_exercises),
         style = MaterialTheme.typography.titleSmall,
@@ -209,14 +239,14 @@ private fun Exercises(exercises: List<SummaryExerciseUi>) {
     AwareCard {
         exercises.forEachIndexed { index, item ->
             if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            ExerciseRow(item)
+            ExerciseRow(item, records)
         }
     }
 }
 
 /** Dotknięcie pokazuje serie ćwiczenia. */
 @Composable
-private fun ExerciseRow(item: SummaryExerciseUi) {
+private fun ExerciseRow(item: SummaryExerciseUi, records: List<PersonalRecord>) {
     val exercise = item.exercise
     var isExpanded by rememberSaveable(exercise.id) { mutableStateOf(false) }
     Row(
@@ -243,5 +273,5 @@ private fun ExerciseRow(item: SummaryExerciseUi) {
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    if (isExpanded) SetTable(exercise)
+    if (isExpanded) SetTable(exercise, records = records)
 }

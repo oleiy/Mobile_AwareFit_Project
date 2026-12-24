@@ -38,20 +38,23 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import pl.hedrzak.awarefit.R
-import pl.hedrzak.awarefit.domain.calc.ExerciseHistoryMonth
 import pl.hedrzak.awarefit.domain.model.ExerciseDetails
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
+import pl.hedrzak.awarefit.ui.component.RecordRow
 import pl.hedrzak.awarefit.ui.component.SheetHeader
 import pl.hedrzak.awarefit.ui.component.assetUri
+import pl.hedrzak.awarefit.ui.component.recordName
+import pl.hedrzak.awarefit.ui.component.recordValueText
+import pl.hedrzak.awarefit.ui.format.formatDate
 
-/** Informacje o ćwiczeniu i jego poprzednie wykonania. Rekordy i wykres dojdą w kolejnych etapach. */
+/** Informacje o ćwiczeniu i jego poprzednie wykonania. Wykres dojdzie w etapie 14. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExerciseDetailsSheet(
     details: ExerciseDetails,
     /** Puste = jeszcze się wczytuje. */
-    history: List<ExerciseHistoryMonth>?,
+    results: ExerciseResults?,
     onDismiss: () -> Unit,
     /** Puste w słowniku, gdzie nie ma do czego dodać ćwiczenia. */
     onAdd: (() -> Unit)? = null,
@@ -77,8 +80,8 @@ fun ExerciseDetailsSheet(
         // Obie zakładki mają tę samą wysokość, żeby arkusz nie skakał przy przełączaniu.
         val content = Modifier.weight(1f)
         when (tab) {
-            DetailsTab.INFO -> Info(details, content)
-            DetailsTab.HISTORY -> if (history == null) Box(content) else ExerciseHistory(history, content)
+            DetailsTab.INFO -> Info(details, results, content)
+            DetailsTab.HISTORY -> if (results == null) Box(content) else ExerciseHistory(results.months, content)
         }
         if (onAdd != null) {
             AwareButton(onClick = onAdd, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
@@ -94,7 +97,7 @@ private enum class DetailsTab(@param:StringRes val label: Int) {
 }
 
 @Composable
-private fun Info(details: ExerciseDetails, modifier: Modifier) {
+private fun Info(details: ExerciseDetails, results: ExerciseResults?, modifier: Modifier) {
     Column(
         modifier
             .verticalScroll(rememberScrollState())
@@ -102,6 +105,7 @@ private fun Info(details: ExerciseDetails, modifier: Modifier) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Drawings(details)
+        Bests(details, results)
         Muscles(details)
         SheetCard(stringResource(R.string.details_instruction)) {
             if (details.instructionSteps.isEmpty()) Missing()
@@ -129,6 +133,29 @@ private fun Drawings(details: ExerciseDetails) {
                 assetUri(path),
                 contentDescription = stringResource(R.string.details_drawing_frame, index + 1, details.name),
                 modifier = Modifier.fillParentMaxWidth(0.75f).aspectRatio(1f),
+            )
+        }
+    }
+}
+
+/** Najlepsze wyniki z datą, także z pierwszego treningu. */
+@Composable
+private fun Bests(details: ExerciseDetails, results: ExerciseResults?) {
+    SheetCard(stringResource(R.string.details_records)) {
+        // Do wczytania historii sam nagłówek, żeby nie mignęło, że wyników nie ma.
+        if (results == null) return@SheetCard
+        if (results.bests.isEmpty()) {
+            Text(
+                stringResource(R.string.details_records_empty),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        results.bests.forEach { (type, best) ->
+            RecordRow(
+                title = recordName(type, details.logType),
+                subtitle = formatDate(best.startedAt),
+                value = recordValueText(type, best.value, details.logType),
             )
         }
     }

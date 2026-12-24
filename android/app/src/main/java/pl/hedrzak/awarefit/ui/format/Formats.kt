@@ -17,6 +17,8 @@ private val dateFormat = DateTimeFormatter.ofPattern("EEE, d MMM yyyy", polish)
 private val fullDateFormat = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", polish)
 private val longDateFormat = DateTimeFormatter.ofPattern("d MMMM yyyy", polish)
 private val shortDateFormat = DateTimeFormatter.ofPattern("EEE, d MMM", polish)
+private val dayYearFormat = DateTimeFormatter.ofPattern("d MMM yyyy", polish)
+private val dayMonthFormat = DateTimeFormatter.ofPattern("d MMM", polish)
 // LLLL to mianownik: „listopad”, a nie „listopada”.
 private val monthFormat = DateTimeFormatter.ofPattern("LLLL yyyy", polish)
 private val timeFormat = DateTimeFormatter.ofPattern("HH:mm", polish)
@@ -65,6 +67,14 @@ fun formatLongDate(time: Long, zone: ZoneId = ZoneId.systemDefault()): String =
 /** „Czw., 19 lis”; rok stoi w nagłówku miesiąca. */
 fun formatShortDate(time: Long, zone: ZoneId = ZoneId.systemDefault()): String =
     shortDateFormat.format(Instant.ofEpochMilli(time).atZone(zone)).capitalized()
+
+/** „19 lis 2026”. */
+fun formatDate(time: Long, zone: ZoneId = ZoneId.systemDefault()): String =
+    dayYearFormat.format(Instant.ofEpochMilli(time).atZone(zone))
+
+/** „19 lis”; rok stoi w nagłówku miesiąca. */
+fun formatDayMonth(time: Long, zone: ZoneId = ZoneId.systemDefault()): String =
+    dayMonthFormat.format(Instant.ofEpochMilli(time).atZone(zone))
 
 /** „Listopad 2026”. */
 fun formatMonth(month: YearMonth): String = monthFormat.format(month).capitalized()

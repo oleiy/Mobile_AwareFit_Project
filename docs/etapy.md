@@ -18,7 +18,7 @@ F-95–F-99 (motyw, statusy, cele dotykowe, stany puste, potwierdzenia) obowiąz
 | 5b | Zakładka Trening i trening z planu | zaakceptowany (24.12.2026) |
 | 6 | Historia i Start | zaakceptowany (24.12.2026) |
 | 7 | Sprawdzenie rdzenia | zaakceptowany (24.12.2026) |
-| 8 | Rekordy i balans | |
+| 8 | Rekordy i balans | zaakceptowany (24.12.2026) |
 | 9 | Progres | |
 | 10 | Konta i dane gościa | |
 | 11 | Edycja zapisanych treningów | |
@@ -130,7 +130,8 @@ Stany: puste, **w trakcie**, **czeka na akceptację**, **zaakceptowany** (z dat�
 - **Funkcje:** F-32, F-54, F-55, F-56, F-57, F-82, F-83.
 - **Plansze:** G1, G2, G3, J5, J6, J12, J13, I13, I14, I15, I16, I17, I18; rekordy na D11, F5 i H1.
 - **Korekty:**
-  - Z-1: balans to zwykły ekran z zakładkami, nie boczny panel;
+  - Z-1: balans to wysuwany panel jak na planszach (decyzja z 24.12.2026); w Treningu otwiera go przycisk obok wyboru systemu, a w edytorze planu ikona w górnym pasku;
+  - przycisk folderu z Treningu usunięty; ekran systemu otwiera „Zarządzaj systemem” na liście wyboru systemu (decyzja z 24.12.2026);
   - Z-2: „Nowy rekord” to zwykły snackbar z akcją „Szczegóły”; złoto i puchar w wierszu serii;
   - pierwsze wykonanie ćwiczenia nie jest rekordem (W-5); barki liczą się raz (W-6);
   - plan bez systemu ma tylko „Ten dzień”.

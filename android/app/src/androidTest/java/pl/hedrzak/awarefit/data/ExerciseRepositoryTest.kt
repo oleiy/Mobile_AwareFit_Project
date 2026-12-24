@@ -61,6 +61,19 @@ class ExerciseRepositoryTest {
     }
 
     @Test
+    fun balans_liczy_barki_raz_z_najwieksza_waga() = runBlocking {
+        val profile = repository.observeMuscleProfile().first()
+        assertEquals(listOf(14, 30), listOf(profile.groups.size, profile.functions.size))
+        val shoulders = profile.groups.first { it.name == "Barki" }.id
+        val several = "SELECT em.exercise_id FROM exercise_muscle em JOIN muscle m ON m.id = em.muscle_id " +
+            "WHERE m.group_id = $shoulders GROUP BY em.exercise_id HAVING COUNT(*) > 1 AND MAX(em.weight) = 1"
+        assertTrue(count("SELECT COUNT(*) FROM ($several)") > 0)
+        val exerciseId = count("$several LIMIT 1").toLong()
+        assertEquals(1.0, profile.groupWeights.getValue(exerciseId).getValue(shoulders), 0.0)
+        assertEquals(setOf(0.5, 1.0), profile.groupWeights.values.flatMap { it.values }.toSet())
+    }
+
+    @Test
     fun szczegoly_i_zrodla_maja_dane() = runBlocking {
         val details = repository.getDetails(1)!!
         assertEquals(listOf("Klatka piersiowa"), details.primaryMuscles)

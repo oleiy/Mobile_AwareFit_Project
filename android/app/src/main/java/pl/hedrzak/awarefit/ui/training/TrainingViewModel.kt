@@ -13,10 +13,12 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import pl.hedrzak.awarefit.appContainer
-import pl.hedrzak.awarefit.ui.todayFlow
+import pl.hedrzak.awarefit.data.repository.ExerciseRepository
 import pl.hedrzak.awarefit.data.repository.PlanRepository
+import pl.hedrzak.awarefit.domain.model.MuscleProfile
 import pl.hedrzak.awarefit.domain.model.PlanSummary
 import pl.hedrzak.awarefit.domain.model.TrainingSystem
+import pl.hedrzak.awarefit.ui.todayFlow
 
 data class TrainingUiState(
     val isLoading: Boolean = true,
@@ -28,14 +30,24 @@ data class TrainingUiState(
     val allPlanIds: List<Long> = emptyList(),
     /** 1 = poniedziałek. */
     val today: Int = 1,
+    val muscles: MuscleProfile = MuscleProfile(),
     val hasSaveError: Boolean = false,
 )
 
-class TrainingViewModel(private val plans: PlanRepository, private val writeScope: CoroutineScope) : ViewModel() {
+class TrainingViewModel(
+    private val plans: PlanRepository,
+    exercises: ExerciseRepository,
+    private val writeScope: CoroutineScope,
+) : ViewModel() {
     /** Nieudany zapis do ponowienia. */
     private val failedWrite = MutableStateFlow<(suspend () -> Unit)?>(null)
 
-    val uiState: StateFlow<TrainingUiState> = combine(plans.observeOverview(), failedWrite, todayFlow()) { overview, failed, today ->
+    val uiState: StateFlow<TrainingUiState> = combine(
+        plans.observeOverview(),
+        exercises.observeMuscleProfile(),
+        failedWrite,
+        todayFlow(),
+    ) { overview, muscles, failed, today ->
         TrainingUiState(
             isLoading = false,
             systems = overview.systems,
@@ -44,6 +56,7 @@ class TrainingViewModel(private val plans: PlanRepository, private val writeScop
             plans = overview.selectedPlans,
             allPlanIds = (overview.systems.flatMap { it.plans } + overview.loosePlans).map { it.id },
             today = today.dayOfWeek.value,
+            muscles = muscles,
             hasSaveError = failed != null,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TrainingUiState())
@@ -73,7 +86,9 @@ class TrainingViewModel(private val plans: PlanRepository, private val writeScop
 
     companion object {
         val Factory = viewModelFactory {
-            initializer { TrainingViewModel(appContainer.planRepository, appContainer.writeScope) }
+            initializer {
+                TrainingViewModel(appContainer.planRepository, appContainer.exerciseRepository, appContainer.writeScope)
+            }
         }
     }
 }
