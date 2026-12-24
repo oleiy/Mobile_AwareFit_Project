@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +47,7 @@ import pl.hedrzak.awarefit.domain.calc.keptFunction
 import pl.hedrzak.awarefit.domain.model.Exercise
 import pl.hedrzak.awarefit.domain.model.MuscleFunction
 import pl.hedrzak.awarefit.domain.model.MuscleGroup
+import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.SheetHeader
 
 /** Wybór jednej lub kilku partii. Zmiany obowiązują dopiero po przycisku na dole. */
@@ -130,7 +130,7 @@ fun MuscleSheet(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        Button(
+        AwareButton(
             onClick = { onConfirm(selected.toSet(), isCardio) },
             modifier = Modifier.fillMaxWidth().padding(16.dp),
         ) {

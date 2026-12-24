@@ -21,7 +21,7 @@ Po przeniesieniu pracuj na jednej kopii bazy, żeby CSV się nie rozjechały. Pr
 
 - Android, Kotlin, Android Studio, SQLite.
 - SVG wyświetla Coil z dodatkiem `coil-svg`. Do bazy pasuje Room z `createFromAsset("database/awarefit.db")`; klasy muszą dokładnie odpowiadać tabelom.
-- Kolor przewodni: `#6C9BF5` (w logo i gradiencie `#00B9F0`).
+- Kolor wyróżnionych partii: `#4D8BFF` (w logo i gradiencie `#00B9F0`).
 - `exercise.instruction`: kroki oddzielone nową linią (numeruje aplikacja). `exercise.tip`: jedna wskazówka. Brak tekstu lub rysunku pokazuj jako „brak”.
 - `exercise_muscle.weight`: 1 główna partia, 0,5 drugorzędna.
 - Sposoby zapisu: 1 ciężar i powtórzenia, 2 powtórzenia, 3 czas, 4 dystans i ciężar, 5 dodatkowy ciężar lub asysta i powtórzenia, 6 czas i ciężar, 7 dystans i czas.

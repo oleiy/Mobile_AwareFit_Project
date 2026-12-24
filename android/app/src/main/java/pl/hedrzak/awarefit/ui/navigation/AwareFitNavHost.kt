@@ -1,8 +1,10 @@
 package pl.hedrzak.awarefit.ui.navigation
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -153,19 +155,27 @@ private fun MainTabs(
 
 @Composable
 private fun MainBar(current: MainTab, onTabClick: (MainTab) -> Unit) {
-    ShortNavigationBar(containerColor = AwareColors.surfaceBar) {
-        MainTab.entries.forEach { tab ->
-            val isSelected = tab == current
-            ShortNavigationBarItem(
-                selected = isSelected,
-                onClick = { onTabClick(tab) },
-                icon = { Icon(painterResource(if (isSelected) tab.selectedIcon else tab.icon), null) },
-                label = { TabLabel(stringResource(tab.label), isSelected) },
-                // Wybrany napis jest jasny i grubszy zamiast niebieskiego (zasady_ui.md, 2.1).
-                // Pasek ma ikonę nad napisem, więc liczy się kolor dla tego układu.
-                colors = ShortNavigationBarItemDefaults.colors()
-                    .copy(selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onSurface),
-            )
+    // Pasek ma kolor tła, więc oddziela go linia.
+    Column {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        ShortNavigationBar(containerColor = AwareColors.surfaceBar) {
+            MainTab.entries.forEach { tab ->
+                val isSelected = tab == current
+                ShortNavigationBarItem(
+                    selected = isSelected,
+                    onClick = { onTabClick(tab) },
+                    icon = { Icon(painterResource(if (isSelected) tab.selectedIcon else tab.icon), null) },
+                    label = { TabLabel(stringResource(tab.label), isSelected) },
+                    // Wskaźnik w kolorze przewodnim, napis pod nim w jaśniejszym primary.
+                    // Pasek ma ikonę nad napisem, więc liczy się kolor dla tego układu.
+                    colors = ShortNavigationBarItemDefaults.colors()
+                        .copy(
+                            selectedIndicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            selectedTextColorTopIconPosition = MaterialTheme.colorScheme.primary,
+                        ),
+                )
+            }
         }
     }
 }

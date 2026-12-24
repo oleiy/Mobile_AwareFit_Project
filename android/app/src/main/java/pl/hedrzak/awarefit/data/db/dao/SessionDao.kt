@@ -11,6 +11,7 @@ import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import pl.hedrzak.awarefit.data.db.entity.ActiveSessionEntity
 import pl.hedrzak.awarefit.data.db.entity.ExerciseEntity
+import pl.hedrzak.awarefit.data.db.entity.ExerciseImageEntity
 import pl.hedrzak.awarefit.data.db.entity.WorkoutEntity
 import pl.hedrzak.awarefit.data.db.entity.WorkoutExerciseEntity
 import pl.hedrzak.awarefit.data.db.entity.WorkoutSetEntity
@@ -31,6 +32,8 @@ data class WorkoutExerciseWithSets(
         projection = ["id", "name_pl", "log_type_id", "movement_pattern_id"],
     )
     val exercise: ExerciseHead,
+    @Relation(parentColumn = "exercise_id", entityColumn = "exercise_id")
+    val images: List<ExerciseImageEntity>,
     @Relation(parentColumn = "id", entityColumn = "workout_exercise_id")
     val sets: List<WorkoutSetEntity>,
 )

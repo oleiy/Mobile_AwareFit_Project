@@ -21,7 +21,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -55,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import pl.hedrzak.awarefit.R
+import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
@@ -92,7 +92,7 @@ fun SummaryScreen(
         },
         bottomBar = {
             Surface(color = AwareColors.surfaceBar) {
-                Button(
+                AwareButton(
                     onClick = viewModel::onSave,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -126,11 +126,11 @@ private fun TitleCard(state: SummaryUiState, viewModel: SummaryViewModel) {
     val colors = MaterialTheme.colorScheme
     AwareCard {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(32.dp).background(colors.primary, CircleShape), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(32.dp).background(colors.primaryContainer, CircleShape), contentAlignment = Alignment.Center) {
                 Icon(
                     painterResource(R.drawable.ic_check),
                     contentDescription = null,
-                    tint = colors.onPrimary,
+                    tint = colors.onPrimaryContainer,
                     modifier = Modifier.size(20.dp),
                 )
             }

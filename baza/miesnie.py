@@ -15,7 +15,7 @@ from pathlib import Path
 
 FOLDER = Path(__file__).resolve().parent
 WYNIK = FOLDER / "obrazy" / "assets" / "miesnie"
-SZARY, WYROZNIONY, OBRYS = "#4a4a4a", "#6C9BF5", "#111111"
+SZARY, WYROZNIONY, OBRYS = "#4a4a4a", "#4D8BFF", "#111111"
 RAMKI = {"front": "-1 -1 33.5 94.5", "back": "35.5 -1 34.1 94.6"}
 
 

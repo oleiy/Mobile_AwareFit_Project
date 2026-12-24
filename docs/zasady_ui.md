@@ -18,21 +18,22 @@ W kodzie ekranu nie ma wartości hex. Kolor pochodzi z `MaterialTheme.colorSchem
 
 | Do czego | Rola | Wartość | Kontrast |
 |---|---|---|---|
-| Tło ekranu | `surface` | `#090D1B` | |
-| Karty, menu | `surfaceContainer` | `#111830` | 1,10 do tła, dlatego karta ma obrys |
-| Dialogi, karty w arkuszu | `surfaceContainerHigh` | `#182247` | 1,25 do tła |
-| Paski: górny i dolny | `AwareColors.surfaceBar` | `#141C3A` | |
-| Główny przycisk, link, zaznaczenie, bieżący słupek | `primary` / `onPrimary` | `#6C9BF5` / `#06122B` | 6,77 |
-| Przycisk tonalny, wybrany chip, wskaźnik zakładki | `secondaryContainer` / `onSecondaryContainer` | `#1E2F66` / `#D6E4FF` | 9,92 |
-| Pozostałe słupki wykresu | `tertiary` | `#087BFA` | 4,36 na karcie |
-| Tekst główny | `onSurface` | `#F4F5F7` | 16,08 na karcie |
-| Tekst pomocniczy, **podpowiedzi w polach**, osie | `onSurfaceVariant` | `#A9B3D0` | 8,39 na karcie |
-| Granice kontrolek: pola, chipy, puste kółko serii | `outline` | `#7F89B0` | 5,10 na karcie |
-| Dzielniki, obrys kart, siatka wykresu | `outlineVariant` | `#222C4A` | ozdobne, bez wymogu |
+| Tło ekranu, paski górny i dolny | `surface`, `AwareColors.surfaceBar` | `#04050A` | nad paskiem dolnym linia `outlineVariant` |
+| Karty, menu | `surfaceContainer` | `#0D0F19` | czerń z nutą granatu; karta ma obrys |
+| Dialogi, karty w arkuszu, pola | `surfaceContainerHigh` | `#161A29` | |
+| Paski: górny i dolny | `AwareColors.surfaceBar` | `#0C1022` | |
+| Główny przycisk (`AwareButton`), zatwierdzona seria, wskaźnik zakładki | `primaryContainer` / `onPrimaryContainer` | `#3939BD` / `#FFFFFF` | 8,42; do karty ok. 2:1, rozpoznawany po napisie |
+| Link, nazwa partii, zaznaczenie partii, „Dodaj serię”, wybrana zakładka (napis), bieżący słupek | `primary` / `onPrimary` | `#4D8BFF` / `#00163F` | 5,87 na karcie; ten sam kolor mają mięśnie na sylwetkach (`baza/miesnie.py`) |
+| Przycisk tonalny, wybrany chip, tło zatwierdzonej serii | `secondaryContainer` / `onSecondaryContainer` | `#1C2033` / `#E4E5FF` | |
+| Pozostałe słupki wykresu | `tertiary` | `#6C6FE0` | 4,54 na karcie |
+| Tekst główny | `onSurface` | `#F3F3F8` | |
+| Tekst pomocniczy, **podpowiedzi w polach**, osie | `onSurfaceVariant` | `#A6A8BC` | |
+| Granice kontrolek: pola, chipy, puste kółko serii | `outline` | `#74778F` | |
+| Dzielniki, obrys kart, siatka wykresu | `outlineVariant` | `#20243A` | ozdobne, bez wymogu |
 | Błąd i usuwanie | `error` | `#FF6B6B` | 6,32 na karcie |
 | Sukces, „w zakresie” | `AwareColors.success` | `#3DDC97` | 9,93 na karcie |
 | **Tylko rekord** | `AwareColors.record` | `#F5C451` | 10,77 na karcie |
-| „Powyżej zakresu” | `AwareColors.above` | `#B69CFF` | 7,68 na karcie |
+| „Powyżej zakresu” | `AwareColors.above` | `#E58BE8` | |
 
 Wymagane minimum: tekst 4,5:1, duży tekst, ikony i granice kontrolek 3:1; stany wyłączone są zwolnione ([kontrast](https://m3.material.io/foundations/designing/color-contrast), [stany](https://m3.material.io/foundations/interaction/states/applying-states)).
 
@@ -139,13 +140,13 @@ Jedna wypełniona akcja w trwającym treningu **[zalecenie]**: „Zakończ” wy
 
 | Element | Czym zbudować | Zasady |
 |---|---|---|
-| Karta | wspólny `AwareCard`: `OutlinedCard` z `surfaceContainer` i obrysem `outlineVariant` | Jeden temat na kartę; nie wkładaj w karty treści, której wystarczy nagłówek i odstęp ([karty](https://m3.material.io/components/cards/guidelines)). Domyślny `Card` ma inne tło, nie używamy |
+| Karta | wspólny `AwareCard`: `OutlinedCard` z `surfaceContainer` i obrysem `outlineVariant` | Jeden temat na kartę; nie wkładaj w karty treści, której wystarczy nagłówek i odstęp ([karty](https://m3.material.io/components/cards/guidelines)) |
 | Lista | `SegmentedListItem` z `ListItemDefaults.segmentedShapes` i odstępem `SegmentedGap` | Bez dzielników. Strony Google podają sprzecznie, czy zwykły `ListItem` jest odradzany ([overview](https://m3.material.io/components/lists/overview), [specs](https://m3.material.io/components/lists/specs)); bierzemy nowszy. Ikona w wierszu ma sens tylko wtedy, gdy robi coś innego niż dotknięcie wiersza |
 | Zaznaczony wiersz | kolor **i** ikona ✓, radio albo checkbox | |
 | Tabela serii | własny komponent, rozdział 3 | |
 | Kalendarz passy | własny komponent | Dzień to jeden przycisk 48 dp z pełnym opisem („12 listopada, trening, rekord”) |
 | Wykres | `Canvas` | Rozdział 2.6 |
-| Obraz ćwiczenia | `AsyncImage` | Opis „Rysunek: nazwa”; miniatura obok nazwy ma opis `null` |
+| Obraz ćwiczenia | `AsyncImage`, miniatura: wspólny `ExerciseThumbnail` | Opis „Rysunek: nazwa”; miniatura obok nazwy ma opis `null`. W sesji miniatura (64 dp) jest tylko na otwartej karcie, zwinięta pokazuje sam znak ukończenia (decyzja autora, 24.12.2026) |
 
 ### 2.4 Wprowadzanie danych
 
@@ -207,7 +208,7 @@ Najważniejszy i najczęściej używany element, ten sam w sesji, planie, podsum
 - Pole: tło `surfaceContainerHigh`, obrys 1 dp `outline`, aktywne 2 dp `primary`. Bez obrysu pole ma tylko 1,1–1,2:1 do karty i nie widać, że da się je edytować.
 - **Podpowiedź a wpisana wartość:** podpowiedź `bodyLarge` w `onSurfaceVariant`, wpisana `titleMedium` w `onSurface`. Różnią się wagą i kolorem. Puste pole ma podpowiedź także bez historii ćwiczenia: „0”, przy czasie „0:00”, przy RIR „–” (0 w RIR to prawdziwa wartość).
 - Klawiatura `KeyboardType.Decimal` dla ciężaru i dystansu, `Number` dla powtórzeń i RIR; „Dalej” przechodzi do następnego pola. Przyjmujemy przecinek i kropkę, pokazujemy przecinek. Wejście w pole zaznacza całą wartość.
-- ✓ to `OutlinedIconToggleButton` z rolą checkboxa i ikoną fajki w obu stanach: niezatwierdzony z obrysem `outline` i ikoną `onSurfaceVariant`, zatwierdzony wypełniony `primary`. Można go cofnąć.
+- ✓ to `OutlinedIconToggleButton` z rolą checkboxa i ikoną fajki w obu stanach: niezatwierdzony z obrysem `outline` i ikoną `onSurfaceVariant`, zatwierdzony wypełniony `primaryContainer`. Można go cofnąć.
 - Seria z rekordem: puchar zamiast numeru, wartość w `record`, w opisie słowo „rekord”.
 - Usuwanie serii ma widoczny przycisk; przesunięcie palcem może być tylko dodatkiem ([listy](https://m3.material.io/components/lists/accessibility)).
 - **TalkBack:** pole czyta „Seria 2, ciężar w kilogramach, 32,5”, przycisk „Zatwierdź serię 2”. Nagłówki kolumn nie wystarczą.
@@ -294,52 +295,22 @@ Wynik trzeba przejrzeć: np. `Text("${index + 1}. $step")` jest w porządku, bo 
 
 ## 7. Pełna paleta motywu
 
-Przyjęta 23.12.2026. Ustawiamy **wszystkie** role od razu, przed pierwszym ekranem. Dla roli pominiętej biblioteka wstawia własny kolor, niedobrany do granatowej palety.
-
-### 7.1 Kolory podstawowe
+Przyjęta 24.12.2026 (wybór autora, „czerń granatowa”): tło i karty w odcieniach czerni z nutą granatu, kolor tylko w akcentach (`#3939BD` i żywy niebieski `#4D8BFF`). Ustawione są **wszystkie** role, bo dla pominiętej biblioteka wstawia własny kolor. Wartości są w `ui/theme/Theme.kt` i w tabeli w rozdziale 1.1.
 
 | Rola | Wartość |
 |---|---|
-| `primary` / `onPrimary` | `#6C9BF5` / `#06122B` |
-| `primaryContainer` / `onPrimaryContainer` | `#1E2F66` / `#D6E4FF` |
-| `secondary` / `onSecondary` | `#6C9BF5` / `#06122B` |
-| `secondaryContainer` / `onSecondaryContainer` | `#1E2F66` / `#D6E4FF` |
-| `tertiary` / `onTertiary` | `#087BFA` / `#06122B` |
-| `background`, `surface`, `surfaceContainerLowest` | `#090D1B` |
-| `onBackground`, `onSurface` | `#F4F5F7` |
-| `surfaceContainerLow`, `surfaceContainer` | `#111830` |
-| `surfaceContainerHigh`, `surfaceVariant` | `#182247` |
-| `onSurfaceVariant` | `#A9B3D0` |
-| `outline` / `outlineVariant` | `#7F89B0` / `#222C4A` |
-| `error` | `#FF6B6B` |
-| `scrim` | `#000000` |
-| `AwareColors.surfaceBar` | `#141C3A` |
+| `secondary` / `onSecondary` | `#9DBBFF` / `#08204A` |
+| `tertiary` / `onTertiary` | `#6C6FE0` / `#04050A` |
+| `tertiaryContainer` / `onTertiaryContainer` | `#0B4A8F` / `#D6E4FF` |
+| `onError`, `errorContainer` / `onErrorContainer` | `#4A0910`, `#7A1F2B` / `#FFDAD8` |
+| `inverseSurface` / `inverseOnSurface` / `inversePrimary` | `#E5E6F2` / `#1B1F36` / `#4636D6` |
+| `surfaceContainerLowest` / `Low` / `Highest` | `#020308` / `#090B13` / `#202538` |
+| `surfaceBright` | `#2A3048` |
 | `AwareColors.success` | `#3DDC97` |
+| `AwareColors.record` / `onRecord` (tylko rekordy) | `#F5C451` / `#3A2A00` |
 | `AwareColors.brandGradient` (tylko ozdoba) | `#00B9F0` 0%, `#087BFA` 55%, `#7138EB` 100%, poziomo |
 
-### 7.2 Kolory uzupełniające
-
-| Rola | Wartość | Kontrast |
-|---|---|---|
-| `onError` | `#4A0910` | 5,66 na `error` |
-| `errorContainer` / `onErrorContainer` | `#7A1F2B` / `#FFDAD8` | 7,91 |
-| `tertiaryContainer` / `onTertiaryContainer` | `#0B3F86` / `#D6E4FF` | 7,92 |
-| `inverseSurface` / `inverseOnSurface` | `#E3E7F2` / `#1A2138` | 12,88 |
-| `inversePrimary` (akcja w snackbarze) | `#00658A` | 5,26 na `inverseSurface` |
-| `surfaceDim` / `surfaceBright` | `#090D1B` / `#2A3563` | |
-| `surfaceContainerHighest` | `#202B55` | 12,52 dla `onSurface` |
-| `AwareColors.record` / `onRecord` | `#F5C451` / `#3A2A00` (z plansz) | 8,54 |
-| `AwareColors.above` | `#B69CFF` (z plansz) | 7,68 na karcie |
-
-### 7.3 Uzasadnienie
-
-Od 23.12.2026 `primary` to `#6C9BF5` (decyzja autora: poprzedni cyan był za jaskrawy). Poniższe porównanie i liczby o rozróżnianiu cyanu dotyczą koloru z logo, `#00B9F0`, i nie były przeliczane.
-
-**Porównanie ze schematem Google.** Dla koloru startowego `#00B9F0` algorytm Tonal Spot dałby `primary` `#8DCFF1`, tło `#0F1417` i `secondaryContainer` `#364954`: bledszy cyan i prawie szare powierzchnie. (Przeliczyłem to własnym skryptem według modelu HCT, sprawdzonym na schemacie bazowym `#6750A4`; samego Material Theme Buildera nie uruchamiałem.) Nasza paleta jest bardziej nasycona, ale role i kontrast tekstu spełniają wymagania, więc nie ma powodu jej wymieniać.
-
-**Słabsze miejsce:** przycisk tonalny `#1E2F66` ma 1,38:1 do karty, a MD3 podaje 3:1 dla kontenera przycisku ([przyciski](https://m3.material.io/components/buttons/accessibility)). Domyślny ciemny schemat Google też tego nie spełnia (2,00:1). Jaśniejszy `#2A4086` dałby 1,82:1, nadal za mało, więc zostaje `#1E2F66`: przycisk rozpoznaje się po etykiecie (9,92:1).
-
-**Proporcje 60-30-10** to ogólna wskazówka projektowa, nie MD3. Na obejrzanych planszach tło i karty dominują, a cyan jest akcentem. Po usunięciu gradientów akcentu będzie jeszcze mniej, co pomaga głównemu przyciskowi.
+Wybrana zakładka ma wskaźnik w `primaryContainer`, białą ikonę i napis w `primary`. Przycisk rozpoznaje się po etykiecie, nie po kontraście tła. Liczby o rozróżnianiu kolorów w rozdziale 1.2 dotyczą dawnej palety i nie były przeliczane.
 
 ## 8. Do decyzji autora
 

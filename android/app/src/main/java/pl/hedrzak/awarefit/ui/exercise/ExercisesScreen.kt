@@ -1,6 +1,5 @@
 package pl.hedrzak.awarefit.ui.exercise
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,12 +17,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -43,12 +40,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
@@ -60,22 +55,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import coil3.compose.AsyncImage
-import coil3.request.ImageRequest
-import coil3.request.transformations
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.calc.ExerciseFilter
 import pl.hedrzak.awarefit.domain.calc.shownFunction
 import pl.hedrzak.awarefit.domain.model.Exercise
+import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.BackButton
 import pl.hedrzak.awarefit.ui.component.EmptyState
-import pl.hedrzak.awarefit.ui.component.TrimTransformation
-import pl.hedrzak.awarefit.ui.component.assetUri
+import pl.hedrzak.awarefit.ui.component.ExerciseThumbnail
 import pl.hedrzak.awarefit.ui.theme.AwareColors
 
-private val THUMBNAIL_SIZE = 80.dp
-private val THUMBNAIL_PADDING = 4.dp
 
 /** Słownik ćwiczeń, a z [onPicked] także wybór jednego lub kilku ćwiczeń. */
 @Composable
@@ -242,7 +232,7 @@ private fun SelectionBar(count: Int, onClear: () -> Unit, onAdd: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TextButton(onClick = onClear) { Text(stringResource(R.string.action_clear)) }
-            Button(onClick = onAdd, modifier = Modifier.weight(1f)) {
+            AwareButton(onClick = onAdd, modifier = Modifier.weight(1f)) {
                 Text(pluralStringResource(R.plurals.exercises_add, count, count), textAlign = TextAlign.Center)
             }
         }
@@ -443,7 +433,18 @@ private fun ExerciseRow(
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
     )
-    val leading = @Composable { ExerciseImage(exercise.imagePath, isSelected == true) }
+    val leading = @Composable {
+        ExerciseThumbnail(
+            exercise.imagePath,
+            // Przy dużym tekście rysunek oddaje miejsce napisom.
+            size = if (LocalDensity.current.fontScale >= 1.5f) 56.dp else 80.dp,
+            isChecked = isSelected == true,
+            // Na zaznaczonym wierszu inny niż tło.
+            containerColor = with(MaterialTheme.colorScheme) {
+                if (isSelected == true) surfaceContainer else secondaryContainer
+            },
+        )
+    }
     val supporting = @Composable {
         Column {
             // Partia w kolorze i grubsza, funkcja zwykłym tekstem pomocniczym.
@@ -488,63 +489,6 @@ private fun ExerciseRow(
             content = name,
         )
     }
-}
-
-@Composable
-private fun ExerciseImage(path: String?, isSelected: Boolean) {
-    val colors = MaterialTheme.colorScheme
-    Box {
-        // Rysunek jest biały, więc kwadrat pod nim musi być ciemny; na zaznaczonym wierszu inny niż tło.
-        Box(
-            Modifier
-                .size(thumbnailSize())
-                .background(
-                    if (isSelected) colors.surfaceContainer else colors.secondaryContainer,
-                    MaterialTheme.shapes.medium,
-                )
-                .padding(THUMBNAIL_PADDING),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (path == null) {
-                Icon(painterResource(R.drawable.ic_nav_training), contentDescription = null)
-            } else {
-                Thumbnail(path)
-            }
-        }
-        // Zaznaczenie to nie tylko kolor; stan czytnik zna z samego wiersza.
-        if (isSelected) {
-            Icon(
-                painterResource(R.drawable.ic_check),
-                contentDescription = null,
-                tint = colors.onPrimary,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .size(24.dp)
-                    .background(colors.primary, CircleShape)
-                    .padding(4.dp),
-            )
-        }
-    }
-}
-
-/** Przy dużym tekście rysunek oddaje miejsce napisom. */
-@Composable
-private fun thumbnailSize() = if (LocalDensity.current.fontScale >= 1.5f) 56.dp else THUMBNAIL_SIZE
-
-@Composable
-private fun Thumbnail(path: String) {
-    val context = LocalContext.current
-    val size = thumbnailSize()
-    val sidePx = with(LocalDensity.current) { (size - THUMBNAIL_PADDING * 2).roundToPx() }
-    val request = remember(path, sidePx) {
-        ImageRequest.Builder(context)
-            .data(assetUri(path))
-            // Zapas rozdzielczości na przycięcie marginesów.
-            .size(sidePx * 2)
-            .transformations(TrimTransformation(sidePx))
-            .build()
-    }
-    AsyncImage(request, contentDescription = null, Modifier.fillMaxSize())
 }
 
 @Composable

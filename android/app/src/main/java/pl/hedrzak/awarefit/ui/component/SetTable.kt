@@ -438,8 +438,8 @@ private fun CheckButton(set: WorkoutSet, number: Int, actions: SetTableActions) 
         colors = IconButtonDefaults.outlinedIconToggleButtonColors(
             containerColor = Color.Transparent,
             contentColor = colors.onSurfaceVariant,
-            checkedContainerColor = colors.primary,
-            checkedContentColor = colors.onPrimary,
+            checkedContainerColor = colors.primaryContainer,
+            checkedContentColor = colors.onPrimaryContainer,
         ),
         border = if (set.isDone) null else BorderStroke(1.dp, colors.outline),
         modifier = Modifier.semantics { contentDescription = description },

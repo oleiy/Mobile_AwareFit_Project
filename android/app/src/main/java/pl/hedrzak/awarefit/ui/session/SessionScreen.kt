@@ -18,13 +18,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -54,9 +54,11 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import pl.hedrzak.awarefit.R
+import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.ConfirmDialog
 import pl.hedrzak.awarefit.ui.component.EmptyState
+import pl.hedrzak.awarefit.ui.component.ExerciseThumbnail
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.component.SetFocus
 import pl.hedrzak.awarefit.ui.component.SetTable
@@ -110,7 +112,7 @@ fun SessionScreen(
                 items(state.exercises, key = { it.exercise.id }) { ExerciseCard(it, state.focus, viewModel) }
                 item(key = "actions") {
                     Column {
-                        FilledTonalButton(onClick = onAddExerciseClick, modifier = Modifier.fillMaxWidth()) {
+                        AwareButton(onClick = onAddExerciseClick, modifier = Modifier.fillMaxWidth()) {
                             AddLabel(stringResource(R.string.session_add_exercise))
                         }
                         DiscardButton { dialog = SessionDialog.DISCARD }
@@ -222,7 +224,7 @@ private fun SessionTopBar(
             val modifier = Modifier.padding(horizontal = 8.dp)
             val label = @Composable { Text(stringResource(R.string.session_finish), maxLines = 1) }
             if (isFinishPrimary) {
-                Button(onFinishClick, modifier) { label() }
+                AwareButton(onFinishClick, modifier) { label() }
             } else {
                 FilledTonalButton(onFinishClick, modifier) { label() }
             }
@@ -242,7 +244,7 @@ private fun EmptySession(onAddClick: () -> Unit, onDiscardClick: () -> Unit, mod
             modifier = Modifier.weight(1f),
         )
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Button(onClick = onAddClick, modifier = Modifier.fillMaxWidth()) {
+            AwareButton(onClick = onAddClick, modifier = Modifier.fillMaxWidth()) {
                 AddLabel(stringResource(R.string.session_add_exercise))
             }
             DiscardButton(onDiscardClick)
@@ -268,6 +270,9 @@ private fun AddLabel(text: String) {
     Text(text, Modifier.padding(start = ButtonDefaults.IconSpacing))
 }
 
+/** Rysunek jest tylko na otwartej karcie; zwinięta pokazuje sam znak ukończenia. */
+private val THUMBNAIL_SIZE = 64.dp
+
 @Composable
 private fun ExerciseCard(item: SessionExerciseUi, focus: SetFocus?, viewModel: SessionViewModel) {
     val exercise = item.exercise
@@ -275,11 +280,14 @@ private fun ExerciseCard(item: SessionExerciseUi, focus: SetFocus?, viewModel: S
         if (exercise.isCompleted) {
             CompletedHeader(item, onClick = { viewModel.onExerciseToggle(exercise.id, item.isExpanded) })
         } else {
-            Text(
-                exercise.name,
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.semantics { heading() },
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                ExerciseThumbnail(exercise.imagePath, THUMBNAIL_SIZE)
+                Text(
+                    exercise.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f).semantics { heading() },
+                )
+            }
         }
         if (item.isExpanded) {
             val actions = remember(viewModel, exercise.id) {
@@ -293,7 +301,11 @@ private fun ExerciseCard(item: SessionExerciseUi, focus: SetFocus?, viewModel: S
                 )
             }
             SetTable(exercise, actions = actions, focus = focus)
-            FilledTonalButton(onClick = { viewModel.onAddSet(exercise.id) }, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(
+                onClick = { viewModel.onAddSet(exercise.id) },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
+            ) {
                 AddLabel(stringResource(R.string.session_add_set))
             }
         }
@@ -314,13 +326,26 @@ private fun CompletedHeader(item: SessionExerciseUi, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(32.dp).background(colors.primary, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(
-                painterResource(R.drawable.ic_check),
-                stringResource(R.string.session_completed),
-                tint = colors.onPrimary,
-                modifier = Modifier.size(20.dp),
+        val completed = stringResource(R.string.session_completed)
+        if (item.isExpanded) {
+            ExerciseThumbnail(
+                item.exercise.imagePath,
+                THUMBNAIL_SIZE,
+                isChecked = true,
+                checkedDescription = completed,
             )
+        } else {
+            Box(
+                Modifier.size(32.dp).background(colors.primaryContainer, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_check),
+                    completed,
+                    tint = colors.onPrimaryContainer,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
         }
         Column(Modifier.weight(1f)) {
             Text(item.exercise.name, style = MaterialTheme.typography.titleMedium)

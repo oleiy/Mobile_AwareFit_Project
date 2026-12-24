@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Tylko dla okna i ikony, zanim ruszy Compose. Kolory ekranów są w Theme.kt. -->
-    <color name="window_background">#090D1B</color>
+    <color name="window_background">#04050A</color>
 </resources>

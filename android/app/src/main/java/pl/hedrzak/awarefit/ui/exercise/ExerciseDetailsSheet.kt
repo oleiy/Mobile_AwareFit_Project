@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.model.ExerciseDetails
+import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.SheetHeader
 import pl.hedrzak.awarefit.ui.component.assetUri
@@ -71,7 +71,7 @@ fun ExerciseDetailsSheet(
             }
         }
         if (onAdd != null) {
-            Button(onClick = onAdd, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+            AwareButton(onClick = onAdd, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
                 Text(stringResource(R.string.details_add))
             }
         }

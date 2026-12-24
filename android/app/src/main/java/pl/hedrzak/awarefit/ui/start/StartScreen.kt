@@ -1,7 +1,6 @@
 package pl.hedrzak.awarefit.ui.start
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -13,6 +12,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import pl.hedrzak.awarefit.R
+import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.ConfirmDialog
 import pl.hedrzak.awarefit.ui.component.EmptyState
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
@@ -39,7 +39,7 @@ fun StartScreen(
         body = stringResource(R.string.coming_soon_body),
         action = {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Button(onClick = viewModel::onEmptyWorkoutClick) { Text(stringResource(R.string.start_empty_workout)) }
+                AwareButton(onClick = viewModel::onEmptyWorkoutClick) { Text(stringResource(R.string.start_empty_workout)) }
                 FilledTonalButton(onClick = onExercisesClick) { Text(stringResource(R.string.exercises_title)) }
             }
         },

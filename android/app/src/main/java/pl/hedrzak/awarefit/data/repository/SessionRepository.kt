@@ -167,6 +167,7 @@ private fun SessionWithWorkout.toModel(bodyWeightKg: Double?, cardioPatternId: L
             logType = LogType.of(row.exercise.logTypeId),
             sets = row.sets.sortedBy { it.position }.map { WorkoutSet(it.id, it.isDone, it.values) },
             isCardio = row.exercise.movementPatternId == cardioPatternId,
+            imagePath = row.images.minByOrNull { it.frameNo }?.path,
         )
     },
     bodyWeightKg = bodyWeightKg,

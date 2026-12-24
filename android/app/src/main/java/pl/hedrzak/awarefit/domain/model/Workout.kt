@@ -41,6 +41,8 @@ data class WorkoutExercise(
     val logType: LogType,
     val sets: List<WorkoutSet>,
     val isCardio: Boolean = false,
+    /** Puste = ćwiczenie nie ma rysunku. */
+    val imagePath: String? = null,
 ) {
     /** Kolumny tabeli serii. Przy cardio nie pytamy o powtórzenia w zapasie. */
     val setFields: List<SetField> get() = if (isCardio) logType.fields else logType.fields + SetField.RIR
