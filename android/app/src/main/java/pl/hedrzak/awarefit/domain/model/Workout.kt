@@ -62,6 +62,7 @@ data class WorkoutExercise(
     val restSeconds: Int = DEFAULT_REST_SECONDS,
     /** Liczba serii w planie, niezależna od serii usuniętych i dodanych w treningu; 0 = ćwiczenie spoza planu. */
     val plannedSetCount: Int = 0,
+    val note: String? = null,
 ) {
     /** Kolumny tabeli serii. Przy cardio nie pytamy o powtórzenia w zapasie. */
     val setFields: List<SetField> get() = if (isCardio) logType.fields else logType.fields + SetField.RIR
@@ -69,6 +70,23 @@ data class WorkoutExercise(
     val doneSets: List<WorkoutSet> get() = sets.filter { it.isDone }
     val targets: List<PlanSet> get() = sets.mapNotNull { it.target }
     val isCompleted: Boolean get() = sets.isNotEmpty() && sets.all { it.isDone }
+}
+
+/** Zapisany trening; ma tylko zatwierdzone serie. */
+data class Workout(
+    val id: Long,
+    val title: String,
+    /** Kopie nazw z chwili startu; bez nazwy planu to pusty trening. */
+    val planName: String?,
+    val systemName: String?,
+    val note: String?,
+    val startedAt: Long,
+    val durationSeconds: Long,
+    val exercises: List<WorkoutExercise>,
+    /** Z ostatniego pomiaru przed treningiem; potrzebna w trybie [LogType.LOAD_REPS]. */
+    val bodyWeightKg: Double?,
+) {
+    val setCount: Int get() = exercises.sumOf { it.sets.size }
 }
 
 /** Przerwa między seriami. Odlicza do [endsAt] albo stoi z [leftSeconds]; zakończona ma [endsAt] w przeszłości. */

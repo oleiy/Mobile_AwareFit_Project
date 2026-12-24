@@ -13,12 +13,19 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import pl.hedrzak.awarefit.appContainer
 import pl.hedrzak.awarefit.data.repository.ExerciseRepository
+import pl.hedrzak.awarefit.data.repository.WorkoutRepository
 import pl.hedrzak.awarefit.domain.calc.ExerciseFilter
+import pl.hedrzak.awarefit.domain.calc.ExerciseHistoryMonth
 import pl.hedrzak.awarefit.domain.calc.availableFunctions
+import pl.hedrzak.awarefit.domain.calc.exerciseHistory
 import pl.hedrzak.awarefit.domain.calc.filterExercises
 import pl.hedrzak.awarefit.domain.calc.keptFunction
 import pl.hedrzak.awarefit.domain.model.Exercise
@@ -52,6 +59,7 @@ private const val RECENT_LIMIT = 5
 @OptIn(ExperimentalCoroutinesApi::class)
 class ExercisesViewModel(
     private val repository: ExerciseRepository,
+    workouts: WorkoutRepository,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
     /** Stan Compose, nie przepływ: pole tekstowe musi dostać wpisany znak od razu. */
@@ -88,6 +96,19 @@ class ExercisesViewModel(
     /** Otwarte szczegóły ćwiczenia; puste = arkusz zamknięty. */
     val details: StateFlow<ExerciseDetails?> = savedState.getStateFlow(DETAILS, NO_EXERCISE)
         .mapLatest { id -> if (id == NO_EXERCISE) null else repository.getDetails(id) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Poprzednie wykonania otwartego ćwiczenia; puste = arkusz zamknięty albo jeszcze się wczytuje. */
+    val history: StateFlow<List<ExerciseHistoryMonth>?> = savedState.getStateFlow(DETAILS, NO_EXERCISE)
+        .flatMapLatest { id ->
+            if (id == NO_EXERCISE) {
+                flowOf(null)
+            } else {
+                // Puste na początku, żeby nie mignęła historia poprzednio otwartego ćwiczenia.
+                workouts.observeHistoryOf(id).map<_, List<ExerciseHistoryMonth>?> { exerciseHistory(id, it) }
+                    .onStart { emit(null) }
+            }
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Zaznaczone do dodania, w kolejności zaznaczania. */
@@ -137,7 +158,13 @@ class ExercisesViewModel(
         private const val NO_EXERCISE = -1L
 
         val Factory = viewModelFactory {
-            initializer { ExercisesViewModel(appContainer.exerciseRepository, createSavedStateHandle()) }
+            initializer {
+                ExercisesViewModel(
+                    appContainer.exerciseRepository,
+                    appContainer.workoutRepository,
+                    createSavedStateHandle(),
+                )
+            }
         }
     }
 }

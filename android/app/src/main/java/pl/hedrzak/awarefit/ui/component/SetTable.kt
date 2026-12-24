@@ -71,6 +71,7 @@ import pl.hedrzak.awarefit.domain.model.WorkoutSet
 import pl.hedrzak.awarefit.ui.format.acceptSetInput
 import pl.hedrzak.awarefit.ui.format.inputText
 import pl.hedrzak.awarefit.ui.format.withInput
+import pl.hedrzak.awarefit.ui.theme.AwareColors
 
 /** Cel dotyku ✓; nagłówki zostawiają nad nim tyle samo miejsca. */
 internal val BUTTON_WIDTH = 48.dp
@@ -130,6 +131,8 @@ fun SetTable(
         val weights = NUMBER_WEIGHT + PREVIOUS_WEIGHT + fields.sumOf { it.weight.toDouble() }.toFloat()
         (screenWidth - TABLE_MARGIN - BUTTON_WIDTH - gaps) / weights >= MIN_FIELD_WIDTH
     }
+    // Bez pól i przycisków nie ma celów dotyku, więc wiersze mogą być niższe.
+    val rowHeight = if (actions == null) 40.dp else 48.dp
     // Kosz odsłania najwyżej jedna seria naraz.
     var openSetId by remember { mutableStateOf<Long?>(null) }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(CELL_GAP)) {
@@ -139,12 +142,12 @@ fun SetTable(
                 val shape = MaterialTheme.shapes.small
                 val rowModifier = Modifier
                     .fillMaxWidth()
-                    // W odczycie wszystkie serie są zatwierdzone, więc wyróżnienie nic by nie mówiło.
+                    // W odczycie kolor oddziela serie od reszty karty, w treningu znaczy „zatwierdzona”.
                     .then(
-                        if (actions != null && set.isDone) {
-                            Modifier.background(MaterialTheme.colorScheme.secondaryContainer, shape)
-                        } else {
-                            Modifier
+                        when {
+                            actions == null -> Modifier.background(AwareColors.savedSet, shape)
+                            set.isDone -> Modifier.background(MaterialTheme.colorScheme.secondaryContainer, shape)
+                            else -> Modifier
                         },
                     )
                 val cells: @Composable RowScope.() -> Unit = {
@@ -187,16 +190,16 @@ fun SetTable(
                                 number(
                                     stringResource(R.string.set_number, index + 1),
                                     Alignment.CenterStart,
-                                    Modifier.weight(1f),
+                                    Modifier.weight(1f).padding(start = if (actions == null) 8.dp else 0.dp),
                                 )
                                 check()
                             }
-                            CellRow(cells)
+                            CellRow(minHeight = rowHeight, content = cells)
                             previousLine()
                         }
                     } else {
                         Column(rowModifier) {
-                            CellRow {
+                            CellRow(minHeight = rowHeight) {
                                 number((index + 1).toString(), Alignment.Center, Modifier.weight(NUMBER_WEIGHT))
                                 if (hasPreviousColumn) {
                                     PreviousCell(previousText(logType, set.previous), Modifier.weight(PREVIOUS_WEIGHT))
@@ -238,7 +241,12 @@ private fun SetNumber(
 ) {
     val description = stringResource(R.string.set_number, number)
     val label = @Composable {
-        Text(text, Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.titleMedium)
+        Text(
+            text,
+            Modifier.clearAndSetSemantics {},
+            style = MaterialTheme.typography.titleMedium,
+            color = if (onDelete == null) MaterialTheme.colorScheme.primary else Color.Unspecified,
+        )
     }
     if (onDelete == null) {
         Box(modifier.semantics { contentDescription = description }, contentAlignment = alignment) { label() }
@@ -297,9 +305,9 @@ private fun PreviousText(text: String, modifier: Modifier = Modifier, textAlign:
 }
 
 @Composable
-internal fun CellRow(content: @Composable RowScope.() -> Unit) {
+internal fun CellRow(minHeight: Dp = 48.dp, content: @Composable RowScope.() -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        Modifier.fillMaxWidth().heightIn(min = minHeight),
         horizontalArrangement = Arrangement.spacedBy(CELL_GAP),
         verticalAlignment = Alignment.CenterVertically,
         content = content,

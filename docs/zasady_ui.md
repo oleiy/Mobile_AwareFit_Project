@@ -18,10 +18,10 @@ W kodzie ekranu nie ma wartości hex. Kolor pochodzi z `MaterialTheme.colorSchem
 
 | Do czego | Rola | Wartość | Kontrast |
 |---|---|---|---|
-| Tło ekranu, paski górny i dolny | `surface`, `AwareColors.surfaceBar` | `#04050A` | nad paskiem dolnym linia `outlineVariant` |
+| Tło ekranu | `surface` | `#04050A` | |
 | Karty, menu | `surfaceContainer` | `#0D0F19` | czerń z nutą granatu; karta ma obrys |
 | Dialogi, karty w arkuszu, pola, menu na karcie | `surfaceContainerHigh` | `#161A29` | |
-| Paski: górny i dolny | `AwareColors.surfaceBar` | `#0C1022` | |
+| Paski: górny i dolny | `AwareColors.surfaceBar` | `#0D0F19` | ten sam kolor co karty (decyzja autora z 24.12.2026); od treści oddziela je linia `outlineVariant` |
 | Główny przycisk (`AwareButton`), zatwierdzona seria, wskaźnik zakładki | `primaryContainer` / `onPrimaryContainer` | `#3939BD` / `#FFFFFF` | 8,42; do karty ok. 2:1, rozpoznawany po napisie |
 | Link, nazwa partii, zaznaczenie partii, „Dodaj serię”, wybrana zakładka (napis), bieżący słupek | `primary` / `onPrimary` | `#4D8BFF` / `#00163F` | 5,87 na karcie; ten sam kolor mają mięśnie na sylwetkach (`baza/miesnie.py`) |
 | Przycisk tonalny, wybrany chip, tło zatwierdzonej serii | `secondaryContainer` / `onSecondaryContainer` | `#1C2033` / `#E4E5FF` | |
@@ -47,7 +47,7 @@ Kolory z plansz, których **nie przenosimy**:
 | Gradient na przyciskach, paskach postępu, pierścieniach i dniach passy | decyzja: gradient tylko jako ozdoba | jednolite `primary` |
 | `#1B2A5C`, `#2B3A70`, `#17204A` i inne odcienie granatu | niepotrzebne warianty | najbliższa rola z tabeli wyżej |
 
-Gradient zostaje w dwóch miejscach: logo (także „Fit” w nazwie i poświata na ekranie powitalnym) i avatar. Linii pod górnym paskiem **nie ma** (decyzja z 23.12.2026), choć plansze ją pokazują.
+Gradient zostaje w dwóch miejscach: logo (także „Fit” w nazwie i poświata na ekranie powitalnym) i avatar. Pod górnym paskiem jest linia `outlineVariant`, tak jak nad dolnym menu (decyzja z 24.12.2026).
 
 **Jeden ciemny motyw.** Aplikacja jest ciemna także przy jasnym systemie, bez kolorów dynamicznych. Wynika z tego:
 
@@ -115,7 +115,7 @@ Znaków ✓, ↑ i ↓ nie ma w czcionce: to zawsze ikony, nie litery w tekście
 | Element | Czym zbudować | Zasady |
 |---|---|---|
 | Ekran | `Scaffold` | `innerPadding` zawsze użyty; treść przewijana |
-| Górny pasek | `AwareTopBar` (`TopAppBar`) | Na 4 ekranach głównych logo po lewej od tytułu (`showLogo = true`). Bez linii pod paskiem. Tytuł jednowierszowy, najwyżej 2 akcje ([app bar](https://m3.material.io/components/app-bars/guidelines)). Strzałka = cofnij, ✕ = porzuć edycję |
+| Górny pasek | `AwareTopBar` (`TopAppBar`) | Na 4 ekranach głównych logo po lewej od tytułu (`showLogo = true`). Pod paskiem linia `outlineVariant`. Tytuł jednowierszowy, najwyżej 2 akcje ([app bar](https://m3.material.io/components/app-bars/guidelines)). Strzałka = cofnij, ✕ = porzuć edycję |
 | Dolny pasek | `ShortNavigationBar` + `ShortNavigationBarItem` | Zastępuje `NavigationBar`, który jest „no longer recommended” ([specs](https://m3.material.io/components/navigation-bar/specs)). Aktywna ikona wypełniona, pozostałe konturowe; etykieta zawsze, bez zawijania. **Napis wybranej zakładki** to `onSurface` w wadze 500, pozostałych `onSurfaceVariant` w wadze 400 (decyzja z 23.12.2026, zamiast domyślnego koloru akcentu). Jedyne miejsce, gdzie ustawiamy `fontWeight` ręcznie. Pasek tylko na 4 ekranach głównych |
 | Baner sesji | karta nad dolnym paskiem, w `bottomBar` | Dzięki temu nie zasłania końca listy |
 | Zakładki w ekranie | `PrimaryTabRow`; niżej w treści `SecondaryTabRow` | Dla powiązanych treści, etykieta krótka ([tabs](https://m3.material.io/components/tabs/guidelines)) |
@@ -310,6 +310,7 @@ Przyjęta 24.12.2026 (wybór autora, „czerń granatowa”): tło i karty w odc
 | `surfaceContainerLowest` / `Low` / `Highest` | `#020308` / `#090B13` / `#202538` |
 | `surfaceBright` | `#2A3048` |
 | `AwareColors.success` | `#3DDC97` |
+| `AwareColors.savedSet` (tło serii w odczycie; numer serii w `primary`) | `#4D8BFF`, 10% |
 | `AwareColors.record` / `onRecord` (tylko rekordy) | `#F5C451` / `#3A2A00` |
 | `AwareColors.brandGradient` (tylko ozdoba) | `#00B9F0` 0%, `#087BFA` 55%, `#7138EB` 100%, poziomo |
 

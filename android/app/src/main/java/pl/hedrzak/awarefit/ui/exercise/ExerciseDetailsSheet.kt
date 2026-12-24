@@ -1,7 +1,9 @@
 package pl.hedrzak.awarefit.ui.exercise
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
@@ -17,11 +19,18 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -29,17 +38,20 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import pl.hedrzak.awarefit.R
+import pl.hedrzak.awarefit.domain.calc.ExerciseHistoryMonth
 import pl.hedrzak.awarefit.domain.model.ExerciseDetails
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.SheetHeader
 import pl.hedrzak.awarefit.ui.component.assetUri
 
-/** Informacje o ćwiczeniu. Historia, rekordy i wykres dojdą w kolejnych etapach. */
+/** Informacje o ćwiczeniu i jego poprzednie wykonania. Rekordy i wykres dojdą w kolejnych etapach. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExerciseDetailsSheet(
     details: ExerciseDetails,
+    /** Puste = jeszcze się wczytuje. */
+    history: List<ExerciseHistoryMonth>?,
     onDismiss: () -> Unit,
     /** Puste w słowniku, gdzie nie ma do czego dodać ćwiczenia. */
     onAdd: (() -> Unit)? = null,
@@ -51,30 +63,55 @@ fun ExerciseDetailsSheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = onAdd != null),
     ) {
         SheetHeader(details.name, onDismiss)
-        Column(
-            Modifier
-                .weight(1f, fill = false)
-                .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Drawings(details)
-            Muscles(details)
-            SheetCard(stringResource(R.string.details_instruction)) {
-                if (details.instructionSteps.isEmpty()) Missing()
-                details.instructionSteps.forEachIndexed { index, step ->
-                    Text("${index + 1}. $step", style = MaterialTheme.typography.bodyMedium)
-                }
+        var tab by rememberSaveable(details.id) { mutableStateOf(DetailsTab.INFO) }
+        PrimaryTabRow(selectedTabIndex = tab.ordinal, containerColor = Color.Transparent) {
+            DetailsTab.entries.forEach {
+                Tab(
+                    selected = tab == it,
+                    onClick = { tab = it },
+                    text = { Text(stringResource(it.label)) },
+                    unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-            SheetCard(stringResource(R.string.details_tip), icon = R.drawable.ic_tip) {
-                val tip = details.tip
-                if (tip == null) Missing() else Text(tip, style = MaterialTheme.typography.bodyMedium)
-            }
+        }
+        // Obie zakładki mają tę samą wysokość, żeby arkusz nie skakał przy przełączaniu.
+        val content = Modifier.weight(1f)
+        when (tab) {
+            DetailsTab.INFO -> Info(details, content)
+            DetailsTab.HISTORY -> if (history == null) Box(content) else ExerciseHistory(history, content)
         }
         if (onAdd != null) {
             AwareButton(onClick = onAdd, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
                 Text(addLabel)
             }
+        }
+    }
+}
+
+private enum class DetailsTab(@param:StringRes val label: Int) {
+    INFO(R.string.details_tab_info),
+    HISTORY(R.string.details_tab_history),
+}
+
+@Composable
+private fun Info(details: ExerciseDetails, modifier: Modifier) {
+    Column(
+        modifier
+            .verticalScroll(rememberScrollState())
+            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Drawings(details)
+        Muscles(details)
+        SheetCard(stringResource(R.string.details_instruction)) {
+            if (details.instructionSteps.isEmpty()) Missing()
+            details.instructionSteps.forEachIndexed { index, step ->
+                Text("${index + 1}. $step", style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        SheetCard(stringResource(R.string.details_tip), icon = R.drawable.ic_tip) {
+            val tip = details.tip
+            if (tip == null) Missing() else Text(tip, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

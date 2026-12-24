@@ -84,4 +84,22 @@ class FormatsTest {
             assertEquals(values, values.withInput(LogType.WEIGHT_REPS, it, text))
         }
     }
+
+    @Test
+    fun `daty w historii są po polsku i od wielkiej litery`() {
+        val zone = ZoneId.of("Europe/Warsaw")
+        val start = java.time.ZonedDateTime.of(2026, 11, 19, 17, 34, 0, 0, zone).toInstant().toEpochMilli()
+        assertEquals("Czwartek, 19 listopada 2026 · 17:34", formatFullDate(start, zone))
+        assertEquals("19 listopada 2026", formatLongDate(start, zone))
+        assertEquals("Czw., 19 lis", formatShortDate(start, zone))
+        assertEquals("Listopad 2026", formatMonth(java.time.YearMonth.of(2026, 11)))
+    }
+
+    @Test
+    fun `dni liczą się według kalendarza a nie doby`() {
+        val zone = ZoneId.of("Europe/Warsaw")
+        val lateEvening = java.time.ZonedDateTime.of(2026, 11, 19, 23, 50, 0, 0, zone).toInstant().toEpochMilli()
+        assertEquals(0, daysSince(lateEvening, java.time.LocalDate.of(2026, 11, 19), zone))
+        assertEquals(1, daysSince(lateEvening, java.time.LocalDate.of(2026, 11, 20), zone))
+    }
 }

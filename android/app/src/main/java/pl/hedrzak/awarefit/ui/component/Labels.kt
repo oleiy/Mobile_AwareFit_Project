@@ -4,11 +4,13 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -55,4 +57,28 @@ fun GroupLabel(isCardio: Boolean, groupNames: List<String>) {
         style = MaterialTheme.typography.labelLarge.copy(hyphens = Hyphens.Auto),
         color = MaterialTheme.colorScheme.primary,
     )
+}
+
+@Composable
+fun SystemNameText(name: String, modifier: Modifier = Modifier) = Text(
+    stringResource(R.string.session_system, name),
+    style = MaterialTheme.typography.bodySmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    modifier = modifier,
+)
+
+/** Notatka zapisana przy treningu albo ćwiczeniu. */
+@Composable
+fun NoteText(text: String) {
+    Surface(
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        shape = MaterialTheme.shapes.small,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(painterResource(R.drawable.ic_note), stringResource(R.string.plan_note), Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+            Text(text, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
 }

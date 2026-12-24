@@ -3,5 +3,7 @@
     <style name="Theme.AwareFit" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/window_background</item>
         <item name="android:windowSplashScreenBackground">@color/window_background</item>
+        <!-- Ten sam rysunek co na ekranie powitalnym, żeby logo nie drgnęło. -->
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
     </style>
 </resources>

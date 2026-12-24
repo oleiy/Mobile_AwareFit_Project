@@ -8,6 +8,7 @@ import pl.hedrzak.awarefit.data.db.dao.ExerciseDao
 import pl.hedrzak.awarefit.data.db.dao.PlanDao
 import pl.hedrzak.awarefit.data.db.dao.SessionDao
 import pl.hedrzak.awarefit.data.db.dao.UserDao
+import pl.hedrzak.awarefit.data.db.dao.WorkoutDao
 import pl.hedrzak.awarefit.data.db.entity.*
 
 @Database(
@@ -30,6 +31,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun exerciseDao(): ExerciseDao
     abstract fun sessionDao(): SessionDao
     abstract fun planDao(): PlanDao
+    abstract fun workoutDao(): WorkoutDao
 
     companion object {
         private const val FILE_NAME = "awarefit.db"

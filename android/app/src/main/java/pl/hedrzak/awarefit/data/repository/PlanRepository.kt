@@ -37,6 +37,10 @@ data class PlanOverview(
         get() = systems.find { it.id == selectedSystemId } ?: systems.firstOrNull().takeIf { loosePlans.isEmpty() }
 
     val selectedPlans: List<PlanSummary> get() = selectedSystem?.plans ?: loosePlans
+
+    /** Plan na podany dzień (1 = poniedziałek). Gdy jest ich kilka, wygrywa ten z wybranego systemu. */
+    fun planFor(weekday: Int): PlanSummary? =
+        (selectedPlans + systems.flatMap { it.plans } + loosePlans).find { weekday in it.weekdays }
 }
 
 sealed interface SystemSaveResult {

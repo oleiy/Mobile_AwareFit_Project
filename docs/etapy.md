@@ -16,7 +16,7 @@ F-95–F-99 (motyw, statusy, cele dotykowe, stany puste, potwierdzenia) obowiąz
 | 4 | Liczniki i ciągłość treningu | zaakceptowany (24.12.2026) |
 | 5a | Systemy i plany: tworzenie | zaakceptowany (24.12.2026) |
 | 5b | Zakładka Trening i trening z planu | zaakceptowany (24.12.2026) |
-| 6 | Historia i Start | |
+| 6 | Historia i Start | zaakceptowany (24.12.2026) |
 | 7 | Sprawdzenie rdzenia | |
 | 8 | Rekordy i balans | |
 | 9 | Progres | |
@@ -112,8 +112,10 @@ Stany: puste, **w trakcie**, **czeka na akceptację**, **zaakceptowany** (z dat�
 - **Korekty:**
   - podsumowanie miesiąca liczone z danych (na planszach się nie zgadza);
   - gdy nie ma planu na dziś, karta „Brak planu na dziś” z przyciskiem pustego treningu;
-  - w menu ⋮ na razie tylko „Usuń trening”.
-- **Bez:** rekordy (etap 8), passa i wykres na Starcie (9), avatar z panelem „Konto” (10), „Dodaj pomiar” (13), filtry dat i dzwonek (14).
+  - w menu ⋮ na razie tylko „Usuń trening”;
+  - karta treningu (uwagi autora, 24.12.2026): partie w kolorze, kafelki czasu, objętości i serii z wyśrodkowanym tekstem, rysunek i partia przy ćwiczeniu, serie na delikatnym niebieskim tle;
+  - ekran powitalny: logo w tym samym miejscu i rozmiarze co na ekranie startowym systemu, szersza, pulsująca poświata.
+- **Bez:** rekordy (etap 8), passa i wykres na Starcie (9), avatar z panelem „Konto” (10), „Dodaj pomiar” (13), filtry dat, dzwonek i wykres objętości z D13 (14).
 - **Gotowe, gdy:** zapisany trening od razu widać w historii; usunięcie pyta; Start pokazuje plan na dziś albo jego brak.
 
 ### 7. Sprawdzenie rdzenia

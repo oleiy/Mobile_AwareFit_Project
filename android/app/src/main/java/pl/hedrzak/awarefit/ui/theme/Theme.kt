@@ -7,6 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import kotlin.math.exp
 
 // Paleta z docs/zasady_ui.md, rozdział 7. Ustawione są wszystkie role, bo dla pominiętej
 // biblioteka wstawia własny kolor. Kształty są domyślne z Material 3, typografia w Type.kt.
@@ -27,9 +29,12 @@ private val OnTonal = Color(0xFFE4E5FF)
 private val Text = Color(0xFFF3F3F8)
 private val TextMuted = Color(0xFFA6A8BC)
 
+private const val GLOW_STOPS = 24
+private const val GLOW_FALLOFF = 4f
+
 /** Kolory, dla których Material 3 nie ma roli. */
 object AwareColors {
-    val surfaceBar = Color(0xFF04050A)
+    val surfaceBar = Color(0xFF0D0F19)
     val success = Color(0xFF3DDC97)
 
     /** Wyłącznie dla rekordów. */
@@ -39,14 +44,22 @@ object AwareColors {
     /** „Powyżej zakresu” w balansie. */
     val above = Color(0xFFE58BE8)
 
-    /** Poświata na ekranie powitalnym. */
-    fun welcomeGlow(center: Offset, radius: Float) = Brush.radialGradient(
-        0f to Blue.copy(alpha = 0.24f),
-        0.6f to Violet.copy(alpha = 0.14f),
-        1f to Color.Transparent,
-        center = center,
-        radius = radius,
-    )
+    /** Tło zapisanej serii; przezroczyste, bo karta bywa w dwóch odcieniach. */
+    val savedSet = Accent.copy(alpha = 0.10f)
+
+    /**
+     * Poświata na ekranie powitalnym. Jeden kolor, a przezroczystość spada po krzywej Gaussa,
+     * żeby nie było widać pierścieni.
+     */
+    fun welcomeGlow(center: Offset, radius: Float): Brush {
+        val color = lerp(Blue, Violet, 0.3f)
+        val edge = exp(-GLOW_FALLOFF)
+        val stops = Array(GLOW_STOPS + 1) {
+            val t = it / GLOW_STOPS.toFloat()
+            t to color.copy(alpha = 0.26f * (exp(-GLOW_FALLOFF * t * t) - edge) / (1f - edge))
+        }
+        return Brush.radialGradient(*stops, center = center, radius = radius)
+    }
 
     /** Tylko ozdoba: logo i avatar. */
     val brandGradient = Brush.horizontalGradient(0f to Cyan, 0.55f to Blue, 1f to Violet)

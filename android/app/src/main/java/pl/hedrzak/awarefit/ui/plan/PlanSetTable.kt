@@ -124,7 +124,7 @@ fun PlanSetTable(
                         )
                         DeleteButton(number) { onSetDelete(set.id) }
                     }
-                    CellRow(cells)
+                    CellRow(content = cells)
                 } else {
                     CellRow {
                         Text(

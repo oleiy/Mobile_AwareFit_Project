@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -54,6 +53,9 @@ import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.CountedTextField
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.component.SetTable
+import pl.hedrzak.awarefit.ui.component.Stat
+import pl.hedrzak.awarefit.ui.component.SystemNameText
+import pl.hedrzak.awarefit.ui.component.setsAndTotalText
 import pl.hedrzak.awarefit.ui.format.formatDuration
 import pl.hedrzak.awarefit.ui.format.formatNumber
 import pl.hedrzak.awarefit.ui.format.formatWorkoutDate
@@ -194,25 +196,6 @@ private fun Stats(state: SummaryUiState) {
             VerticalDivider(color = divider)
             Stat(formatNumber(state.exercises.size), stringResource(R.string.summary_exercises), Modifier.weight(1f))
         }
-    }
-}
-
-@Composable
-internal fun Stat(value: String, label: String, modifier: Modifier) {
-    Column(modifier.semantics(mergeDescendants = true) {}) {
-        val style = MaterialTheme.typography.titleLarge
-        // Liczba nie może złamać się w środku, więc przy dużym tekście się zmniejsza.
-        Text(
-            value,
-            style = style,
-            maxLines = 1,
-            autoSize = TextAutoSize.StepBased(minFontSize = style.fontSize * 0.5f, maxFontSize = style.fontSize),
-        )
-        Text(
-            label,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 

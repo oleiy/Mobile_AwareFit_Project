@@ -32,6 +32,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -86,7 +87,10 @@ import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.component.SetFocus
 import pl.hedrzak.awarefit.ui.component.SetTable
 import pl.hedrzak.awarefit.ui.component.SetTableActions
+import pl.hedrzak.awarefit.ui.component.Stat
+import pl.hedrzak.awarefit.ui.component.SystemNameText
 import pl.hedrzak.awarefit.ui.component.TimeText
+import pl.hedrzak.awarefit.ui.component.setsAndTotalText
 import pl.hedrzak.awarefit.ui.format.formatCountdown
 import pl.hedrzak.awarefit.ui.format.formatDuration
 import pl.hedrzak.awarefit.ui.format.formatNumber
@@ -385,60 +389,63 @@ private fun SessionTopBar(
     val elapsed by viewModel.elapsed.collectAsStateWithLifecycle()
     // Dwa wiersze tekstu (16 + 28 sp) muszą się zmieścić także przy dużej czcionce.
     val textHeight = with(LocalDensity.current) { 44.sp.toDp() } + 12.dp
-    TopAppBar(
-        title = {
-            Column(
-                Modifier
-                    .clip(MaterialTheme.shapes.small)
-                    .clickable(
-                        onClickLabel = stringResource(R.string.timer_title),
-                        role = Role.Button,
-                        onClick = onTimerClick,
-                    )
-                    .heightIn(min = 48.dp),
-                verticalArrangement = Arrangement.Center,
-            ) {
-                val label = MaterialTheme.typography.labelMedium
-                val muted = MaterialTheme.colorScheme.onSurfaceVariant
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (isPaused) Icon(painterResource(R.drawable.ic_pause), null, Modifier.size(14.dp), tint = muted)
-                    Text(
-                        stringResource(if (isPaused) R.string.timer_paused else R.string.session_time),
-                        style = label,
-                        color = muted,
-                        maxLines = 1,
-                        autoSize = TextAutoSize.StepBased(minFontSize = label.fontSize * 0.5f, maxFontSize = label.fontSize),
+    Column {
+        TopAppBar(
+            title = {
+                Column(
+                    Modifier
+                        .clip(MaterialTheme.shapes.small)
+                        .clickable(
+                            onClickLabel = stringResource(R.string.timer_title),
+                            role = Role.Button,
+                            onClick = onTimerClick,
+                        )
+                        .heightIn(min = 48.dp),
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    val label = MaterialTheme.typography.labelMedium
+                    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (isPaused) Icon(painterResource(R.drawable.ic_pause), null, Modifier.size(14.dp), tint = muted)
+                        Text(
+                            stringResource(if (isPaused) R.string.timer_paused else R.string.session_time),
+                            style = label,
+                            color = muted,
+                            maxLines = 1,
+                            autoSize = TextAutoSize.StepBased(minFontSize = label.fontSize * 0.5f, maxFontSize = label.fontSize),
+                        )
+                    }
+                    val time = formatStopwatch(elapsed)
+                    TimeText(
+                        time,
+                        description = time,
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            color = with(MaterialTheme.colorScheme) { if (isPaused) onSurfaceVariant else onSurface },
+                        ),
                     )
                 }
-                val time = formatStopwatch(elapsed)
-                TimeText(
-                    time,
-                    description = time,
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        color = with(MaterialTheme.colorScheme) { if (isPaused) onSurfaceVariant else onSurface },
-                    ),
-                )
-            }
-        },
-        navigationIcon = {
-            IconButton(onClick = onMinimize) {
-                Icon(painterResource(R.drawable.ic_chevron_down), stringResource(R.string.session_minimize))
-            }
-        },
-        actions = {
-            // W treningu bez ćwiczeń głównym przyciskiem jest „Dodaj ćwiczenie”.
-            val modifier = Modifier.padding(horizontal = 8.dp)
-            val label = @Composable { Text(stringResource(R.string.session_finish), maxLines = 1) }
-            if (isFinishPrimary) {
-                // Jasne primary, żeby w pasku był najmocniejszym elementem ekranu.
-                Button(onFinishClick, modifier) { label() }
-            } else {
-                FilledTonalButton(onFinishClick, modifier) { label() }
-            }
-        },
-        expandedHeight = max(TopAppBarDefaults.TopAppBarExpandedHeight, textHeight),
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = AwareColors.surfaceBar),
-    )
+            },
+            navigationIcon = {
+                IconButton(onClick = onMinimize) {
+                    Icon(painterResource(R.drawable.ic_chevron_down), stringResource(R.string.session_minimize))
+                }
+            },
+            actions = {
+                // W treningu bez ćwiczeń głównym przyciskiem jest „Dodaj ćwiczenie”.
+                val modifier = Modifier.padding(horizontal = 8.dp)
+                val label = @Composable { Text(stringResource(R.string.session_finish), maxLines = 1) }
+                if (isFinishPrimary) {
+                    // Jasne primary, żeby w pasku był najmocniejszym elementem ekranu.
+                    Button(onFinishClick, modifier) { label() }
+                } else {
+                    FilledTonalButton(onFinishClick, modifier) { label() }
+                }
+            },
+            expandedHeight = max(TopAppBarDefaults.TopAppBarExpandedHeight, textHeight),
+            colors = TopAppBarDefaults.topAppBarColors(containerColor = AwareColors.surfaceBar),
+        )
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    }
 }
 
 @Composable
@@ -487,10 +494,6 @@ private fun SecondaryText(text: String, modifier: Modifier = Modifier) {
         modifier = modifier,
     )
 }
-
-@Composable
-internal fun SystemNameText(name: String, modifier: Modifier = Modifier) =
-    SecondaryText(stringResource(R.string.session_system, name), modifier)
 
 /** Nazwa planu, system i postęp (E1). Przewija się z listą, żeby nie zabierać miejsca seriom. */
 @Composable

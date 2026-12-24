@@ -3,14 +3,22 @@ package pl.hedrzak.awarefit.ui.format
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 // Systemowy format polski nie rozdziela czterech cyfr („1000”), a projekt pokazuje „8 606 kg”.
 private const val NBSP = '\u00A0'
 private val polish = Locale.forLanguageTag("pl-PL")
 private val dateFormat = DateTimeFormatter.ofPattern("EEE, d MMM yyyy", polish)
+private val fullDateFormat = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", polish)
+private val longDateFormat = DateTimeFormatter.ofPattern("d MMMM yyyy", polish)
+private val shortDateFormat = DateTimeFormatter.ofPattern("EEE, d MMM", polish)
+// LLLL to mianownik: „listopad”, a nie „listopada”.
+private val monthFormat = DateTimeFormatter.ofPattern("LLLL yyyy", polish)
 private val timeFormat = DateTimeFormatter.ofPattern("HH:mm", polish)
 
 /** „8 606”, „32,5”: przecinek, twarda spacja w tysiącach, bez zbędnych zer. */
@@ -43,3 +51,26 @@ fun formatWorkoutDate(startedAt: Long, durationSeconds: Long, zone: ZoneId = Zon
     val end = start.plusSeconds(durationSeconds)
     return "${dateFormat.format(start)} · ${timeFormat.format(start)}–${timeFormat.format(end)}"
 }
+
+/** „Czwartek, 19 listopada 2026 · 17:34”. */
+fun formatFullDate(time: Long, zone: ZoneId = ZoneId.systemDefault()): String {
+    val date = Instant.ofEpochMilli(time).atZone(zone)
+    return "${fullDateFormat.format(date).capitalized()} · ${timeFormat.format(date)}"
+}
+
+/** „19 listopada 2026”. */
+fun formatLongDate(time: Long, zone: ZoneId = ZoneId.systemDefault()): String =
+    longDateFormat.format(Instant.ofEpochMilli(time).atZone(zone))
+
+/** „Czw., 19 lis”; rok stoi w nagłówku miesiąca. */
+fun formatShortDate(time: Long, zone: ZoneId = ZoneId.systemDefault()): String =
+    shortDateFormat.format(Instant.ofEpochMilli(time).atZone(zone)).capitalized()
+
+/** „Listopad 2026”. */
+fun formatMonth(month: YearMonth): String = monthFormat.format(month).capitalized()
+
+/** Dni kalendarzowe, które minęły od podanej chwili; 0 = dziś. */
+fun daysSince(time: Long, today: LocalDate, zone: ZoneId = ZoneId.systemDefault()): Int =
+    ChronoUnit.DAYS.between(Instant.ofEpochMilli(time).atZone(zone).toLocalDate(), today).toInt()
+
+private fun String.capitalized() = replaceFirstChar { it.titlecase(polish) }

@@ -40,6 +40,7 @@ import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.EmptyState
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.exercise.ExercisesScreen
+import pl.hedrzak.awarefit.ui.history.HistoryScreen
 import pl.hedrzak.awarefit.ui.plan.PlanEditScreen
 import pl.hedrzak.awarefit.ui.plan.PlanEditViewModel
 import pl.hedrzak.awarefit.ui.plan.SystemEditScreen
@@ -226,19 +227,21 @@ private fun MainTabs(
             startDestination = StartRoute,
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
         ) {
-            composable<StartRoute> { StartScreen(onExercisesClick, onOpenSession, snackbar) }
+            composable<StartRoute> { StartScreen(onExercisesClick, onPlanClick, onOpenSession, snackbar) }
             composable<TrainingRoute> {
                 TrainingScreen(onOpenSession, onSystemClick, onNewSystemClick, onPlanClick, onNewPlanClick, snackbar)
             }
             composable<ProgressRoute> { ComingSoon(MainTab.PROGRESS) }
-            composable<HistoryRoute> { ComingSoon(MainTab.HISTORY) }
+            composable<HistoryRoute> {
+                HistoryScreen(onStartClick = { tabController.switchTo(MainTab.TRAINING) }, snackbar)
+            }
         }
     }
 }
 
 @Composable
 private fun MainBar(current: MainTab, onTabClick: (MainTab) -> Unit) {
-    // Pasek ma kolor tła, więc oddziela go linia.
+    // Linia oddziela menu od treści, tak samo jak pod górnym paskiem.
     Column {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         ShortNavigationBar(containerColor = AwareColors.surfaceBar) {
@@ -276,7 +279,7 @@ private fun TabLabel(text: String, isSelected: Boolean) {
     )
 }
 
-// Tymczasowa treść zakładki; zastąpią ją ekrany z etapów 6 i 9.
+// Tymczasowa treść zakładki; zastąpi ją ekran z etapu 9.
 @Composable
 private fun ComingSoon(tab: MainTab) {
     EmptyState(

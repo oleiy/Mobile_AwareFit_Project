@@ -388,7 +388,7 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
 private val ActiveSessionEntity.rest: Rest?
     get() = restTotalSeconds?.let { Rest(restExerciseId, it, restEndsAt, restLeftSeconds) }
 
-private val WorkoutSetEntity.values: SetValues
+internal val WorkoutSetEntity.values: SetValues
     get() = SetValues(weightKg, assistKg, reps, durationSeconds, distanceM, rir)
 
 private val WorkoutSetEntity.target: PlanSet?

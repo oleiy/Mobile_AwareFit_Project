@@ -1,4 +1,4 @@
-package pl.hedrzak.awarefit.ui.session
+package pl.hedrzak.awarefit.ui.component
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource

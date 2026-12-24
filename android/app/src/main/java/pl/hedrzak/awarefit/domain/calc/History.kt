@@ -1,0 +1,85 @@
+package pl.hedrzak.awarefit.domain.calc
+
+import java.time.Instant
+import java.time.YearMonth
+import java.time.ZoneId
+import pl.hedrzak.awarefit.domain.model.LogType
+import pl.hedrzak.awarefit.domain.model.SetValues
+import pl.hedrzak.awarefit.domain.model.Workout
+import pl.hedrzak.awarefit.domain.model.WorkoutExercise
+
+data class HistoryExercise(val exercise: WorkoutExercise, val total: ExerciseTotal)
+
+data class HistoryWorkout(val workout: Workout, val volumeKg: Double, val exercises: List<HistoryExercise>)
+
+data class HistoryMonth(val month: YearMonth, val workouts: List<HistoryWorkout>) {
+    val volumeKg: Double get() = workouts.sumOf { it.volumeKg }
+}
+
+/** Jedno wystąpienie ćwiczenia w zapisanym treningu. */
+data class ExercisePerformance(
+    val workoutId: Long,
+    val workoutTitle: String,
+    val startedAt: Long,
+    val exercise: WorkoutExercise,
+    val total: ExerciseTotal,
+    val bestSet: SetValues?,
+)
+
+data class ExerciseHistoryMonth(val month: YearMonth, val performances: List<ExercisePerformance>) {
+    /** Ćwiczenie mogło wystąpić w treningu kilka razy. */
+    val workoutCount: Int get() = performances.distinctBy { it.workoutId }.size
+}
+
+/** Treningi pogrupowane miesiącami w strefie telefonu; kolejność zostaje taka jak na wejściu. */
+fun historyMonths(workouts: List<Workout>, zone: ZoneId = ZoneId.systemDefault()): List<HistoryMonth> =
+    workouts.groupBy { it.startedAt.toMonth(zone) }.map { (month, items) ->
+        HistoryMonth(
+            month = month,
+            workouts = items.map { workout ->
+                HistoryWorkout(
+                    workout = workout,
+                    volumeKg = workoutVolumeKg(workout.exercises, workout.bodyWeightKg),
+                    exercises = workout.exercises.map { HistoryExercise(it, exerciseTotal(it, workout.bodyWeightKg)) },
+                )
+            },
+        )
+    }
+
+/** Wykonania jednego ćwiczenia, pogrupowane tak samo jak cała historia. */
+fun exerciseHistory(
+    exerciseId: Long,
+    workouts: List<Workout>,
+    zone: ZoneId = ZoneId.systemDefault(),
+): List<ExerciseHistoryMonth> =
+    workouts.flatMap { workout ->
+        workout.exercises.filter { it.exerciseId == exerciseId }.map { exercise ->
+            ExercisePerformance(
+                workoutId = workout.id,
+                workoutTitle = workout.title,
+                startedAt = workout.startedAt,
+                exercise = exercise,
+                total = exerciseTotal(exercise, workout.bodyWeightKg),
+                bestSet = bestSet(exercise.logType, exercise.doneSets.map { it.values }),
+            )
+        }
+    }.groupBy { it.startedAt.toMonth(zone) }.map { (month, items) -> ExerciseHistoryMonth(month, items) }
+
+/** Najlepsza seria: najpierw to, co w danym trybie jest rekordem (ciężar, czas, dystans), potem druga wartość. */
+fun bestSet(logType: LogType, sets: List<SetValues>): SetValues? {
+    val weight = compareBy<SetValues> { it.weightKg ?: 0.0 }
+    val order = when (logType) {
+        LogType.WEIGHT_REPS -> weight.thenBy { it.reps ?: 0 }
+        LogType.REPS -> compareBy { it.reps ?: 0 }
+        LogType.TIME -> compareBy { it.durationSeconds ?: 0 }
+        LogType.DISTANCE_WEIGHT -> weight.thenBy { it.distanceM ?: 0 }
+        LogType.LOAD_REPS -> compareBy<SetValues> { (it.weightKg ?: 0.0) - (it.assistKg ?: 0.0) }.thenBy { it.reps ?: 0 }
+        LogType.TIME_WEIGHT -> weight.thenBy { it.durationSeconds ?: 0 }
+        // Ten sam dystans w krótszym czasie jest lepszy.
+        LogType.DISTANCE_TIME ->
+            compareBy<SetValues> { it.distanceM ?: 0 }.thenByDescending { it.durationSeconds ?: Int.MAX_VALUE }
+    }
+    return sets.maxWithOrNull(order)
+}
+
+private fun Long.toMonth(zone: ZoneId): YearMonth = YearMonth.from(Instant.ofEpochMilli(this).atZone(zone))
