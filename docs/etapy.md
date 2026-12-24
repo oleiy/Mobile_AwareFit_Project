@@ -14,7 +14,7 @@ F-95–F-99 (motyw, statusy, cele dotykowe, stany puste, potwierdzenia) obowiąz
 | 2 | Słownik ćwiczeń | zaakceptowany (23.12.2026) |
 | 3 | Pusty trening: serie i zapis | zaakceptowany (24.12.2026) |
 | 4 | Liczniki i ciągłość treningu | zaakceptowany (24.12.2026) |
-| 5a | Systemy i plany: tworzenie | |
+| 5a | Systemy i plany: tworzenie | zaakceptowany (24.12.2026) |
 | 5b | Zakładka Trening i trening z planu | |
 | 6 | Historia i Start | |
 | 7 | Sprawdzenie rdzenia | |
@@ -91,7 +91,7 @@ Stany: puste, **w trakcie**, **czeka na akceptację**, **zaakceptowany** (z dat�
 - **Funkcje:** F-25, F-26, F-27 (bez duplikowania), F-28, F-29, F-30.
 - **Plansze:** I1, I2, I3, I4, I5, I6, I7, I8, I9, I10, I11.
 - **Korekty:**
-  - plan może mieć kilka dni tygodnia albo żadnego, więc zamiast listy z jednym dniem jest siedem chipów;
+  - plan może mieć kilka dni tygodnia albo żadnego, więc zamiast listy z jednym dniem jest siedem kółek ze skrótami dni (`WeekdayPicker`, decyzja z 24.12.2026: wybrane wypełnione `primary`, bez wyróżniania dzisiejszego dnia);
   - przy wyborze systemu jest pozycja „Bez systemu”;
   - to samo ćwiczenie może wystąpić w planie kilka razy.
 - **Bez:** balans mięśniowy (etap 8), kolejność ćwiczeń (12), „Duplikuj system” (14).

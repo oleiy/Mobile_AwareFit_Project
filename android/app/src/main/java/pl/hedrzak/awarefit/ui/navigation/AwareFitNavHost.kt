@@ -40,12 +40,17 @@ import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.EmptyState
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.exercise.ExercisesScreen
+import pl.hedrzak.awarefit.ui.plan.PlanEditScreen
+import pl.hedrzak.awarefit.ui.plan.PlanEditViewModel
+import pl.hedrzak.awarefit.ui.plan.SystemEditScreen
+import pl.hedrzak.awarefit.ui.plan.SystemScreen
 import pl.hedrzak.awarefit.ui.session.SessionScreen
 import pl.hedrzak.awarefit.ui.session.SessionViewModel
 import pl.hedrzak.awarefit.ui.session.SummaryScreen
 import pl.hedrzak.awarefit.ui.settings.SourcesScreen
 import pl.hedrzak.awarefit.ui.start.StartScreen
 import pl.hedrzak.awarefit.ui.theme.AwareColors
+import pl.hedrzak.awarefit.ui.training.TrainingScreen
 
 // Wyniki przekazywane do poprzedniego ekranu.
 private const val PICKED_EXERCISES = "pickedExercises"
@@ -63,6 +68,10 @@ fun AwareFitNavHost() {
                 onWorkoutSavedShown = { entry.savedStateHandle[WORKOUT_SAVED] = false },
                 onExercisesClick = { navController.navigate(ExercisesRoute()) { launchSingleTop = true } },
                 onOpenSession = { navController.navigate(SessionRoute) { launchSingleTop = true } },
+                onSystemClick = { navController.navigate(SystemRoute(it)) { launchSingleTop = true } },
+                onNewSystemClick = { navController.navigate(SystemEditRoute()) { launchSingleTop = true } },
+                onPlanClick = { navController.navigate(PlanEditRoute(it)) { launchSingleTop = true } },
+                onNewPlanClick = { navController.navigate(PlanEditRoute()) { launchSingleTop = true } },
             )
         }
         composable<SessionRoute> { entry ->
@@ -121,8 +130,46 @@ fun AwareFitNavHost() {
                     }
                 },
                 replacedName = route.replacedName,
+                isForPlan = route.target == ExerciseTarget.PLAN,
                 onBack = { navController.popBackStack<ExercisesRoute>(inclusive = true) },
                 onSourcesClick = { navController.navigate(SourcesRoute) { launchSingleTop = true } },
+            )
+        }
+        composable<SystemRoute> { entry ->
+            val systemId = entry.toRoute<SystemRoute>().systemId
+            SystemScreen(
+                onBack = { navController.popBackStack<SystemRoute>(inclusive = true) },
+                onEditClick = { navController.navigate(SystemEditRoute(systemId)) { launchSingleTop = true } },
+                onAddPlanClick = {
+                    navController.navigate(PlanEditRoute(systemId = systemId)) { launchSingleTop = true }
+                },
+                onPlanClick = { navController.navigate(PlanEditRoute(it)) { launchSingleTop = true } },
+            )
+        }
+        composable<SystemEditRoute> {
+            SystemEditScreen(
+                onBack = { navController.popBackStack<SystemEditRoute>(inclusive = true) },
+                onSaved = { systemId, isNew ->
+                    navController.popBackStack<SystemEditRoute>(inclusive = true)
+                    if (isNew) navController.navigate(SystemRoute(systemId)) { launchSingleTop = true }
+                },
+            )
+        }
+        composable<PlanEditRoute> { entry ->
+            val viewModel: PlanEditViewModel = viewModel(factory = PlanEditViewModel.Factory)
+            val picked by entry.savedStateHandle.getStateFlow(PICKED_EXERCISES, LongArray(0)).collectAsStateWithLifecycle()
+            LaunchedEffect(picked) {
+                if (picked.isNotEmpty()) {
+                    entry.savedStateHandle[PICKED_EXERCISES] = LongArray(0)
+                    viewModel.onExercisesPicked(picked.toList())
+                }
+            }
+            PlanEditScreen(
+                onClose = { navController.popBackStack<PlanEditRoute>(inclusive = true) },
+                onAddExerciseClick = {
+                    navController.navigate(ExercisesRoute(ExerciseTarget.PLAN)) { launchSingleTop = true }
+                },
+                viewModel = viewModel,
             )
         }
         composable<SourcesRoute> {
@@ -137,6 +184,10 @@ private fun MainTabs(
     onWorkoutSavedShown: () -> Unit,
     onExercisesClick: () -> Unit,
     onOpenSession: () -> Unit,
+    onSystemClick: (Long) -> Unit,
+    onNewSystemClick: () -> Unit,
+    onPlanClick: (Long) -> Unit,
+    onNewPlanClick: () -> Unit,
 ) {
     val snackbar = remember { SnackbarHostState() }
     val savedMessage = stringResource(R.string.workout_saved)
@@ -174,7 +225,9 @@ private fun MainTabs(
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
         ) {
             composable<StartRoute> { StartScreen(onExercisesClick, onOpenSession, snackbar) }
-            composable<TrainingRoute> { ComingSoon(MainTab.TRAINING) }
+            composable<TrainingRoute> {
+                TrainingScreen(onSystemClick, onNewSystemClick, onPlanClick, onNewPlanClick, snackbar)
+            }
             composable<ProgressRoute> { ComingSoon(MainTab.PROGRESS) }
             composable<HistoryRoute> { ComingSoon(MainTab.HISTORY) }
         }
@@ -221,7 +274,7 @@ private fun TabLabel(text: String, isSelected: Boolean) {
     )
 }
 
-// Tymczasowa treść zakładki; zastąpią ją ekrany z etapów 5, 6 i 9.
+// Tymczasowa treść zakładki; zastąpią ją ekrany z etapów 6 i 9.
 @Composable
 private fun ComingSoon(tab: MainTab) {
     EmptyState(

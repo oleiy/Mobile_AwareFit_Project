@@ -18,14 +18,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -41,22 +39,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import pl.hedrzak.awarefit.R
+import pl.hedrzak.awarefit.domain.validation.WORKOUT_TITLE_MAX
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
+import pl.hedrzak.awarefit.ui.component.CountedTextField
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.component.SetTable
 import pl.hedrzak.awarefit.ui.format.formatDuration
@@ -159,41 +154,17 @@ private fun TitleCard(state: SummaryUiState, viewModel: SummaryViewModel) {
 
 @Composable
 private fun TitleField(state: SummaryUiState, viewModel: SummaryViewModel) {
-    val requester = remember { FocusRequester() }
-    var wasFocused by remember { mutableStateOf(false) }
-    LaunchedEffect(state.shouldFocusTitle) {
-        if (state.shouldFocusTitle) {
-            requester.requestFocus()
-            viewModel.onTitleFocusHandled()
-        }
-    }
-    OutlinedTextField(
+    CountedTextField(
         value = viewModel.title,
         onValueChange = viewModel::onTitleChange,
-        label = { Text(stringResource(R.string.summary_name)) },
-        placeholder = { Text(stringResource(R.string.summary_name_example)) },
-        supportingText = {
-            Text(stringResource(if (state.isTitleError) R.string.summary_name_error else R.string.summary_name_hint))
-        },
-        isError = state.isTitleError,
-        trailingIcon = if (state.isTitleError) {
-            { Icon(painterResource(R.drawable.ic_error), contentDescription = null) }
-        } else {
-            null
-        },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(
-            capitalization = KeyboardCapitalization.Sentences,
-            imeAction = ImeAction.Done,
-        ),
-        modifier = Modifier
-            .fillMaxWidth()
-            .focusRequester(requester)
-            // Błąd dopiero po opuszczeniu pola, nie przy pierwszym wpisywaniu.
-            .onFocusChanged {
-                if (wasFocused && !it.isFocused) viewModel.onTitleLeft()
-                wasFocused = it.isFocused
-            },
+        label = stringResource(R.string.summary_name),
+        maxLength = WORKOUT_TITLE_MAX,
+        hint = stringResource(R.string.summary_name_hint),
+        placeholder = stringResource(R.string.summary_name_example),
+        error = if (state.isTitleError) stringResource(R.string.summary_name_error) else null,
+        shouldFocus = state.shouldFocusTitle,
+        onFocusHandled = viewModel::onTitleFocusHandled,
+        onLeft = viewModel::onTitleLeft,
     )
 }
 

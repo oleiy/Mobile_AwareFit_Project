@@ -72,9 +72,9 @@ import pl.hedrzak.awarefit.ui.format.inputText
 import pl.hedrzak.awarefit.ui.format.withInput
 
 /** Cel dotyku ✓; nagłówki zostawiają nad nim tyle samo miejsca. */
-private val BUTTON_WIDTH = 48.dp
-private val CELL_GAP = 4.dp
-private const val NUMBER_WEIGHT = 0.7f
+internal val BUTTON_WIDTH = 48.dp
+internal val CELL_GAP = 4.dp
+internal const val NUMBER_WEIGHT = 0.7f
 private const val PREVIOUS_WEIGHT = 1.4f
 private val MIN_FIELD_WIDTH = 48.dp
 
@@ -296,7 +296,7 @@ private fun PreviousText(text: String, modifier: Modifier = Modifier, textAlign:
 }
 
 @Composable
-private fun CellRow(content: @Composable RowScope.() -> Unit) {
+internal fun CellRow(content: @Composable RowScope.() -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp),
         horizontalArrangement = Arrangement.spacedBy(CELL_GAP),
@@ -344,7 +344,7 @@ private fun Header(
 }
 
 @Composable
-private fun HeaderText(text: String, modifier: Modifier) {
+internal fun HeaderText(text: String, modifier: Modifier) {
     val style = MaterialTheme.typography.labelMedium
     // Bez zawijania: przy dużym tekście słowo się zmniejsza, zamiast łamać w środku.
     Text(
@@ -519,7 +519,7 @@ private fun SignToggle(isAssist: Boolean, number: Int, onClick: () -> Unit, modi
 }
 
 @Composable
-private fun SetValueField(
+internal fun SetValueField(
     value: TextFieldValue,
     onValueChange: (TextFieldValue) -> Unit,
     savedText: String,
@@ -530,10 +530,11 @@ private fun SetValueField(
     placeholder: String,
     keyboardType: KeyboardType,
     isLast: Boolean,
-    hasFocus: Boolean,
-    onFocusHandled: () -> Unit,
-    startPadding: Dp,
     modifier: Modifier = Modifier,
+    hasFocus: Boolean = false,
+    onFocusHandled: () -> Unit = {},
+    startPadding: Dp = 4.dp,
+    isError: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.small
@@ -578,7 +579,7 @@ private fun SetValueField(
                     .background(colors.surfaceContainerHigh, shape)
                     .border(
                         if (isFocused) 2.dp else 1.dp,
-                        if (isFocused) colors.primary else colors.outline,
+                        if (isError) colors.error else if (isFocused) colors.primary else colors.outline,
                         shape,
                     )
                     .padding(start = startPadding, end = 4.dp),

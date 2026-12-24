@@ -16,7 +16,7 @@ import pl.hedrzak.awarefit.R
 
 /** Do czego służy wybrane ćwiczenie. */
 @Keep
-enum class ExerciseTarget { DICTIONARY, SESSION, SWAP }
+enum class ExerciseTarget { DICTIONARY, SESSION, SWAP, PLAN }
 
 @Serializable
 data class ExercisesRoute(
@@ -27,6 +27,19 @@ data class ExercisesRoute(
 @Serializable data object SessionRoute
 @Serializable data object SummaryRoute
 @Serializable data object SourcesRoute
+
+/** Numer w trasie, gdy rzecz dopiero powstaje; numery w bazie zaczynają się od 1. */
+const val NEW_ID = 0L
+
+@Serializable data class SystemRoute(val systemId: Long)
+@Serializable data class SystemEditRoute(val systemId: Long = NEW_ID)
+
+@Serializable
+data class PlanEditRoute(
+    val planId: Long = NEW_ID,
+    /** System, w którym powstaje nowy plan; [NEW_ID] = bez systemu. */
+    val systemId: Long = NEW_ID,
+)
 
 // Material ma osobną wersję wypełnioną tylko dla domu; pozostałe trzy ikony są kreskowe.
 enum class MainTab(

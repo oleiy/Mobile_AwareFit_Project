@@ -62,7 +62,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.sp
@@ -76,6 +75,9 @@ import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.ConfirmDialog
 import pl.hedrzak.awarefit.ui.component.EmptyState
 import pl.hedrzak.awarefit.ui.component.ExerciseThumbnail
+import pl.hedrzak.awarefit.ui.component.GroupLabel
+import pl.hedrzak.awarefit.ui.component.IconLabel
+import pl.hedrzak.awarefit.ui.component.RestTimeSheet
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.component.SetFocus
 import pl.hedrzak.awarefit.ui.component.SetTable
@@ -162,7 +164,7 @@ fun SessionScreen(
                 item(key = "actions") {
                     Column {
                         FilledTonalButton(onClick = onAddExerciseClick, modifier = Modifier.fillMaxWidth()) {
-                            AddLabel(stringResource(R.string.session_add_exercise))
+                            IconLabel(R.drawable.ic_add, stringResource(R.string.session_add_exercise))
                         }
                         DiscardButton { dialog = SessionDialog.DISCARD }
                     }
@@ -195,7 +197,7 @@ fun SessionScreen(
     }
     find(restTimeId)?.let { exercise ->
         RestTimeSheet(
-            name = exercise.name,
+            subtitle = stringResource(R.string.rest_time_subtitle, exercise.name),
             initialSeconds = exercise.restSeconds,
             onSave = {
                 restTimeId = null
@@ -407,7 +409,7 @@ private fun EmptySession(onAddClick: () -> Unit, onDiscardClick: () -> Unit, mod
         )
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             AwareButton(onClick = onAddClick, modifier = Modifier.fillMaxWidth()) {
-                AddLabel(stringResource(R.string.session_add_exercise))
+                IconLabel(R.drawable.ic_add, stringResource(R.string.session_add_exercise))
             }
             DiscardButton(onDiscardClick)
         }
@@ -424,12 +426,6 @@ private fun DiscardButton(onClick: () -> Unit) {
         Icon(painterResource(R.drawable.ic_delete), contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
         Text(stringResource(R.string.session_discard), Modifier.padding(start = ButtonDefaults.IconSpacing))
     }
-}
-
-@Composable
-private fun AddLabel(text: String) {
-    Icon(painterResource(R.drawable.ic_add), contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
-    Text(text, Modifier.padding(start = ButtonDefaults.IconSpacing))
 }
 
 /** Rysunek jest tylko na otwartej karcie; zwinięta pokazuje sam znak ukończenia. */
@@ -463,7 +459,7 @@ private fun ExerciseCard(
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.semantics { heading() },
                     )
-                    GroupLabel(exercise)
+                    GroupLabel(exercise.isCardio, exercise.groupNames)
                 }
                 OptionsButton(exercise.name, onOptionsClick, isAtTop = true)
             }
@@ -488,7 +484,7 @@ private fun ExerciseCard(
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
             ) {
-                AddLabel(stringResource(R.string.session_add_set))
+                IconLabel(R.drawable.ic_add, stringResource(R.string.session_add_set))
             }
         }
     }
@@ -603,20 +599,6 @@ private fun RowScope.OptionsButton(name: String, onClick: () -> Unit, isAtTop: B
     }
 }
 
-/** Partia główna pod nazwą, tak samo jak na liście ćwiczeń. */
-@Composable
-private fun GroupLabel(exercise: WorkoutExercise) {
-    Text(
-        if (exercise.isCardio) {
-            stringResource(R.string.exercises_cardio)
-        } else {
-            exercise.groupNames.joinToString().ifEmpty { stringResource(R.string.value_missing) }
-        },
-        style = MaterialTheme.typography.labelLarge.copy(hyphens = Hyphens.Auto),
-        color = MaterialTheme.colorScheme.primary,
-    )
-}
-
 @Composable
 private fun CompletedHeader(item: SessionExerciseUi, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
@@ -653,7 +635,7 @@ private fun CompletedHeader(item: SessionExerciseUi, onClick: () -> Unit, modifi
         }
         Column(Modifier.weight(1f)) {
             Text(item.exercise.name, style = MaterialTheme.typography.titleMedium)
-            if (item.isExpanded) GroupLabel(item.exercise)
+            if (item.isExpanded) GroupLabel(item.exercise.isCardio, item.exercise.groupNames)
             Text(
                 setsAndTotalText(item.exercise.doneSets.size, item.total, item.exercise.logType),
                 style = MaterialTheme.typography.bodySmall,

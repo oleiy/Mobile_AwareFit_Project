@@ -1,17 +1,14 @@
 package pl.hedrzak.awarefit.ui.session
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -39,6 +36,8 @@ import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.validation.isTimePartValid
 import pl.hedrzak.awarefit.domain.validation.parseWorkoutDuration
 import pl.hedrzak.awarefit.ui.component.AwareButton
+import pl.hedrzak.awarefit.ui.component.ErrorText
+import pl.hedrzak.awarefit.ui.component.IconLabel
 import pl.hedrzak.awarefit.ui.component.SheetHeader
 import pl.hedrzak.awarefit.ui.component.TimePartField
 import pl.hedrzak.awarefit.ui.component.TimePartRow
@@ -110,13 +109,6 @@ fun TimerSheet(viewModel: SessionViewModel, isPaused: Boolean, onEditClick: (ela
     }
 }
 
-/** Ikona z podpisem w przycisku. */
-@Composable
-fun RowScope.IconLabel(@DrawableRes icon: Int, text: String) {
-    Icon(painterResource(icon), contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
-    Text(text, Modifier.padding(start = ButtonDefaults.IconSpacing))
-}
-
 /** Korekta czasu treningu (M3). */
 @Composable
 fun TimerEditDialog(initialSeconds: Long, onSave: (Long) -> Unit, onDismiss: () -> Unit) {
@@ -158,18 +150,4 @@ fun TimerEditDialog(initialSeconds: Long, onSave: (Long) -> Unit, onDismiss: () 
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
-}
-
-/** Błąd wspólny dla kilku pól obok siebie. */
-@Composable
-fun ErrorText(text: String) {
-    Row(
-        Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val error = MaterialTheme.colorScheme.error
-        Icon(painterResource(R.drawable.ic_error), contentDescription = null, Modifier.size(18.dp), tint = error)
-        Text(text, style = MaterialTheme.typography.bodySmall, color = error)
-    }
 }

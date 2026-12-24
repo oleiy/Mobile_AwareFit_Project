@@ -250,4 +250,111 @@
     <string name="summary_sets">Serie</string>
     <string name="summary_exercises">Ćwiczenia</string>
     <string name="summary_save">Zapisz trening</string>
+
+    <string name="training_systems">Systemy treningowe</string>
+    <string name="training_loose_plans">Plany bez systemu</string>
+    <string name="training_empty_title">Nie masz jeszcze planów</string>
+    <string name="training_empty_body">Utwórz system treningowy, na przykład Push Pull Legs, albo pojedynczy plan dnia.</string>
+
+    <string name="system_new">Nowy system</string>
+    <string name="system_edit">Edytuj system</string>
+    <string name="system_name">Nazwa systemu</string>
+    <string name="system_name_hint">Np. Push Pull Legs, Upper Lower, Full Body</string>
+    <string name="system_name_blank">Wpisz nazwę systemu</string>
+    <string name="system_name_taken">System o tej nazwie już istnieje</string>
+    <string name="system_description">Opis (opcjonalnie)</string>
+    <string name="system_description_hint">Cel systemu, liczba dni w tygodniu</string>
+    <string name="system_info">System to folder na plany dni, na przykład Push A, Pull A i Legs. Po utworzeniu dodasz do niego plany.</string>
+    <string name="system_empty_title">System jest pusty</string>
+    <string name="system_empty_body">Dodaj pierwszy plan dnia, na przykład Push A.</string>
+    <string name="system_plans">Plany dni · %1$d</string>
+    <string name="system_rename">Zmień nazwę i opis</string>
+    <string name="system_delete">Usuń system</string>
+    <string name="system_delete_title">Usunąć system?</string>
+    <string name="system_delete_body_empty">System „%1$s” zostanie usunięty. Nie ma w nim planów.</string>
+    <string name="field_error">Nieprawidłowa wartość</string>
+    <string name="field_counter">%1$d / %2$d</string>
+    <string name="changes_discard_title">Porzucić zmiany?</string>
+    <string name="changes_discard_body">Niezapisane zmiany przepadną.</string>
+    <string name="changes_discard_confirm">Porzuć</string>
+    <string name="changes_keep">Wróć do edycji</string>
+
+    <string name="plan_new">Nowy plan</string>
+    <string name="plan_new_day">Nowy plan dnia</string>
+    <string name="plan_add">Dodaj plan dnia</string>
+    <string name="plan_add_to">Dodaj do planu</string>
+    <string name="plan_name">Nazwa planu</string>
+    <string name="plan_name_hint">Np. Push A</string>
+    <string name="plan_name_blank">Wpisz nazwę planu</string>
+    <string name="plan_system">System treningowy</string>
+    <string name="plan_no_system">Bez systemu</string>
+    <string name="plan_weekdays">Dni tygodnia (opcjonalnie)</string>
+    <string name="plan_empty_title">Plan nie ma jeszcze ćwiczeń</string>
+    <string name="plan_empty_body">Dodaj ćwiczenia, a potem ustaw serie, zakres powtórzeń i RIR.</string>
+    <string name="plan_exercises">Ćwiczenia · %1$d</string>
+    <string name="plan_no_exercises">Brak ćwiczeń</string>
+    <string name="plan_joined">%1$s · %2$s</string>
+    <string name="plan_exercise_number">Ćwiczenie %1$d</string>
+    <string name="plan_exercise_delete">Usuń z planu</string>
+    <string name="plan_exercise_delete_body">%1$s zniknie z planu razem z seriami i notatką.</string>
+    <string name="plan_rest_subtitle">%1$s · w tym planie</string>
+    <string name="plan_note">Notatka</string>
+    <string name="plan_note_edit">Notatka: %1$s</string>
+    <string name="plan_reps_range">%1$s\u00A0powt.</string>
+    <string name="plan_rir">RIR\u00A0%1$s</string>
+    <string name="plan_range">%1$s–%2$s</string>
+    <string name="plan_column_reps_min">Powt. od</string>
+    <string name="plan_column_reps_max">Powt. do</string>
+    <string name="plan_field_reps_min">powtórzenia od</string>
+    <string name="plan_field_reps_max">powtórzenia do</string>
+    <string name="plan_reps_error">Seria %1$d: „od” nie może być większe niż „do”</string>
+    <string name="plan_set_deleted">Usunięto serię</string>
+    <string name="action_undo">Cofnij</string>
+    <string name="plan_options">Opcje planu: %1$s</string>
+    <string name="plan_edit">Edytuj plan</string>
+    <string name="plan_delete">Usuń plan</string>
+    <string name="plan_delete_title">Usunąć plan?</string>
+    <string name="plan_delete_body">Plan „%1$s” zostanie usunięty. Zapisane treningi w historii zostaną bez zmian.</string>
+    <string-array name="weekdays">
+        <item>Poniedziałek</item>
+        <item>Wtorek</item>
+        <item>Środa</item>
+        <item>Czwartek</item>
+        <item>Piątek</item>
+        <item>Sobota</item>
+        <item>Niedziela</item>
+    </string-array>
+    <string-array name="weekdays_short">
+        <item>Pn</item>
+        <item>Wt</item>
+        <item>Śr</item>
+        <item>Cz</item>
+        <item>Pt</item>
+        <item>So</item>
+        <item>Nd</item>
+    </string-array>
+    <plurals name="plan_count">
+        <item quantity="one">%1$d plan dnia</item>
+        <item quantity="few">%1$d plany dni</item>
+        <item quantity="many">%1$d planów dni</item>
+        <item quantity="other">%1$d planu dni</item>
+    </plurals>
+    <plurals name="group_count">
+        <item quantity="one">%1$d partia</item>
+        <item quantity="few">%1$d partie</item>
+        <item quantity="many">%1$d partii</item>
+        <item quantity="other">%1$d partii</item>
+    </plurals>
+    <plurals name="weekly_set_count">
+        <item quantity="one">%1$d seria tygodniowo</item>
+        <item quantity="few">%1$d serie tygodniowo</item>
+        <item quantity="many">%1$d serii tygodniowo</item>
+        <item quantity="other">%1$d serii tygodniowo</item>
+    </plurals>
+    <plurals name="system_delete_body">
+        <item quantity="one">System „%2$s” i jego %1$d plan dnia zostaną usunięte. Zapisane treningi w historii zostaną bez zmian.</item>
+        <item quantity="few">System „%2$s” i jego %1$d plany dni zostaną usunięte. Zapisane treningi w historii zostaną bez zmian.</item>
+        <item quantity="many">System „%2$s” i jego %1$d planów dni zostanie usuniętych. Zapisane treningi w historii zostaną bez zmian.</item>
+        <item quantity="other">System „%2$s” i jego %1$d planu dni zostaną usunięte. Zapisane treningi w historii zostaną bez zmian.</item>
+    </plurals>
 </resources>

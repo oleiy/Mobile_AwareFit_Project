@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.calc.REST_STEP_SECONDS
 import pl.hedrzak.awarefit.ui.component.AwareButton
+import pl.hedrzak.awarefit.ui.component.IconLabel
 import pl.hedrzak.awarefit.ui.component.SheetHeader
 import pl.hedrzak.awarefit.ui.component.TimeText
 import pl.hedrzak.awarefit.ui.format.formatCountdown

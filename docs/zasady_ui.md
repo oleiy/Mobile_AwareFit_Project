@@ -132,6 +132,7 @@ Znaków ✓, ↑ i ↓ nie ma w czcionce: to zawsze ikony, nie litery w tekście
 | Ikona | `IconButton` | Domyślny rozmiar, bez `Modifier.size(40.dp)`; cel 48 dp ([ikony](https://m3.material.io/components/icon-buttons/accessibility)) |
 | Przełącznik 2–4 widoków (1RM / Ciężar / Objętość, 7 / 30 dni) | `ButtonGroup` z `ToggleButton` i kształtami `connected…ButtonShapes` | Zastępuje segmented button ([grupy](https://m3.material.io/components/button-groups/guidelines)); na całą szerokość |
 | Filtr, okres („4 tyg.”, „8 tyg.”) | `FilterChip` z ikoną ✓ po zaznaczeniu | Do 20 znaków, odstęp 8 dp ([chipy](https://m3.material.io/components/chips/guidelines)) |
+| Dni tygodnia planu | wspólny `WeekdayPicker`: siedem kółek z obrysem `outline`, wybrane wypełnione `primary` | Wygląd jak dni w kalendarzu Material 3; od tekstu 130% dwa rzędy (decyzja z 24.12.2026) |
 | Etykieta bez akcji („Dziś”, „Czwartek”, „Pusty trening”) | tekst na `Surface` z `secondaryContainer` | Bez obrysu, żeby nie wyglądała na chip |
 
 Jedna wypełniona akcja w trwającym treningu **[zalecenie]**: „Zakończ” wypełniony jasnym `primary` (zwykły `Button`, nie `AwareButton`), „Dodaj ćwiczenie” tonalny (24.12.2026). W pustym treningu bez ćwiczeń odwrotnie. Dopóki jest co robić, główny przycisk prowadzi dalej.
@@ -152,7 +153,7 @@ Jedna wypełniona akcja w trwającym treningu **[zalecenie]**: „Zakończ” wy
 
 | Element | Czym zbudować | Zasady |
 |---|---|---|
-| Pole | `OutlinedTextField` z `label` | Jeden wariant w całej aplikacji; jednostka w `suffix`; etykieta nie znika, `placeholder` jej nie zastępuje |
+| Pole | wspólny `AwareTextField`: wypełnione pole Material 3 (`surfaceContainerHigh`, etykieta w środku) z rogami 16 dp i obrysem `outline`, aktywne 2 dp `primary`; tekst z limitem: `CountedTextField` | Wybór autora z 24.12.2026 zamiast `OutlinedTextField`; licznik znaków dopiero od 80% limitu. Jeden wariant w całej aplikacji; jednostka w `suffix`; etykieta nie znika, `placeholder` jej nie zastępuje |
 | Lista rozwijana | `ExposedDropdownMenuBox` | System treningowy, dzień tygodnia |
 | Wyszukiwanie | `SearchBarDefaults.InputField` w pasku pod tytułem (jedna z trzech wersji jest stabilna, pozostałe OptIn) | Kontener pełny, ikona lupy, „Wyczyść” po wpisaniu ([search](https://m3.material.io/components/search/guidelines)) |
 | Filtr listy (partia, funkcja) | Dwa przyciski obok siebie (`weight(1f)`): `OutlinedButton`, po wyborze `FilledTonalButton`, ikona rozwijania; otwierają `ModalBottomSheet` | Zamiast pól rozwijanych i chipów (decyzja z 23.12.2026). Zawsze oba, tej samej szerokości; niedostępny wyłączony. Długa nazwa kończy się wielokropkiem, kilka wartości to „Partie: 3”. Pełne zaokrąglenie jak w wyszukiwarce. Wyszukiwarka i przyciski są przypięte nad listą |

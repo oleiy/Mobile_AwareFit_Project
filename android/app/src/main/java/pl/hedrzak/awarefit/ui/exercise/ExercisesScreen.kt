@@ -76,6 +76,8 @@ fun ExercisesScreen(
     onPicked: ((List<Long>) -> Unit)? = null,
     /** Podane = zamiana tego ćwiczenia: można zaznaczyć tylko jedno. */
     replacedName: String? = null,
+    /** Wybór do planu, a nie do treningu. */
+    isForPlan: Boolean = false,
     viewModel: ExercisesViewModel = viewModel(factory = ExercisesViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -104,6 +106,7 @@ fun ExercisesScreen(
                     when {
                         onPicked == null -> R.string.exercises_title
                         replacedName != null -> R.string.session_swap_exercise
+                        isForPlan -> R.string.plan_add_to
                         else -> R.string.session_add_exercise
                     },
                 ),
@@ -247,7 +250,11 @@ fun ExercisesScreen(
                 }
             },
             addLabel = stringResource(
-                if (replacedName == null) R.string.details_add else R.string.details_swap,
+                when {
+                    replacedName != null -> R.string.details_swap
+                    isForPlan -> R.string.plan_add_to
+                    else -> R.string.details_add
+                },
             ),
         )
     }

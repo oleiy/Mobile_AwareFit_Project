@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,7 +37,7 @@ fun TimePartField(
     val isFocused by interaction.collectIsFocusedAsState()
     var selection by remember { mutableStateOf(TextRange(value.length)) }
     LaunchedEffect(isFocused) { if (isFocused) selection = TextRange(0, value.length) }
-    OutlinedTextField(
+    AwareTextField(
         value = TextFieldValue(value, selection),
         onValueChange = { new ->
             val digits = new.text.filter { it in '0'..'9' }
@@ -48,9 +46,8 @@ fun TimePartField(
                 if (digits != value) onValueChange(digits)
             }
         },
-        label = { Text(label, maxLines = 1) },
+        label = label,
         isError = isError,
-        singleLine = true,
         interactionSource = interaction,
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Number,
