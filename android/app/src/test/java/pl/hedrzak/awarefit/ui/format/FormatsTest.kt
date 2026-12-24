@@ -32,7 +32,7 @@ class FormatsTest {
     fun `data treningu ma początek i koniec`() {
         val zone = ZoneId.of("Europe/Warsaw")
         val start = java.time.ZonedDateTime.of(2026, 11, 19, 17, 34, 0, 0, zone).toInstant().toEpochMilli()
-        assertEquals("czw., 19 lis 2026 · 17:34–18:32", formatWorkoutDate(start, 58 * 60, zone))
+        assertEquals("czw., 19 lis 2026 · 17:34–18:32", formatWorkoutDate(start, start + 58 * 60_000L, zone))
     }
 
     @Test

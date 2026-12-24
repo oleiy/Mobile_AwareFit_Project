@@ -110,9 +110,11 @@ fun AwareTextField(
     minLines: Int = 1,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
 ) {
-    var state by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
+    // Pole tylko do wyboru pokazuje długi tekst od początku, a do pisania ma kursor na końcu.
+    val cursor = if (readOnly) TextRange.Zero else TextRange(value.length)
+    var state by remember { mutableStateOf(TextFieldValue(value, cursor)) }
     // Tekst mógł się zmienić poza polem albo zostać ucięty do limitu.
-    val shown = if (state.text == value) state else state.copy(text = value, selection = TextRange(value.length))
+    val shown = if (state.text == value) state else state.copy(text = value, selection = cursor)
     AwareTextField(
         value = shown,
         onValueChange = { new ->

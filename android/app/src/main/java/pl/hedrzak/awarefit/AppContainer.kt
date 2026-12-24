@@ -13,8 +13,8 @@ import pl.hedrzak.awarefit.data.repository.WorkoutRepository
 import pl.hedrzak.awarefit.rest.RestAlarm
 
 /** Ręczne łączenie zależności: jedno miejsce, w którym powstają repozytoria. */
-class AppContainer(context: Context) {
-    private val database = AppDatabase.create(context)
+class AppContainer(context: Context, databaseName: String) {
+    private val database = AppDatabase.create(context, databaseName)
     val userRepository = UserRepository(database)
     val exerciseRepository = ExerciseRepository(database, userRepository)
     val sessionRepository = SessionRepository(database, userRepository)

@@ -34,7 +34,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun workoutDao(): WorkoutDao
 
     companion object {
-        private const val FILE_NAME = "awarefit.db"
+        const val FILE_NAME = "awarefit.db"
 
         /** Gotowy plik z assets ma już cały schemat: słownik i puste tabele użytkownika. */
         fun create(context: Context, fileName: String = FILE_NAME): AppDatabase =

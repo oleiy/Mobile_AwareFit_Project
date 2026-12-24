@@ -23,6 +23,14 @@ class RestTimerTest {
     }
 
     @Test
+    fun `zakończona przerwa znika po dwóch minutach a wstrzymana nie`() {
+        val rest = running(60)
+        assertFalse(rest.isExpired(now + 179_999))
+        assertTrue(rest.isExpired(now + 180_000))
+        assertFalse(rest.paused(now).isExpired(now + 1_000_000))
+    }
+
+    @Test
     fun `cofnięty zegar nie wydłuża przerwy`() {
         assertEquals(120, running(120).leftSeconds(now - 60_000))
     }

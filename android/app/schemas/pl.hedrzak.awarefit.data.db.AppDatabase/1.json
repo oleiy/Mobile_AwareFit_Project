@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "a2c74fbf8b877281ee166dcb5ece596c",
+    "identityHash": "286f1c9c3dc6f4ad130532228e5fd31e",
     "entities": [
       {
         "tableName": "attribution",
@@ -1829,7 +1829,7 @@
       },
       {
         "tableName": "workout_exercise",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `workout_id` INTEGER NOT NULL, `exercise_id` INTEGER NOT NULL, `plan_exercise_id` INTEGER, `position` INTEGER NOT NULL, `rest_seconds` INTEGER NOT NULL, `note` TEXT, `is_skipped` INTEGER NOT NULL, FOREIGN KEY(`workout_id`) REFERENCES `workout`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`exercise_id`) REFERENCES `exercise`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION , FOREIGN KEY(`plan_exercise_id`) REFERENCES `plan_exercise`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `workout_id` INTEGER NOT NULL, `exercise_id` INTEGER NOT NULL, `plan_exercise_id` INTEGER, `planned_set_count` INTEGER, `position` INTEGER NOT NULL, `rest_seconds` INTEGER NOT NULL, `note` TEXT, `is_skipped` INTEGER NOT NULL, FOREIGN KEY(`workout_id`) REFERENCES `workout`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`exercise_id`) REFERENCES `exercise`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION , FOREIGN KEY(`plan_exercise_id`) REFERENCES `plan_exercise`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
         "fields": [
           {
             "fieldPath": "id",
@@ -1852,6 +1852,11 @@
           {
             "fieldPath": "planExerciseId",
             "columnName": "plan_exercise_id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "plannedSetCount",
+            "columnName": "planned_set_count",
             "affinity": "INTEGER"
           },
           {
@@ -2067,7 +2072,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a2c74fbf8b877281ee166dcb5ece596c')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '286f1c9c3dc6f4ad130532228e5fd31e')"
     ]
   }
 }

@@ -57,6 +57,8 @@ fun SystemField(
             value = systems.find { it.id == selectedId }?.name ?: none,
             onValueChange = {},
             readOnly = true,
+            // Długa nazwa przy dużym tekście zawija się, zamiast być ucięta.
+            singleLine = false,
             label = stringResource(R.string.plan_system),
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = isOpen) },
             modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),

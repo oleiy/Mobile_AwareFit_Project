@@ -94,7 +94,7 @@ erDiagram
 | Tabela | Najważniejsze pola |
 |---|---|
 | **workout** | `plan_id?, plan_name?, system_name?, title?, note?, started_at, duration_seconds` |
-| **workout_exercise** | `exercise_id, plan_exercise_id?, position, rest_seconds, note?, is_skipped` |
+| **workout_exercise** | `exercise_id, plan_exercise_id?, planned_set_count?, position, rest_seconds, note?, is_skipped` |
 | **workout_set** | `is_done, weight_kg?, assist_kg?, reps?, duration_seconds?, distance_m?, rir?` oraz kopia celu z planu (`target_…`) |
 | **active_session** | Stoper i przerwa trwającego treningu. Klucz to użytkownik, więc baza nie przyjmie drugiego |
 

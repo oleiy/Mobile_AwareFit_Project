@@ -5,7 +5,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -14,6 +13,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import pl.hedrzak.awarefit.appContainer
+import pl.hedrzak.awarefit.ui.todayFlow
 import pl.hedrzak.awarefit.data.repository.PlanRepository
 import pl.hedrzak.awarefit.domain.model.PlanSummary
 import pl.hedrzak.awarefit.domain.model.TrainingSystem
@@ -35,7 +35,7 @@ class TrainingViewModel(private val plans: PlanRepository, private val writeScop
     /** Nieudany zapis do ponowienia. */
     private val failedWrite = MutableStateFlow<(suspend () -> Unit)?>(null)
 
-    val uiState: StateFlow<TrainingUiState> = combine(plans.observeOverview(), failedWrite) { overview, failed ->
+    val uiState: StateFlow<TrainingUiState> = combine(plans.observeOverview(), failedWrite, todayFlow()) { overview, failed, today ->
         TrainingUiState(
             isLoading = false,
             systems = overview.systems,
@@ -43,7 +43,7 @@ class TrainingViewModel(private val plans: PlanRepository, private val writeScop
             selectedSystem = overview.selectedSystem,
             plans = overview.selectedPlans,
             allPlanIds = (overview.systems.flatMap { it.plans } + overview.loosePlans).map { it.id },
-            today = LocalDate.now().dayOfWeek.value,
+            today = today.dayOfWeek.value,
             hasSaveError = failed != null,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TrainingUiState())

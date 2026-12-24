@@ -114,10 +114,7 @@ class SessionRepositoryTest {
         val done = session()
 
         plans.deleteSystem(plans.getPlan(planId)!!.systemId!!)
-        // Liczba serii planu bez celu znika razem z nim; reszta zostaje.
-        fun ActiveSession.withoutCounts() = copy(exercises = exercises.map { it.copy(plannedSetCount = 0) })
-        assertEquals(done.withoutCounts(), session().withoutCounts())
-        assertEquals(listOf(2, 0, 0), session().exercises.map { it.plannedSetCount })
+        assertEquals(done, session())
         assertTrue(sessions.save("Push A", 60))
         assertEquals(1, count("SELECT COUNT(*) FROM workout WHERE plan_name = 'Push A' AND system_name = 'PPL' AND plan_id IS NULL"))
         assertEquals(1, count("SELECT COUNT(*) FROM workout_set WHERE target_reps_max = 8 AND is_done = 1"))
@@ -146,6 +143,7 @@ class SessionRepositoryTest {
         val after = session()
         assertEquals("Push A", after.planName)
         assertEquals(before.exercises.map { it.sets to it.restSeconds }, after.exercises.map { it.sets to it.restSeconds })
+        assertEquals(before.exercises.map { it.plannedSetCount }, after.exercises.map { it.plannedSetCount })
     }
 
     @Test
@@ -297,6 +295,23 @@ class SessionRepositoryTest {
     }
 
     @Test
+    fun przerwa_zakonczona_dawno_temu_znika() = runBlocking {
+        sessions.startEmpty()
+        sessions.addExercises(listOf(1))
+        val set = session().exercises.single().sets.single()
+        sessions.updateSet(set.id) { SetValues(weightKg = 100.0, reps = 8) }
+        sessions.confirmSet(set.id)
+        sessions.endExpiredRest()
+        assertNotNull(session().rest)
+
+        database.openHelper.writableDatabase.execSQL(
+            "UPDATE active_session SET rest_ends_at = ${System.currentTimeMillis() - 121_000}",
+        )
+        sessions.endExpiredRest()
+        assertNull(session().rest)
+    }
+
+    @Test
     fun czas_przerwy_zostaje_domyslny_dla_cwiczenia() = runBlocking {
         sessions.startEmpty()
         sessions.addExercises(listOf(1))
@@ -440,8 +455,10 @@ class SessionRepositoryTest {
         assertFalse(sessions.replaceExercise(exercise.id, 3))
         assertEquals(1L, session().exercises.first().exerciseId)
         assertEquals(1, session().doneSetCount)
+        assertNotNull(session().rest)
 
         assertTrue(sessions.replaceExercise(exercise.id, 3, dropDoneSets = true))
+        assertNull(session().rest)
         assertEquals(listOf(3L, 2L), session().exercises.map { it.exerciseId })
         val sets = session().exercises.first().sets
         assertEquals(2, sets.size)

@@ -153,7 +153,7 @@ private fun TitleCard(state: SummaryUiState, viewModel: SummaryViewModel) {
                 modifier = Modifier.size(16.dp),
             )
             Text(
-                formatWorkoutDate(state.startedAt, state.durationSeconds),
+                formatWorkoutDate(state.startedAt, state.finishedAt),
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
             )

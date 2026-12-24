@@ -52,8 +52,6 @@ data class SessionWithWorkout(
     val workout: WorkoutWithExercises,
 )
 
-data class PlannedCountRow(val workoutExerciseId: Long, val setCount: Int)
-
 data class ExerciseGroupRow(val exerciseId: Long, val groupName: String)
 
 data class PreviousSetRow(
@@ -125,16 +123,6 @@ interface SessionDao {
 
     @Query("SELECT id FROM movement_pattern WHERE code = 'cardio'")
     suspend fun getCardioPatternId(): Long?
-
-    /** Liczba serii w planie, z którego powstał trening. */
-    @Query(
-        """
-        SELECT we.id AS workoutExerciseId, COUNT(*) AS setCount
-        FROM workout_exercise we JOIN plan_set s ON s.plan_exercise_id = we.plan_exercise_id
-        WHERE we.workout_id = :workoutId GROUP BY we.id
-        """,
-    )
-    suspend fun getPlannedSetCounts(workoutId: Long): List<PlannedCountRow>
 
     /** Trening z planu, w którym nie ma już niezatwierdzonych serii. */
     @Query(

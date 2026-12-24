@@ -1,5 +1,6 @@
 package pl.hedrzak.awarefit.ui.exercise
 
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -399,16 +400,17 @@ private fun FilterButton(
 
 @Composable
 private fun ResultHeader(text: String, hasFilters: Boolean, onClearFilters: () -> Unit) {
-    Row(
+    // Przy dużym tekście przycisk schodzi pod licznik, zamiast go ściskać.
+    FlowRow(
         Modifier.fillMaxWidth().padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text,
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f).padding(vertical = 14.dp),
+            modifier = Modifier.padding(vertical = 14.dp),
         )
         if (hasFilters) {
             TextButton(onClick = onClearFilters) { Text(stringResource(R.string.exercises_clear_filters)) }

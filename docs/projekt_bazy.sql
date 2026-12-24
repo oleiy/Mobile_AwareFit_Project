@@ -274,6 +274,8 @@ CREATE TABLE workout_exercise (
     workout_id INTEGER NOT NULL REFERENCES workout(id) ON DELETE CASCADE,
     exercise_id INTEGER NOT NULL REFERENCES exercise(id),
     plan_exercise_id INTEGER REFERENCES plan_exercise(id) ON DELETE SET NULL,
+    -- Liczba serii w planie w chwili startu; NULL = ćwiczenie spoza planu.
+    planned_set_count INTEGER CHECK (planned_set_count >= 0),
     position INTEGER NOT NULL,
     rest_seconds INTEGER NOT NULL CHECK (rest_seconds > 0),
     note TEXT,

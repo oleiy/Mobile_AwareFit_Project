@@ -9,6 +9,9 @@ const val REST_MAX_SECONDS = 30 * 60
 /** O tyle zmienia przerwę jedno dotknięcie w minutniku. */
 const val REST_STEP_SECONDS = 15
 
+/** Tyle po końcu przerwy widać jeszcze „Koniec przerwy”. */
+const val REST_DONE_SECONDS = 120
+
 /** Pozostałe sekundy zaokrąglone w górę, więc zero pojawia się dokładnie na końcu przerwy. */
 fun Rest.leftSeconds(now: Long): Int {
     val end = endsAt ?: return leftSeconds ?: 0
@@ -17,6 +20,11 @@ fun Rest.leftSeconds(now: Long): Int {
 }
 
 fun Rest.isFinished(now: Long): Boolean = leftSeconds(now) == 0
+
+/** Chwila, w której zakończona przerwa znika sama; puste = wstrzymana. */
+val Rest.expiresAt: Long? get() = endsAt?.plus(REST_DONE_SECONDS * 1000L)
+
+fun Rest.isExpired(now: Long): Boolean = expiresAt?.let { now >= it } == true
 
 fun Rest.paused(now: Long): Rest =
     if (isPaused || isFinished(now)) this else copy(endsAt = null, leftSeconds = leftSeconds(now))

@@ -17,7 +17,7 @@ F-95–F-99 (motyw, statusy, cele dotykowe, stany puste, potwierdzenia) obowiąz
 | 5a | Systemy i plany: tworzenie | zaakceptowany (24.12.2026) |
 | 5b | Zakładka Trening i trening z planu | zaakceptowany (24.12.2026) |
 | 6 | Historia i Start | zaakceptowany (24.12.2026) |
-| 7 | Sprawdzenie rdzenia | |
+| 7 | Sprawdzenie rdzenia | zaakceptowany (24.12.2026) |
 | 8 | Rekordy i balans | |
 | 9 | Progres | |
 | 10 | Konta i dane gościa | |

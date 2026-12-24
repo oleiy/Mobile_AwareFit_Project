@@ -17,6 +17,7 @@ import pl.hedrzak.awarefit.data.db.entity.ExercisePreferenceEntity
 import pl.hedrzak.awarefit.data.db.entity.WorkoutEntity
 import pl.hedrzak.awarefit.data.db.entity.WorkoutExerciseEntity
 import pl.hedrzak.awarefit.data.db.entity.WorkoutSetEntity
+import pl.hedrzak.awarefit.domain.calc.isExpired
 import pl.hedrzak.awarefit.domain.calc.DEFAULT_REST_SECONDS
 import pl.hedrzak.awarefit.domain.calc.REST_MAX_SECONDS
 import pl.hedrzak.awarefit.domain.calc.REST_MIN_SECONDS
@@ -60,8 +61,6 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
                     groupNames = dao.getPrimaryGroups(row.workout.workout.id)
                         .groupBy({ it.exerciseId }, { it.groupName }),
                     previousSets = getPreviousSets(user.id, row.workout.workout.id),
-                    plannedCounts = dao.getPlannedSetCounts(row.workout.workout.id)
-                        .associate { it.workoutExerciseId to it.setCount },
                 )
             }
         }
@@ -104,6 +103,7 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
                     workoutId = workoutId,
                     exerciseId = exercise.exerciseId,
                     planExerciseId = exercise.id,
+                    plannedSetCount = sets[exercise.id].orEmpty().size,
                     position = position,
                     restSeconds = exercise.restSeconds
                         ?: dao.getPreferredRestSeconds(userId, exercise.exerciseId)
@@ -204,6 +204,8 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
             ),
         )
         sets.forEach { dao.deleteSet(it.id) }
+        // Przerwa po serii, której już nie ma, nie ma czego odliczać.
+        updateRest(userId) { rest -> rest?.takeIf { it.workoutExerciseId != workoutExerciseId } }
         val empty = WorkoutSetEntity(workoutExerciseId = workoutExerciseId, position = 0)
         sets.ifEmpty { listOf(empty) }.forEachIndexed { position, set ->
             val blank = if (keepsTargets) set.copy(id = 0, isDone = false).withValues(SetValues()) else empty
@@ -325,6 +327,11 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
 
     suspend fun endRest() = write { userId -> updateRest(userId) { null } }
 
+    /** Usuwa przerwę, która skończyła się dawno temu. */
+    suspend fun endExpiredRest() = write { userId ->
+        updateRest(userId) { rest -> rest?.takeUnless { it.isExpired(System.currentTimeMillis()) } }
+    }
+
     private suspend fun updateRest(userId: Long, change: (Rest?) -> Rest?) {
         val session = dao.getSession(userId) ?: return
         val rest = change(session.rest)
@@ -414,7 +421,6 @@ private fun SessionWithWorkout.toModel(
     cardioPatternId: Long?,
     groupNames: Map<Long, List<String>>,
     previousSets: Map<Long, List<List<SetValues>>>,
-    plannedCounts: Map<Long, Int>,
 ) = ActiveSession(
     workoutId = workout.workout.id,
     title = workout.workout.title,
@@ -438,8 +444,7 @@ private fun SessionWithWorkout.toModel(
             groupNames = groupNames[row.exercise.id].orEmpty(),
             imagePath = row.images.minByOrNull { it.frameNo }?.path,
             restSeconds = row.workoutExercise.restSeconds,
-            // Po usunięciu planu zostają tylko skopiowane cele.
-            plannedSetCount = plannedCounts[row.workoutExercise.id] ?: row.sets.count { it.target != null },
+            plannedSetCount = row.workoutExercise.plannedSetCount ?: 0,
         )
     },
     bodyWeightKg = bodyWeightKg,

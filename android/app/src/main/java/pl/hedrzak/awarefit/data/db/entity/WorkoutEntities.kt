@@ -78,6 +78,8 @@ data class WorkoutExerciseEntity(
     @ColumnInfo(name = "exercise_id") val exerciseId: Long,
     /** Puste = ćwiczenie dodane w trakcie albo planu już nie ma. */
     @ColumnInfo(name = "plan_exercise_id") val planExerciseId: Long? = null,
+    /** Kopia z planu, żeby jego zmiana nie ruszała treningu; puste = ćwiczenie spoza planu. */
+    @ColumnInfo(name = "planned_set_count") val plannedSetCount: Int? = null,
     val position: Int,
     @ColumnInfo(name = "rest_seconds") val restSeconds: Int,
     val note: String? = null,

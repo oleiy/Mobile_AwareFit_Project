@@ -46,9 +46,9 @@ fun formatStopwatch(seconds: Long): String =
 fun formatCountdown(seconds: Int): String = "%02d:%02d".format(Locale.ROOT, seconds / 60, seconds % 60)
 
 /** „czw., 19 lis 2026 · 17:34–18:32” w strefie telefonu. */
-fun formatWorkoutDate(startedAt: Long, durationSeconds: Long, zone: ZoneId = ZoneId.systemDefault()): String {
+fun formatWorkoutDate(startedAt: Long, finishedAt: Long, zone: ZoneId = ZoneId.systemDefault()): String {
     val start = Instant.ofEpochMilli(startedAt).atZone(zone)
-    val end = start.plusSeconds(durationSeconds)
+    val end = Instant.ofEpochMilli(finishedAt).atZone(zone)
     return "${dateFormat.format(start)} · ${timeFormat.format(start)}–${timeFormat.format(end)}"
 }
 
