@@ -36,6 +36,8 @@ data class ExercisesUiState(
     val functions: Map<Long, MuscleFunction> = emptyMap(),
     /** Cały słownik, do liczby na przycisku w arkuszu partii. */
     val allExercises: List<Exercise> = emptyList(),
+    /** „Ostatnio używane”; puste przy wyszukiwaniu i filtrach. */
+    val recentExercises: List<Exercise> = emptyList(),
 )
 
 private const val QUERY = "query"
@@ -43,6 +45,8 @@ private const val GROUPS = "groups"
 private const val CARDIO = "cardio"
 private const val FUNCTION = "function"
 private const val DETAILS = "details"
+private const val SELECTED = "selected"
+private const val RECENT_LIMIT = 5
 
 /** Filtry i otwarty arkusz są w [SavedStateHandle], więc przeżywają obrót i zamknięcie przez system. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -64,7 +68,7 @@ class ExercisesViewModel(
     }.stateIn(viewModelScope, SharingStarted.Eagerly, ExerciseFilter())
 
     val uiState: StateFlow<ExercisesUiState> =
-        combine(repository.observeCatalog(), filter) { catalog, filter ->
+        combine(repository.observeCatalog(), filter, repository.observeRecentIds(RECENT_LIMIT)) { catalog, filter, recentIds ->
             ExercisesUiState(
                 isLoading = false,
                 exercises = filterExercises(catalog.exercises, filter),
@@ -72,6 +76,12 @@ class ExercisesViewModel(
                 functionOptions = availableFunctions(catalog, filter.groupIds),
                 functions = catalog.functions.associateBy { it.id },
                 allExercises = catalog.exercises,
+                recentExercises = if (filter.query.isBlank() && !filter.hasSelection) {
+                    val byId = catalog.exercises.associateBy { it.id }
+                    recentIds.mapNotNull { byId[it] }
+                } else {
+                    emptyList()
+                },
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ExercisesUiState())
 
@@ -79,6 +89,18 @@ class ExercisesViewModel(
     val details: StateFlow<ExerciseDetails?> = savedState.getStateFlow(DETAILS, NO_EXERCISE)
         .mapLatest { id -> if (id == NO_EXERCISE) null else repository.getDetails(id) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Zaznaczone do dodania, w kolejności zaznaczania. */
+    val selectedIds: StateFlow<LongArray> = savedState.getStateFlow(SELECTED, LongArray(0))
+
+    fun onSelectionToggle(id: Long) {
+        val selected = selectedIds.value
+        savedState[SELECTED] = if (id in selected) selected.filter { it != id }.toLongArray() else selected + id
+    }
+
+    fun onSelectionClear() {
+        savedState[SELECTED] = LongArray(0)
+    }
 
     fun onQueryChange(value: String) {
         query = value

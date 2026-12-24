@@ -1,6 +1,7 @@
 package pl.hedrzak.awarefit.ui.navigation
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.Keep
 import androidx.annotation.StringRes
 import kotlinx.serialization.Serializable
 import pl.hedrzak.awarefit.R
@@ -13,7 +14,13 @@ import pl.hedrzak.awarefit.R
 @Serializable data object ProgressRoute
 @Serializable data object HistoryRoute
 
-@Serializable data object ExercisesRoute
+/** Do czego służy wybrane ćwiczenie. */
+@Keep
+enum class ExerciseTarget { DICTIONARY, SESSION }
+
+@Serializable data class ExercisesRoute(val target: ExerciseTarget = ExerciseTarget.DICTIONARY)
+@Serializable data object SessionRoute
+@Serializable data object SummaryRoute
 @Serializable data object SourcesRoute
 
 // Material ma osobną wersję wypełnioną tylko dla domu; pozostałe trzy ikony są kreskowe.

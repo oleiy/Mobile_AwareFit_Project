@@ -1,0 +1,211 @@
+package pl.hedrzak.awarefit.data
+
+import android.content.Context
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import pl.hedrzak.awarefit.data.db.AppDatabase
+import pl.hedrzak.awarefit.data.repository.ExerciseRepository
+import pl.hedrzak.awarefit.data.repository.SessionRepository
+import pl.hedrzak.awarefit.data.repository.UserRepository
+import pl.hedrzak.awarefit.domain.model.ActiveSession
+import pl.hedrzak.awarefit.domain.model.LogType
+import pl.hedrzak.awarefit.domain.model.SetField
+import pl.hedrzak.awarefit.domain.model.SetValues
+
+@RunWith(AndroidJUnit4::class)
+class SessionRepositoryTest {
+    private val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
+    private lateinit var database: AppDatabase
+    private lateinit var users: UserRepository
+    private lateinit var sessions: SessionRepository
+
+    @Before
+    fun open() = runBlocking {
+        context.deleteDatabase(TEST_FILE)
+        connect()
+        users.ensureSignedIn()
+    }
+
+    @After
+    fun close() {
+        database.close()
+        context.deleteDatabase(TEST_FILE)
+    }
+
+    private fun connect() {
+        database = AppDatabase.create(context, TEST_FILE)
+        users = UserRepository(database)
+        sessions = SessionRepository(database, users)
+    }
+
+    @Test
+    fun drugi_trening_nie_startuje_bez_zgody() = runBlocking {
+        assertTrue(sessions.startEmpty())
+        val first = session().workoutId
+        assertFalse(sessions.startEmpty())
+        assertEquals(first, session().workoutId)
+
+        assertTrue(sessions.startEmpty(replaceActive = true))
+        assertTrue(session().workoutId != first)
+        assertEquals(1, count("SELECT COUNT(*) FROM workout"))
+    }
+
+    @Test
+    fun zapis_usuwa_niezatwierdzone_serie_i_puste_cwiczenia() = runBlocking {
+        sessions.startEmpty()
+        sessions.addExercises(listOf(1, 2, 1))
+        val (bench, skipped, again) = session().exercises
+        sessions.addSet(bench.id)
+        sessions.addSet(bench.id)
+        val (first, second, third) = session().exercises.first().sets
+        // Druga seria zostaje pusta, więc po zapisie trzecia ma dostać jej miejsce.
+        listOf(first, third, again.sets.single()).forEach {
+            sessions.updateSet(it.id) { SetValues(weightKg = 100.0, reps = 8) }
+            assertNull(sessions.confirmSet(it.id))
+        }
+
+        assertTrue(sessions.save("  Klatka  ", 125))
+
+        assertNull(sessions.observeSession().first())
+        assertEquals(1, count("SELECT COUNT(*) FROM workout WHERE title = 'Klatka' AND duration_seconds = 125"))
+        assertEquals(0, count("SELECT COUNT(*) FROM workout_set WHERE id = ${second.id}"))
+        assertEquals(0, count("SELECT COUNT(*) FROM workout_exercise WHERE id = ${skipped.id}"))
+        assertEquals(1, count("SELECT position FROM workout_set WHERE id = ${third.id}"))
+        assertEquals(1, count("SELECT position FROM workout_exercise WHERE id = ${again.id}"))
+        assertEquals(3, count("SELECT COUNT(*) FROM workout_set"))
+    }
+
+    @Test
+    fun pustego_treningu_nie_da_sie_zapisac() = runBlocking {
+        sessions.startEmpty()
+        sessions.addExercises(listOf(1))
+
+        assertFalse(sessions.save("Pusty", 10))
+
+        assertEquals(1, session().exercises.size)
+        sessions.discard()
+        assertNull(sessions.observeSession().first())
+        listOf("workout", "workout_exercise", "workout_set").forEach {
+            assertEquals(it, 0, count("SELECT COUNT(*) FROM $it"))
+        }
+    }
+
+    @Test
+    fun seria_bez_wartosci_wskazuje_brakujace_pole() = runBlocking {
+        sessions.startEmpty()
+        sessions.addExercises(listOf(1))
+        val setId = session().exercises.single().sets.single().id
+
+        assertEquals(SetField.WEIGHT, sessions.confirmSet(setId))
+        sessions.updateSet(setId) { it.copy(weightKg = 60.0) }
+        assertEquals(SetField.REPS, sessions.confirmSet(setId))
+        assertFalse(session().exercises.single().isCompleted)
+    }
+
+    @Test
+    fun zatwierdzona_seria_jest_zablokowana_do_cofniecia() = runBlocking {
+        sessions.startEmpty()
+        sessions.addExercises(listOf(1))
+        val setId = session().exercises.single().sets.single().id
+        sessions.updateSet(setId) { SetValues(weightKg = 60.0, reps = 5) }
+        sessions.confirmSet(setId)
+
+        sessions.updateSet(setId) { it.copy(reps = 50) }
+        assertEquals(5, session().exercises.single().sets.single().values.reps)
+
+        sessions.reopenSet(setId)
+        sessions.updateSet(setId) { it.copy(reps = 6) }
+        assertEquals(6, session().exercises.single().sets.single().values.reps)
+    }
+
+    @Test
+    fun da_sie_zapisac_kazdy_uzywany_tryb() = runBlocking {
+        val values = mapOf(
+            LogType.WEIGHT_REPS to SetValues(weightKg = 32.5, reps = 10, rir = 2),
+            LogType.REPS to SetValues(reps = 20),
+            LogType.TIME to SetValues(durationSeconds = 90),
+            LogType.DISTANCE_WEIGHT to SetValues(distanceM = 50, weightKg = 40.0),
+            LogType.LOAD_REPS to SetValues(assistKg = 20.0, reps = 6),
+            LogType.DISTANCE_TIME to SetValues(distanceM = 5200, durationSeconds = 1800),
+        )
+        sessions.startEmpty()
+        sessions.addExercises(
+            values.keys.map { count("SELECT MIN(id) FROM exercise WHERE log_type_id = ${it.id}").toLong() },
+        )
+        session().exercises.forEach { exercise ->
+            val set = exercise.sets.single()
+            sessions.updateSet(set.id) { values.getValue(exercise.logType) }
+            assertNull(exercise.logType.name, sessions.confirmSet(set.id))
+            val saved = session().exercises.first { it.id == exercise.id }.sets.single()
+            assertEquals(values.getValue(exercise.logType), saved.values)
+        }
+        assertTrue(sessions.save("Wszystko", 60))
+        assertEquals(6, count("SELECT COUNT(*) FROM workout_set WHERE is_done = 1"))
+    }
+
+    @Test
+    fun zamkniecie_bazy_w_trakcie_nie_gubi_wartosci() = runBlocking {
+        sessions.startEmpty()
+        sessions.addExercises(listOf(1))
+        val before = session()
+        sessions.updateSet(before.exercises.single().sets.single().id) { it.copy(weightKg = 82.5) }
+        database.close()
+
+        connect()
+
+        assertEquals(before.workoutId, session().workoutId)
+        assertEquals(before.runningSince, session().runningSince)
+        assertEquals(82.5, session().exercises.single().sets.single().values.weightKg)
+    }
+
+    @Test
+    fun przerwa_i_masa_ciala_pochodza_z_danych_uzytkownika() = runBlocking {
+        execute("INSERT INTO exercise_preference (user_id, exercise_id, rest_seconds) VALUES (1, 2, 90)")
+        execute("INSERT INTO measurement (owner_user_id, measured_at, weight_kg) VALUES (1, 1000, 80)")
+        // Nowszy pomiar bez wagi nie może jej wyzerować, a przyszły się nie liczy.
+        execute("INSERT INTO measurement (owner_user_id, measured_at, waist_cm) VALUES (1, 2000, 90)")
+        execute("INSERT INTO measurement (owner_user_id, measured_at, weight_kg) VALUES (1, 9999999999999, 120)")
+        sessions.startEmpty()
+        sessions.addExercises(listOf(1, 2))
+
+        assertEquals(180, count("SELECT rest_seconds FROM workout_exercise WHERE exercise_id = 1"))
+        assertEquals(90, count("SELECT rest_seconds FROM workout_exercise WHERE exercise_id = 2"))
+        assertEquals(80.0, session().bodyWeightKg)
+    }
+
+    @Test
+    fun ostatnio_uzywane_maja_tylko_zatwierdzone_cwiczenia() = runBlocking {
+        sessions.startEmpty()
+        sessions.addExercises(listOf(5, 3, 7))
+        listOf(0, 1).forEach { index ->
+            val set = session().exercises[index].sets.single()
+            sessions.updateSet(set.id) { SetValues(weightKg = 10.0, reps = 5, durationSeconds = 5, distanceM = 5) }
+            assertNull(sessions.confirmSet(set.id))
+        }
+        assertEquals(listOf(5L, 3L), ExerciseRepository(database, users).observeRecentIds(5).first())
+    }
+
+    private suspend fun session(): ActiveSession = sessions.observeSession().first().also { assertNotNull(it) }!!
+
+    private fun execute(sql: String) = database.openHelper.writableDatabase.execSQL(sql)
+
+    private fun count(sql: String): Int = database.openHelper.writableDatabase.query(sql).use {
+        it.moveToFirst()
+        it.getInt(0)
+    }
+
+    private companion object {
+        const val TEST_FILE = "session-test.db"
+    }
+}

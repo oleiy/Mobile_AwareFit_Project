@@ -202,12 +202,12 @@ Najważniejszy i najczęściej używany element, ten sam w sesji, planie, podsum
 | 6 | Czas, KG |
 | 7 | Dystans, Czas |
 
-- W sesji przed wartościami są „Seria” i „Poprzednio”, za nimi RIR i ✓.
+- W sesji przed wartościami są „Seria” i „Poprzednio”, za nimi RIR i ✓. Przy ćwiczeniach cardio nie ma kolumny RIR (decyzja autora, 24.12.2026).
 - Wiersz ma min. 48 dp wysokości, a każde pole 48 dp celu dotyku. Szerokości kolumn przez `weight`, nie w dp.
 - Pole: tło `surfaceContainerHigh`, obrys 1 dp `outline`, aktywne 2 dp `primary`. Bez obrysu pole ma tylko 1,1–1,2:1 do karty i nie widać, że da się je edytować.
-- **Podpowiedź a wpisana wartość:** podpowiedź `bodyLarge` w `onSurfaceVariant`, wpisana `titleMedium` w `onSurface`. Różnią się wagą i kolorem.
+- **Podpowiedź a wpisana wartość:** podpowiedź `bodyLarge` w `onSurfaceVariant`, wpisana `titleMedium` w `onSurface`. Różnią się wagą i kolorem. Puste pole ma podpowiedź także bez historii ćwiczenia: „0”, przy czasie „0:00”, przy RIR „–” (0 w RIR to prawdziwa wartość).
 - Klawiatura `KeyboardType.Decimal` dla ciężaru i dystansu, `Number` dla powtórzeń i RIR; „Dalej” przechodzi do następnego pola. Przyjmujemy przecinek i kropkę, pokazujemy przecinek. Wejście w pole zaznacza całą wartość.
-- ✓ to `IconToggleButton` z rolą checkboxa: pusty z obrysem `outline`, zatwierdzony wypełniony `primary` z ikoną. Można go cofnąć.
+- ✓ to `OutlinedIconToggleButton` z rolą checkboxa i ikoną fajki w obu stanach: niezatwierdzony z obrysem `outline` i ikoną `onSurfaceVariant`, zatwierdzony wypełniony `primary`. Można go cofnąć.
 - Seria z rekordem: puchar zamiast numeru, wartość w `record`, w opisie słowo „rekord”.
 - Usuwanie serii ma widoczny przycisk; przesunięcie palcem może być tylko dodatkiem ([listy](https://m3.material.io/components/lists/accessibility)).
 - **TalkBack:** pole czyta „Seria 2, ciężar w kilogramach, 32,5”, przycisk „Zatwierdź serię 2”. Nagłówki kolumn nie wystarczą.

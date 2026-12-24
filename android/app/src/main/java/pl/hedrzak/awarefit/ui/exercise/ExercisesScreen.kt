@@ -7,14 +7,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuPopup
@@ -50,6 +55,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -66,20 +72,24 @@ import pl.hedrzak.awarefit.ui.component.BackButton
 import pl.hedrzak.awarefit.ui.component.EmptyState
 import pl.hedrzak.awarefit.ui.component.TrimTransformation
 import pl.hedrzak.awarefit.ui.component.assetUri
+import pl.hedrzak.awarefit.ui.theme.AwareColors
 
 private val THUMBNAIL_SIZE = 80.dp
 private val THUMBNAIL_PADDING = 4.dp
 
-/** Słownik ćwiczeń; od etapu 3 ten sam ekran będzie też wyborem ćwiczenia. */
+/** Słownik ćwiczeń, a z [onPicked] także wybór jednego lub kilku ćwiczeń. */
 @Composable
 fun ExercisesScreen(
     onBack: () -> Unit,
     onSourcesClick: () -> Unit,
+    /** Puste = sam słownik, bez zaznaczania. */
+    onPicked: ((List<Long>) -> Unit)? = null,
     viewModel: ExercisesViewModel = viewModel(factory = ExercisesViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val query = viewModel.query
     val filter by viewModel.filter.collectAsStateWithLifecycle()
+    val selectedIds by viewModel.selectedIds.collectAsStateWithLifecycle()
     val details by viewModel.details.collectAsStateWithLifecycle()
     var isMuscleSheetOpen by rememberSaveable { mutableStateOf(false) }
     var isFunctionSheetOpen by rememberSaveable { mutableStateOf(false) }
@@ -98,13 +108,22 @@ fun ExercisesScreen(
     Scaffold(
         topBar = {
             AwareTopBar(
-                title = stringResource(R.string.exercises_title),
+                title = stringResource(if (onPicked == null) R.string.exercises_title else R.string.session_add_exercise),
                 navigationIcon = { BackButton(onBack) },
-                actions = { MoreMenu(onSourcesClick) },
+                actions = { if (onPicked == null) MoreMenu(onSourcesClick) },
             )
         },
+        bottomBar = {
+            if (onPicked != null && selectedIds.isNotEmpty()) {
+                SelectionBar(
+                    count = selectedIds.size,
+                    onClear = viewModel::onSelectionClear,
+                    onAdd = { onPicked(selectedIds.toList()) },
+                )
+            }
+        },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
+        Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()) {
             SearchField(query, viewModel::onQueryChange, onDone = { focusManager.clearFocus() })
             if (!state.isLoading) {
                 Filters(
@@ -120,39 +139,52 @@ fun ExercisesScreen(
                     },
                 )
             }
+            // To samo ćwiczenie bywa w „Ostatnio używanych” i na pełnej liście, stąd osobne klucze.
+            fun LazyListScope.exerciseRows(section: String, exercises: List<Exercise>) {
+                itemsIndexed(exercises, key = { _, it -> "$section-${it.id}" }) { index, exercise ->
+                    val openDetails = {
+                        focusManager.clearFocus()
+                        viewModel.onExerciseClick(exercise.id)
+                    }
+                    ExerciseRow(
+                        exercise = exercise,
+                        group = groupLabel(state, exercise),
+                        function = shownFunction(exercise, filter, state.functions)
+                            ?.name?.replaceFirstChar { it.uppercase() },
+                        index = index,
+                        count = exercises.size,
+                        isSelected = if (onPicked == null) null else exercise.id in selectedIds,
+                        onClick = { if (onPicked == null) openDetails() else viewModel.onSelectionToggle(exercise.id) },
+                        onInfoClick = openDetails,
+                    )
+                }
+            }
             if (!state.isLoading) LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
             ) {
+                if (state.recentExercises.isNotEmpty()) {
+                    item(key = "recent-header") {
+                        ResultHeader(stringResource(R.string.exercises_recent), hasFilters = false, onClearFilters = {})
+                    }
+                    exerciseRows("recent", state.recentExercises)
+                }
                 item(key = "header") {
-                        ResultHeader(headerText(state, filter), filter.hasSelection, viewModel::onClearFilters)
-                    }
-                    if (state.exercises.isEmpty()) {
-                        item(key = "empty") {
-                            NoResults(
-                                query = query,
-                                onClearQuery = { viewModel.onQueryChange("") },
-                                onClearFilters = viewModel::onClearFilters,
-                                modifier = Modifier.fillParentMaxWidth().padding(top = 32.dp),
-                            )
-                        }
-                    }
-                    itemsIndexed(state.exercises, key = { _, it -> it.id }) { index, exercise ->
-                        ExerciseRow(
-                            exercise = exercise,
-                            group = groupLabel(state, exercise),
-                            function = shownFunction(exercise, filter, state.functions)
-                                ?.name?.replaceFirstChar { it.uppercase() },
-                            index = index,
-                            count = state.exercises.size,
-                            onClick = {
-                                focusManager.clearFocus()
-                                viewModel.onExerciseClick(exercise.id)
-                            },
+                    ResultHeader(headerText(state, filter), filter.hasSelection, viewModel::onClearFilters)
+                }
+                if (state.exercises.isEmpty()) {
+                    item(key = "empty") {
+                        NoResults(
+                            query = query,
+                            onClearQuery = { viewModel.onQueryChange("") },
+                            onClearFilters = viewModel::onClearFilters,
+                            modifier = Modifier.fillParentMaxWidth().padding(top = 32.dp),
                         )
                     }
+                }
+                exerciseRows("all", state.exercises)
             }
         }
     }
@@ -186,7 +218,35 @@ fun ExercisesScreen(
             onDismiss = { isFunctionSheetOpen = false },
         )
     }
-    details?.let { ExerciseDetailsSheet(it, onDismiss = viewModel::onDetailsDismiss) }
+    details?.let { shown ->
+        ExerciseDetailsSheet(
+            details = shown,
+            onDismiss = viewModel::onDetailsDismiss,
+            // Razem z ćwiczeniami zaznaczonymi wcześniej, żeby wybór nie przepadł.
+            onAdd = onPicked?.let { pick -> { pick((selectedIds.toList() + shown.id).distinct()) } },
+        )
+    }
+}
+
+/** Pasek zatwierdzenia wyboru; pojawia się po pierwszym zaznaczeniu. */
+@Composable
+private fun SelectionBar(count: Int, onClear: () -> Unit, onAdd: () -> Unit) {
+    Surface(color = AwareColors.surfaceBar) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .imePadding()
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TextButton(onClick = onClear) { Text(stringResource(R.string.action_clear)) }
+            Button(onClick = onAdd, modifier = Modifier.weight(1f)) {
+                Text(pluralStringResource(R.plurals.exercises_add, count, count), textAlign = TextAlign.Center)
+            }
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -373,52 +433,97 @@ private fun ExerciseRow(
     function: String?,
     index: Int,
     count: Int,
+    /** Puste = lista bez zaznaczania. */
+    isSelected: Boolean?,
     onClick: () -> Unit,
+    onInfoClick: () -> Unit,
 ) {
-    SegmentedListItem(
-        onClick = onClick,
-        shapes = ListItemDefaults.segmentedShapes(index, count),
-        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        // Domyślnie wysoki wiersz trzyma treść u góry, przez co dół wygląda na pusty.
-        verticalAlignment = Alignment.CenterVertically,
-        leadingContent = {
-            // Rysunek jest biały, więc kwadrat pod nim musi być ciemny.
-            Box(
-                Modifier
-                    .size(thumbnailSize())
-                    .background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.medium)
-                    .padding(THUMBNAIL_PADDING),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (exercise.imagePath == null) {
-                    Icon(painterResource(R.drawable.ic_nav_training), contentDescription = null)
-                } else {
-                    Thumbnail(exercise.imagePath)
-                }
-            }
-        },
-        supportingContent = {
-            Column {
-                // Partia w kolorze i grubsza, funkcja zwykłym tekstem pomocniczym.
-                Text(
-                    group,
-                    // Długa nazwa partii dzieli się z łącznikiem, a nie w przypadkowym miejscu.
-                    style = MaterialTheme.typography.labelLarge.copy(hyphens = Hyphens.Auto),
-                    color = MaterialTheme.colorScheme.primary,
+    val shapes = ListItemDefaults.segmentedShapes(index, count)
+    val colors = ListItemDefaults.segmentedColors(
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+    )
+    val leading = @Composable { ExerciseImage(exercise.imagePath, isSelected == true) }
+    val supporting = @Composable {
+        Column {
+            // Partia w kolorze i grubsza, funkcja zwykłym tekstem pomocniczym.
+            Text(
+                group,
+                // Długa nazwa partii dzieli się z łącznikiem, a nie w przypadkowym miejscu.
+                style = MaterialTheme.typography.labelLarge.copy(hyphens = Hyphens.Auto),
+                color = MaterialTheme.colorScheme.primary,
+            )
+            function?.let { Text(it) }
+        }
+    }
+    val trailing = @Composable {
+        IconButton(onClick = onInfoClick) {
+            Icon(painterResource(R.drawable.ic_info), stringResource(R.string.exercises_info, exercise.name))
+        }
+    }
+    val name = @Composable { Text(exercise.name, style = MaterialTheme.typography.titleMedium) }
+    // Domyślnie wysoki wiersz trzyma treść u góry, przez co dół wygląda na pusty.
+    val alignment = Alignment.CenterVertically
+    if (isSelected == null) {
+        SegmentedListItem(
+            onClick = onClick,
+            shapes = shapes,
+            colors = colors,
+            verticalAlignment = alignment,
+            leadingContent = leading,
+            supportingContent = supporting,
+            trailingContent = trailing,
+            content = name,
+        )
+    } else {
+        SegmentedListItem(
+            checked = isSelected,
+            onCheckedChange = { onClick() },
+            shapes = shapes,
+            colors = colors,
+            verticalAlignment = alignment,
+            leadingContent = leading,
+            supportingContent = supporting,
+            trailingContent = trailing,
+            content = name,
+        )
+    }
+}
+
+@Composable
+private fun ExerciseImage(path: String?, isSelected: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    Box {
+        // Rysunek jest biały, więc kwadrat pod nim musi być ciemny; na zaznaczonym wierszu inny niż tło.
+        Box(
+            Modifier
+                .size(thumbnailSize())
+                .background(
+                    if (isSelected) colors.surfaceContainer else colors.secondaryContainer,
+                    MaterialTheme.shapes.medium,
                 )
-                function?.let { Text(it) }
+                .padding(THUMBNAIL_PADDING),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (path == null) {
+                Icon(painterResource(R.drawable.ic_nav_training), contentDescription = null)
+            } else {
+                Thumbnail(path)
             }
-        },
-        trailingContent = {
-            IconButton(onClick = onClick) {
-                Icon(
-                    painterResource(R.drawable.ic_info),
-                    stringResource(R.string.exercises_info, exercise.name),
-                )
-            }
-        },
-    ) {
-        Text(exercise.name, style = MaterialTheme.typography.titleMedium)
+        }
+        // Zaznaczenie to nie tylko kolor; stan czytnik zna z samego wiersza.
+        if (isSelected) {
+            Icon(
+                painterResource(R.drawable.ic_check),
+                contentDescription = null,
+                tint = colors.onPrimary,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .size(24.dp)
+                    .background(colors.primary, CircleShape)
+                    .padding(4.dp),
+            )
+        }
     }
 }
 

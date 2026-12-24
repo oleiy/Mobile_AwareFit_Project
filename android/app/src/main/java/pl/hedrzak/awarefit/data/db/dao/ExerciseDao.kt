@@ -62,6 +62,19 @@ interface ExerciseDao {
     )
     fun observeExerciseFunctions(userId: Long): Flow<List<ExerciseFunctionRow>>
 
+    /** Ćwiczenia z zatwierdzoną serią, od ostatnio wykonywanego. */
+    @Query(
+        """
+        SELECT we.exercise_id FROM workout_exercise we JOIN workout w ON w.id = we.workout_id
+        WHERE w.owner_user_id = :userId
+            AND EXISTS (SELECT 1 FROM workout_set s WHERE s.workout_exercise_id = we.id AND s.is_done = 1)
+        GROUP BY we.exercise_id
+        ORDER BY MAX(w.started_at) DESC, MIN(we.position)
+        LIMIT :limit
+        """,
+    )
+    fun observeRecentIds(userId: Long, limit: Int): Flow<List<Long>>
+
     @Query("SELECT * FROM muscle_group ORDER BY sort_order")
     fun observeGroups(): Flow<List<MuscleGroupEntity>>
 

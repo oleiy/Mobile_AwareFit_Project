@@ -10,14 +10,20 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ShortNavigationBar
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.ShortNavigationBarItemDefaults
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -26,23 +32,73 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.EmptyState
 import pl.hedrzak.awarefit.ui.exercise.ExercisesScreen
+import pl.hedrzak.awarefit.ui.session.SessionScreen
+import pl.hedrzak.awarefit.ui.session.SessionViewModel
+import pl.hedrzak.awarefit.ui.session.SummaryScreen
 import pl.hedrzak.awarefit.ui.settings.SourcesScreen
 import pl.hedrzak.awarefit.ui.start.StartScreen
 import pl.hedrzak.awarefit.ui.theme.AwareColors
+
+// Wyniki przekazywane do poprzedniego ekranu.
+private const val PICKED_EXERCISES = "pickedExercises"
+private const val WORKOUT_SAVED = "workoutSaved"
 
 @Composable
 fun AwareFitNavHost() {
     val navController = rememberNavController()
     NavHost(navController, startDestination = MainRoute) {
-        composable<MainRoute> {
-            MainTabs(onExercisesClick = { navController.navigate(ExercisesRoute) { launchSingleTop = true } })
+        composable<MainRoute> { entry ->
+            val isWorkoutSaved by entry.savedStateHandle.getStateFlow(WORKOUT_SAVED, false).collectAsStateWithLifecycle()
+            MainTabs(
+                isWorkoutSaved = isWorkoutSaved,
+                onWorkoutSavedShown = { entry.savedStateHandle[WORKOUT_SAVED] = false },
+                onExercisesClick = { navController.navigate(ExercisesRoute()) { launchSingleTop = true } },
+                onOpenSession = { navController.navigate(SessionRoute) { launchSingleTop = true } },
+            )
         }
-        composable<ExercisesRoute> {
+        composable<SessionRoute> { entry ->
+            val viewModel: SessionViewModel = viewModel(factory = SessionViewModel.Factory)
+            val picked by entry.savedStateHandle.getStateFlow(PICKED_EXERCISES, LongArray(0)).collectAsStateWithLifecycle()
+            LaunchedEffect(picked) {
+                if (picked.isNotEmpty()) {
+                    entry.savedStateHandle[PICKED_EXERCISES] = LongArray(0)
+                    viewModel.onExercisesPicked(picked.toList())
+                }
+            }
+            SessionScreen(
+                onClose = { navController.popBackStack<SessionRoute>(inclusive = true) },
+                onAddExerciseClick = {
+                    navController.navigate(ExercisesRoute(ExerciseTarget.SESSION)) { launchSingleTop = true }
+                },
+                onFinish = { navController.navigate(SummaryRoute) { launchSingleTop = true } },
+                viewModel = viewModel,
+            )
+        }
+        composable<SummaryRoute> {
+            SummaryScreen(
+                onBack = { navController.popBackStack<SummaryRoute>(inclusive = true) },
+                onSaved = {
+                    navController.getBackStackEntry<MainRoute>().savedStateHandle[WORKOUT_SAVED] = true
+                    navController.popBackStack<MainRoute>(inclusive = false)
+                },
+            )
+        }
+        composable<ExercisesRoute> { entry ->
+            val target = entry.toRoute<ExercisesRoute>().target
             ExercisesScreen(
+                onPicked = if (target == ExerciseTarget.DICTIONARY) {
+                    null
+                } else {
+                    { ids ->
+                        navController.previousBackStackEntry?.savedStateHandle?.set(PICKED_EXERCISES, ids.toLongArray())
+                        navController.popBackStack<ExercisesRoute>(inclusive = true)
+                    }
+                },
                 onBack = { navController.popBackStack<ExercisesRoute>(inclusive = true) },
                 onSourcesClick = { navController.navigate(SourcesRoute) { launchSingleTop = true } },
             )
@@ -54,7 +110,20 @@ fun AwareFitNavHost() {
 }
 
 @Composable
-private fun MainTabs(onExercisesClick: () -> Unit) {
+private fun MainTabs(
+    isWorkoutSaved: Boolean,
+    onWorkoutSavedShown: () -> Unit,
+    onExercisesClick: () -> Unit,
+    onOpenSession: () -> Unit,
+) {
+    val snackbar = remember { SnackbarHostState() }
+    val savedMessage = stringResource(R.string.workout_saved)
+    LaunchedEffect(isWorkoutSaved) {
+        if (isWorkoutSaved) {
+            snackbar.showSnackbar(savedMessage)
+            onWorkoutSavedShown()
+        }
+    }
     val tabController = rememberNavController()
     val entry by tabController.currentBackStackEntryAsState()
     val current = entry?.destination.toTab()
@@ -67,13 +136,14 @@ private fun MainTabs(onExercisesClick: () -> Unit) {
             )
         },
         bottomBar = { MainBar(current, onTabClick = tabController::switchTo) },
+        snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         NavHost(
             tabController,
             startDestination = StartRoute,
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
         ) {
-            composable<StartRoute> { StartScreen(onExercisesClick) }
+            composable<StartRoute> { StartScreen(onExercisesClick, onOpenSession, snackbar) }
             composable<TrainingRoute> { ComingSoon(MainTab.TRAINING) }
             composable<ProgressRoute> { ComingSoon(MainTab.PROGRESS) }
             composable<HistoryRoute> { ComingSoon(MainTab.HISTORY) }

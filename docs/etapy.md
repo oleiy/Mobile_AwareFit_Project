@@ -12,7 +12,7 @@ F-95–F-99 (motyw, statusy, cele dotykowe, stany puste, potwierdzenia) obowiąz
 |---|---|---|
 | 1 | Fundament | **zaakceptowany** (23.12.2026) |
 | 2 | Słownik ćwiczeń | zaakceptowany (23.12.2026) |
-| 3 | Pusty trening: serie i zapis | |
+| 3 | Pusty trening: serie i zapis | zaakceptowany (24.12.2026) |
 | 4 | Liczniki i ciągłość treningu | |
 | 5a | Systemy i plany: tworzenie | |
 | 5b | Zakładka Trening i trening z planu | |

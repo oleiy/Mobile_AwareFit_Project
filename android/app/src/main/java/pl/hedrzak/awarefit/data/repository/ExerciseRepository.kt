@@ -51,6 +51,10 @@ class ExerciseRepository(database: AppDatabase, private val users: UserRepositor
             }
         }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeRecentIds(limit: Int): Flow<List<Long>> =
+        users.observeCurrentUser().filterNotNull().flatMapLatest { dao.observeRecentIds(it.id, limit) }
+
     suspend fun getDetails(id: Long): ExerciseDetails? {
         val userId = users.observeCurrentUser().filterNotNull().first().id
         val text = dao.getText(id, userId) ?: return null

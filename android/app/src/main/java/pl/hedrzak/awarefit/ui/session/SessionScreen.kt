@@ -1,0 +1,339 @@
+package pl.hedrzak.awarefit.ui.session
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.max
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import pl.hedrzak.awarefit.R
+import pl.hedrzak.awarefit.ui.component.AwareCard
+import pl.hedrzak.awarefit.ui.component.ConfirmDialog
+import pl.hedrzak.awarefit.ui.component.EmptyState
+import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
+import pl.hedrzak.awarefit.ui.component.SetFocus
+import pl.hedrzak.awarefit.ui.component.SetTable
+import pl.hedrzak.awarefit.ui.component.SetTableActions
+import pl.hedrzak.awarefit.ui.component.TimeText
+import pl.hedrzak.awarefit.ui.format.formatDuration
+import pl.hedrzak.awarefit.ui.format.formatStopwatch
+import pl.hedrzak.awarefit.ui.theme.AwareColors
+
+private enum class SessionDialog { DISCARD, FINISH, NOTHING_TO_SAVE }
+
+/** Trwający trening. Wyjście „wstecz” go nie kończy. */
+@Composable
+fun SessionScreen(
+    onClose: () -> Unit,
+    onAddExerciseClick: () -> Unit,
+    onFinish: () -> Unit,
+    viewModel: SessionViewModel = viewModel(factory = SessionViewModel.Factory),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var dialog by rememberSaveable { mutableStateOf<SessionDialog?>(null) }
+    val focusManager = LocalFocusManager.current
+    val snackbar = remember { SnackbarHostState() }
+
+    LaunchedEffect(state.isClosed) { if (state.isClosed) onClose() }
+    SaveErrorEffect(state.hasSaveError, snackbar, viewModel::onSaveRetry, viewModel::onSaveErrorDismiss)
+
+    Scaffold(
+        topBar = {
+            SessionTopBar(
+                viewModel = viewModel,
+                isFinishPrimary = state.exercises.isNotEmpty(),
+                onMinimize = onClose,
+                onFinishClick = {
+                    focusManager.clearFocus()
+                    dialog = if (state.doneSetCount == 0) SessionDialog.NOTHING_TO_SAVE else SessionDialog.FINISH
+                },
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbar) },
+    ) { padding ->
+        val content = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()
+        when {
+            state.isLoading -> Unit
+            state.exercises.isEmpty() -> EmptySession(onAddExerciseClick, { dialog = SessionDialog.DISCARD }, content)
+            else -> LazyColumn(
+                modifier = content,
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                items(state.exercises, key = { it.exercise.id }) { ExerciseCard(it, state.focus, viewModel) }
+                item(key = "actions") {
+                    Column {
+                        FilledTonalButton(onClick = onAddExerciseClick, modifier = Modifier.fillMaxWidth()) {
+                            AddLabel(stringResource(R.string.session_add_exercise))
+                        }
+                        DiscardButton { dialog = SessionDialog.DISCARD }
+                    }
+                }
+            }
+        }
+    }
+
+    when (dialog) {
+        SessionDialog.DISCARD -> ConfirmDialog(
+            title = stringResource(R.string.session_discard_title),
+            body = if (state.doneSetCount == 0) {
+                stringResource(R.string.session_discard_body_empty)
+            } else {
+                stringResource(R.string.session_discard_body, state.doneSetCount)
+            },
+            confirmLabel = stringResource(R.string.session_discard_confirm),
+            isDestructive = true,
+            icon = R.drawable.ic_delete,
+            onConfirm = {
+                dialog = null
+                viewModel.onDiscard()
+            },
+            onDismiss = { dialog = null },
+        )
+        SessionDialog.NOTHING_TO_SAVE -> ConfirmDialog(
+            title = stringResource(R.string.session_nothing_title),
+            body = stringResource(R.string.session_nothing_body),
+            confirmLabel = stringResource(R.string.session_discard_confirm),
+            dismissLabel = stringResource(R.string.session_return),
+            isDestructive = true,
+            icon = R.drawable.ic_delete,
+            onConfirm = {
+                dialog = null
+                viewModel.onDiscard()
+            },
+            onDismiss = { dialog = null },
+        )
+        SessionDialog.FINISH -> FinishDialog(
+            viewModel = viewModel,
+            pendingSetCount = state.pendingSetCount,
+            onConfirm = {
+                dialog = null
+                onFinish()
+            },
+            onDismiss = { dialog = null },
+        )
+        null -> Unit
+    }
+}
+
+@Composable
+private fun FinishDialog(
+    viewModel: SessionViewModel,
+    pendingSetCount: Int,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val elapsed by viewModel.elapsed.collectAsStateWithLifecycle()
+    val time = stringResource(R.string.session_finish_time, formatDuration(elapsed))
+    ConfirmDialog(
+        title = stringResource(R.string.session_finish_title),
+        body = if (pendingSetCount == 0) {
+            time
+        } else {
+            time + " " + pluralStringResource(R.plurals.session_finish_pending, pendingSetCount, pendingSetCount)
+        },
+        confirmLabel = stringResource(R.string.session_finish),
+        dismissLabel = stringResource(R.string.session_return),
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SessionTopBar(
+    viewModel: SessionViewModel,
+    isFinishPrimary: Boolean,
+    onMinimize: () -> Unit,
+    onFinishClick: () -> Unit,
+) {
+    val elapsed by viewModel.elapsed.collectAsStateWithLifecycle()
+    // Dwa wiersze tekstu (16 + 28 sp) muszą się zmieścić także przy dużej czcionce.
+    val textHeight = with(LocalDensity.current) { 44.sp.toDp() } + 12.dp
+    TopAppBar(
+        title = {
+            Column {
+                val label = MaterialTheme.typography.labelMedium
+                Text(
+                    stringResource(R.string.session_time),
+                    style = label,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    autoSize = TextAutoSize.StepBased(minFontSize = label.fontSize * 0.5f, maxFontSize = label.fontSize),
+                )
+                val time = formatStopwatch(elapsed)
+                TimeText(time, description = time, style = MaterialTheme.typography.titleLarge)
+            }
+        },
+        navigationIcon = {
+            IconButton(onClick = onMinimize) {
+                Icon(painterResource(R.drawable.ic_chevron_down), stringResource(R.string.session_minimize))
+            }
+        },
+        actions = {
+            // W treningu bez ćwiczeń głównym przyciskiem jest „Dodaj ćwiczenie”.
+            val modifier = Modifier.padding(horizontal = 8.dp)
+            val label = @Composable { Text(stringResource(R.string.session_finish), maxLines = 1) }
+            if (isFinishPrimary) {
+                Button(onFinishClick, modifier) { label() }
+            } else {
+                FilledTonalButton(onFinishClick, modifier) { label() }
+            }
+        },
+        expandedHeight = max(TopAppBarDefaults.TopAppBarExpandedHeight, textHeight),
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = AwareColors.surfaceBar),
+    )
+}
+
+@Composable
+private fun EmptySession(onAddClick: () -> Unit, onDiscardClick: () -> Unit, modifier: Modifier) {
+    Column(modifier) {
+        EmptyState(
+            icon = R.drawable.ic_nav_training,
+            title = stringResource(R.string.session_empty_title),
+            body = stringResource(R.string.session_empty_body),
+            modifier = Modifier.weight(1f),
+        )
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Button(onClick = onAddClick, modifier = Modifier.fillMaxWidth()) {
+                AddLabel(stringResource(R.string.session_add_exercise))
+            }
+            DiscardButton(onDiscardClick)
+        }
+    }
+}
+
+@Composable
+private fun DiscardButton(onClick: () -> Unit) {
+    TextButton(
+        onClick = onClick,
+        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Icon(painterResource(R.drawable.ic_delete), contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
+        Text(stringResource(R.string.session_discard), Modifier.padding(start = ButtonDefaults.IconSpacing))
+    }
+}
+
+@Composable
+private fun AddLabel(text: String) {
+    Icon(painterResource(R.drawable.ic_add), contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
+    Text(text, Modifier.padding(start = ButtonDefaults.IconSpacing))
+}
+
+@Composable
+private fun ExerciseCard(item: SessionExerciseUi, focus: SetFocus?, viewModel: SessionViewModel) {
+    val exercise = item.exercise
+    AwareCard {
+        if (exercise.isCompleted) {
+            CompletedHeader(item, onClick = { viewModel.onExerciseToggle(exercise.id, item.isExpanded) })
+        } else {
+            Text(
+                exercise.name,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
+            )
+        }
+        if (item.isExpanded) {
+            val actions = remember(viewModel, exercise.id) {
+                SetTableActions(
+                    onValuesChange = { setId, field, change ->
+                        viewModel.onValuesChange(exercise.id, setId, field, change)
+                    },
+                    onConfirm = { viewModel.onSetConfirmed(exercise.id, it) },
+                    onReopen = { viewModel.onSetReopened(exercise.id, it) },
+                    onFocusHandled = viewModel::onFocusHandled,
+                )
+            }
+            SetTable(exercise, actions = actions, focus = focus)
+            FilledTonalButton(onClick = { viewModel.onAddSet(exercise.id) }, modifier = Modifier.fillMaxWidth()) {
+                AddLabel(stringResource(R.string.session_add_set))
+            }
+        }
+    }
+}
+
+@Composable
+private fun CompletedHeader(item: SessionExerciseUi, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(
+                onClickLabel = stringResource(if (item.isExpanded) R.string.action_collapse else R.string.action_expand),
+                onClick = onClick,
+            )
+            .heightIn(min = 48.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(32.dp).background(colors.primary, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(
+                painterResource(R.drawable.ic_check),
+                stringResource(R.string.session_completed),
+                tint = colors.onPrimary,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+        Column(Modifier.weight(1f)) {
+            Text(item.exercise.name, style = MaterialTheme.typography.titleMedium)
+            Text(
+                setsAndTotalText(item.exercise.doneSets.size, item.total, item.exercise.logType),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
+        }
+        Icon(
+            painterResource(if (item.isExpanded) R.drawable.ic_chevron_up else R.drawable.ic_chevron_down),
+            contentDescription = null,
+            tint = colors.onSurfaceVariant,
+        )
+    }
+}

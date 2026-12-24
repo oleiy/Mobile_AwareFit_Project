@@ -13,13 +13,14 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -37,11 +38,23 @@ import pl.hedrzak.awarefit.ui.component.assetUri
 /** Informacje o ćwiczeniu. Historia, rekordy i wykres dojdą w kolejnych etapach. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ExerciseDetailsSheet(details: ExerciseDetails, onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+fun ExerciseDetailsSheet(
+    details: ExerciseDetails,
+    onDismiss: () -> Unit,
+    /** Puste w słowniku, gdzie nie ma do czego dodać ćwiczenia. */
+    onAdd: (() -> Unit)? = null,
+) {
+    // Z przyciskiem na dole arkusz otwiera się od razu w całości.
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = onAdd != null),
+    ) {
         SheetHeader(details.name, onDismiss)
         Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            Modifier
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Drawings(details)
@@ -55,6 +68,11 @@ fun ExerciseDetailsSheet(details: ExerciseDetails, onDismiss: () -> Unit) {
             SheetCard(stringResource(R.string.details_tip), icon = R.drawable.ic_tip) {
                 val tip = details.tip
                 if (tip == null) Missing() else Text(tip, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        if (onAdd != null) {
+            Button(onClick = onAdd, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                Text(stringResource(R.string.details_add))
             }
         }
     }

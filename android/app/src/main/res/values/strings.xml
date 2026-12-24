@@ -81,4 +81,105 @@
     <string name="sources_hide_text">Ukryj treść licencji</string>
     <string name="sources_show_urls">Pokaż adresy źródeł (%1$d)</string>
     <string name="sources_hide_urls">Ukryj adresy źródeł (%1$d)</string>
+
+    <string name="action_cancel">Anuluj</string>
+    <string name="action_retry">Ponów</string>
+    <string name="action_expand">Rozwiń</string>
+    <string name="action_collapse">Zwiń</string>
+    <string name="save_error">Nie udało się zapisać</string>
+    <string name="value_kg">%1$s\u00A0kg</string>
+    <string name="value_km">%1$s\u00A0km</string>
+    <string name="value_m">%1$s\u00A0m</string>
+
+    <string name="exercises_recent">Ostatnio używane</string>
+    <plurals name="exercises_add">
+        <item quantity="one">Dodaj %1$d ćwiczenie</item>
+        <item quantity="few">Dodaj %1$d ćwiczenia</item>
+        <item quantity="many">Dodaj %1$d ćwiczeń</item>
+        <item quantity="other">Dodaj %1$d ćwiczenia</item>
+    </plurals>
+    <string name="details_add">Dodaj do treningu</string>
+
+    <string name="start_empty_workout">Pusty trening</string>
+    <string name="start_conflict_title">Masz trwający trening</string>
+    <string name="start_conflict_body">Możesz do niego wrócić albo zacząć nowy. Odrzucony trening zniknie razem z seriami i nie da się go odzyskać.</string>
+    <string name="start_conflict_replace">Odrzuć i rozpocznij nowy</string>
+    <string name="workout_saved">Trening zapisany</string>
+
+    <string name="session_time">Czas trwania</string>
+    <string name="session_minimize">Zminimalizuj trening</string>
+    <string name="session_finish">Zakończ</string>
+    <string name="session_return">Wróć do treningu</string>
+    <string name="session_empty_title">Pusty trening</string>
+    <string name="session_empty_body">Dodaj pierwsze ćwiczenie i zapisuj serie. Czas liczy się od teraz.</string>
+    <string name="session_add_exercise">Dodaj ćwiczenie</string>
+    <string name="session_add_set">Dodaj serię</string>
+    <string name="session_completed">Ukończone</string>
+    <string name="session_sets_and_total">%1$s · %2$s</string>
+    <string name="session_discard">Odrzuć trening</string>
+    <string name="session_discard_title">Odrzucić trening?</string>
+    <string name="session_discard_body">Zatwierdzone serie z tego treningu (%1$d) zostaną usunięte. Tej operacji nie można cofnąć.</string>
+    <string name="session_discard_body_empty">Trening nie ma zatwierdzonych serii. Zniknie razem z dodanymi ćwiczeniami i nie da się go odzyskać.</string>
+    <string name="session_discard_confirm">Odrzuć</string>
+    <string name="session_nothing_title">Trening nic nie zawiera</string>
+    <string name="session_nothing_body">Nie ma żadnej zatwierdzonej serii, więc nie można go zapisać. Zatwierdź serię przyciskiem obok niej albo odrzuć trening.</string>
+    <string name="session_finish_title">Zakończyć trening?</string>
+    <string name="session_finish_time">Czas: %1$s.</string>
+    <plurals name="session_finish_pending">
+        <item quantity="one">Masz %1$d niezatwierdzoną serię, nie zostanie zapisana.</item>
+        <item quantity="few">Masz %1$d niezatwierdzone serie, nie zostaną zapisane.</item>
+        <item quantity="many">Masz %1$d niezatwierdzonych serii, nie zostaną zapisane.</item>
+        <item quantity="other">Masz %1$d niezatwierdzonej serii, nie zostaną zapisane.</item>
+    </plurals>
+
+    <plurals name="set_count">
+        <item quantity="one">%1$d seria</item>
+        <item quantity="few">%1$d serie</item>
+        <item quantity="many">%1$d serii</item>
+        <item quantity="other">%1$d serii</item>
+    </plurals>
+    <plurals name="rep_count">
+        <item quantity="one">%1$s powtórzenie</item>
+        <item quantity="few">%1$s powtórzenia</item>
+        <item quantity="many">%1$s powtórzeń</item>
+        <item quantity="other">%1$s powtórzenia</item>
+    </plurals>
+    <string name="set_number">Seria %1$d</string>
+    <string name="set_hint_number">0</string>
+    <string name="set_hint_time">0:00</string>
+    <string name="set_column_number">Seria</string>
+    <string name="set_column_weight">KG</string>
+    <string name="set_column_load">± KG</string>
+    <string name="set_column_reps">Powt.</string>
+    <string name="set_column_time">Czas</string>
+    <string name="set_column_km">Dystans\n(km)</string>
+    <string name="set_column_meters">Dystans\n(m)</string>
+    <string name="set_column_rir">RIR</string>
+    <string name="set_field_weight">ciężar w kilogramach</string>
+    <string name="set_field_added">dodatkowy ciężar w kilogramach</string>
+    <string name="set_field_assist">asysta w kilogramach</string>
+    <string name="set_field_reps">powtórzenia</string>
+    <string name="set_field_time">czas</string>
+    <string name="set_field_km">dystans w kilometrach</string>
+    <string name="set_field_meters">dystans w metrach</string>
+    <string name="set_field_rir">RIR, powtórzenia w zapasie</string>
+    <string name="set_field_description">Seria %1$d, %2$s</string>
+    <string name="set_value_description">Seria %1$d, %2$s: %3$s</string>
+    <string name="set_confirm">Zatwierdź serię %1$d</string>
+    <string name="set_switch_to_assist">Seria %1$d: dodatkowy ciężar. Zmień na asystę</string>
+    <string name="set_switch_to_added">Seria %1$d: asysta. Zmień na dodatkowy ciężar</string>
+    <string name="set_plus">+</string>
+    <string name="set_minus">−</string>
+
+    <string name="summary_title">Podsumowanie</string>
+    <string name="summary_done">Trening ukończony</string>
+    <string name="summary_name">Nazwa treningu *</string>
+    <string name="summary_name_example">np. Klatka i triceps</string>
+    <string name="summary_name_hint">Pusty trening · wpisz nazwę, aby łatwo go znaleźć w historii</string>
+    <string name="summary_name_error">Podaj nazwę, aby zapisać trening</string>
+    <string name="summary_time">Czas trwania</string>
+    <string name="summary_volume">Objętość całkowita</string>
+    <string name="summary_sets">Serie</string>
+    <string name="summary_exercises">Ćwiczenia</string>
+    <string name="summary_save">Zapisz trening</string>
 </resources>
