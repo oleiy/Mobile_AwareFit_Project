@@ -69,8 +69,10 @@ Stany: puste, **w trakcie**, **czeka na akceptację**, **zaakceptowany** (z dat�
   - tabela serii ma kolumny zależne od trybu 1–7 (plansze pokazują tylko tryb 1);
   - wypełniony jest jeden przycisk: „Zakończ”, a w treningu bez ćwiczeń „Dodaj ćwiczenie”;
   - pustego treningu nie można zapisać: komunikat i tylko odrzucenie;
+  - usuwanie serii w sesji (spoza listy, 24.12.2026): przesunięcie w lewo i kosz albo menu pod numerem serii;
+  - menu ⋮ na karcie ćwiczenia (z etapu 12, 24.12.2026): zamiana na dowolne ćwiczenie i usunięcie z treningu (część F-47, F-66, F-67);
   - przy próbie startu drugiego treningu: „Wróć do treningu” / „Odrzuć i rozpocznij nowy”.
-- **Bez:** „Poprzednio” i przerwa (etap 4), rekordy (8), menu ⋮ w podsumowaniu (11), notatka do ćwiczenia, menu ćwiczenia i kolejność (12).
+- **Bez:** „Poprzednio” i przerwa (etap 4), rekordy (8), menu ⋮ w podsumowaniu (11), notatka do ćwiczenia, reszta menu ćwiczenia i kolejność (12).
 - **Gotowe, gdy:** da się zapisać trening w każdym używanym trybie; serie bez ✓ znikają; zamknięcie aplikacji w trakcie nie gubi wpisanych danych.
 
 ### 4. Liczniki i ciągłość treningu
@@ -170,6 +172,7 @@ Stany: puste, **w trakcie**, **czeka na akceptację**, **zaakceptowany** (z dat�
 - **Funkcje:** F-31, F-40, F-47, F-49, F-50, F-63, F-64, F-65, F-66, F-67; „Zapisz zmiany w planie”.
 - **Plansze:** N1, N2, N3, N4, N5, N6, E5, D16, F1, F2, F3, F4, I12; opcja z E6 i zamiana w menu z L2 i L8.
 - **Korekty:**
+  - zrobione wcześniej (etap 3): arkusz opcji ćwiczenia, usuwanie z treningu, zamiana na dowolne z potwierdzeniem; zostają „podobne” (N1–N4) i pozostałe opcje;
   - Z-4: w pasku sesji tylko notatka i „Zakończ”; kolejność w menu ćwiczenia;
   - oprócz przeciągania są „Przesuń w górę” i „Przesuń w dół”;
   - do planu trafiają tylko zamienione i dodane ćwiczenia; pominięte zostają w planie.

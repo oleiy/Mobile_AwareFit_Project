@@ -43,6 +43,7 @@ fun ExerciseDetailsSheet(
     onDismiss: () -> Unit,
     /** Puste w słowniku, gdzie nie ma do czego dodać ćwiczenia. */
     onAdd: (() -> Unit)? = null,
+    addLabel: String = stringResource(R.string.details_add),
 ) {
     // Z przyciskiem na dole arkusz otwiera się od razu w całości.
     ModalBottomSheet(
@@ -72,7 +73,7 @@ fun ExerciseDetailsSheet(
         }
         if (onAdd != null) {
             AwareButton(onClick = onAdd, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-                Text(stringResource(R.string.details_add))
+                Text(addLabel)
             }
         }
     }

@@ -74,6 +74,8 @@ fun ExercisesScreen(
     onSourcesClick: () -> Unit,
     /** Puste = sam słownik, bez zaznaczania. */
     onPicked: ((List<Long>) -> Unit)? = null,
+    /** Podane = zamiana tego ćwiczenia: można zaznaczyć tylko jedno. */
+    replacedName: String? = null,
     viewModel: ExercisesViewModel = viewModel(factory = ExercisesViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -98,7 +100,13 @@ fun ExercisesScreen(
     Scaffold(
         topBar = {
             AwareTopBar(
-                title = stringResource(if (onPicked == null) R.string.exercises_title else R.string.session_add_exercise),
+                title = stringResource(
+                    when {
+                        onPicked == null -> R.string.exercises_title
+                        replacedName != null -> R.string.session_swap_exercise
+                        else -> R.string.session_add_exercise
+                    },
+                ),
                 navigationIcon = { BackButton(onBack) },
                 actions = { if (onPicked == null) MoreMenu(onSourcesClick) },
             )
@@ -106,7 +114,12 @@ fun ExercisesScreen(
         bottomBar = {
             if (onPicked != null && selectedIds.isNotEmpty()) {
                 SelectionBar(
-                    count = selectedIds.size,
+                    label = if (replacedName == null) {
+                        pluralStringResource(R.plurals.exercises_add, selectedIds.size, selectedIds.size)
+                    } else {
+                        val name = state.allExercises.find { it.id == selectedIds.first() }?.name.orEmpty()
+                        stringResource(R.string.exercises_swap_to, name)
+                    },
                     onClear = viewModel::onSelectionClear,
                     onAdd = { onPicked(selectedIds.toList()) },
                 )
@@ -129,6 +142,14 @@ fun ExercisesScreen(
                     },
                 )
             }
+            if (replacedName != null) {
+                Text(
+                    stringResource(R.string.exercises_swapping, replacedName),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+            }
             // To samo ćwiczenie bywa w „Ostatnio używanych” i na pełnej liście, stąd osobne klucze.
             fun LazyListScope.exerciseRows(section: String, exercises: List<Exercise>) {
                 itemsIndexed(exercises, key = { _, it -> "$section-${it.id}" }) { index, exercise ->
@@ -144,7 +165,13 @@ fun ExercisesScreen(
                         index = index,
                         count = exercises.size,
                         isSelected = if (onPicked == null) null else exercise.id in selectedIds,
-                        onClick = { if (onPicked == null) openDetails() else viewModel.onSelectionToggle(exercise.id) },
+                        onClick = {
+                            if (onPicked == null) {
+                                openDetails()
+                            } else {
+                                viewModel.onSelectionToggle(exercise.id, isSingle = replacedName != null)
+                            }
+                        },
                         onInfoClick = openDetails,
                     )
                 }
@@ -213,14 +240,22 @@ fun ExercisesScreen(
             details = shown,
             onDismiss = viewModel::onDetailsDismiss,
             // Razem z ćwiczeniami zaznaczonymi wcześniej, żeby wybór nie przepadł.
-            onAdd = onPicked?.let { pick -> { pick((selectedIds.toList() + shown.id).distinct()) } },
+            onAdd = onPicked?.let { pick ->
+                {
+                    val others = if (replacedName == null) selectedIds.toList() else emptyList()
+                    pick((others + shown.id).distinct())
+                }
+            },
+            addLabel = stringResource(
+                if (replacedName == null) R.string.details_add else R.string.details_swap,
+            ),
         )
     }
 }
 
 /** Pasek zatwierdzenia wyboru; pojawia się po pierwszym zaznaczeniu. */
 @Composable
-private fun SelectionBar(count: Int, onClear: () -> Unit, onAdd: () -> Unit) {
+private fun SelectionBar(label: String, onClear: () -> Unit, onAdd: () -> Unit) {
     Surface(color = AwareColors.surfaceBar) {
         Row(
             Modifier
@@ -233,7 +268,7 @@ private fun SelectionBar(count: Int, onClear: () -> Unit, onAdd: () -> Unit) {
         ) {
             TextButton(onClick = onClear) { Text(stringResource(R.string.action_clear)) }
             AwareButton(onClick = onAdd, modifier = Modifier.weight(1f)) {
-                Text(pluralStringResource(R.plurals.exercises_add, count, count), textAlign = TextAlign.Center)
+                Text(label, textAlign = TextAlign.Center)
             }
         }
     }

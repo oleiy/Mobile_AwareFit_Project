@@ -39,6 +39,9 @@ data class SessionExerciseUi(
     val isExpanded: Boolean,
 )
 
+/** Wybrana zamiana, która usunie zatwierdzone serie i czeka na zgodę. */
+data class PendingSwap(val workoutExerciseId: Long, val newExerciseId: Long)
+
 data class SessionUiState(
     val isLoading: Boolean = true,
     /** Treningu już nie ma (odrzucony albo zapisany), więc ekran się zamyka. */
@@ -47,10 +50,12 @@ data class SessionUiState(
     val doneSetCount: Int = 0,
     val pendingSetCount: Int = 0,
     val focus: SetFocus? = null,
+    val pendingSwap: PendingSwap? = null,
     val hasSaveError: Boolean = false,
 )
 
 private const val ACTIVE = "active"
+private const val SWAPPED = "swapped"
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class SessionViewModel(
@@ -58,7 +63,11 @@ class SessionViewModel(
     private val writeScope: CoroutineScope,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
-    private data class Extras(val focus: SetFocus? = null, val hasSaveError: Boolean = false)
+    private data class Extras(
+        val focus: SetFocus? = null,
+        val pendingSwap: PendingSwap? = null,
+        val hasSaveError: Boolean = false,
+    )
 
     private val extras = MutableStateFlow(Extras())
 
@@ -116,6 +125,7 @@ class SessionViewModel(
             doneSetCount = doneSetCount,
             pendingSetCount = pendingSetCount,
             focus = extras.focus,
+            pendingSwap = extras.pendingSwap,
             hasSaveError = extras.hasSaveError,
         )
     }
@@ -152,6 +162,39 @@ class SessionViewModel(
         savedState[ACTIVE] = exerciseId
         write { sessions.reopenSet(setId) }
     }
+
+    fun onSetDeleted(exerciseId: Long, setId: Long) {
+        // Gdy zostaną same zatwierdzone serie, karta nie zwinie się pod palcem.
+        savedState[ACTIVE] = exerciseId
+        write { sessions.deleteSet(setId) }
+    }
+
+    fun onExerciseDeleted(exerciseId: Long) {
+        if (savedState.get<Long>(ACTIVE) == exerciseId) savedState[ACTIVE] = NOT_CHOSEN
+        write { sessions.deleteExercise(exerciseId) }
+    }
+
+    /** Zapamiętuje zamieniane ćwiczenie na czas wyboru na innym ekranie. */
+    fun onSwapStarted(exerciseId: Long) {
+        savedState[SWAPPED] = exerciseId
+    }
+
+    fun onReplacementPicked(newExerciseId: Long) {
+        val exerciseId = savedState.remove<Long>(SWAPPED) ?: return
+        savedState[ACTIVE] = exerciseId
+        write {
+            if (!sessions.replaceExercise(exerciseId, newExerciseId)) {
+                extras.update { it.copy(pendingSwap = PendingSwap(exerciseId, newExerciseId)) }
+            }
+        }
+    }
+
+    fun onSwapConfirmed(swap: PendingSwap) {
+        onSwapDismissed()
+        write { sessions.replaceExercise(swap.workoutExerciseId, swap.newExerciseId, dropDoneSets = true) }
+    }
+
+    fun onSwapDismissed() = extras.update { it.copy(pendingSwap = null) }
 
     fun onFocusHandled() = extras.update { it.copy(focus = null) }
 

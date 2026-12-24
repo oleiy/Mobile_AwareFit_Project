@@ -7,11 +7,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -78,11 +80,14 @@ private enum class SessionDialog { DISCARD, FINISH, NOTHING_TO_SAVE }
 fun SessionScreen(
     onClose: () -> Unit,
     onAddExerciseClick: () -> Unit,
+    onSwapExerciseClick: (name: String) -> Unit,
     onFinish: () -> Unit,
     viewModel: SessionViewModel = viewModel(factory = SessionViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var dialog by rememberSaveable { mutableStateOf<SessionDialog?>(null) }
+    var optionsId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var deletedId by rememberSaveable { mutableStateOf<Long?>(null) }
     val focusManager = LocalFocusManager.current
     val snackbar = remember { SnackbarHostState() }
 
@@ -112,7 +117,17 @@ fun SessionScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                items(state.exercises, key = { it.exercise.id }) { ExerciseCard(it, state.focus, viewModel) }
+                items(state.exercises, key = { it.exercise.id }) { item ->
+                    ExerciseCard(
+                        item = item,
+                        focus = state.focus,
+                        viewModel = viewModel,
+                        onOptionsClick = {
+                            focusManager.clearFocus()
+                            optionsId = item.exercise.id
+                        },
+                    )
+                }
                 item(key = "actions") {
                     Column {
                         FilledTonalButton(onClick = onAddExerciseClick, modifier = Modifier.fillMaxWidth()) {
@@ -123,6 +138,55 @@ fun SessionScreen(
                 }
             }
         }
+    }
+
+    fun find(id: Long?) = state.exercises.find { it.exercise.id == id }?.exercise
+
+    find(optionsId)?.let { exercise ->
+        ExerciseOptionsSheet(
+            name = exercise.name,
+            onSwap = {
+                optionsId = null
+                viewModel.onSwapStarted(exercise.id)
+                onSwapExerciseClick(exercise.name)
+            },
+            onDelete = {
+                optionsId = null
+                deletedId = exercise.id
+            },
+            onDismiss = { optionsId = null },
+        )
+    }
+    find(deletedId)?.let { exercise ->
+        val doneCount = exercise.doneSets.size
+        ConfirmDialog(
+            title = stringResource(R.string.session_delete_title),
+            body = if (doneCount == 0) {
+                stringResource(R.string.session_delete_body_empty, exercise.name)
+            } else {
+                stringResource(R.string.session_delete_body, exercise.name, doneCount)
+            },
+            confirmLabel = stringResource(R.string.action_delete),
+            isDestructive = true,
+            icon = R.drawable.ic_delete,
+            onConfirm = {
+                deletedId = null
+                viewModel.onExerciseDeleted(exercise.id)
+            },
+            onDismiss = { deletedId = null },
+        )
+    }
+    state.pendingSwap?.let { swap ->
+        val exercise = find(swap.workoutExerciseId) ?: return@let
+        ConfirmDialog(
+            title = stringResource(R.string.session_swap_title),
+            body = stringResource(R.string.session_swap_body, exercise.name, exercise.doneSets.size),
+            confirmLabel = stringResource(R.string.session_swap_confirm),
+            isDestructive = true,
+            icon = R.drawable.ic_swap,
+            onConfirm = { viewModel.onSwapConfirmed(swap) },
+            onDismiss = viewModel::onSwapDismissed,
+        )
     }
 
     when (dialog) {
@@ -278,11 +342,23 @@ private fun AddLabel(text: String) {
 private val THUMBNAIL_SIZE = 64.dp
 
 @Composable
-private fun ExerciseCard(item: SessionExerciseUi, focus: SetFocus?, viewModel: SessionViewModel) {
+private fun ExerciseCard(
+    item: SessionExerciseUi,
+    focus: SetFocus?,
+    viewModel: SessionViewModel,
+    onOptionsClick: () -> Unit,
+) {
     val exercise = item.exercise
     AwareCard {
         if (exercise.isCompleted) {
-            CompletedHeader(item, onClick = { viewModel.onExerciseToggle(exercise.id, item.isExpanded) })
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CompletedHeader(
+                    item = item,
+                    onClick = { viewModel.onExerciseToggle(exercise.id, item.isExpanded) },
+                    modifier = Modifier.weight(1f),
+                )
+                OptionsButton(exercise.name, onOptionsClick, isAtTop = item.isExpanded)
+            }
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 ExerciseThumbnail(exercise.imagePath, THUMBNAIL_SIZE)
@@ -294,6 +370,7 @@ private fun ExerciseCard(item: SessionExerciseUi, focus: SetFocus?, viewModel: S
                     )
                     GroupLabel(exercise)
                 }
+                OptionsButton(exercise.name, onOptionsClick, isAtTop = true)
             }
         }
         if (item.isExpanded) {
@@ -304,10 +381,12 @@ private fun ExerciseCard(item: SessionExerciseUi, focus: SetFocus?, viewModel: S
                     },
                     onConfirm = { viewModel.onSetConfirmed(exercise.id, it) },
                     onReopen = { viewModel.onSetReopened(exercise.id, it) },
+                    onDelete = { viewModel.onSetDeleted(exercise.id, it) },
                     onFocusHandled = viewModel::onFocusHandled,
                 )
             }
-            SetTable(exercise, actions = actions, focus = focus)
+            // Po usunięciu ostatniej serii same nagłówki nic by nie mówiły.
+            if (exercise.sets.isNotEmpty()) SetTable(exercise, actions = actions, focus = focus)
             OutlinedButton(
                 onClick = { viewModel.onAddSet(exercise.id) },
                 modifier = Modifier.fillMaxWidth(),
@@ -316,6 +395,25 @@ private fun ExerciseCard(item: SessionExerciseUi, focus: SetFocus?, viewModel: S
                 AddLabel(stringResource(R.string.session_add_set))
             }
         }
+    }
+}
+
+/** ⋮ karty; sama ikona stoi 16 dp od krawędzi, a cel dotyku wchodzi na margines karty. */
+@Composable
+private fun RowScope.OptionsButton(name: String, onClick: () -> Unit, isAtTop: Boolean) {
+    IconButton(
+        onClick = onClick,
+        modifier = if (isAtTop) {
+            Modifier.align(Alignment.Top).offset(x = 12.dp, y = (-12).dp)
+        } else {
+            Modifier.offset(x = 12.dp)
+        },
+    ) {
+        Icon(
+            painterResource(R.drawable.ic_more),
+            stringResource(R.string.session_exercise_options, name),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -334,11 +432,10 @@ private fun GroupLabel(exercise: WorkoutExercise) {
 }
 
 @Composable
-private fun CompletedHeader(item: SessionExerciseUi, onClick: () -> Unit) {
+private fun CompletedHeader(item: SessionExerciseUi, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Row(
-        Modifier
-            .fillMaxWidth()
+        modifier
             .clickable(
                 onClickLabel = stringResource(if (item.isExpanded) R.string.action_collapse else R.string.action_expand),
                 onClick = onClick,

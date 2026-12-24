@@ -20,7 +20,7 @@ W kodzie ekranu nie ma wartości hex. Kolor pochodzi z `MaterialTheme.colorSchem
 |---|---|---|---|
 | Tło ekranu, paski górny i dolny | `surface`, `AwareColors.surfaceBar` | `#04050A` | nad paskiem dolnym linia `outlineVariant` |
 | Karty, menu | `surfaceContainer` | `#0D0F19` | czerń z nutą granatu; karta ma obrys |
-| Dialogi, karty w arkuszu, pola | `surfaceContainerHigh` | `#161A29` | |
+| Dialogi, karty w arkuszu, pola, menu na karcie | `surfaceContainerHigh` | `#161A29` | |
 | Paski: górny i dolny | `AwareColors.surfaceBar` | `#0C1022` | |
 | Główny przycisk (`AwareButton`), zatwierdzona seria, wskaźnik zakładki | `primaryContainer` / `onPrimaryContainer` | `#3939BD` / `#FFFFFF` | 8,42; do karty ok. 2:1, rozpoznawany po napisie |
 | Link, nazwa partii, zaznaczenie partii, „Dodaj serię”, wybrana zakładka (napis), bieżący słupek | `primary` / `onPrimary` | `#4D8BFF` / `#00163F` | 5,87 na karcie; ten sam kolor mają mięśnie na sylwetkach (`baza/miesnie.py`) |
@@ -168,6 +168,7 @@ Jedna wypełniona akcja w trwającym treningu **[zalecenie]**: „Zakończ” wy
 |---|---|---|
 | Dialog `AlertDialog` | Decyzja, której nie wolno przeoczyć | Najwyżej 2 akcje, potwierdzająca przy krawędzi ([dialogi](https://m3.material.io/components/dialogs/guidelines)) |
 | Arkusz `ModalBottomSheet` (OptIn) | Lista akcji z opisami, szczegóły, wybór | Domyślne tło i uchwyt; karty w środku `surfaceContainerHigh`. Otwiera się najwyżej do połowy ekranu, dalej przeciągnięciem ([arkusze](https://m3.material.io/components/bottom-sheets/guidelines)). Na pełnej wysokości przycisk ✕ |
+| Opcje ćwiczenia w sesji (⋮ w prawym górnym rogu karty) | `ModalBottomSheet` z listą akcji | Decyzja autora, 24.12.2026. Usuwanie na końcu, w `error`, zawsze z pytaniem; zamiana pyta tylko przy zatwierdzonych seriach |
 | Menu `DropdownMenuPopup` + `DropdownMenuGroup` | Do ok. 5 krótkich akcji pod ⋮ | Akcja niszcząca na końcu, w osobnej grupie. Akcję chwilowo niedostępną wyłączamy, nie ukrywamy ([menu](https://m3.material.io/components/menus/guidelines)) |
 | Snackbar | Potwierdzenie, które można przeoczyć | Do 2 wierszy, jedna akcja, bez ikon i ozdobnego tekstu, kolory domyślne ([snackbar](https://m3.material.io/components/snackbar/guidelines)) |
 
@@ -210,14 +211,14 @@ Najważniejszy i najczęściej używany element, ten sam w sesji, planie, podsum
 - Klawiatura `KeyboardType.Decimal` dla ciężaru i dystansu, `Number` dla powtórzeń i RIR; „Dalej” przechodzi do następnego pola. Przyjmujemy przecinek i kropkę, pokazujemy przecinek. Wejście w pole zaznacza całą wartość.
 - ✓ to `OutlinedIconToggleButton` z rolą checkboxa i ikoną fajki w obu stanach: niezatwierdzony z obrysem `outline` i ikoną `onSurfaceVariant`, zatwierdzony wypełniony `primaryContainer`. Można go cofnąć.
 - Seria z rekordem: puchar zamiast numeru, wartość w `record`, w opisie słowo „rekord”.
-- Usuwanie serii ma widoczny przycisk; przesunięcie palcem może być tylko dodatkiem ([listy](https://m3.material.io/components/lists/accessibility)).
+- **Usuwanie serii** w sesji (24.12.2026): przesunięcie wiersza w lewo odsłania kosz (`errorContainer`), dopiero jego dotknięcie usuwa serię. To samo jest w menu po dotknięciu numeru serii, bo gest nie może być jedyną drogą; bez strzałki przy numerze (decyzja autora) ([listy](https://m3.material.io/components/lists/accessibility)).
 - **TalkBack:** pole czyta „Seria 2, ciężar w kilogramach, 32,5”, przycisk „Zatwierdź serię 2”. Nagłówki kolumn nie wystarczą.
 - **Duży tekst:** od skali ok. 1,5 „Poprzednio” schodzi do drugiego wiersza pod serią. Tabeli nie przewijamy w poziomie.
 
 ## 4. Wzorce zachowania
 
 **Usuwanie i odrzucanie**
-- Zawsze dialog. Tytuł to pytanie z nazwą rzeczy („Usunąć trening?”), treść mówi, co zniknie, a co zostanie, przyciski to „Anuluj” i konkretny czasownik („Usuń”), nigdy „Tak” / „OK”.
+- Zawsze dialog; wyjątkiem jest pojedyncza seria w trwającym treningu, bo jej usunięcie i tak wymaga dwóch kroków. Tytuł to pytanie z nazwą rzeczy („Usunąć trening?”), treść mówi, co zniknie, a co zostanie, przyciski to „Anuluj” i konkretny czasownik („Usuń”), nigdy „Tak” / „OK”.
 - Czasownik niszczący ma kolor `error`. Dwóch różnych akcji niszczących nie dajemy w jednym dialogu.
 - Pojedyncza seria w edycji: bez dialogu, ze snackbarem „Usunięto serię” i akcją „Cofnij” **[zalecenie]**.
 

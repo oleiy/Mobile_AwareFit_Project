@@ -16,9 +16,14 @@ import pl.hedrzak.awarefit.R
 
 /** Do czego służy wybrane ćwiczenie. */
 @Keep
-enum class ExerciseTarget { DICTIONARY, SESSION }
+enum class ExerciseTarget { DICTIONARY, SESSION, SWAP }
 
-@Serializable data class ExercisesRoute(val target: ExerciseTarget = ExerciseTarget.DICTIONARY)
+@Serializable
+data class ExercisesRoute(
+    val target: ExerciseTarget = ExerciseTarget.DICTIONARY,
+    /** Nazwa zamienianego ćwiczenia, tylko przy [ExerciseTarget.SWAP]. */
+    val replacedName: String? = null,
+)
 @Serializable data object SessionRoute
 @Serializable data object SummaryRoute
 @Serializable data object SourcesRoute

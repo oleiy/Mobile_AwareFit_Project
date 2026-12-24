@@ -77,6 +77,55 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
         }.firstOrNull()
     }
 
+    /** Usuwa ćwiczenie z trwającego treningu razem z seriami. */
+    suspend fun deleteExercise(workoutExerciseId: Long) = write { userId ->
+        val workoutId = dao.getActiveWorkoutId(userId)
+        if (workoutId != null && workoutExerciseId in dao.getExerciseIds(workoutId)) {
+            dao.deleteExercise(workoutExerciseId)
+            dao.getExerciseIds(workoutId).forEachIndexed { position, id -> dao.setExercisePosition(id, position) }
+        }
+    }
+
+    /**
+     * Zamienia ćwiczenie na inne w tym samym miejscu. Nowe dostaje tyle samo pustych serii,
+     * a cele tylko przy tym samym trybie zapisu. Zwraca false i nic nie zmienia, gdy są zatwierdzone
+     * serie, a [dropDoneSets] na ich usunięcie nie pozwala.
+     */
+    suspend fun replaceExercise(
+        workoutExerciseId: Long,
+        exerciseId: Long,
+        dropDoneSets: Boolean = false,
+    ): Boolean = write { userId ->
+        val current = dao.getExercise(workoutExerciseId)
+        if (current == null || current.workoutId != dao.getActiveWorkoutId(userId) || current.exerciseId == exerciseId) {
+            return@write true
+        }
+        val sets = dao.getSets(workoutExerciseId)
+        if (!dropDoneSets && sets.any { it.isDone }) return@write false
+
+        val keepsTargets = dao.getLogTypeId(workoutExerciseId) == dao.getExerciseLogTypeId(exerciseId)
+        dao.updateExercise(
+            current.copy(
+                exerciseId = exerciseId,
+                // Przerwa z planu dotyczy miejsca w planie, więc zostaje.
+                restSeconds = if (current.planExerciseId != null) {
+                    current.restSeconds
+                } else {
+                    dao.getPreferredRestSeconds(userId, exerciseId) ?: DEFAULT_REST_SECONDS
+                },
+                note = null,
+                isSkipped = false,
+            ),
+        )
+        sets.forEach { dao.deleteSet(it.id) }
+        val empty = WorkoutSetEntity(workoutExerciseId = workoutExerciseId, position = 0)
+        sets.ifEmpty { listOf(empty) }.forEachIndexed { position, set ->
+            val blank = if (keepsTargets) set.copy(id = 0, isDone = false).withValues(SetValues()) else empty
+            dao.insertSet(blank.copy(position = position))
+        }
+        true
+    }
+
     suspend fun addSet(workoutExerciseId: Long) = write { userId ->
         val workoutId = dao.getActiveWorkoutId(userId)
         if (workoutId != null && workoutExerciseId in dao.getExerciseIds(workoutId)) {
@@ -108,6 +157,18 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
         Unit
     }
 
+    /** Usuwa jedną serię, także zatwierdzoną; numery pozostałych idą dalej po kolei. */
+    suspend fun deleteSet(setId: Long) = write { userId ->
+        dao.getSet(setId, userId)?.let {
+            dao.deleteSet(setId)
+            renumberSets(it.workoutExerciseId)
+        }
+        Unit
+    }
+
+    private suspend fun renumberSets(workoutExerciseId: Long) =
+        dao.getSetIds(workoutExerciseId).forEachIndexed { position, id -> dao.setSetPosition(id, position) }
+
     suspend fun setTitle(title: String) = write { userId ->
         dao.getActiveWorkoutId(userId)?.let { dao.setTitle(it, title.ifBlank { null }) }
         Unit
@@ -130,7 +191,7 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
         // Po usunięciu luk numery serii znów idą po kolei, bo według nich działa „Poprzednio”.
         dao.getExerciseIds(workoutId).forEachIndexed { position, id ->
             dao.setExercisePosition(id, position)
-            dao.getSetIds(id).forEachIndexed { setPosition, setId -> dao.setSetPosition(setId, setPosition) }
+            renumberSets(id)
         }
         dao.finishWorkout(workoutId, title.trim(), durationSeconds)
         dao.deleteSession(userId)

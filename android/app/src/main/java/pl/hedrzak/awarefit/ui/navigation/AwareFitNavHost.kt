@@ -48,6 +48,7 @@ import pl.hedrzak.awarefit.ui.theme.AwareColors
 
 // Wyniki przekazywane do poprzedniego ekranu.
 private const val PICKED_EXERCISES = "pickedExercises"
+private const val PICKED_REPLACEMENT = "pickedReplacement"
 private const val WORKOUT_SAVED = "workoutSaved"
 
 @Composable
@@ -72,10 +73,21 @@ fun AwareFitNavHost() {
                     viewModel.onExercisesPicked(picked.toList())
                 }
             }
+            val replacement by entry.savedStateHandle.getStateFlow<Long?>(PICKED_REPLACEMENT, null)
+                .collectAsStateWithLifecycle()
+            LaunchedEffect(replacement) {
+                replacement?.let {
+                    entry.savedStateHandle[PICKED_REPLACEMENT] = null
+                    viewModel.onReplacementPicked(it)
+                }
+            }
             SessionScreen(
                 onClose = { navController.popBackStack<SessionRoute>(inclusive = true) },
                 onAddExerciseClick = {
                     navController.navigate(ExercisesRoute(ExerciseTarget.SESSION)) { launchSingleTop = true }
+                },
+                onSwapExerciseClick = { name ->
+                    navController.navigate(ExercisesRoute(ExerciseTarget.SWAP, name)) { launchSingleTop = true }
                 },
                 onFinish = { navController.navigate(SummaryRoute) { launchSingleTop = true } },
                 viewModel = viewModel,
@@ -91,16 +103,23 @@ fun AwareFitNavHost() {
             )
         }
         composable<ExercisesRoute> { entry ->
-            val target = entry.toRoute<ExercisesRoute>().target
+            val route = entry.toRoute<ExercisesRoute>()
             ExercisesScreen(
-                onPicked = if (target == ExerciseTarget.DICTIONARY) {
+                onPicked = if (route.target == ExerciseTarget.DICTIONARY) {
                     null
                 } else {
                     { ids ->
-                        navController.previousBackStackEntry?.savedStateHandle?.set(PICKED_EXERCISES, ids.toLongArray())
+                        navController.previousBackStackEntry?.savedStateHandle?.let {
+                            if (route.target == ExerciseTarget.SWAP) {
+                                it[PICKED_REPLACEMENT] = ids.first()
+                            } else {
+                                it[PICKED_EXERCISES] = ids.toLongArray()
+                            }
+                        }
                         navController.popBackStack<ExercisesRoute>(inclusive = true)
                     }
                 },
+                replacedName = route.replacedName,
                 onBack = { navController.popBackStack<ExercisesRoute>(inclusive = true) },
                 onSourcesClick = { navController.navigate(SourcesRoute) { launchSingleTop = true } },
             )

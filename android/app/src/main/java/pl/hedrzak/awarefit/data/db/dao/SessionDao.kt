@@ -139,6 +139,25 @@ interface SessionDao {
     @Update
     suspend fun updateSet(set: WorkoutSetEntity)
 
+    @Query("SELECT * FROM workout_exercise WHERE id = :workoutExerciseId")
+    suspend fun getExercise(workoutExerciseId: Long): WorkoutExerciseEntity?
+
+    @Query("SELECT log_type_id FROM exercise WHERE id = :exerciseId")
+    suspend fun getExerciseLogTypeId(exerciseId: Long): Long
+
+    @Query("SELECT * FROM workout_set WHERE workout_exercise_id = :workoutExerciseId ORDER BY position")
+    suspend fun getSets(workoutExerciseId: Long): List<WorkoutSetEntity>
+
+    @Update
+    suspend fun updateExercise(exercise: WorkoutExerciseEntity)
+
+    /** Razem z seriami. */
+    @Query("DELETE FROM workout_exercise WHERE id = :workoutExerciseId")
+    suspend fun deleteExercise(workoutExerciseId: Long)
+
+    @Query("DELETE FROM workout_set WHERE id = :setId")
+    suspend fun deleteSet(setId: Long)
+
     @Query("UPDATE workout_set SET position = :position WHERE id = :setId")
     suspend fun setSetPosition(setId: Long, position: Int)
 

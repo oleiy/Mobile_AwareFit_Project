@@ -144,6 +144,58 @@ class SessionRepositoryTest {
     }
 
     @Test
+    fun usuniecie_serii_zachowuje_kolejnosc_pozostalych() = runBlocking {
+        sessions.startEmpty()
+        sessions.addExercises(listOf(1))
+        val exerciseId = session().exercises.single().id
+        repeat(2) { sessions.addSet(exerciseId) }
+        val (first, second, third) = session().exercises.single().sets
+        sessions.updateSet(second.id) { SetValues(weightKg = 60.0, reps = 5) }
+        sessions.confirmSet(second.id)
+
+        sessions.deleteSet(second.id)
+        assertEquals(listOf(first.id, third.id), session().exercises.single().sets.map { it.id })
+        assertEquals(1, count("SELECT position FROM workout_set WHERE id = ${third.id}"))
+
+        sessions.deleteSet(first.id)
+        sessions.deleteSet(third.id)
+        assertTrue(session().exercises.single().sets.isEmpty())
+    }
+
+    @Test
+    fun usuniecie_cwiczenia_zostawia_pozostale_po_kolei() = runBlocking {
+        sessions.startEmpty()
+        sessions.addExercises(listOf(1, 2, 3))
+        val (first, second, third) = session().exercises
+
+        sessions.deleteExercise(second.id)
+        assertEquals(listOf(first.id, third.id), session().exercises.map { it.id })
+        assertEquals(1, count("SELECT position FROM workout_exercise WHERE id = ${third.id}"))
+        assertEquals(0, count("SELECT COUNT(*) FROM workout_set WHERE workout_exercise_id = ${second.id}"))
+    }
+
+    @Test
+    fun zamiana_zostaje_na_miejscu_i_pyta_o_zatwierdzone_serie() = runBlocking {
+        sessions.startEmpty()
+        sessions.addExercises(listOf(1, 2))
+        val exercise = session().exercises.first()
+        sessions.addSet(exercise.id)
+        val setId = exercise.sets.single().id
+        sessions.updateSet(setId) { SetValues(weightKg = 60.0, reps = 5) }
+        sessions.confirmSet(setId)
+
+        assertFalse(sessions.replaceExercise(exercise.id, 3))
+        assertEquals(1L, session().exercises.first().exerciseId)
+        assertEquals(1, session().doneSetCount)
+
+        assertTrue(sessions.replaceExercise(exercise.id, 3, dropDoneSets = true))
+        assertEquals(listOf(3L, 2L), session().exercises.map { it.exerciseId })
+        val sets = session().exercises.first().sets
+        assertEquals(2, sets.size)
+        assertTrue(sets.all { !it.isDone && it.values == SetValues() })
+    }
+
+    @Test
     fun da_sie_zapisac_kazdy_uzywany_tryb() = runBlocking {
         val values = mapOf(
             LogType.WEIGHT_REPS to SetValues(weightKg = 32.5, reps = 10, rir = 2),

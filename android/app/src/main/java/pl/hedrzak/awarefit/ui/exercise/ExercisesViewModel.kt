@@ -93,9 +93,13 @@ class ExercisesViewModel(
     /** Zaznaczone do dodania, w kolejności zaznaczania. */
     val selectedIds: StateFlow<LongArray> = savedState.getStateFlow(SELECTED, LongArray(0))
 
-    fun onSelectionToggle(id: Long) {
+    fun onSelectionToggle(id: Long, isSingle: Boolean) {
         val selected = selectedIds.value
-        savedState[SELECTED] = if (id in selected) selected.filter { it != id }.toLongArray() else selected + id
+        savedState[SELECTED] = when {
+            id in selected -> selected.filter { it != id }.toLongArray()
+            isSingle -> longArrayOf(id)
+            else -> selected + id
+        }
     }
 
     fun onSelectionClear() {

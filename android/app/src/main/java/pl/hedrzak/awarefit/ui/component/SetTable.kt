@@ -3,6 +3,7 @@ package pl.hedrzak.awarefit.ui.component
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -18,10 +19,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.DropdownMenuGroup
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenuPopup
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedIconToggleButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -41,6 +48,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -83,6 +91,7 @@ class SetTableActions(
     val onValuesChange: (setId: Long, field: SetField, change: (SetValues) -> SetValues) -> Unit,
     val onConfirm: (setId: Long) -> Unit,
     val onReopen: (setId: Long) -> Unit,
+    val onDelete: (setId: Long) -> Unit,
     val onFocusHandled: () -> Unit,
 )
 
@@ -103,11 +112,13 @@ fun SetTable(
     // Na wąskim ekranie przycisk znaku zabrałby polom miejsce potrzebne na palec.
     val isTight = actions != null && SetField.LOAD in fields && LocalWindowInfo.current.containerDpSize.width < 400.dp
     val isStacked = LocalDensity.current.fontScale >= 1.3f || isTight
+    // Kosz odsłania najwyżej jedna seria naraz.
+    var openSetId by remember { mutableStateOf<Long?>(null) }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(CELL_GAP)) {
         Header(logType, fields, isStacked, hasButtons = actions != null)
         sets.forEachIndexed { index, set ->
             key(set.id) {
-                                val shape = MaterialTheme.shapes.small
+                val shape = MaterialTheme.shapes.small
                 val rowModifier = Modifier
                     .fillMaxWidth()
                     // W odczycie wszystkie serie są zatwierdzone, więc wyróżnienie nic by nie mówiło.
@@ -142,33 +153,95 @@ fun SetTable(
                 val check: @Composable () -> Unit = {
                     if (actions != null) CheckButton(set, index + 1, actions)
                 }
-                if (isStacked) {
-                    Column(rowModifier) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                stringResource(R.string.set_number, index + 1),
-                                style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier.weight(1f).padding(start = 8.dp),
-                            )
+                val number: @Composable (String, Alignment, Modifier) -> Unit = { text, alignment, numberModifier ->
+                    SetNumber(text, index + 1, actions?.let { { it.onDelete(set.id) } }, alignment, numberModifier)
+                }
+                val row = @Composable {
+                    if (isStacked) {
+                        Column(rowModifier) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                number(
+                                    stringResource(R.string.set_number, index + 1),
+                                    Alignment.CenterStart,
+                                    Modifier.weight(1f),
+                                )
+                                check()
+                            }
+                            CellRow(cells)
+                        }
+                    } else {
+                        CellRow(modifier = rowModifier) {
+                            number((index + 1).toString(), Alignment.Center, Modifier.weight(NUMBER_WEIGHT))
+                            cells()
                             check()
                         }
-                        CellRow(cells)
-                    }
-                } else {
-                    CellRow(modifier = rowModifier) {
-                        val description = stringResource(R.string.set_number, index + 1)
-                        Text(
-                            (index + 1).toString(),
-                            style = MaterialTheme.typography.titleMedium,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier
-                                .weight(NUMBER_WEIGHT)
-                                .clearAndSetSemantics { contentDescription = description },
-                        )
-                        cells()
-                        check()
                     }
                 }
+                if (actions == null) {
+                    row()
+                } else {
+                    SwipeToDelete(
+                        isOpen = openSetId == set.id,
+                        onOpenChange = { isOpen ->
+                            if (isOpen) openSetId = set.id else if (openSetId == set.id) openSetId = null
+                        },
+                        onDelete = { actions.onDelete(set.id) },
+                        deleteLabel = stringResource(R.string.set_delete, index + 1),
+                        content = row,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Numer serii. W trwającym treningu otwiera menu z usuwaniem, dla osób, które nie przesuną wiersza palcem. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun SetNumber(
+    text: String,
+    number: Int,
+    onDelete: (() -> Unit)?,
+    alignment: Alignment,
+    modifier: Modifier = Modifier,
+) {
+    val description = stringResource(R.string.set_number, number)
+    val label = @Composable {
+        Text(text, Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.titleMedium)
+    }
+    if (onDelete == null) {
+        Box(modifier.semantics { contentDescription = description }, contentAlignment = alignment) { label() }
+        return
+    }
+    var isOpen by remember { mutableStateOf(false) }
+    Box(modifier) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .clip(MaterialTheme.shapes.small)
+                .clickable(
+                    onClickLabel = stringResource(R.string.set_options),
+                    role = Role.Button,
+                    onClick = { isOpen = true },
+                )
+                .semantics { contentDescription = description },
+            contentAlignment = alignment,
+        ) {
+            Box(Modifier.padding(start = if (alignment == Alignment.CenterStart) 8.dp else 0.dp)) { label() }
+        }
+        DropdownMenuPopup(expanded = isOpen, onDismissRequest = { isOpen = false }) {
+            DropdownMenuGroup(MenuDefaults.groupShapes(), containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                val error = MaterialTheme.colorScheme.error
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.set_delete, number)) },
+                    leadingIcon = { Icon(painterResource(R.drawable.ic_delete), contentDescription = null) },
+                    colors = MenuDefaults.itemColors(textColor = error, leadingIconColor = error),
+                    onClick = {
+                        isOpen = false
+                        onDelete()
+                    },
+                )
             }
         }
     }

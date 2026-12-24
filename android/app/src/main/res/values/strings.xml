@@ -82,6 +82,7 @@
     <string name="sources_show_urls">Pokaż adresy źródeł (%1$d)</string>
     <string name="sources_hide_urls">Ukryj adresy źródeł (%1$d)</string>
 
+    <string name="action_delete">Usuń</string>
     <string name="action_cancel">Anuluj</string>
     <string name="action_retry">Ponów</string>
     <string name="action_expand">Rozwiń</string>
@@ -99,6 +100,9 @@
         <item quantity="other">Dodaj %1$d ćwiczenia</item>
     </plurals>
     <string name="details_add">Dodaj do treningu</string>
+    <string name="details_swap">Zamień na to ćwiczenie</string>
+    <string name="exercises_swapping">Zamieniasz: %1$s</string>
+    <string name="exercises_swap_to">Zamień na: %1$s</string>
 
     <string name="start_empty_workout">Pusty trening</string>
     <string name="start_conflict_title">Masz trwający trening</string>
@@ -114,6 +118,16 @@
     <string name="session_empty_body">Dodaj pierwsze ćwiczenie i zapisuj serie. Czas liczy się od teraz.</string>
     <string name="session_add_exercise">Dodaj ćwiczenie</string>
     <string name="session_add_set">Dodaj serię</string>
+    <string name="session_exercise_options">Opcje ćwiczenia: %1$s</string>
+    <string name="session_options_title">Opcje ćwiczenia</string>
+    <string name="session_swap_exercise">Zamień ćwiczenie</string>
+    <string name="session_delete_exercise">Usuń z treningu</string>
+    <string name="session_delete_title">Usunąć ćwiczenie?</string>
+    <string name="session_delete_body">%1$s zniknie z tego treningu razem z zatwierdzonymi seriami (%2$d). Tej operacji nie można cofnąć.</string>
+    <string name="session_delete_body_empty">%1$s zniknie z tego treningu. Możesz je później dodać ponownie.</string>
+    <string name="session_swap_title">Zamienić ćwiczenie?</string>
+    <string name="session_swap_body">Zatwierdzone serie ćwiczenia %1$s (%2$d) zostaną usunięte. Tej operacji nie można cofnąć.</string>
+    <string name="session_swap_confirm">Zamień</string>
     <string name="session_completed">Ukończone</string>
     <string name="session_sets_and_total">%1$s · %2$s</string>
     <string name="session_discard">Odrzuć trening</string>
@@ -168,6 +182,8 @@
     <string name="set_confirm">Zatwierdź serię %1$d</string>
     <string name="set_switch_to_assist">Seria %1$d: dodatkowy ciężar. Zmień na asystę</string>
     <string name="set_switch_to_added">Seria %1$d: asysta. Zmień na dodatkowy ciężar</string>
+    <string name="set_options">Opcje serii</string>
+    <string name="set_delete">Usuń serię %1$d</string>
     <string name="set_plus">+</string>
     <string name="set_minus">−</string>
 
