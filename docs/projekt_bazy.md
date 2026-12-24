@@ -64,7 +64,7 @@ erDiagram
 | muscle | 16 mięśni; trzy części barku należą do jednej partii „Barki” |
 | muscle_region, movement, muscle_function | Części mięśni, ruchy i funkcje mięśni |
 | equipment, movement_pattern, log_type | Sprzęt, wzorzec ruchu, tryb zapisu serii |
-| **exercise** | 326 ćwiczeń wbudowanych i własne; własne mają właściciela, numer od 1 000 000 i `photo_path?` |
+| **exercise** | 326 ćwiczeń wbudowanych i własne; własne mają właściciela, numer od 1 000 000 i `photo_path?`; `is_home` oznacza typowo domowe |
 | exercise_muscle, exercise_function, exercise_image | Partie (1 lub 0,5), funkcje i rysunki ćwiczenia |
 | attribution | Źródła i licencje |
 
@@ -116,6 +116,7 @@ erDiagram
 | `plan_day` zamiast jednego pola z dniem | Twoja decyzja: plan może mieć kilka dni |
 | `notification` | Twoja decyzja: lista pod dzwonkiem zapisana w bazie |
 | `exercise.photo_path` | Twoja decyzja: zdjęcie własnego ćwiczenia. Tabela rysunków wymaga licencji, więc się nie nadaje |
+| `exercise.is_home` | Decyzja z 24.12.2026: 94 ćwiczenia typowo domowe (pompki, ćwiczenia na podłodze, gumy) można ukryć w słowniku. Własne ćwiczenia mają 0 |
 | `workout.plan_name` | Po usunięciu planu bez systemu Historia pokazałaby „Pusty trening” (H1) |
 | `muscle_group` | Barki, nazwy kafelków, góra/dół ciała i cel serii byłyby inaczej zaszyte w kodzie |
 | Klucz obcy właściciela w `exercise` | Własne ćwiczenia znikają razem z kontem bez dodatkowego kodu |

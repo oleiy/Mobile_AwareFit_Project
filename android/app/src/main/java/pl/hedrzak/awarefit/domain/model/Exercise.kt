@@ -16,6 +16,8 @@ data class Exercise(
     val functionIds: List<Long>,
     /** Pierwsza klatka rysunku albo puste. */
     val imagePath: String?,
+    /** Typowo domowe: pompki, ćwiczenia na podłodze, gumy. */
+    val isHome: Boolean = false,
 )
 
 /** Słownik potrzebny ekranowi wyboru. */

@@ -76,6 +76,20 @@ class ExerciseFilterTest {
     }
 
     @Test
+    fun `ukrycie domowych działa razem z filtrami i zawęża listę funkcji`() {
+        val pushUps = exercise(6, "Pompki", listOf(CHEST), listOf(3)).copy(isHome = true)
+        val exercises = all + pushUps
+        fun ids(filter: ExerciseFilter) = filterExercises(exercises, filter).map { it.id }
+        assertEquals(listOf(6L, 2L), ids(ExerciseFilter(query = "pompki")))
+        assertEquals(listOf(2L), ids(ExerciseFilter(query = "pompki", hidesHome = true)))
+        assertEquals(listOf(2L, 1L), ids(ExerciseFilter(groupIds = setOf(CHEST), hidesHome = true)))
+
+        val catalog = ExerciseCatalog(exercises, emptyList(), listOf(MuscleFunction(3, CHEST, "przywodzenie")))
+        assertEquals(1, availableFunctions(catalog, setOf(CHEST)).size)
+        assertEquals(0, availableFunctions(catalog, setOf(CHEST), hidesHome = true).size)
+    }
+
+    @Test
     fun `podpis pokazuje funkcję zgodną z filtrem`() {
         val functions = listOf(MuscleFunction(2, CHEST, "a"), MuscleFunction(24, TRICEPS, "b")).associateBy { it.id }
         assertEquals(2L, shownFunction(dips, ExerciseFilter(), functions)?.id)

@@ -71,6 +71,7 @@ KOLUMNY = [
     "partia_glowna", "region", "funkcja", "partie_drugorzedne", "instrukcja",
     "wskazowka", "obrazy", "zrodlo_url", "zrodlo_zmiany", "src_equipment",
     "src_type", "src_primary", "src_secondary", "do_sprawdzenia", "status",
+    "domowe",
 ]
 
 
@@ -175,6 +176,7 @@ def wiersz(c):
         "src_secondary": ", ".join(c["secondaryMuscles"]),
         "do_sprawdzenia": "; ".join(dict.fromkeys(uwagi)),
         "status": "do tagowania",
+        "domowe": "",
     }
 
 

@@ -12,6 +12,7 @@ data class ExerciseFilter(
     val groupIds: Set<Long> = emptySet(),
     val isCardio: Boolean = false,
     val functionId: Long? = null,
+    val hidesHome: Boolean = false,
 ) {
     val hasSelection: Boolean get() = groupIds.isNotEmpty() || isCardio
 }
@@ -37,7 +38,7 @@ fun filterExercises(exercises: List<Exercise>, filter: ExerciseFilter): List<Exe
             exercise.primaryGroupIds.any { it in filter.groupIds }
         val hasFunction = filter.functionId == null || filter.functionId in exercise.functionIds
         val name = normalizeForSearch(exercise.name)
-        isSelected && hasFunction && words.all { it in name }
+        !(filter.hidesHome && exercise.isHome) && isSelected && hasFunction && words.all { it in name }
     }.sortedWith { a, b -> collator.compare(sortName(a), sortName(b)) }
 }
 
@@ -61,10 +62,14 @@ fun shownFunction(
 }
 
 /** Funkcje zaznaczonych partii, dla których jest co pokazać. */
-fun availableFunctions(catalog: ExerciseCatalog, groupIds: Set<Long>): List<MuscleFunction> {
+fun availableFunctions(
+    catalog: ExerciseCatalog,
+    groupIds: Set<Long>,
+    hidesHome: Boolean = false,
+): List<MuscleFunction> {
     if (groupIds.isEmpty()) return emptyList()
     val used = catalog.exercises
-        .filter { exercise -> exercise.primaryGroupIds.any { it in groupIds } }
+        .filter { exercise -> !(hidesHome && exercise.isHome) && exercise.primaryGroupIds.any { it in groupIds } }
         .flatMapTo(HashSet()) { it.functionIds }
     return catalog.functions.filter { it.groupId in groupIds && it.id in used }
 }

@@ -56,12 +56,15 @@ data class ExercisesUiState(
     val allExercises: List<Exercise> = emptyList(),
     /** „Ostatnio używane”; puste przy wyszukiwaniu i filtrach. */
     val recentExercises: List<Exercise> = emptyList(),
+    /** Ile ukrytych domowych pasuje, gdy lista jest pusta. */
+    val hiddenHomeCount: Int = 0,
 )
 
 private const val QUERY = "query"
 private const val GROUPS = "groups"
 private const val CARDIO = "cardio"
 private const val FUNCTION = "function"
+private const val HIDES_HOME = "hidesHome"
 private const val DETAILS = "details"
 private const val IS_PRESET_USED = "isPresetUsed"
 private const val SELECTED = "selected"
@@ -83,9 +86,10 @@ class ExercisesViewModel(
         savedState.getStateFlow(GROUPS, LongArray(0)),
         savedState.getStateFlow(CARDIO, false),
         savedState.getStateFlow(FUNCTION, NO_FUNCTION),
-    ) { query, groups, cardio, function ->
-        ExerciseFilter(query, groups.toSet(), cardio, function.takeIf { it != NO_FUNCTION })
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, ExerciseFilter())
+        savedState.getStateFlow(HIDES_HOME, true),
+    ) { query, groups, cardio, function, hidesHome ->
+        ExerciseFilter(query, groups.toSet(), cardio, function.takeIf { it != NO_FUNCTION }, hidesHome)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, ExerciseFilter(hidesHome = true))
 
     init {
         // Balans otwiera wybór od razu z partią i funkcją, której brakuje.
@@ -99,11 +103,12 @@ class ExercisesViewModel(
 
     val uiState: StateFlow<ExercisesUiState> =
         combine(repository.observeCatalog(), filter, repository.observeRecentIds(RECENT_LIMIT)) { catalog, filter, recentIds ->
+            val exercises = filterExercises(catalog.exercises, filter)
             ExercisesUiState(
                 isLoading = false,
-                exercises = filterExercises(catalog.exercises, filter),
+                exercises = exercises,
                 groups = catalog.groups,
-                functionOptions = availableFunctions(catalog, filter.groupIds),
+                functionOptions = availableFunctions(catalog, filter.groupIds, filter.hidesHome),
                 functions = catalog.functions.associateBy { it.id },
                 allExercises = catalog.exercises,
                 recentExercises = if (filter.query.isBlank() && !filter.hasSelection) {
@@ -111,6 +116,11 @@ class ExercisesViewModel(
                     recentIds.mapNotNull { byId[it] }
                 } else {
                     emptyList()
+                },
+                hiddenHomeCount = if (exercises.isEmpty() && filter.hidesHome) {
+                    filterExercises(catalog.exercises, filter.copy(hidesHome = false)).size
+                } else {
+                    0
                 },
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ExercisesUiState())
@@ -167,6 +177,11 @@ class ExercisesViewModel(
         savedState[FUNCTION] = functionId ?: NO_FUNCTION
     }
 
+    fun onHomeToggle() {
+        savedState[HIDES_HOME] = !filter.value.hidesHome
+    }
+
+    /** Ukrycie domowych zostaje: to osobny przełącznik, zawsze widoczny. */
     fun onClearFilters() = onMusclesSelected(emptySet(), isCardio = false)
 
     fun onExerciseClick(id: Long) {

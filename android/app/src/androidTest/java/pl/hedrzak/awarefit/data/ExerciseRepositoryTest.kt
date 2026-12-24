@@ -61,6 +61,16 @@ class ExerciseRepositoryTest {
     }
 
     @Test
+    fun domowe_sa_oznaczone_a_silowniane_zostaja() = runBlocking {
+        val exercises = repository.observeCatalog().first().exercises
+        assertEquals(94, exercises.count { it.isHome })
+        val visible = filterExercises(exercises, ExerciseFilter(hidesHome = true)).map { it.name }
+        assertEquals(exercises.size - 94, visible.size)
+        assertTrue("Pompki" !in visible && "Burpee („padnij, powstań”)" !in visible)
+        assertTrue(visible.containsAll(listOf("Podciąganie nachwytem", "Dipy na klatkę", "Deska przodem (plank)")))
+    }
+
+    @Test
     fun balans_liczy_barki_raz_z_najwieksza_waga() = runBlocking {
         val profile = repository.observeMuscleProfile().first()
         assertEquals(listOf(14, 30), listOf(profile.groups.size, profile.functions.size))

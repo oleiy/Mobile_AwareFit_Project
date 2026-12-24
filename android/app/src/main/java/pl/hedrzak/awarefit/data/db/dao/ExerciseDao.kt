@@ -6,7 +6,13 @@ import kotlinx.coroutines.flow.Flow
 import pl.hedrzak.awarefit.data.db.entity.AttributionEntity
 import pl.hedrzak.awarefit.data.db.entity.MuscleGroupEntity
 
-data class ExerciseRow(val id: Long, val name: String, val pattern: String, val imagePath: String?)
+data class ExerciseRow(
+    val id: Long,
+    val name: String,
+    val pattern: String,
+    val isHome: Boolean,
+    val imagePath: String?,
+)
 
 data class ExerciseMuscleRow(
     val exerciseId: Long,
@@ -39,7 +45,7 @@ private const val VISIBLE = "e.is_archived = 0 AND (e.owner_user_id IS NULL OR e
 interface ExerciseDao {
     @Query(
         """
-        SELECT e.id, e.name_pl AS name, p.code AS pattern,
+        SELECT e.id, e.name_pl AS name, p.code AS pattern, e.is_home AS isHome,
             (SELECT i.path FROM exercise_image i WHERE i.exercise_id = e.id ORDER BY i.frame_no LIMIT 1) AS imagePath
         FROM exercise e JOIN movement_pattern p ON p.id = e.movement_pattern_id
         WHERE $VISIBLE

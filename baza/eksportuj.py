@@ -89,7 +89,8 @@ CREATE TABLE exercise (
     tip TEXT,
     owner_user_id INTEGER,
     is_archived INTEGER NOT NULL DEFAULT 0 CHECK (is_archived IN (0, 1)),
-    base_exercise_id INTEGER REFERENCES exercise(id) DEFERRABLE INITIALLY DEFERRED
+    base_exercise_id INTEGER REFERENCES exercise(id) DEFERRABLE INITIALLY DEFERRED,
+    is_home INTEGER NOT NULL DEFAULT 0 CHECK (is_home IN (0, 1))
 );
 CREATE TABLE exercise_muscle (
     exercise_id INTEGER NOT NULL REFERENCES exercise(id) ON DELETE CASCADE,
@@ -371,6 +372,8 @@ def buduj(db, cwiczenia, numery):
             blad.append(f"nieznany wzorzec: {r['wzorzec']}")
         if r["sposob_zapisu"] not in {str(t[0]) for t in TRYBY}:
             blad.append(f"nieznany sposób zapisu: {r['sposob_zapisu']}")
+        if r["domowe"] not in ("", "tak"):
+            blad.append(f"nieznana wartość „domowe”: {r['domowe']}")
         if r["source_id"] in identyfikatory:
             blad.append(f"powtórzone source_id: {r['source_id']}")
         if blad:
@@ -382,12 +385,12 @@ def buduj(db, cwiczenia, numery):
         nr = identyfikatory[r["source_id"]] = numery[r["source_id"]]
         db.execute(
             "INSERT INTO exercise (id, source_id, name_pl, name_en, equipment_id, "
-            "movement_pattern_id, log_type_id, instruction, tip) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "movement_pattern_id, log_type_id, instruction, tip, is_home) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (nr, r["source_id"], r["name_pl"], nazwa, sprzet[r["sprzet"]],
              wzorce[r["wzorzec"]], int(r["sposob_zapisu"]),
              "\n".join(lista(r["instrukcja"], "|")) or None,
-             r["wskazowka"] or None),
+             r["wskazowka"] or None, r["domowe"] == "tak"),
         )
         db.executemany(
             "INSERT INTO exercise_muscle VALUES (?, ?, ?, ?)",

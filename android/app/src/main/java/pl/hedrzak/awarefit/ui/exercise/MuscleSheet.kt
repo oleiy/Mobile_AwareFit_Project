@@ -64,7 +64,7 @@ fun MuscleSheet(
     var selected by rememberSaveable { mutableStateOf(filter.groupIds.toLongArray()) }
     var isCardio by rememberSaveable { mutableStateOf(filter.isCardio) }
     val function = keptFunction(filter.functionId, selected.toSet(), functions)
-    val count = filterExercises(exercises, ExerciseFilter(filter.query, selected.toSet(), isCardio, function)).size
+    val count = filterExercises(exercises, ExerciseFilter(filter.query, selected.toSet(), isCardio, function, filter.hidesHome)).size
 
     // Przy dużym tekście dwie kolumny łamałyby nazwy w środku słowa.
     val columns = if (LocalDensity.current.fontScale >= 1.5f) 1 else 2

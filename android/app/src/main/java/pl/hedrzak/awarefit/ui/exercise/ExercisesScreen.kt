@@ -1,9 +1,9 @@
 package pl.hedrzak.awarefit.ui.exercise
 
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -25,18 +25,24 @@ import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -140,6 +146,7 @@ fun ExercisesScreen(
                         focusManager.clearFocus()
                         isMuscleSheetOpen = true
                     },
+                    onHomeToggle = viewModel::onHomeToggle,
                     onFunctionClick = {
                         focusManager.clearFocus()
                         isFunctionSheetOpen = true
@@ -199,6 +206,8 @@ fun ExercisesScreen(
                     item(key = "empty") {
                         NoResults(
                             query = query,
+                            hiddenHomeCount = state.hiddenHomeCount,
+                            onShowHome = viewModel::onHomeToggle,
                             onClearQuery = { viewModel.onQueryChange("") },
                             onClearFilters = viewModel::onClearFilters,
                             modifier = Modifier.fillParentMaxWidth().padding(top = 32.dp),
@@ -337,13 +346,14 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, onDone: 
     }
 }
 
-/** Dwa równe przyciski pod wyszukiwarką; każdy otwiera arkusz z wyborem. */
+/** Dwa równe przyciski pod wyszukiwarką otwierają arkusze; obok przełącznik ćwiczeń domowych. */
 @Composable
 private fun Filters(
     state: ExercisesUiState,
     filter: ExerciseFilter,
     onMusclesClick: () -> Unit,
     onFunctionClick: () -> Unit,
+    onHomeToggle: () -> Unit,
 ) {
     val selected = filter.groupIds.size + if (filter.isCardio) 1 else 0
     val function = state.functions[filter.functionId]
@@ -370,6 +380,23 @@ private fun Filters(
             onClick = onFunctionClick,
             modifier = Modifier.weight(1f),
         )
+        HomeToggle(hidesHome = filter.hidesHome, onToggle = onHomeToggle)
+    }
+}
+
+/** Włączony: domowe ukryte (przekreślony domek). Nazwę pokazuje przytrzymanie i czyta czytnik. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HomeToggle(hidesHome: Boolean, onToggle: () -> Unit) {
+    val label = stringResource(R.string.exercises_hide_home)
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Below),
+        tooltip = { PlainTooltip { Text(label) } },
+        state = rememberTooltipState(),
+    ) {
+        FilledTonalIconToggleButton(checked = hidesHome, onCheckedChange = { onToggle() }) {
+            Icon(painterResource(if (hidesHome) R.drawable.ic_home_off else R.drawable.ic_home_house), label)
+        }
     }
 }
 
@@ -434,6 +461,8 @@ private fun headerText(state: ExercisesUiState, filter: ExerciseFilter): String 
 @Composable
 private fun NoResults(
     query: String,
+    hiddenHomeCount: Int,
+    onShowHome: () -> Unit,
     onClearQuery: () -> Unit,
     onClearFilters: () -> Unit,
     modifier: Modifier = Modifier,
@@ -442,20 +471,20 @@ private fun NoResults(
     EmptyState(
         icon = R.drawable.ic_search,
         title = stringResource(R.string.exercises_empty_title),
-        body = if (hasQuery) {
-            stringResource(R.string.exercises_empty_query, query.trim())
-        } else {
-            stringResource(R.string.exercises_empty_filters)
+        body = when {
+            hiddenHomeCount > 0 -> stringResource(R.string.exercises_empty_home)
+            hasQuery -> stringResource(R.string.exercises_empty_query, query.trim())
+            else -> stringResource(R.string.exercises_empty_filters)
         },
         modifier = modifier,
         isScrollable = false,
         action = {
-            TextButton(onClick = if (hasQuery) onClearQuery else onClearFilters) {
-                Text(
-                    stringResource(
-                        if (hasQuery) R.string.exercises_clear_search else R.string.exercises_clear_filters,
-                    ),
-                )
+            when {
+                hiddenHomeCount > 0 -> TextButton(onShowHome) {
+                    Text(stringResource(R.string.exercises_show_home, hiddenHomeCount))
+                }
+                hasQuery -> TextButton(onClearQuery) { Text(stringResource(R.string.exercises_clear_search)) }
+                else -> TextButton(onClearFilters) { Text(stringResource(R.string.exercises_clear_filters)) }
             }
         },
     )

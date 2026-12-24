@@ -47,6 +47,7 @@ class ExerciseRepository(database: AppDatabase, private val users: UserRepositor
                             primaryGroupIds = primaryGroups[row.id].orEmpty().map { it.groupId }.distinct(),
                             functionIds = functionIds[row.id].orEmpty(),
                             imagePath = row.imagePath,
+                            isHome = row.isHome,
                         )
                     },
                     groups = groups.map { it.toModel() },

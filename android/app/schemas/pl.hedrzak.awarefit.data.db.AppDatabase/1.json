@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "286f1c9c3dc6f4ad130532228e5fd31e",
+    "identityHash": "44c743ae384279b5939036ccbc396f83",
     "entities": [
       {
         "tableName": "attribution",
@@ -446,7 +446,7 @@
       },
       {
         "tableName": "exercise",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `source_id` TEXT, `name_pl` TEXT NOT NULL, `name_en` TEXT, `equipment_id` INTEGER NOT NULL, `movement_pattern_id` INTEGER NOT NULL, `log_type_id` INTEGER NOT NULL, `instruction` TEXT, `tip` TEXT, `owner_user_id` INTEGER, `is_archived` INTEGER NOT NULL DEFAULT 0, `base_exercise_id` INTEGER, `photo_path` TEXT, PRIMARY KEY(`id`), FOREIGN KEY(`equipment_id`) REFERENCES `equipment`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION , FOREIGN KEY(`movement_pattern_id`) REFERENCES `movement_pattern`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION , FOREIGN KEY(`log_type_id`) REFERENCES `log_type`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION , FOREIGN KEY(`owner_user_id`) REFERENCES `user`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`base_exercise_id`) REFERENCES `exercise`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION DEFERRABLE INITIALLY DEFERRED)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `source_id` TEXT, `name_pl` TEXT NOT NULL, `name_en` TEXT, `equipment_id` INTEGER NOT NULL, `movement_pattern_id` INTEGER NOT NULL, `log_type_id` INTEGER NOT NULL, `instruction` TEXT, `tip` TEXT, `owner_user_id` INTEGER, `is_archived` INTEGER NOT NULL DEFAULT 0, `base_exercise_id` INTEGER, `is_home` INTEGER NOT NULL DEFAULT 0, `photo_path` TEXT, PRIMARY KEY(`id`), FOREIGN KEY(`equipment_id`) REFERENCES `equipment`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION , FOREIGN KEY(`movement_pattern_id`) REFERENCES `movement_pattern`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION , FOREIGN KEY(`log_type_id`) REFERENCES `log_type`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION , FOREIGN KEY(`owner_user_id`) REFERENCES `user`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`base_exercise_id`) REFERENCES `exercise`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION DEFERRABLE INITIALLY DEFERRED)",
         "fields": [
           {
             "fieldPath": "id",
@@ -514,6 +514,13 @@
             "fieldPath": "baseExerciseId",
             "columnName": "base_exercise_id",
             "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "isHome",
+            "columnName": "is_home",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
           },
           {
             "fieldPath": "photoPath",
@@ -2072,7 +2079,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '286f1c9c3dc6f4ad130532228e5fd31e')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '44c743ae384279b5939036ccbc396f83')"
     ]
   }
 }

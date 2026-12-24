@@ -38,6 +38,9 @@
         <item quantity="many">%1$d wyników dla „%2$s”</item>
         <item quantity="other">%1$d wyniku dla „%2$s”</item>
     </plurals>
+    <string name="exercises_hide_home">Ukryj domowe</string>
+    <string name="exercises_show_home">Pokaż domowe (%1$d)</string>
+    <string name="exercises_empty_home">Pasują tylko ćwiczenia domowe, a teraz są ukryte.</string>
     <string name="exercises_clear_filters">Wyczyść filtry</string>
     <string name="exercises_clear_search">Wyczyść wyszukiwanie</string>
     <string name="exercises_empty_title">Nie ma takiego ćwiczenia</string>

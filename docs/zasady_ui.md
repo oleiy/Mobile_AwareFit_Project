@@ -157,6 +157,7 @@ Jedna wypełniona akcja w trwającym treningu **[zalecenie]**: „Zakończ” wy
 | Lista rozwijana | `ExposedDropdownMenuBox` | System treningowy, dzień tygodnia |
 | Wyszukiwanie | `SearchBarDefaults.InputField` w pasku pod tytułem (jedna z trzech wersji jest stabilna, pozostałe OptIn) | Kontener pełny, ikona lupy, „Wyczyść” po wpisaniu ([search](https://m3.material.io/components/search/guidelines)) |
 | Filtr listy (partia, funkcja) | Dwa przyciski obok siebie (`weight(1f)`): `OutlinedButton`, po wyborze `FilledTonalButton`, ikona rozwijania; otwierają `ModalBottomSheet` | Zamiast pól rozwijanych i chipów (decyzja z 23.12.2026). Zawsze oba, tej samej szerokości; niedostępny wyłączony. Długa nazwa kończy się wielokropkiem, kilka wartości to „Partie: 3”. Pełne zaokrąglenie jak w wyszukiwarce. Wyszukiwarka i przyciski są przypięte nad listą |
+| Ćwiczenia domowe | `FilledTonalIconToggleButton` z domkiem po prawej od przycisków filtrów, domyślnie włączony (przekreślony domek), podpowiedź „Ukryj domowe” | Decyzja z 24.12.2026. Gdy pasują tylko domowe, pusty stan daje „Pokaż domowe (n)” |
 | Data | `DatePickerDialog` | |
 | Zakres dat | `DateRangePicker` na pełnym ekranie | Kropek z treningami (H7) nie robimy: standardowe okno ich nie ma, a decyzja mówi o standardowym |
 | Godzina rozpoczęcia | `TimePickerDialog`, tryb 24 h | |

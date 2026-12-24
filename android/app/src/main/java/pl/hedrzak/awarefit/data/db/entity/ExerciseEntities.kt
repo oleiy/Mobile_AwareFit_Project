@@ -132,6 +132,8 @@ data class ExerciseEntity(
     @ColumnInfo(name = "owner_user_id") val ownerUserId: Long?,
     @ColumnInfo(name = "is_archived", defaultValue = "0") val isArchived: Boolean = false,
     @ColumnInfo(name = "base_exercise_id") val baseExerciseId: Long?,
+    /** Typowo domowe (pompki, gumy); słownik domyślnie je ukrywa. */
+    @ColumnInfo(name = "is_home", defaultValue = "0") val isHome: Boolean = false,
     /** Zdjęcie własnego ćwiczenia w pamięci aplikacji. */
     @ColumnInfo(name = "photo_path") val photoPath: String?,
 ) {

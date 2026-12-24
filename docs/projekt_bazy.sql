@@ -97,6 +97,7 @@ CREATE TABLE exercise (
     owner_user_id INTEGER REFERENCES user(id) ON DELETE CASCADE,
     is_archived INTEGER NOT NULL DEFAULT 0 CHECK (is_archived IN (0, 1)),
     base_exercise_id INTEGER REFERENCES exercise(id) DEFERRABLE INITIALLY DEFERRED,
+    is_home INTEGER NOT NULL DEFAULT 0 CHECK (is_home IN (0, 1)),  -- ćwiczenie typowo domowe, ukrywane w słowniku
     photo_path TEXT,                           -- zdjęcie własnego ćwiczenia w pamięci aplikacji
     CHECK ((owner_user_id IS NULL) = (id < 1000000))
 );
