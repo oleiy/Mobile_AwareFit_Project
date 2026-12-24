@@ -33,13 +33,16 @@ fun TimeText(
         val digitWidth = remember(style, density) {
             ('0'..'9').maxOf { measurer.measure(it.toString(), style).size.width }
         }
-        val colonWidth = remember(style, density) { measurer.measure(":", style).size.width }
-        val fullWidth = text.sumOf { if (it.isDigit()) digitWidth else colonWidth }
+        val otherWidths = remember(style, density, text.filterNot(Char::isDigit)) {
+            text.filterNot(Char::isDigit).toSet().associateWith { measurer.measure(it.toString(), style).size.width }
+        }
+        fun widthOf(char: Char) = otherWidths[char] ?: digitWidth
+        val fullWidth = text.sumOf(::widthOf)
         val scale = (constraints.maxWidth.toFloat() / fullWidth).coerceAtMost(1f)
         val scaled = if (scale == 1f) style else style.copy(fontSize = style.fontSize * scale)
         Row {
             text.forEach { char ->
-                val width = with(density) { ((if (char.isDigit()) digitWidth else colonWidth) * scale).toDp() }
+                val width = with(density) { (widthOf(char) * scale).toDp() }
                 Box(Modifier.width(width), contentAlignment = Alignment.Center) {
                     Text(char.toString(), style = scaled, maxLines = 1, softWrap = false)
                 }

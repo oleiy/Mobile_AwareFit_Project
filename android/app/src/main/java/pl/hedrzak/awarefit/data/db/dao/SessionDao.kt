@@ -4,6 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Embedded
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Relation
 import androidx.room.Transaction
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.Flow
 import pl.hedrzak.awarefit.data.db.entity.ActiveSessionEntity
 import pl.hedrzak.awarefit.data.db.entity.ExerciseEntity
 import pl.hedrzak.awarefit.data.db.entity.ExerciseImageEntity
+import pl.hedrzak.awarefit.data.db.entity.ExercisePreferenceEntity
 import pl.hedrzak.awarefit.data.db.entity.WorkoutEntity
 import pl.hedrzak.awarefit.data.db.entity.WorkoutExerciseEntity
 import pl.hedrzak.awarefit.data.db.entity.WorkoutSetEntity
@@ -52,6 +54,11 @@ data class SessionWithWorkout(
 
 data class ExerciseGroupRow(val exerciseId: Long, val groupName: String)
 
+data class PreviousSetRow(
+    @ColumnInfo(name = "previous_exercise_id") val exerciseId: Long,
+    @Embedded val set: WorkoutSetEntity,
+)
+
 /** Zapytania trwającego treningu. */
 @Dao
 interface SessionDao {
@@ -59,6 +66,45 @@ interface SessionDao {
     @Transaction
     @Query("SELECT * FROM active_session WHERE user_id = :userId")
     fun observeSession(userId: Long): Flow<SessionWithWorkout?>
+
+    @Query("SELECT * FROM active_session WHERE user_id = :userId")
+    fun observeSessionRow(userId: Long): Flow<ActiveSessionEntity?>
+
+    @Query("SELECT * FROM active_session WHERE user_id = :userId")
+    suspend fun getSession(userId: Long): ActiveSessionEntity?
+
+    @Update
+    suspend fun updateSession(session: ActiveSessionEntity)
+
+    @Query("SELECT duration_seconds FROM workout WHERE id = :workoutId")
+    suspend fun getDurationSeconds(workoutId: Long): Long
+
+    @Query("UPDATE workout SET duration_seconds = :durationSeconds WHERE id = :workoutId")
+    suspend fun setDurationSeconds(workoutId: Long, durationSeconds: Long)
+
+    @Query("UPDATE workout_exercise SET rest_seconds = :restSeconds WHERE id = :workoutExerciseId")
+    suspend fun setRestSeconds(workoutExerciseId: Long, restSeconds: Int)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun setPreference(preference: ExercisePreferenceEntity)
+
+    /** Serie każdego ćwiczenia z treningu, wzięte z ostatniego zapisanego treningu, w którym wystąpiło. */
+    @Query(
+        """
+        SELECT we.exercise_id AS previous_exercise_id, s.*
+        FROM workout_exercise we
+        JOIN workout_set s ON s.workout_exercise_id = we.id AND s.is_done = 1
+        WHERE we.exercise_id IN (SELECT exercise_id FROM workout_exercise WHERE workout_id = :workoutId)
+            AND we.workout_id = (
+                SELECT w.id FROM workout w
+                JOIN workout_exercise x ON x.workout_id = w.id
+                WHERE x.exercise_id = we.exercise_id AND w.owner_user_id = :userId AND w.id != :workoutId
+                ORDER BY w.started_at DESC, w.id DESC LIMIT 1
+            )
+        ORDER BY we.position, s.position
+        """,
+    )
+    suspend fun getPreviousSets(userId: Long, workoutId: Long): List<PreviousSetRow>
 
     /** Partie główne ćwiczeń z treningu. */
     @Query(
@@ -129,6 +175,9 @@ interface SessionDao {
         """,
     )
     suspend fun getLogTypeId(workoutExerciseId: Long): Long
+
+    @Query("SELECT * FROM workout_exercise WHERE workout_id = :workoutId ORDER BY position")
+    suspend fun getExercises(workoutId: Long): List<WorkoutExerciseEntity>
 
     @Query("SELECT id FROM workout_exercise WHERE workout_id = :workoutId ORDER BY position")
     suspend fun getExerciseIds(workoutId: Long): List<Long>

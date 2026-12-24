@@ -87,6 +87,135 @@ class SessionRepositoryTest {
     }
 
     @Test
+    fun poprzednio_bierze_ostatni_trening_i_numer_serii() = runBlocking {
+        save(1L to listOf(SetValues(weightKg = 90.0, reps = 10)))
+        save(1L to listOf(SetValues(weightKg = 100.0, reps = 8, rir = 2), SetValues(weightKg = 95.0, reps = 8)))
+        // Późniejszy trening bez tego ćwiczenia niczego nie zmienia.
+        save(2L to listOf(SetValues(weightKg = 20.0, reps = 12)))
+
+        sessions.startEmpty()
+        sessions.addExercises(listOf(1, 3, 1))
+        val bench = session().exercises.first()
+        sessions.addSet(bench.id)
+        sessions.addSet(bench.id)
+
+        val (first, other, again) = session().exercises
+        assertEquals(listOf(100.0, 95.0, null), first.sets.map { it.previous?.weightKg })
+        assertNull(other.sets.single().previous)
+        assertNull(again.sets.single().previous)
+
+        // Puste pola przyjmują podpowiedź, wpisane zostają.
+        sessions.updateSet(first.sets[1].id) { it.copy(reps = 6) }
+        assertNull(sessions.confirmSet(first.sets[0].id))
+        assertNull(sessions.confirmSet(first.sets[1].id))
+        assertEquals(SetField.WEIGHT, sessions.confirmSet(first.sets[2].id))
+        val sets = session().exercises.first().sets
+        assertEquals(SetValues(weightKg = 100.0, reps = 8, rir = 2), sets[0].values)
+        assertEquals(SetValues(weightKg = 95.0, reps = 6), sets[1].values)
+        assertEquals(SetValues(), sets[2].values)
+    }
+
+    @Test
+    fun zatwierdzenie_serii_zaczyna_przerwe_a_cofniecie_ja_konczy() = runBlocking {
+        sessions.startEmpty()
+        sessions.addExercises(listOf(1, 2))
+        val (bench, other) = session().exercises
+        sessions.addSet(bench.id)
+        val (first, second) = session().exercises.first().sets
+        listOf(first, second).forEach { set ->
+            sessions.updateSet(set.id) { SetValues(weightKg = 100.0, reps = 8) }
+        }
+        assertNull(session().rest)
+        sessions.setRestSeconds(bench.id, 90)
+        sessions.confirmSet(first.id)
+        assertEquals(90, session().rest?.totalSeconds)
+        assertEquals(bench.id, session().rest?.workoutExerciseId)
+        sessions.confirmSet(second.id)
+
+        // Wcześniejsza seria nie jest tą, po której trwa przerwa.
+        sessions.shiftRest(-15)
+        val resting = session().rest
+        sessions.reopenSet(first.id)
+        sessions.confirmSet(first.id)
+        assertEquals(resting, session().rest)
+        sessions.reopenSet(first.id)
+        sessions.reopenSet(second.id)
+        assertNull(session().rest)
+
+        sessions.confirmSet(first.id)
+        sessions.deleteExercise(other.id)
+        assertNotNull(session().rest)
+        sessions.deleteExercise(bench.id)
+        assertNull(session().rest)
+    }
+
+    @Test
+    fun przerwa_wstrzymuje_sie_i_przezywa_zamkniecie_aplikacji() = runBlocking {
+        sessions.startEmpty()
+        sessions.addExercises(listOf(1))
+        val set = session().exercises.single().sets.single()
+        sessions.updateSet(set.id) { SetValues(weightKg = 100.0, reps = 8) }
+        sessions.confirmSet(set.id)
+        sessions.pauseRest()
+        sessions.shiftRest(15)
+
+        database.close()
+        connect()
+
+        val paused = checkNotNull(session().rest)
+        assertTrue(paused.isPaused)
+        assertEquals(195, paused.totalSeconds)
+        assertEquals(195, paused.leftSeconds)
+        sessions.resumeRest()
+        assertFalse(checkNotNull(session().rest).isPaused)
+        sessions.endRest()
+        assertNull(session().rest)
+    }
+
+    @Test
+    fun czas_przerwy_zostaje_domyslny_dla_cwiczenia() = runBlocking {
+        sessions.startEmpty()
+        sessions.addExercises(listOf(1))
+        assertEquals(180, session().exercises.single().restSeconds)
+        sessions.setRestSeconds(session().exercises.single().id, 120)
+        sessions.setRestSeconds(session().exercises.single().id, 75)
+        sessions.addExercises(listOf(1, 2))
+        assertEquals(listOf(75, 75, 180), session().exercises.map { it.restSeconds })
+    }
+
+    @Test
+    fun stoper_wstrzymuje_sie_i_przyjmuje_korekte() = runBlocking {
+        sessions.startEmpty()
+        sessions.setDuration(3520)
+        assertEquals(3520L, session().durationSeconds)
+        assertNotNull(session().runningSince)
+
+        sessions.setRunning(false)
+        assertNull(session().runningSince)
+        assertTrue(session().durationSeconds in 3520L..3525L)
+        sessions.setDuration(60)
+        assertNull(session().runningSince)
+        sessions.setRunning(true)
+        assertEquals(60L, session().durationSeconds)
+        assertNotNull(session().runningSince)
+    }
+
+    /** Zapisany trening z podanymi seriami. */
+    private suspend fun save(vararg exercises: Pair<Long, List<SetValues>>) {
+        sessions.startEmpty()
+        sessions.addExercises(exercises.map { it.first })
+        exercises.forEachIndexed { index, (_, sets) ->
+            val exerciseId = session().exercises[index].id
+            repeat(sets.size - 1) { sessions.addSet(exerciseId) }
+            session().exercises[index].sets.zip(sets).forEach { (set, values) ->
+                sessions.updateSet(set.id) { values }
+                assertNull(sessions.confirmSet(set.id))
+            }
+        }
+        assertTrue(sessions.save("Trening", 60))
+    }
+
+    @Test
     fun pustego_treningu_nie_da_sie_zapisac() = runBlocking {
         sessions.startEmpty()
         sessions.addExercises(listOf(1))

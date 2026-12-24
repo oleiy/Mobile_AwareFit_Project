@@ -13,7 +13,7 @@ F-95–F-99 (motyw, statusy, cele dotykowe, stany puste, potwierdzenia) obowiąz
 | 1 | Fundament | **zaakceptowany** (23.12.2026) |
 | 2 | Słownik ćwiczeń | zaakceptowany (23.12.2026) |
 | 3 | Pusty trening: serie i zapis | zaakceptowany (24.12.2026) |
-| 4 | Liczniki i ciągłość treningu | |
+| 4 | Liczniki i ciągłość treningu | zaakceptowany (24.12.2026) |
 | 5a | Systemy i plany: tworzenie | |
 | 5b | Zakładka Trening i trening z planu | |
 | 6 | Historia i Start | |
@@ -82,6 +82,7 @@ Stany: puste, **w trakcie**, **czeka na akceptację**, **zaakceptowany** (z dat�
 - **Korekty:**
   - liczniki przez wspólny element z cyframi równej szerokości (`zasady_ui.md` 1.3);
   - ±15 s tylko na M4 i jako „Dodaj 15 s przerwy” na M5;
+  - „Poprzednio” jest kolumną tak samo w każdym trybie, a znak ± przełącza mały przycisk w polu KG (decyzja z 24.12.2026);
   - o zgodę na powiadomienia pytamy przy pierwszej przerwie.
 - **Gotowe, gdy:** po zamknięciu aplikacji czas się zgadza; koniec przerwy słychać przy zablokowanym telefonie; bez zgody na powiadomienia aplikacja działa.
 

@@ -1,0 +1,39 @@
+package pl.hedrzak.awarefit.domain.calc
+
+import pl.hedrzak.awarefit.domain.model.Rest
+
+const val DEFAULT_REST_SECONDS = 180
+const val REST_MIN_SECONDS = 5
+const val REST_MAX_SECONDS = 30 * 60
+
+/** O tyle zmienia przerwę jedno dotknięcie w minutniku. */
+const val REST_STEP_SECONDS = 15
+
+/** Pozostałe sekundy zaokrąglone w górę, więc zero pojawia się dokładnie na końcu przerwy. */
+fun Rest.leftSeconds(now: Long): Int {
+    val end = endsAt ?: return leftSeconds ?: 0
+    // Cofnięty zegar telefonu nie może wydłużyć przerwy ponad jej długość.
+    return Math.floorDiv(end - now + 999, 1000L).coerceIn(0, totalSeconds.toLong()).toInt()
+}
+
+fun Rest.isFinished(now: Long): Boolean = leftSeconds(now) == 0
+
+fun Rest.paused(now: Long): Rest =
+    if (isPaused || isFinished(now)) this else copy(endsAt = null, leftSeconds = leftSeconds(now))
+
+fun Rest.resumed(now: Long): Rest =
+    if (isPaused) copy(endsAt = now + leftSeconds(now) * 1000L, leftSeconds = null) else this
+
+/** Wydłuża lub skraca przerwę. Skrócona do zera kończy się od razu, a zakończona rusza od nowa. */
+fun Rest.shifted(seconds: Int, now: Long): Rest {
+    val left = leftSeconds(now)
+    val newLeft = (left + seconds).coerceAtMost(maxOf(left, REST_MAX_SECONDS))
+    if (newLeft <= 0) return copy(endsAt = now, leftSeconds = null)
+    val change = newLeft - left
+    val total = totalSeconds + change
+    return if (isPaused) {
+        copy(totalSeconds = total, leftSeconds = newLeft)
+    } else {
+        copy(totalSeconds = total, endsAt = maxOf(endsAt ?: now, now) + change * 1000L)
+    }
+}

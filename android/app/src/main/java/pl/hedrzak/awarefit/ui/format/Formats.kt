@@ -34,6 +34,9 @@ fun formatDuration(seconds: Long): String {
 fun formatStopwatch(seconds: Long): String =
     "%02d:%02d:%02d".format(Locale.ROOT, seconds / 3600, seconds / 60 % 60, seconds % 60)
 
+/** Minutnik przerwy: „01:12”. */
+fun formatCountdown(seconds: Int): String = "%02d:%02d".format(Locale.ROOT, seconds / 60, seconds % 60)
+
 /** „czw., 19 lis 2026 · 17:34–18:32” w strefie telefonu. */
 fun formatWorkoutDate(startedAt: Long, durationSeconds: Long, zone: ZoneId = ZoneId.systemDefault()): String {
     val start = Instant.ofEpochMilli(startedAt).atZone(zone)

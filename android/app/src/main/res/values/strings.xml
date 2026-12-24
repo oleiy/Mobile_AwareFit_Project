@@ -146,6 +146,52 @@
         <item quantity="other">Masz %1$d niezatwierdzonej serii, nie zostaną zapisane.</item>
     </plurals>
 
+    <string name="timer_title">Licznik czasu</string>
+    <string name="timer_running">Trwa</string>
+    <string name="timer_paused">Wstrzymany</string>
+    <string name="timer_pause">Wstrzymaj</string>
+    <string name="timer_resume">Wznów</string>
+    <string name="timer_edit">Edytuj czas</string>
+    <string name="timer_edit_body">Skoryguj czas trwania treningu</string>
+    <string name="timer_edit_error">Minuty i sekundy: od 0 do 59</string>
+    <string name="time_hours">godz.</string>
+    <string name="time_minutes">min</string>
+    <string name="time_seconds">s</string>
+    <string name="action_save">Zapisz</string>
+
+    <string name="rest_title">Przerwa</string>
+    <string name="rest_idle">Przerwa %1$s</string>
+    <string name="rest_running">%1$s / %2$s</string>
+    <string name="rest_running_description">Przerwa, zostało %1$s z %2$s</string>
+    <string name="rest_paused_description">Przerwa wstrzymana, zostało %1$s z %2$s</string>
+    <string name="rest_paused">Wstrzymana</string>
+    <string name="rest_total">z %1$s</string>
+    <string name="rest_minus">−15\u00A0s</string>
+    <string name="rest_plus">+15\u00A0s</string>
+    <string name="rest_minus_description">Skróć przerwę o 15 sekund</string>
+    <string name="rest_plus_description">Wydłuż przerwę o 15 sekund</string>
+    <string name="rest_pause">Wstrzymaj przerwę</string>
+    <string name="rest_resume">Wznów przerwę</string>
+    <string name="rest_skip">Pomiń przerwę</string>
+    <string name="rest_done_title">Koniec przerwy</string>
+    <string name="rest_done_body">Czas na serię</string>
+    <string name="rest_done_exercise">%1$s: %2$s</string>
+    <string name="rest_done_message">Koniec przerwy. Czas na serię</string>
+    <string name="rest_add">Dodaj 15 s przerwy</string>
+    <string name="rest_add_short">Dodaj 15 s</string>
+    <string name="rest_channel">Koniec przerwy</string>
+    <string name="rest_time_title">Czas przerwy</string>
+    <string name="rest_time_subtitle">%1$s · domyślny czas</string>
+    <string name="rest_time_custom">Własny czas</string>
+    <string name="rest_time_range">Od 0:05 do 30:00</string>
+
+    <string name="banner_untitled">Pusty trening</string>
+    <string name="banner_exercise">Ćwiczenie %1$d z %2$d</string>
+    <string name="banner_no_exercises">Brak ćwiczeń</string>
+    <string name="banner_rest_set">\u0020· seria %1$d z %2$d</string>
+    <string name="banner_pause">Wstrzymaj trening</string>
+    <string name="banner_resume">Wznów trening</string>
+
     <plurals name="set_count">
         <item quantity="one">%1$d seria</item>
         <item quantity="few">%1$d serie</item>
@@ -162,6 +208,12 @@
     <string name="set_hint_number">0</string>
     <string name="set_hint_time">0:00</string>
     <string name="set_column_number">Seria</string>
+    <string name="set_column_previous">Poprzednio</string>
+    <string name="set_previous">Poprzednio: %1$s</string>
+    <string name="set_previous_load">%1$s ×\u00A0%2$s</string>
+    <string name="set_previous_reps">%1$s powt.</string>
+    <string name="set_previous_pair">%1$s · %2$s</string>
+    <string name="set_field_hint_description">%1$s, podpowiedź %2$s</string>
     <string name="set_column_weight">KG</string>
     <string name="set_column_load">± KG</string>
     <string name="set_column_reps">Powt.</string>

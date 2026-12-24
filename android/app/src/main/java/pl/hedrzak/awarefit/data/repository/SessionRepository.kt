@@ -3,6 +3,7 @@ package pl.hedrzak.awarefit.data.repository
 import androidx.room.withTransaction
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -12,18 +13,28 @@ import kotlinx.coroutines.sync.withLock
 import pl.hedrzak.awarefit.data.db.AppDatabase
 import pl.hedrzak.awarefit.data.db.dao.SessionWithWorkout
 import pl.hedrzak.awarefit.data.db.entity.ActiveSessionEntity
+import pl.hedrzak.awarefit.data.db.entity.ExercisePreferenceEntity
 import pl.hedrzak.awarefit.data.db.entity.WorkoutEntity
 import pl.hedrzak.awarefit.data.db.entity.WorkoutExerciseEntity
 import pl.hedrzak.awarefit.data.db.entity.WorkoutSetEntity
+import pl.hedrzak.awarefit.domain.calc.DEFAULT_REST_SECONDS
+import pl.hedrzak.awarefit.domain.calc.REST_MAX_SECONDS
+import pl.hedrzak.awarefit.domain.calc.REST_MIN_SECONDS
+import pl.hedrzak.awarefit.domain.calc.elapsedSeconds
+import pl.hedrzak.awarefit.domain.calc.isFinished
+import pl.hedrzak.awarefit.domain.calc.matchPrevious
+import pl.hedrzak.awarefit.domain.calc.paused
+import pl.hedrzak.awarefit.domain.calc.resumed
+import pl.hedrzak.awarefit.domain.calc.shifted
+import pl.hedrzak.awarefit.domain.calc.withHints
 import pl.hedrzak.awarefit.domain.model.ActiveSession
 import pl.hedrzak.awarefit.domain.model.LogType
+import pl.hedrzak.awarefit.domain.model.Rest
 import pl.hedrzak.awarefit.domain.model.SetField
 import pl.hedrzak.awarefit.domain.model.SetValues
 import pl.hedrzak.awarefit.domain.model.WorkoutExercise
 import pl.hedrzak.awarefit.domain.model.WorkoutSet
 import pl.hedrzak.awarefit.domain.validation.firstMissingField
-
-private const val DEFAULT_REST_SECONDS = 180
 
 /** Trwający trening. Każda zmiana od razu trafia do bazy, więc zamknięcie aplikacji niczego nie gubi. */
 class SessionRepository(private val database: AppDatabase, private val users: UserRepository) {
@@ -42,8 +53,23 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
                     cardioPatternId = dao.getCardioPatternId(),
                     groupNames = dao.getPrimaryGroups(row.workout.workout.id)
                         .groupBy({ it.exerciseId }, { it.groupName }),
+                    previousSets = getPreviousSets(user.id, row.workout.workout.id),
                 )
             }
+        }
+
+    /** Sama przerwa, bez reszty treningu; puste = nie ma przerwy. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeRest(): Flow<Rest?> =
+        users.observeCurrentUser().filterNotNull()
+            .flatMapLatest { dao.observeSessionRow(it.id) }
+            .map { it?.rest }
+            .distinctUntilChanged()
+
+    /** Serie z poprzedniego treningu według ćwiczeń, z podziałem na kolejne wystąpienia. */
+    private suspend fun getPreviousSets(userId: Long, workoutId: Long): Map<Long, List<List<SetValues>>> =
+        dao.getPreviousSets(userId, workoutId).groupBy { it.exerciseId }.mapValues { (_, rows) ->
+            rows.groupBy { it.set.workoutExerciseId }.values.map { sets -> sets.map { it.set.values } }
         }
 
     /** Zwraca false, gdy inny trening już trwa i nie wolno go zastąpić. */
@@ -81,6 +107,8 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
     suspend fun deleteExercise(workoutExerciseId: Long) = write { userId ->
         val workoutId = dao.getActiveWorkoutId(userId)
         if (workoutId != null && workoutExerciseId in dao.getExerciseIds(workoutId)) {
+            // Bez ćwiczenia przerwa nie miałaby gdzie się pokazać.
+            updateRest(userId) { rest -> rest?.takeIf { it.workoutExerciseId != workoutExerciseId } }
             dao.deleteExercise(workoutExerciseId)
             dao.getExerciseIds(workoutId).forEachIndexed { position, id -> dao.setExercisePosition(id, position) }
         }
@@ -144,22 +172,55 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
         if (set != null && !set.isDone) dao.updateSet(set.withValues(change(set.values)))
     }
 
-    /** Zatwierdza serię albo zwraca pole, którego w niej brakuje. */
+    /**
+     * Zatwierdza serię i zaczyna przerwę albo zwraca pole, którego w serii brakuje.
+     * Puste pola przyjmują podpowiedź z poprzedniego treningu, bo użytkownik ją w nich widzi.
+     */
     suspend fun confirmSet(setId: Long): SetField? = write { userId ->
         val set = dao.getSet(setId, userId) ?: return@write null
-        val missing = firstMissingField(LogType.of(dao.getLogTypeId(set.workoutExerciseId)), set.values)
-        if (missing == null) dao.updateSet(set.copy(isDone = true))
+        if (set.isDone) return@write null
+        val exercise = dao.getExercise(set.workoutExerciseId) ?: return@write null
+        val exercises = dao.getExercises(exercise.workoutId)
+        val previous = matchPrevious(exercises.map { it.exerciseId }, getPreviousSets(userId, exercise.workoutId))
+        val hint = previous[exercises.indexOfFirst { it.id == exercise.id }]
+            .getOrNull(dao.getSetIds(exercise.id).indexOf(setId))
+        val values = set.values.withHints(hint)
+        val missing = firstMissingField(LogType.of(dao.getLogTypeId(exercise.id)), values)
+        if (missing == null) {
+            dao.updateSet(set.withValues(values).copy(isDone = true))
+            val now = System.currentTimeMillis()
+            val isCorrection = dao.getSets(exercise.id).any { it.isDone && it.position > set.position }
+            updateRest(userId) { rest ->
+                // Poprawka wcześniejszej serii nie zaczyna od nowa przerwy po ostatniej.
+                if (isCorrection && rest?.workoutExerciseId == exercise.id && !rest.isFinished(now)) {
+                    rest
+                } else {
+                    Rest(exercise.id, exercise.restSeconds, endsAt = now + exercise.restSeconds * 1000L)
+                }
+            }
+        }
         missing
     }
 
     suspend fun reopenSet(setId: Long) = write { userId ->
-        dao.getSet(setId, userId)?.let { dao.updateSet(it.copy(isDone = false)) }
+        dao.getSet(setId, userId)?.let {
+            cancelRestAfter(it, userId)
+            dao.updateSet(it.copy(isDone = false))
+        }
         Unit
+    }
+
+    /** Przerwa ruszyła po ostatniej zatwierdzonej serii, więc znika razem z jej ✓. */
+    private suspend fun cancelRestAfter(set: WorkoutSetEntity, userId: Long) {
+        if (dao.getSets(set.workoutExerciseId).lastOrNull { it.isDone }?.id == set.id) {
+            updateRest(userId) { rest -> rest?.takeIf { it.workoutExerciseId != set.workoutExerciseId } }
+        }
     }
 
     /** Usuwa jedną serię, także zatwierdzoną; numery pozostałych idą dalej po kolei. */
     suspend fun deleteSet(setId: Long) = write { userId ->
         dao.getSet(setId, userId)?.let {
+            cancelRestAfter(it, userId)
             dao.deleteSet(setId)
             renumberSets(it.workoutExerciseId)
         }
@@ -168,6 +229,65 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
 
     private suspend fun renumberSets(workoutExerciseId: Long) =
         dao.getSetIds(workoutExerciseId).forEachIndexed { position, id -> dao.setSetPosition(id, position) }
+
+    /** Wstrzymuje albo wznawia stoper treningu. Przerwa ma własne wstrzymanie. */
+    suspend fun setRunning(isRunning: Boolean) = write { userId ->
+        val session = dao.getSession(userId)
+        if (session != null && isRunning != (session.runningSince != null)) {
+            val now = System.currentTimeMillis()
+            if (isRunning) {
+                dao.updateSession(session.copy(runningSince = now))
+            } else {
+                val counted = dao.getDurationSeconds(session.workoutId)
+                dao.setDurationSeconds(session.workoutId, elapsedSeconds(counted, session.runningSince, now))
+                dao.updateSession(session.copy(runningSince = null))
+            }
+        }
+    }
+
+    /** Ręczna korekta czasu treningu; działający stoper liczy dalej od nowej wartości. */
+    suspend fun setDuration(seconds: Long) = write { userId ->
+        val session = dao.getSession(userId)
+        if (session != null) {
+            dao.setDurationSeconds(session.workoutId, seconds)
+            if (session.runningSince != null) dao.updateSession(session.copy(runningSince = System.currentTimeMillis()))
+        }
+    }
+
+    suspend fun pauseRest() = write { userId -> updateRest(userId) { it?.paused(System.currentTimeMillis()) } }
+
+    suspend fun resumeRest() = write { userId -> updateRest(userId) { it?.resumed(System.currentTimeMillis()) } }
+
+    suspend fun shiftRest(seconds: Int) = write { userId ->
+        updateRest(userId) { it?.shifted(seconds, System.currentTimeMillis()) }
+    }
+
+    suspend fun endRest() = write { userId -> updateRest(userId) { null } }
+
+    private suspend fun updateRest(userId: Long, change: (Rest?) -> Rest?) {
+        val session = dao.getSession(userId) ?: return
+        val rest = change(session.rest)
+        if (rest != session.rest) {
+            dao.updateSession(
+                session.copy(
+                    restExerciseId = rest?.workoutExerciseId,
+                    restTotalSeconds = rest?.totalSeconds,
+                    restEndsAt = rest?.endsAt,
+                    restLeftSeconds = rest?.leftSeconds,
+                ),
+            )
+        }
+    }
+
+    /** Czas przerwy w tym treningu i domyślny na przyszłość. Planu nie zmienia, a trwająca przerwa liczy po staremu. */
+    suspend fun setRestSeconds(workoutExerciseId: Long, seconds: Int) = write { userId ->
+        val exercise = dao.getExercise(workoutExerciseId)
+        if (exercise != null && exercise.workoutId == dao.getActiveWorkoutId(userId)) {
+            val rest = seconds.coerceIn(REST_MIN_SECONDS, REST_MAX_SECONDS)
+            dao.setRestSeconds(workoutExerciseId, rest)
+            dao.setPreference(ExercisePreferenceEntity(userId, exercise.exerciseId, rest))
+        }
+    }
 
     suspend fun setTitle(title: String) = write { userId ->
         dao.getActiveWorkoutId(userId)?.let { dao.setTitle(it, title.ifBlank { null }) }
@@ -204,6 +324,9 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
     }
 }
 
+private val ActiveSessionEntity.rest: Rest?
+    get() = restTotalSeconds?.let { Rest(restExerciseId, it, restEndsAt, restLeftSeconds) }
+
 private val WorkoutSetEntity.values: SetValues
     get() = SetValues(weightKg, assistKg, reps, durationSeconds, distanceM, rir)
 
@@ -220,23 +343,30 @@ private fun SessionWithWorkout.toModel(
     bodyWeightKg: Double?,
     cardioPatternId: Long?,
     groupNames: Map<Long, List<String>>,
+    previousSets: Map<Long, List<List<SetValues>>>,
 ) = ActiveSession(
     workoutId = workout.workout.id,
     title = workout.workout.title,
     startedAt = workout.workout.startedAt,
     durationSeconds = workout.workout.durationSeconds,
     runningSince = session.runningSince,
-    exercises = workout.exercises.sortedBy { it.workoutExercise.position }.map { row ->
+    exercises = workout.exercises.sortedBy { it.workoutExercise.position }.let { rows ->
+        rows.zip(matchPrevious(rows.map { it.exercise.id }, previousSets))
+    }.map { (row, previous) ->
         WorkoutExercise(
             id = row.workoutExercise.id,
             exerciseId = row.exercise.id,
             name = row.exercise.name,
             logType = LogType.of(row.exercise.logTypeId),
-            sets = row.sets.sortedBy { it.position }.map { WorkoutSet(it.id, it.isDone, it.values) },
+            sets = row.sets.sortedBy { it.position }.mapIndexed { index, set ->
+                WorkoutSet(set.id, set.isDone, set.values, previous.getOrNull(index))
+            },
             isCardio = row.exercise.movementPatternId == cardioPatternId,
             groupNames = groupNames[row.exercise.id].orEmpty(),
             imagePath = row.images.minByOrNull { it.frameNo }?.path,
+            restSeconds = row.workoutExercise.restSeconds,
         )
     },
     bodyWeightKg = bodyWeightKg,
+    rest = session.rest,
 )

@@ -8,24 +8,20 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import pl.hedrzak.awarefit.appContainer
 import pl.hedrzak.awarefit.data.repository.SessionRepository
 import pl.hedrzak.awarefit.domain.calc.ExerciseTotal
-import pl.hedrzak.awarefit.domain.calc.elapsedSeconds
 import pl.hedrzak.awarefit.domain.calc.exerciseTotal
 import pl.hedrzak.awarefit.domain.model.ActiveSession
 import pl.hedrzak.awarefit.domain.model.SetField
@@ -52,12 +48,12 @@ data class SessionUiState(
     val focus: SetFocus? = null,
     val pendingSwap: PendingSwap? = null,
     val hasSaveError: Boolean = false,
+    val isTimerPaused: Boolean = false,
 )
 
 private const val ACTIVE = "active"
 private const val SWAPPED = "swapped"
 
-@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class SessionViewModel(
     private val sessions: SessionRepository,
     private val writeScope: CoroutineScope,
@@ -93,18 +89,13 @@ class SessionViewModel(
     /** Osobno od [uiState], żeby co sekundę odświeżał się tylko licznik. */
     val elapsed: StateFlow<Long> = session.filterNotNull()
         .map { it.session }
-        .filterNotNull()
-        .map { it.durationSeconds to it.runningSince }
-        .distinctUntilChanged()
-        .transformLatest { (counted, runningSince) ->
-            while (true) {
-                val now = System.currentTimeMillis()
-                emit(elapsedSeconds(counted, runningSince, now))
-                if (runningSince == null) break
-                delay(1000 - Math.floorMod(now - runningSince, 1000L))
-            }
-        }
+        .elapsedTicks()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
+    val rest: StateFlow<RestUi?> = session.filterNotNull()
+        .map { it.session }
+        .restTicks()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private fun ActiveSession.toUiState(activeId: Long, extras: Extras): SessionUiState {
         // Bez wyboru aktywne jest pierwsze nieukończone ćwiczenie, a gdy takiego nie ma, ostatnie.
@@ -127,6 +118,7 @@ class SessionViewModel(
             focus = extras.focus,
             pendingSwap = extras.pendingSwap,
             hasSaveError = extras.hasSaveError,
+            isTimerPaused = runningSince == null,
         )
     }
 
@@ -197,6 +189,19 @@ class SessionViewModel(
     fun onSwapDismissed() = extras.update { it.copy(pendingSwap = null) }
 
     fun onFocusHandled() = extras.update { it.copy(focus = null) }
+
+    fun onTimerToggle(isRunning: Boolean) = write { sessions.setRunning(isRunning) }
+
+    fun onDurationChange(seconds: Long) = write { sessions.setDuration(seconds) }
+
+    fun onRestToggle(isRunning: Boolean) = write { if (isRunning) sessions.resumeRest() else sessions.pauseRest() }
+
+    fun onRestShift(seconds: Int) = write { sessions.shiftRest(seconds) }
+
+    /** Pominięcie przerwy albo zamknięcie komunikatu o jej końcu. */
+    fun onRestEnd() = write { sessions.endRest() }
+
+    fun onRestSecondsChange(exerciseId: Long, seconds: Int) = write { sessions.setRestSeconds(exerciseId, seconds) }
 
     fun onDiscard() = write { sessions.discard() }
 

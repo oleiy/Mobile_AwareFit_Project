@@ -13,9 +13,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
@@ -23,7 +26,6 @@ import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -57,6 +59,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.model.LogType
@@ -68,15 +71,24 @@ import pl.hedrzak.awarefit.ui.format.acceptSetInput
 import pl.hedrzak.awarefit.ui.format.inputText
 import pl.hedrzak.awarefit.ui.format.withInput
 
-/** Cel dotyku ✓ i przycisku znaku; nagłówki zostawiają nad nimi tyle samo miejsca. */
+/** Cel dotyku ✓; nagłówki zostawiają nad nim tyle samo miejsca. */
 private val BUTTON_WIDTH = 48.dp
 private val CELL_GAP = 4.dp
 private const val NUMBER_WEIGHT = 0.7f
+private const val PREVIOUS_WEIGHT = 1.4f
+private val MIN_FIELD_WIDTH = 48.dp
+
+/** Część pola „± KG” zajęta przez przełącznik znaku. */
+private val SIGN_WIDTH = 30.dp
+
+/** Margines ekranu i karty po obu stronach tabeli. */
+private val TABLE_MARGIN = 64.dp
 
 private val SetField.weight: Float
     get() = when (this) {
         SetField.WEIGHT -> 1.25f
-        SetField.LOAD -> 1.25f
+        // Szersze, bo mieści też przełącznik znaku.
+        SetField.LOAD -> 1.6f
         SetField.REPS -> 1f
         SetField.TIME -> 1.35f
         SetField.DISTANCE -> 1.25f
@@ -97,7 +109,7 @@ class SetTableActions(
 
 /**
  * Tabela serii. Kolumny wynikają z trybu ćwiczenia, a cardio nie ma RIR. Bez [actions] jest tylko do odczytu.
- * Przy dużym tekście lub wąskim ekranie numer serii i ✓ stoją nad polami, bo w jednym wierszu się nie mieszczą.
+ * Przy dużym tekście numer serii i ✓ stoją nad polami, bo w jednym wierszu się nie mieszczą.
  */
 @Composable
 fun SetTable(
@@ -109,13 +121,18 @@ fun SetTable(
     val logType = exercise.logType
     val sets = exercise.sets
     val fields = exercise.setFields
-    // Na wąskim ekranie przycisk znaku zabrałby polom miejsce potrzebne na palec.
-    val isTight = actions != null && SetField.LOAD in fields && LocalWindowInfo.current.containerDpSize.width < 400.dp
-    val isStacked = LocalDensity.current.fontScale >= 1.3f || isTight
+    val screenWidth = LocalWindowInfo.current.containerDpSize.width
+    val isStacked = LocalDensity.current.fontScale >= 1.3f
+    // „Poprzednio” jest kolumną tylko wtedy, gdy pola zostają dość szerokie na palec.
+    val hasPreviousColumn = actions != null && !isStacked && run {
+        val gaps = CELL_GAP * (fields.size + 2)
+        val weights = NUMBER_WEIGHT + PREVIOUS_WEIGHT + fields.sumOf { it.weight.toDouble() }.toFloat()
+        (screenWidth - TABLE_MARGIN - BUTTON_WIDTH - gaps) / weights >= MIN_FIELD_WIDTH
+    }
     // Kosz odsłania najwyżej jedna seria naraz.
     var openSetId by remember { mutableStateOf<Long?>(null) }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(CELL_GAP)) {
-        Header(logType, fields, isStacked, hasButtons = actions != null)
+        Header(logType, fields, isStacked, hasPreviousColumn, hasButtons = actions != null)
         sets.forEachIndexed { index, set ->
             key(set.id) {
                 val shape = MaterialTheme.shapes.small
@@ -144,8 +161,6 @@ fun SetTable(
                                 actions = actions,
                             )
                         } else {
-                            // Pod przyciskiem znaku z niezatwierdzonych serii, żeby kolumny się zgadzały.
-                            if (actions != null && field == SetField.LOAD) Spacer(Modifier.width(BUTTON_WIDTH))
                             ValueCell(logType, field, set.values, index + 1)
                         }
                     }
@@ -155,6 +170,14 @@ fun SetTable(
                 }
                 val number: @Composable (String, Alignment, Modifier) -> Unit = { text, alignment, numberModifier ->
                     SetNumber(text, index + 1, actions?.let { { it.onDelete(set.id) } }, alignment, numberModifier)
+                }
+                val previousLine: @Composable () -> Unit = {
+                    if (actions != null && !hasPreviousColumn) {
+                        PreviousText(
+                            stringResource(R.string.set_previous, previousText(logType, set.previous)),
+                            Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        )
+                    }
                 }
                 val row = @Composable {
                     if (isStacked) {
@@ -168,12 +191,19 @@ fun SetTable(
                                 check()
                             }
                             CellRow(cells)
+                            previousLine()
                         }
                     } else {
-                        CellRow(modifier = rowModifier) {
-                            number((index + 1).toString(), Alignment.Center, Modifier.weight(NUMBER_WEIGHT))
-                            cells()
-                            check()
+                        Column(rowModifier) {
+                            CellRow {
+                                number((index + 1).toString(), Alignment.Center, Modifier.weight(NUMBER_WEIGHT))
+                                if (hasPreviousColumn) {
+                                    PreviousCell(previousText(logType, set.previous), Modifier.weight(PREVIOUS_WEIGHT))
+                                }
+                                cells()
+                                check()
+                            }
+                            previousLine()
                         }
                     }
                 }
@@ -247,13 +277,28 @@ private fun SetNumber(
     }
 }
 
+/** Kolumna „Poprzednio”; czytnik dostaje pełne zdanie, bo nagłówki pomija. */
 @Composable
-private fun CellRow(content: @Composable RowScope.() -> Unit) = CellRow(Modifier.fillMaxWidth(), content)
+private fun PreviousCell(text: String, modifier: Modifier) {
+    val description = stringResource(R.string.set_previous, text)
+    PreviousText(text, modifier.clearAndSetSemantics { contentDescription = description }, TextAlign.Center)
+}
 
 @Composable
-private fun CellRow(modifier: Modifier, content: @Composable RowScope.() -> Unit) {
+private fun PreviousText(text: String, modifier: Modifier = Modifier, textAlign: TextAlign = TextAlign.Start) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = textAlign,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun CellRow(content: @Composable RowScope.() -> Unit) {
     Row(
-        modifier.heightIn(min = 48.dp),
+        Modifier.fillMaxWidth().heightIn(min = 48.dp),
         horizontalArrangement = Arrangement.spacedBy(CELL_GAP),
         verticalAlignment = Alignment.CenterVertically,
         content = content,
@@ -262,15 +307,23 @@ private fun CellRow(modifier: Modifier, content: @Composable RowScope.() -> Unit
 
 /** Każde pole ma pełny opis dla czytnika, więc nagłówki czytnik pomija. */
 @Composable
-private fun Header(logType: LogType, fields: List<SetField>, isStacked: Boolean, hasButtons: Boolean) {
+private fun Header(
+    logType: LogType,
+    fields: List<SetField>,
+    isStacked: Boolean,
+    hasPreviousColumn: Boolean,
+    hasButtons: Boolean,
+) {
     Row(
         Modifier.fillMaxWidth().clearAndSetSemantics {},
         horizontalArrangement = Arrangement.spacedBy(CELL_GAP),
         verticalAlignment = Alignment.Bottom,
     ) {
         if (!isStacked) HeaderText(stringResource(R.string.set_column_number), Modifier.weight(NUMBER_WEIGHT))
+        if (hasPreviousColumn) {
+            HeaderText(stringResource(R.string.set_column_previous), Modifier.weight(PREVIOUS_WEIGHT))
+        }
         fields.forEach { field ->
-            if (hasButtons && field == SetField.LOAD) Spacer(Modifier.width(BUTTON_WIDTH))
             HeaderText(
                 stringResource(
                     when (field) {
@@ -355,70 +408,114 @@ private fun RowScope.EditableCell(
     // Bez rememberSaveable: jedynym źródłem jest baza, a zapamiętany tekst mógłby być starszy od niej.
     val savedText = saved.inputText(logType, field)
     var text by remember { mutableStateOf(TextFieldValue(savedText)) }
-    var isAssist by remember {
-        mutableStateOf(saved.assistKg != null || saved.weightKg == null && isAssistByDefault)
+    val hint = set.previous?.inputText(logType, field).orEmpty()
+    // Pusta seria ma znak podpowiedzi, bo to ją zatwierdzi ✓.
+    val emptyIsAssist = if (field == SetField.LOAD && hint.isNotEmpty()) {
+        set.previous?.assistKg != null
+    } else {
+        isAssistByDefault
     }
+    var isAssist by remember {
+        mutableStateOf(saved.assistKg != null || saved.weightKg == null && emptyIsAssist)
+    }
+    // Po usunięciu wcześniejszej serii zmienia się numer, a z nim podpowiedź i jej znak.
+    LaunchedEffect(emptyIsAssist) { if (text.text.isEmpty()) isAssist = emptyIsAssist }
     fun save() {
         val value = text.text
         val assist = isAssist
         actions.onValuesChange(set.id, field) { it.withInput(logType, field, value, assist) }
     }
 
-    if (field == SetField.LOAD) {
-        // Klawiatura liczbowa zwykle nie ma minusa, dlatego znak zmienia przycisk.
-        FilledTonalIconButton(
-            onClick = {
-                isAssist = !isAssist
-                save()
+    Box(Modifier.weight(field.weight)) {
+        SetValueField(
+            value = text,
+            onValueChange = { new ->
+                val accepted = acceptSetInput(logType, field, text.text, new.text)
+                val isChanged = accepted != text.text
+                text = if (accepted == new.text) {
+                    new
+                } else {
+                    TextFieldValue(accepted, TextRange(accepted.length))
+                }
+                if (accepted.isEmpty() && hint.isNotEmpty()) isAssist = emptyIsAssist
+                if (isChanged) save()
             },
+            savedText = savedText,
+            onSavedTextChange = {
+                text = TextFieldValue(savedText)
+                if (saved.assistKg != null || saved.weightKg != null) isAssist = saved.assistKg != null
+            },
+            onBlur = {
+                // „0:90” zapisuje się jako 90 sekund, więc po wyjściu z pola widać „1:30”.
+                val normalized = SetValues().withInput(logType, field, text.text).inputText(logType, field)
+                if (normalized != text.text) text = TextFieldValue(normalized)
+            },
+            description = stringResource(R.string.set_field_description, number, fieldName(logType, field, isAssist)).let {
+                if (text.text.isEmpty() && hint.isNotEmpty()) {
+                    stringResource(R.string.set_field_hint_description, it, hint)
+                } else {
+                    it
+                }
+            },
+            placeholder = if (hint.isNotEmpty()) hint else stringResource(
+                when (field) {
+                    SetField.TIME -> R.string.set_hint_time
+                    // Zero w RIR to prawdziwa wartość, więc podpowiedzią nie może być liczba.
+                    SetField.RIR -> R.string.value_missing
+                    else -> R.string.set_hint_number
+                },
+            ),
+            keyboardType = when (field) {
+                SetField.WEIGHT, SetField.LOAD -> KeyboardType.Decimal
+                SetField.DISTANCE -> if (logType.isDistanceInKm) KeyboardType.Decimal else KeyboardType.Number
+                else -> KeyboardType.Number
+            },
+            isLast = isLast,
+            hasFocus = hasFocus,
+            onFocusHandled = actions.onFocusHandled,
+            startPadding = if (field == SetField.LOAD) SIGN_WIDTH else 4.dp,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (field == SetField.LOAD) {
+            SignToggle(
+                isAssist = isAssist,
+                number = number,
+                onClick = {
+                    isAssist = !isAssist
+                    // Odwrócony znak podpowiedzi to już decyzja użytkownika, więc liczba trafia do pola.
+                    if (text.text.isEmpty() && hint.isNotEmpty()) text = TextFieldValue(hint)
+                    save()
+                },
+                modifier = Modifier.align(Alignment.CenterStart),
+            )
+        }
+    }
+}
+
+/** Mały przełącznik „+” / „−” w polu ciężaru, bo klawiatura liczbowa zwykle nie ma minusa. */
+@Composable
+private fun SignToggle(isAssist: Boolean, number: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Box(
+        modifier
+            .width(SIGN_WIDTH)
+            .height(48.dp)
+            .clip(MaterialTheme.shapes.small)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier.size(22.dp).background(colors.secondaryContainer, CircleShape),
+            contentAlignment = Alignment.Center,
         ) {
             Icon(
                 painterResource(if (isAssist) R.drawable.ic_remove else R.drawable.ic_add),
                 stringResource(if (isAssist) R.string.set_switch_to_added else R.string.set_switch_to_assist, number),
+                tint = colors.onSecondaryContainer,
+                modifier = Modifier.size(16.dp),
             )
         }
     }
-    SetValueField(
-        value = text,
-        onValueChange = { new ->
-            val accepted = acceptSetInput(logType, field, text.text, new.text)
-            val isChanged = accepted != text.text
-            text = if (accepted == new.text) {
-                new
-            } else {
-                TextFieldValue(accepted, TextRange(accepted.length))
-            }
-            if (isChanged) save()
-        },
-        savedText = savedText,
-        onSavedTextChange = {
-            text = TextFieldValue(savedText)
-            if (saved.assistKg != null || saved.weightKg != null) isAssist = saved.assistKg != null
-        },
-        onBlur = {
-            // „0:90” zapisuje się jako 90 sekund, więc po wyjściu z pola widać „1:30”.
-            val normalized = SetValues().withInput(logType, field, text.text).inputText(logType, field)
-            if (normalized != text.text) text = TextFieldValue(normalized)
-        },
-        description = stringResource(R.string.set_field_description, number, fieldName(logType, field, isAssist)),
-        placeholder = stringResource(
-            when (field) {
-                SetField.TIME -> R.string.set_hint_time
-                // Zero w RIR to prawdziwa wartość, więc podpowiedzią nie może być liczba.
-                SetField.RIR -> R.string.value_missing
-                else -> R.string.set_hint_number
-            },
-        ),
-        keyboardType = when (field) {
-            SetField.WEIGHT, SetField.LOAD -> KeyboardType.Decimal
-            SetField.DISTANCE -> if (logType.isDistanceInKm) KeyboardType.Decimal else KeyboardType.Number
-            else -> KeyboardType.Number
-        },
-        isLast = isLast,
-        hasFocus = hasFocus,
-        onFocusHandled = actions.onFocusHandled,
-        modifier = Modifier.weight(field.weight),
-    )
 }
 
 @Composable
@@ -435,6 +532,7 @@ private fun SetValueField(
     isLast: Boolean,
     hasFocus: Boolean,
     onFocusHandled: () -> Unit,
+    startPadding: Dp,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -483,7 +581,7 @@ private fun SetValueField(
                         if (isFocused) colors.primary else colors.outline,
                         shape,
                     )
-                    .padding(horizontal = 4.dp),
+                    .padding(start = startPadding, end = 4.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 if (value.text.isEmpty()) {

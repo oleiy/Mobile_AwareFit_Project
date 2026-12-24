@@ -1,5 +1,7 @@
 package pl.hedrzak.awarefit.domain.model
 
+import pl.hedrzak.awarefit.domain.calc.DEFAULT_REST_SECONDS
+
 /** Wartość wpisywana w tabeli serii. */
 enum class SetField { WEIGHT, LOAD, REPS, TIME, DISTANCE, RIR }
 
@@ -32,7 +34,13 @@ data class SetValues(
     val rir: Int? = null,
 )
 
-data class WorkoutSet(val id: Long, val isDone: Boolean, val values: SetValues)
+data class WorkoutSet(
+    val id: Long,
+    val isDone: Boolean,
+    val values: SetValues,
+    /** Seria o tym samym numerze z ostatniego treningu z tym ćwiczeniem. */
+    val previous: SetValues? = null,
+)
 
 data class WorkoutExercise(
     val id: Long,
@@ -45,12 +53,24 @@ data class WorkoutExercise(
     val groupNames: List<String> = emptyList(),
     /** Puste = ćwiczenie nie ma rysunku. */
     val imagePath: String? = null,
+    val restSeconds: Int = DEFAULT_REST_SECONDS,
 ) {
     /** Kolumny tabeli serii. Przy cardio nie pytamy o powtórzenia w zapasie. */
     val setFields: List<SetField> get() = if (isCardio) logType.fields else logType.fields + SetField.RIR
 
     val doneSets: List<WorkoutSet> get() = sets.filter { it.isDone }
     val isCompleted: Boolean get() = sets.isNotEmpty() && sets.all { it.isDone }
+}
+
+/** Przerwa między seriami. Odlicza do [endsAt] albo stoi z [leftSeconds]; zakończona ma [endsAt] w przeszłości. */
+data class Rest(
+    /** Ćwiczenie w treningu, po którego serii ruszyła przerwa. */
+    val workoutExerciseId: Long?,
+    val totalSeconds: Int,
+    val endsAt: Long?,
+    val leftSeconds: Int? = null,
+) {
+    val isPaused: Boolean get() = endsAt == null
 }
 
 /** Trwający trening. */
@@ -65,7 +85,12 @@ data class ActiveSession(
     val exercises: List<WorkoutExercise>,
     /** Z ostatniego pomiaru przed treningiem; potrzebna w trybie [LogType.LOAD_REPS]. */
     val bodyWeightKg: Double?,
+    val rest: Rest? = null,
 ) {
+    /** Numer pierwszego nieukończonego ćwiczenia, a gdy wszystkie są gotowe, ostatniego; 0 = brak ćwiczeń. */
+    val currentExerciseNumber: Int
+        get() = exercises.indexOfFirst { !it.isCompleted }.let { if (it < 0) exercises.size else it + 1 }
+
     val doneSetCount: Int get() = exercises.sumOf { it.doneSets.size }
     val pendingSetCount: Int get() = exercises.sumOf { it.sets.size } - doneSetCount
 }

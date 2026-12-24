@@ -8,6 +8,7 @@ import pl.hedrzak.awarefit.data.db.AppDatabase
 import pl.hedrzak.awarefit.data.repository.ExerciseRepository
 import pl.hedrzak.awarefit.data.repository.SessionRepository
 import pl.hedrzak.awarefit.data.repository.UserRepository
+import pl.hedrzak.awarefit.rest.RestAlarm
 
 /** Ręczne łączenie zależności: jedno miejsce, w którym powstają repozytoria. */
 class AppContainer(context: Context) {
@@ -15,6 +16,7 @@ class AppContainer(context: Context) {
     val userRepository = UserRepository(database)
     val exerciseRepository = ExerciseRepository(database, userRepository)
     val sessionRepository = SessionRepository(database, userRepository)
+    val restAlarm = RestAlarm(context)
 
     /** Dla zapisów, które muszą się dokończyć także po wyjściu z ekranu. */
     val writeScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)

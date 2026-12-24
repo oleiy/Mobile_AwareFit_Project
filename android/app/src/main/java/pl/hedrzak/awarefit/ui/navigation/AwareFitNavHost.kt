@@ -38,6 +38,7 @@ import androidx.navigation.toRoute
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.EmptyState
+import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.exercise.ExercisesScreen
 import pl.hedrzak.awarefit.ui.session.SessionScreen
 import pl.hedrzak.awarefit.ui.session.SessionViewModel
@@ -148,6 +149,9 @@ private fun MainTabs(
     val tabController = rememberNavController()
     val entry by tabController.currentBackStackEntryAsState()
     val current = entry?.destination.toTab()
+    val banner: SessionBannerViewModel = viewModel(factory = SessionBannerViewModel.Factory)
+    val bannerState by banner.uiState.collectAsStateWithLifecycle()
+    SaveErrorEffect(bannerState.hasSaveError, snackbar, banner::onSaveRetry, banner::onSaveErrorDismiss)
 
     Scaffold(
         topBar = {
@@ -156,7 +160,12 @@ private fun MainTabs(
                 showLogo = true,
             )
         },
-        bottomBar = { MainBar(current, onTabClick = tabController::switchTo) },
+        bottomBar = {
+            Column {
+                bannerState.session?.let { SessionBanner(it, banner, onOpenSession) }
+                MainBar(current, onTabClick = tabController::switchTo)
+            }
+        },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         NavHost(

@@ -1,5 +1,11 @@
 package pl.hedrzak.awarefit.ui.session
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,14 +29,17 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -44,11 +53,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.Hyphens
@@ -58,6 +69,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import pl.hedrzak.awarefit.R
+import pl.hedrzak.awarefit.domain.calc.REST_STEP_SECONDS
 import pl.hedrzak.awarefit.domain.model.WorkoutExercise
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
@@ -69,9 +81,12 @@ import pl.hedrzak.awarefit.ui.component.SetFocus
 import pl.hedrzak.awarefit.ui.component.SetTable
 import pl.hedrzak.awarefit.ui.component.SetTableActions
 import pl.hedrzak.awarefit.ui.component.TimeText
+import pl.hedrzak.awarefit.ui.format.formatCountdown
 import pl.hedrzak.awarefit.ui.format.formatDuration
 import pl.hedrzak.awarefit.ui.format.formatStopwatch
 import pl.hedrzak.awarefit.ui.theme.AwareColors
+
+private enum class SessionSheet { TIMER, REST }
 
 private enum class SessionDialog { DISCARD, FINISH, NOTHING_TO_SAVE }
 
@@ -88,16 +103,28 @@ fun SessionScreen(
     var dialog by rememberSaveable { mutableStateOf<SessionDialog?>(null) }
     var optionsId by rememberSaveable { mutableStateOf<Long?>(null) }
     var deletedId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var sheet by rememberSaveable { mutableStateOf<SessionSheet?>(null) }
+    var restTimeId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var editedDuration by rememberSaveable { mutableStateOf<Long?>(null) }
     val focusManager = LocalFocusManager.current
     val snackbar = remember { SnackbarHostState() }
 
     LaunchedEffect(state.isClosed) { if (state.isClosed) onClose() }
     SaveErrorEffect(state.hasSaveError, snackbar, viewModel::onSaveRetry, viewModel::onSaveErrorDismiss)
+    NotificationPermissionEffect(viewModel)
+    val isCovered = sheet != null || dialog != null || state.pendingSwap != null ||
+        listOf(optionsId, deletedId, restTimeId, editedDuration).any { it != null }
+    RestEndEffect(viewModel, isCovered = isCovered, snackbar)
 
     Scaffold(
         topBar = {
             SessionTopBar(
                 viewModel = viewModel,
+                isPaused = state.isTimerPaused,
+                onTimerClick = {
+                    focusManager.clearFocus()
+                    sheet = SessionSheet.TIMER
+                },
                 isFinishPrimary = state.exercises.isNotEmpty(),
                 onMinimize = onClose,
                 onFinishClick = {
@@ -126,6 +153,10 @@ fun SessionScreen(
                             focusManager.clearFocus()
                             optionsId = item.exercise.id
                         },
+                        onRestClick = { isRunning ->
+                            focusManager.clearFocus()
+                            if (isRunning) sheet = SessionSheet.REST else restTimeId = item.exercise.id
+                        },
                     )
                 }
                 item(key = "actions") {
@@ -145,6 +176,11 @@ fun SessionScreen(
     find(optionsId)?.let { exercise ->
         ExerciseOptionsSheet(
             name = exercise.name,
+            restSeconds = exercise.restSeconds,
+            onRestTimeClick = {
+                optionsId = null
+                restTimeId = exercise.id
+            },
             onSwap = {
                 optionsId = null
                 viewModel.onSwapStarted(exercise.id)
@@ -155,6 +191,40 @@ fun SessionScreen(
                 deletedId = exercise.id
             },
             onDismiss = { optionsId = null },
+        )
+    }
+    find(restTimeId)?.let { exercise ->
+        RestTimeSheet(
+            name = exercise.name,
+            initialSeconds = exercise.restSeconds,
+            onSave = {
+                restTimeId = null
+                viewModel.onRestSecondsChange(exercise.id, it)
+            },
+            onDismiss = { restTimeId = null },
+        )
+    }
+    when (sheet) {
+        SessionSheet.TIMER -> TimerSheet(
+            viewModel = viewModel,
+            isPaused = state.isTimerPaused,
+            onEditClick = {
+                sheet = null
+                editedDuration = it
+            },
+            onDismiss = { sheet = null },
+        )
+        SessionSheet.REST -> OpenRestSheet(viewModel) { sheet = null }
+        null -> Unit
+    }
+    editedDuration?.let { initial ->
+        TimerEditDialog(
+            initialSeconds = initial,
+            onSave = {
+                editedDuration = null
+                viewModel.onDurationChange(it)
+            },
+            onDismiss = { editedDuration = null },
         )
     }
     find(deletedId)?.let { exercise ->
@@ -224,6 +294,8 @@ fun SessionScreen(
             pendingSetCount = state.pendingSetCount,
             onConfirm = {
                 dialog = null
+                // Po treningu nie ma na co odpoczywać, więc sygnał by tylko przeszkadzał.
+                viewModel.onRestEnd()
                 onFinish()
             },
             onDismiss = { dialog = null },
@@ -259,6 +331,8 @@ private fun FinishDialog(
 @Composable
 private fun SessionTopBar(
     viewModel: SessionViewModel,
+    isPaused: Boolean,
+    onTimerClick: () -> Unit,
     isFinishPrimary: Boolean,
     onMinimize: () -> Unit,
     onFinishClick: () -> Unit,
@@ -268,17 +342,37 @@ private fun SessionTopBar(
     val textHeight = with(LocalDensity.current) { 44.sp.toDp() } + 12.dp
     TopAppBar(
         title = {
-            Column {
+            Column(
+                Modifier
+                    .clip(MaterialTheme.shapes.small)
+                    .clickable(
+                        onClickLabel = stringResource(R.string.timer_title),
+                        role = Role.Button,
+                        onClick = onTimerClick,
+                    )
+                    .heightIn(min = 48.dp),
+                verticalArrangement = Arrangement.Center,
+            ) {
                 val label = MaterialTheme.typography.labelMedium
-                Text(
-                    stringResource(R.string.session_time),
-                    style = label,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    autoSize = TextAutoSize.StepBased(minFontSize = label.fontSize * 0.5f, maxFontSize = label.fontSize),
-                )
+                val muted = MaterialTheme.colorScheme.onSurfaceVariant
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (isPaused) Icon(painterResource(R.drawable.ic_pause), null, Modifier.size(14.dp), tint = muted)
+                    Text(
+                        stringResource(if (isPaused) R.string.timer_paused else R.string.session_time),
+                        style = label,
+                        color = muted,
+                        maxLines = 1,
+                        autoSize = TextAutoSize.StepBased(minFontSize = label.fontSize * 0.5f, maxFontSize = label.fontSize),
+                    )
+                }
                 val time = formatStopwatch(elapsed)
-                TimeText(time, description = time, style = MaterialTheme.typography.titleLarge)
+                TimeText(
+                    time,
+                    description = time,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        color = with(MaterialTheme.colorScheme) { if (isPaused) onSurfaceVariant else onSurface },
+                    ),
+                )
             }
         },
         navigationIcon = {
@@ -347,6 +441,7 @@ private fun ExerciseCard(
     focus: SetFocus?,
     viewModel: SessionViewModel,
     onOptionsClick: () -> Unit,
+    onRestClick: (isRunning: Boolean) -> Unit,
 ) {
     val exercise = item.exercise
     AwareCard {
@@ -373,6 +468,7 @@ private fun ExerciseCard(
                 OptionsButton(exercise.name, onOptionsClick, isAtTop = true)
             }
         }
+        RestButton(exercise, item.isExpanded, viewModel, onRestClick)
         if (item.isExpanded) {
             val actions = remember(viewModel, exercise.id) {
                 SetTableActions(
@@ -394,6 +490,96 @@ private fun ExerciseCard(
             ) {
                 AddLabel(stringResource(R.string.session_add_set))
             }
+        }
+    }
+}
+
+/**
+ * Przerwa ćwiczenia: jej długość, a gdy odlicza, pozostały czas. Zwinięta karta pokazuje tylko trwającą.
+ * Osobny element, żeby co sekundę nie odświeżała się cała karta.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun RestButton(
+    exercise: WorkoutExercise,
+    isExpanded: Boolean,
+    viewModel: SessionViewModel,
+    onClick: (isRunning: Boolean) -> Unit,
+) {
+    val current by viewModel.rest.collectAsStateWithLifecycle()
+    val rest = current?.takeIf { it.rest.workoutExerciseId == exercise.id && !it.isFinished }
+    if (rest == null && !isExpanded) return
+    val height = ButtonDefaults.ExtraSmallContainerHeight
+    val modifier = Modifier.heightIn(min = height)
+    val padding = ButtonDefaults.contentPaddingFor(height)
+    if (rest == null) {
+        OutlinedButton(onClick = { onClick(false) }, modifier = modifier, contentPadding = padding) {
+            IconLabel(R.drawable.ic_timer, stringResource(R.string.rest_idle, formatCountdown(exercise.restSeconds)))
+        }
+    } else {
+        FilledTonalButton(onClick = { onClick(true) }, modifier = modifier, contentPadding = padding) {
+            Icon(
+                painterResource(if (rest.rest.isPaused) R.drawable.ic_pause else R.drawable.ic_timer),
+                contentDescription = null,
+                Modifier.size(ButtonDefaults.IconSize),
+            )
+            TimeText(
+                stringResource(
+                    R.string.rest_running,
+                    formatCountdown(rest.leftSeconds),
+                    formatCountdown(rest.rest.totalSeconds),
+                ),
+                description = restDescription(rest),
+                modifier = Modifier.padding(start = ButtonDefaults.IconSpacing),
+            )
+        }
+    }
+}
+
+@Composable
+private fun OpenRestSheet(viewModel: SessionViewModel, onDismiss: () -> Unit) {
+    val rest by viewModel.rest.collectAsStateWithLifecycle()
+    val current = rest
+    if (current != null) RestTimerSheet(current, viewModel, onDismiss)
+}
+
+/**
+ * Koniec przerwy, gdy minutnik jest zamknięty; otwarty sam pokazuje komunikat.
+ * Pod innym oknem nikt by go nie zobaczył, więc czeka na jego zamknięcie.
+ */
+@Composable
+private fun RestEndEffect(viewModel: SessionViewModel, isCovered: Boolean, snackbar: SnackbarHostState) {
+    val rest by viewModel.rest.collectAsStateWithLifecycle()
+    val isFinished = rest?.isFinished == true
+    val message = stringResource(R.string.rest_done_message)
+    val action = stringResource(R.string.rest_add_short)
+    LaunchedEffect(isFinished, isCovered) {
+        if (isFinished && !isCovered) {
+            when (snackbar.showSnackbar(message, action, duration = SnackbarDuration.Long)) {
+                SnackbarResult.ActionPerformed -> viewModel.onRestShift(REST_STEP_SECONDS)
+                SnackbarResult.Dismissed -> viewModel.onRestEnd()
+            }
+        }
+    }
+}
+
+/** O zgodę na powiadomienia pytamy przy pierwszej przerwie. Po odmowie już nie wracamy do tematu. */
+@Composable
+private fun NotificationPermissionEffect(viewModel: SessionViewModel) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+    val rest by viewModel.rest.collectAsStateWithLifecycle()
+    val isResting = rest?.isFinished == false
+    val activity = LocalActivity.current
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    var isAsked by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(isResting) {
+        val permission = Manifest.permission.POST_NOTIFICATIONS
+        if (isResting && !isAsked && activity != null &&
+            activity.checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED &&
+            !activity.shouldShowRequestPermissionRationale(permission)
+        ) {
+            isAsked = true
+            launcher.launch(permission)
         }
     }
 }
