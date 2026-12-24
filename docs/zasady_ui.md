@@ -134,7 +134,7 @@ Znaków ✓, ↑ i ↓ nie ma w czcionce: to zawsze ikony, nie litery w tekście
 | Filtr, okres („4 tyg.”, „8 tyg.”) | `FilterChip` z ikoną ✓ po zaznaczeniu | Do 20 znaków, odstęp 8 dp ([chipy](https://m3.material.io/components/chips/guidelines)) |
 | Etykieta bez akcji („Dziś”, „Czwartek”, „Pusty trening”) | tekst na `Surface` z `secondaryContainer` | Bez obrysu, żeby nie wyglądała na chip |
 
-Jedna wypełniona akcja w trwającym treningu **[zalecenie]**: „Zakończ” wypełniony, „Dodaj ćwiczenie” tonalny. W pustym treningu bez ćwiczeń odwrotnie. Dopóki jest co robić, główny przycisk prowadzi dalej.
+Jedna wypełniona akcja w trwającym treningu **[zalecenie]**: „Zakończ” wypełniony jasnym `primary` (zwykły `Button`, nie `AwareButton`), „Dodaj ćwiczenie” tonalny (24.12.2026). W pustym treningu bez ćwiczeń odwrotnie. Dopóki jest co robić, główny przycisk prowadzi dalej.
 
 ### 2.3 Treść
 
@@ -146,7 +146,7 @@ Jedna wypełniona akcja w trwającym treningu **[zalecenie]**: „Zakończ” wy
 | Tabela serii | własny komponent, rozdział 3 | |
 | Kalendarz passy | własny komponent | Dzień to jeden przycisk 48 dp z pełnym opisem („12 listopada, trening, rekord”) |
 | Wykres | `Canvas` | Rozdział 2.6 |
-| Obraz ćwiczenia | `AsyncImage`, miniatura: wspólny `ExerciseThumbnail` | Opis „Rysunek: nazwa”; miniatura obok nazwy ma opis `null`. W sesji miniatura (64 dp) jest tylko na otwartej karcie, zwinięta pokazuje sam znak ukończenia (decyzja autora, 24.12.2026) |
+| Obraz ćwiczenia | `AsyncImage`, miniatura: wspólny `ExerciseThumbnail` | Opis „Rysunek: nazwa”; miniatura obok nazwy ma opis `null`. W sesji miniatura (64 dp) jest tylko na otwartej karcie, zwinięta pokazuje sam znak ukończenia; pod nazwą na otwartej karcie jest partia główna w `primary` (decyzje autora, 24.12.2026) |
 
 ### 2.4 Wprowadzanie danych
 

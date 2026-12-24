@@ -50,6 +50,8 @@ data class SessionWithWorkout(
     val workout: WorkoutWithExercises,
 )
 
+data class ExerciseGroupRow(val exerciseId: Long, val groupName: String)
+
 /** Zapytania trwającego treningu. */
 @Dao
 interface SessionDao {
@@ -57,6 +59,21 @@ interface SessionDao {
     @Transaction
     @Query("SELECT * FROM active_session WHERE user_id = :userId")
     fun observeSession(userId: Long): Flow<SessionWithWorkout?>
+
+    /** Partie główne ćwiczeń z treningu. */
+    @Query(
+        """
+        SELECT we.exercise_id AS exerciseId, g.name_pl AS groupName
+        FROM workout_exercise we
+        JOIN exercise_muscle em ON em.exercise_id = we.exercise_id AND em.weight = 1
+        JOIN muscle m ON m.id = em.muscle_id
+        JOIN muscle_group g ON g.id = m.group_id
+        WHERE we.workout_id = :workoutId
+        GROUP BY we.exercise_id, g.id
+        ORDER BY g.sort_order
+        """,
+    )
+    suspend fun getPrimaryGroups(workoutId: Long): List<ExerciseGroupRow>
 
     @Query("SELECT id FROM movement_pattern WHERE code = 'cardio'")
     suspend fun getCardioPatternId(): Long?

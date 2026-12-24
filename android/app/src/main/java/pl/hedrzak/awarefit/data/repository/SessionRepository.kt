@@ -40,6 +40,8 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
                 row?.toModel(
                     bodyWeightKg = dao.getBodyWeightKg(user.id, row.workout.workout.startedAt),
                     cardioPatternId = dao.getCardioPatternId(),
+                    groupNames = dao.getPrimaryGroups(row.workout.workout.id)
+                        .groupBy({ it.exerciseId }, { it.groupName }),
                 )
             }
         }
@@ -153,7 +155,11 @@ private fun WorkoutSetEntity.withValues(values: SetValues) = copy(
     rir = values.rir,
 )
 
-private fun SessionWithWorkout.toModel(bodyWeightKg: Double?, cardioPatternId: Long?) = ActiveSession(
+private fun SessionWithWorkout.toModel(
+    bodyWeightKg: Double?,
+    cardioPatternId: Long?,
+    groupNames: Map<Long, List<String>>,
+) = ActiveSession(
     workoutId = workout.workout.id,
     title = workout.workout.title,
     startedAt = workout.workout.startedAt,
@@ -167,6 +173,7 @@ private fun SessionWithWorkout.toModel(bodyWeightKg: Double?, cardioPatternId: L
             logType = LogType.of(row.exercise.logTypeId),
             sets = row.sets.sortedBy { it.position }.map { WorkoutSet(it.id, it.isDone, it.values) },
             isCardio = row.exercise.movementPatternId == cardioPatternId,
+            groupNames = groupNames[row.exercise.id].orEmpty(),
             imagePath = row.images.minByOrNull { it.frameNo }?.path,
         )
     },

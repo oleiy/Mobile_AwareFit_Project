@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -48,12 +49,14 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import pl.hedrzak.awarefit.R
+import pl.hedrzak.awarefit.domain.model.WorkoutExercise
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.ConfirmDialog
@@ -112,7 +115,7 @@ fun SessionScreen(
                 items(state.exercises, key = { it.exercise.id }) { ExerciseCard(it, state.focus, viewModel) }
                 item(key = "actions") {
                     Column {
-                        AwareButton(onClick = onAddExerciseClick, modifier = Modifier.fillMaxWidth()) {
+                        FilledTonalButton(onClick = onAddExerciseClick, modifier = Modifier.fillMaxWidth()) {
                             AddLabel(stringResource(R.string.session_add_exercise))
                         }
                         DiscardButton { dialog = SessionDialog.DISCARD }
@@ -224,7 +227,8 @@ private fun SessionTopBar(
             val modifier = Modifier.padding(horizontal = 8.dp)
             val label = @Composable { Text(stringResource(R.string.session_finish), maxLines = 1) }
             if (isFinishPrimary) {
-                AwareButton(onFinishClick, modifier) { label() }
+                // Jasne primary, żeby w pasku był najmocniejszym elementem ekranu.
+                Button(onFinishClick, modifier) { label() }
             } else {
                 FilledTonalButton(onFinishClick, modifier) { label() }
             }
@@ -282,11 +286,14 @@ private fun ExerciseCard(item: SessionExerciseUi, focus: SetFocus?, viewModel: S
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 ExerciseThumbnail(exercise.imagePath, THUMBNAIL_SIZE)
-                Text(
-                    exercise.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f).semantics { heading() },
-                )
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        exercise.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    GroupLabel(exercise)
+                }
             }
         }
         if (item.isExpanded) {
@@ -310,6 +317,20 @@ private fun ExerciseCard(item: SessionExerciseUi, focus: SetFocus?, viewModel: S
             }
         }
     }
+}
+
+/** Partia główna pod nazwą, tak samo jak na liście ćwiczeń. */
+@Composable
+private fun GroupLabel(exercise: WorkoutExercise) {
+    Text(
+        if (exercise.isCardio) {
+            stringResource(R.string.exercises_cardio)
+        } else {
+            exercise.groupNames.joinToString().ifEmpty { stringResource(R.string.value_missing) }
+        },
+        style = MaterialTheme.typography.labelLarge.copy(hyphens = Hyphens.Auto),
+        color = MaterialTheme.colorScheme.primary,
+    )
 }
 
 @Composable
@@ -349,6 +370,7 @@ private fun CompletedHeader(item: SessionExerciseUi, onClick: () -> Unit) {
         }
         Column(Modifier.weight(1f)) {
             Text(item.exercise.name, style = MaterialTheme.typography.titleMedium)
+            if (item.isExpanded) GroupLabel(item.exercise)
             Text(
                 setsAndTotalText(item.exercise.doneSets.size, item.total, item.exercise.logType),
                 style = MaterialTheme.typography.bodySmall,

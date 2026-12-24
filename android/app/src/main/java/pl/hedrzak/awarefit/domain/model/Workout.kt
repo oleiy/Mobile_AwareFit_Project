@@ -41,6 +41,8 @@ data class WorkoutExercise(
     val logType: LogType,
     val sets: List<WorkoutSet>,
     val isCardio: Boolean = false,
+    /** Partie główne; cardio ich nie ma. */
+    val groupNames: List<String> = emptyList(),
     /** Puste = ćwiczenie nie ma rysunku. */
     val imagePath: String? = null,
 ) {

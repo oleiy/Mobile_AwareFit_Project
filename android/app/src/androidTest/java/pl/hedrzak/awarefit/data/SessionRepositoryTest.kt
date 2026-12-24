@@ -102,6 +102,20 @@ class SessionRepositoryTest {
     }
 
     @Test
+    fun cwiczenie_w_sesji_ma_partie_glowne_i_rysunek() = runBlocking {
+        val arnoldki = count("SELECT id FROM exercise WHERE name_pl = 'Arnoldki'").toLong()
+        val bieganie = count("SELECT id FROM exercise WHERE name_pl = 'Bieganie'").toLong()
+        sessions.startEmpty()
+        sessions.addExercises(listOf(arnoldki, bieganie, arnoldki))
+
+        val (first, cardio, repeated) = session().exercises
+        assertEquals(listOf("Barki"), first.groupNames)
+        assertEquals(first.groupNames, repeated.groupNames)
+        assertTrue(first.imagePath != null)
+        assertTrue(cardio.isCardio && cardio.groupNames.isEmpty())
+    }
+
+    @Test
     fun seria_bez_wartosci_wskazuje_brakujace_pole() = runBlocking {
         sessions.startEmpty()
         sessions.addExercises(listOf(1))
