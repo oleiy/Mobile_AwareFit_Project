@@ -41,6 +41,9 @@ data class SummaryUiState(
     /** Treningu już nie ma, a nie został zapisany tutaj. */
     val isClosed: Boolean = false,
     val isSaved: Boolean = false,
+    /** Trening z planu ma już nazwę. */
+    val planName: String? = null,
+    val systemName: String? = null,
     val startedAt: Long = 0,
     val durationSeconds: Long = 0,
     val volumeKg: Double = 0.0,
@@ -109,6 +112,8 @@ class SummaryViewModel(
         val done = exercises.map { it.copy(sets = it.doneSets) }.filter { it.sets.isNotEmpty() }
         return SummaryUiState(
             isLoading = false,
+            planName = planName,
+            systemName = systemName,
             startedAt = startedAt,
             durationSeconds = elapsed(),
             volumeKg = workoutVolumeKg(done, bodyWeightKg),

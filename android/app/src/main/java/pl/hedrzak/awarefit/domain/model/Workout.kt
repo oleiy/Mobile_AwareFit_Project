@@ -1,6 +1,7 @@
 package pl.hedrzak.awarefit.domain.model
 
 import pl.hedrzak.awarefit.domain.calc.DEFAULT_REST_SECONDS
+import pl.hedrzak.awarefit.domain.calc.setHint
 
 /** Wartość wpisywana w tabeli serii. */
 enum class SetField { WEIGHT, LOAD, REPS, TIME, DISTANCE, RIR }
@@ -40,7 +41,12 @@ data class WorkoutSet(
     val values: SetValues,
     /** Seria o tym samym numerze z ostatniego treningu z tym ćwiczeniem. */
     val previous: SetValues? = null,
-)
+    /** Kopia celu z planu; puste = seria bez celu. */
+    val target: PlanSet? = null,
+) {
+    /** To, co ✓ wpisze w puste pola. */
+    val hint: SetValues? get() = setHint(previous, target)
+}
 
 data class WorkoutExercise(
     val id: Long,
@@ -54,11 +60,14 @@ data class WorkoutExercise(
     /** Puste = ćwiczenie nie ma rysunku. */
     val imagePath: String? = null,
     val restSeconds: Int = DEFAULT_REST_SECONDS,
+    /** Liczba serii w planie, niezależna od serii usuniętych i dodanych w treningu; 0 = ćwiczenie spoza planu. */
+    val plannedSetCount: Int = 0,
 ) {
     /** Kolumny tabeli serii. Przy cardio nie pytamy o powtórzenia w zapasie. */
     val setFields: List<SetField> get() = if (isCardio) logType.fields else logType.fields + SetField.RIR
 
     val doneSets: List<WorkoutSet> get() = sets.filter { it.isDone }
+    val targets: List<PlanSet> get() = sets.mapNotNull { it.target }
     val isCompleted: Boolean get() = sets.isNotEmpty() && sets.all { it.isDone }
 }
 
@@ -77,6 +86,9 @@ data class Rest(
 data class ActiveSession(
     val workoutId: Long,
     val title: String?,
+    /** Kopie nazw z chwili startu; bez nazwy planu to pusty trening. */
+    val planName: String? = null,
+    val systemName: String? = null,
     val startedAt: Long,
     /** Czas naliczony do ostatniego wstrzymania. */
     val durationSeconds: Long,
@@ -90,6 +102,15 @@ data class ActiveSession(
     /** Numer pierwszego nieukończonego ćwiczenia, a gdy wszystkie są gotowe, ostatniego; 0 = brak ćwiczeń. */
     val currentExerciseNumber: Int
         get() = exercises.indexOfFirst { !it.isCompleted }.let { if (it < 0) exercises.size else it + 1 }
+
+    val isFromPlan: Boolean get() = planName != null
+    val completedExerciseCount: Int get() = exercises.count { it.isCompleted }
+
+    /** Następne nieukończone ćwiczenie po podanym, a gdy dalej takiego nie ma, pierwsze pominięte wcześniej. */
+    fun nextUnfinishedExercise(afterId: Long): WorkoutExercise? {
+        val index = exercises.indexOfFirst { it.id == afterId }
+        return exercises.drop(index + 1).find { !it.isCompleted } ?: exercises.find { !it.isCompleted }
+    }
 
     val doneSetCount: Int get() = exercises.sumOf { it.doneSets.size }
     val pendingSetCount: Int get() = exercises.sumOf { it.sets.size } - doneSetCount

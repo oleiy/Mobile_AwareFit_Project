@@ -71,7 +71,9 @@ fun AwareFitNavHost() {
                 onSystemClick = { navController.navigate(SystemRoute(it)) { launchSingleTop = true } },
                 onNewSystemClick = { navController.navigate(SystemEditRoute()) { launchSingleTop = true } },
                 onPlanClick = { navController.navigate(PlanEditRoute(it)) { launchSingleTop = true } },
-                onNewPlanClick = { navController.navigate(PlanEditRoute()) { launchSingleTop = true } },
+                onNewPlanClick = { systemId ->
+                    navController.navigate(PlanEditRoute(systemId = systemId ?: NEW_ID)) { launchSingleTop = true }
+                },
             )
         }
         composable<SessionRoute> { entry ->
@@ -187,7 +189,7 @@ private fun MainTabs(
     onSystemClick: (Long) -> Unit,
     onNewSystemClick: () -> Unit,
     onPlanClick: (Long) -> Unit,
-    onNewPlanClick: () -> Unit,
+    onNewPlanClick: (systemId: Long?) -> Unit,
 ) {
     val snackbar = remember { SnackbarHostState() }
     val savedMessage = stringResource(R.string.workout_saved)
@@ -226,7 +228,7 @@ private fun MainTabs(
         ) {
             composable<StartRoute> { StartScreen(onExercisesClick, onOpenSession, snackbar) }
             composable<TrainingRoute> {
-                TrainingScreen(onSystemClick, onNewSystemClick, onPlanClick, onNewPlanClick, snackbar)
+                TrainingScreen(onOpenSession, onSystemClick, onNewSystemClick, onPlanClick, onNewPlanClick, snackbar)
             }
             composable<ProgressRoute> { ComingSoon(MainTab.PROGRESS) }
             composable<HistoryRoute> { ComingSoon(MainTab.HISTORY) }

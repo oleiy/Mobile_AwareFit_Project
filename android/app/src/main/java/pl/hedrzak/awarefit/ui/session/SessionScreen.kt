@@ -23,7 +23,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
@@ -33,6 +34,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -60,6 +62,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -77,6 +80,7 @@ import pl.hedrzak.awarefit.ui.component.EmptyState
 import pl.hedrzak.awarefit.ui.component.ExerciseThumbnail
 import pl.hedrzak.awarefit.ui.component.GroupLabel
 import pl.hedrzak.awarefit.ui.component.IconLabel
+import pl.hedrzak.awarefit.ui.component.NumberedExerciseRow
 import pl.hedrzak.awarefit.ui.component.RestTimeSheet
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.component.SetFocus
@@ -85,7 +89,9 @@ import pl.hedrzak.awarefit.ui.component.SetTableActions
 import pl.hedrzak.awarefit.ui.component.TimeText
 import pl.hedrzak.awarefit.ui.format.formatCountdown
 import pl.hedrzak.awarefit.ui.format.formatDuration
+import pl.hedrzak.awarefit.ui.format.formatNumber
 import pl.hedrzak.awarefit.ui.format.formatStopwatch
+import pl.hedrzak.awarefit.ui.plan.shortTargetText
 import pl.hedrzak.awarefit.ui.theme.AwareColors
 
 private enum class SessionSheet { TIMER, REST }
@@ -110,13 +116,21 @@ fun SessionScreen(
     var editedDuration by rememberSaveable { mutableStateOf<Long?>(null) }
     val focusManager = LocalFocusManager.current
     val snackbar = remember { SnackbarHostState() }
+    val listState = rememberLazyListState()
 
     LaunchedEffect(state.isClosed) { if (state.isClosed) onClose() }
     SaveErrorEffect(state.hasSaveError, snackbar, viewModel::onSaveRetry, viewModel::onSaveErrorDismiss)
     NotificationPermissionEffect(viewModel)
+    // Komunikat o wykonanym planie jest na górze, a ostatnie ćwiczenie na dole listy.
+    LaunchedEffect(state.isPlanCompleted) { if (state.isPlanCompleted) listState.animateScrollToItem(0) }
     val isCovered = sheet != null || dialog != null || state.pendingSwap != null ||
         listOf(optionsId, deletedId, restTimeId, editedDuration).any { it != null }
     RestEndEffect(viewModel, isCovered = isCovered, snackbar)
+
+    val onFinishClick = {
+        focusManager.clearFocus()
+        dialog = if (state.doneSetCount == 0) SessionDialog.NOTHING_TO_SAVE else SessionDialog.FINISH
+    }
 
     Scaffold(
         topBar = {
@@ -127,12 +141,10 @@ fun SessionScreen(
                     focusManager.clearFocus()
                     sheet = SessionSheet.TIMER
                 },
-                isFinishPrimary = state.exercises.isNotEmpty(),
+                // Pusty trening prowadzi do „Dodaj ćwiczenie”, a wykonany plan do „Zakończ trening”.
+                isFinishPrimary = state.exercises.isNotEmpty() && !state.isPlanCompleted,
                 onMinimize = onClose,
-                onFinishClick = {
-                    focusManager.clearFocus()
-                    dialog = if (state.doneSetCount == 0) SessionDialog.NOTHING_TO_SAVE else SessionDialog.FINISH
-                },
+                onFinishClick = onFinishClick,
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -140,15 +152,29 @@ fun SessionScreen(
         val content = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()
         when {
             state.isLoading -> Unit
-            state.exercises.isEmpty() -> EmptySession(onAddExerciseClick, { dialog = SessionDialog.DISCARD }, content)
+            state.exercises.isEmpty() -> EmptySession(
+                title = state.planName ?: stringResource(R.string.session_empty_title),
+                onAddClick = onAddExerciseClick,
+                onDiscardClick = { dialog = SessionDialog.DISCARD },
+                modifier = content,
+            )
             else -> LazyColumn(
                 modifier = content,
+                state = listState,
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                items(state.exercises, key = { it.exercise.id }) { item ->
+                state.planName?.let { name ->
+                    item(key = "plan") { PlanHeader(name, state) }
+                }
+                if (state.isPlanCompleted) {
+                    item(key = "completed") { PlanCompletedCard(state, viewModel, onFinishClick) }
+                }
+                itemsIndexed(state.exercises, key = { _, item -> item.exercise.id }) { index, item ->
                     ExerciseCard(
                         item = item,
+                        number = index + 1,
+                        isRestHost = item.exercise.id == state.restHostId,
                         focus = state.focus,
                         viewModel = viewModel,
                         onOptionsClick = {
@@ -264,10 +290,11 @@ fun SessionScreen(
     when (dialog) {
         SessionDialog.DISCARD -> ConfirmDialog(
             title = stringResource(R.string.session_discard_title),
-            body = if (state.doneSetCount == 0) {
-                stringResource(R.string.session_discard_body_empty)
-            } else {
-                stringResource(R.string.session_discard_body, state.doneSetCount)
+            body = when {
+                state.doneSetCount == 0 && state.planName == null -> stringResource(R.string.session_discard_body_empty)
+                state.doneSetCount == 0 -> stringResource(R.string.session_discard_body_plan_empty)
+                state.planName == null -> stringResource(R.string.session_discard_body, state.doneSetCount)
+                else -> stringResource(R.string.session_discard_body_plan, state.planName.orEmpty(), state.doneSetCount)
             },
             confirmLabel = stringResource(R.string.session_discard_confirm),
             isDestructive = true,
@@ -293,7 +320,7 @@ fun SessionScreen(
         )
         SessionDialog.FINISH -> FinishDialog(
             viewModel = viewModel,
-            pendingSetCount = state.pendingSetCount,
+            state = state,
             onConfirm = {
                 dialog = null
                 // Po treningu nie ma na co odpoczywać, więc sygnał by tylko przeszkadzał.
@@ -309,19 +336,35 @@ fun SessionScreen(
 @Composable
 private fun FinishDialog(
     viewModel: SessionViewModel,
-    pendingSetCount: Int,
+    state: SessionUiState,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val elapsed by viewModel.elapsed.collectAsStateWithLifecycle()
     val time = stringResource(R.string.session_finish_time, formatDuration(elapsed))
+    val pendingSetCount = state.pendingSetCount
     ConfirmDialog(
         title = stringResource(R.string.session_finish_title),
-        body = if (pendingSetCount == 0) {
-            time
-        } else {
-            time + " " + pluralStringResource(R.plurals.session_finish_pending, pendingSetCount, pendingSetCount)
-        },
+        body = listOfNotNull(
+            time,
+            if (state.planName == null) {
+                null
+            } else {
+                pluralStringResource(
+                    R.plurals.session_finish_plan,
+                    state.exercises.size,
+                    state.completedCount,
+                    state.exercises.size,
+                    state.doneSetCount,
+                    state.doneSetCount + pendingSetCount,
+                )
+            },
+            if (pendingSetCount == 0) {
+                null
+            } else {
+                pluralStringResource(R.plurals.session_finish_pending, pendingSetCount, pendingSetCount)
+            },
+        ).joinToString(" "),
         confirmLabel = stringResource(R.string.session_finish),
         dismissLabel = stringResource(R.string.session_return),
         onConfirm = onConfirm,
@@ -399,11 +442,11 @@ private fun SessionTopBar(
 }
 
 @Composable
-private fun EmptySession(onAddClick: () -> Unit, onDiscardClick: () -> Unit, modifier: Modifier) {
+private fun EmptySession(title: String, onAddClick: () -> Unit, onDiscardClick: () -> Unit, modifier: Modifier) {
     Column(modifier) {
         EmptyState(
             icon = R.drawable.ic_nav_training,
-            title = stringResource(R.string.session_empty_title),
+            title = title,
             body = stringResource(R.string.session_empty_body),
             modifier = Modifier.weight(1f),
         )
@@ -413,6 +456,107 @@ private fun EmptySession(onAddClick: () -> Unit, onDiscardClick: () -> Unit, mod
             }
             DiscardButton(onDiscardClick)
         }
+    }
+}
+
+/** „Plan: 4 × 6–8”. */
+@Composable
+private fun targetText(exercise: WorkoutExercise): String =
+    stringResource(R.string.session_target, shortTargetText(exercise.targets, exercise.logType, exercise.plannedSetCount))
+
+/** Cel ćwiczenia, które czeka, a gdy jest już zaczęte, także liczba zrobionych serii. */
+@Composable
+private fun waitingText(exercise: WorkoutExercise): String {
+    val count = exercise.sets.size
+    val target = if (exercise.plannedSetCount == 0) null else targetText(exercise)
+    val doneCount = exercise.doneSets.size
+    val sets = when {
+        doneCount > 0 -> stringResource(R.string.session_sets_done, doneCount, count)
+        target == null -> pluralStringResource(R.plurals.set_count, count, count)
+        else -> null
+    }
+    return listOfNotNull(target, sets).joinToString(" · ")
+}
+
+@Composable
+private fun SecondaryText(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier,
+    )
+}
+
+@Composable
+internal fun SystemNameText(name: String, modifier: Modifier = Modifier) =
+    SecondaryText(stringResource(R.string.session_system, name), modifier)
+
+/** Nazwa planu, system i postęp (E1). Przewija się z listą, żeby nie zabierać miejsca seriom. */
+@Composable
+private fun PlanHeader(name: String, state: SessionUiState) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column {
+            Text(name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (state.systemName != null) SystemNameText(state.systemName, Modifier.weight(1f))
+                SecondaryText(
+                    pluralStringResource(
+                        R.plurals.session_progress,
+                        state.exercises.size,
+                        state.completedCount,
+                        state.exercises.size,
+                    ),
+                )
+            }
+        }
+        val progress = state.completedCount.toFloat() / state.exercises.size
+        // To samo mówi tekst obok.
+        LinearProgressIndicator(progress = { progress }, Modifier.fillMaxWidth().clearAndSetSemantics {})
+    }
+}
+
+/** Cały plan wykonany (E4). */
+@Composable
+private fun PlanCompletedCard(state: SessionUiState, viewModel: SessionViewModel, onFinishClick: () -> Unit) {
+    AwareCard {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            CheckBadge(contentDescription = null)
+            Text(
+                stringResource(R.string.session_plan_completed),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
+            )
+        }
+        val stats = @Composable { modifier: Modifier ->
+            val elapsed by viewModel.elapsed.collectAsStateWithLifecycle()
+            Stat(formatDuration(elapsed), stringResource(R.string.summary_time), modifier)
+            Stat(formatNumber(state.doneSetCount), stringResource(R.string.summary_sets), modifier)
+            Stat(
+                stringResource(R.string.value_kg, formatNumber(state.volumeKg, maxDecimals = 0)),
+                stringResource(R.string.session_volume),
+                modifier,
+            )
+        }
+        if (LocalDensity.current.fontScale >= 1.3f) {
+            stats(Modifier)
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) { stats(Modifier.weight(1f)) }
+        }
+        AwareButton(onFinishClick, Modifier.fillMaxWidth()) { Text(stringResource(R.string.session_finish_workout)) }
+    }
+}
+
+@Composable
+private fun CheckBadge(contentDescription: String?) {
+    val colors = MaterialTheme.colorScheme
+    Box(Modifier.size(32.dp).background(colors.primaryContainer, CircleShape), contentAlignment = Alignment.Center) {
+        Icon(
+            painterResource(R.drawable.ic_check),
+            contentDescription,
+            tint = colors.onPrimaryContainer,
+            modifier = Modifier.size(20.dp),
+        )
     }
 }
 
@@ -434,6 +578,8 @@ private val THUMBNAIL_SIZE = 64.dp
 @Composable
 private fun ExerciseCard(
     item: SessionExerciseUi,
+    number: Int,
+    isRestHost: Boolean,
     focus: SetFocus?,
     viewModel: SessionViewModel,
     onOptionsClick: () -> Unit,
@@ -450,6 +596,10 @@ private fun ExerciseCard(
                 )
                 OptionsButton(exercise.name, onOptionsClick, isAtTop = item.isExpanded)
             }
+        } else if (!item.isExpanded) {
+            NumberedExerciseRow(number, exercise.name, waitingText(exercise)) {
+                viewModel.onExerciseToggle(exercise.id, isExpanded = false)
+            }
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 ExerciseThumbnail(exercise.imagePath, THUMBNAIL_SIZE)
@@ -460,11 +610,12 @@ private fun ExerciseCard(
                         modifier = Modifier.semantics { heading() },
                     )
                     GroupLabel(exercise.isCardio, exercise.groupNames)
+                    if (exercise.plannedSetCount > 0) SecondaryText(targetText(exercise))
                 }
                 OptionsButton(exercise.name, onOptionsClick, isAtTop = true)
             }
         }
-        RestButton(exercise, item.isExpanded, viewModel, onRestClick)
+        RestButton(exercise, item.isExpanded, isRestHost, viewModel, onRestClick)
         if (item.isExpanded) {
             val actions = remember(viewModel, exercise.id) {
                 SetTableActions(
@@ -499,11 +650,12 @@ private fun ExerciseCard(
 private fun RestButton(
     exercise: WorkoutExercise,
     isExpanded: Boolean,
+    isHost: Boolean,
     viewModel: SessionViewModel,
     onClick: (isRunning: Boolean) -> Unit,
 ) {
     val current by viewModel.rest.collectAsStateWithLifecycle()
-    val rest = current?.takeIf { it.rest.workoutExerciseId == exercise.id && !it.isFinished }
+    val rest = current?.takeIf { isHost && !it.isFinished }
     if (rest == null && !isExpanded) return
     val height = ButtonDefaults.ExtraSmallContainerHeight
     val modifier = Modifier.heightIn(min = height)
@@ -621,17 +773,7 @@ private fun CompletedHeader(item: SessionExerciseUi, onClick: () -> Unit, modifi
                 checkedDescription = completed,
             )
         } else {
-            Box(
-                Modifier.size(32.dp).background(colors.primaryContainer, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painterResource(R.drawable.ic_check),
-                    completed,
-                    tint = colors.onPrimaryContainer,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
+            CheckBadge(completed)
         }
         Column(Modifier.weight(1f)) {
             Text(item.exercise.name, style = MaterialTheme.typography.titleMedium)

@@ -38,7 +38,6 @@ import pl.hedrzak.awarefit.ui.component.OptionsMenu
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PlanCard(plan: PlanSummary, onEdit: () -> Unit, onDelete: () -> Unit) {
-    var isDeleting by rememberSaveable { mutableStateOf(false) }
     val editLabel = stringResource(R.string.plan_edit)
     AwareCard(Modifier.clip(CardDefaults.outlinedShape).clickable(onClickLabel = editLabel, onClick = onEdit)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -74,15 +73,22 @@ fun PlanCard(plan: PlanSummary, onEdit: () -> Unit, onDelete: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            OptionsMenu(
-                description = stringResource(R.string.plan_options, plan.name),
-                options = listOf(MenuOption(R.drawable.ic_edit, editLabel, onEdit)),
-                delete = MenuOption(R.drawable.ic_delete, stringResource(R.string.plan_delete)) { isDeleting = true },
-                // Sama ikona stoi 16 dp od krawędzi, a cel dotyku wchodzi na margines karty.
-                modifier = Modifier.offset(x = 12.dp),
-            )
+            // Sama ikona stoi 16 dp od krawędzi, a cel dotyku wchodzi na margines karty.
+            PlanOptionsMenu(plan, onEdit, onDelete, Modifier.offset(x = 12.dp))
         }
     }
+}
+
+/** ⋮ planu: edycja i usuwanie z pytaniem. */
+@Composable
+fun PlanOptionsMenu(plan: PlanSummary, onEdit: () -> Unit, onDelete: () -> Unit, modifier: Modifier = Modifier) {
+    var isDeleting by rememberSaveable { mutableStateOf(false) }
+    OptionsMenu(
+        description = stringResource(R.string.plan_options, plan.name),
+        options = listOf(MenuOption(R.drawable.ic_edit, stringResource(R.string.plan_edit), onEdit)),
+        delete = MenuOption(R.drawable.ic_delete, stringResource(R.string.plan_delete)) { isDeleting = true },
+        modifier = modifier,
+    )
     if (isDeleting) {
         ConfirmDialog(
             title = stringResource(R.string.plan_delete_title),
@@ -101,17 +107,23 @@ fun PlanCard(plan: PlanSummary, onEdit: () -> Unit, onDelete: () -> Unit) {
 
 /** Jeden dzień pełną nazwą, kilka skrótami; czytnik zawsze dostaje pełne nazwy. */
 @Composable
-private fun WeekdayTag(weekdays: List<Int>) {
+fun WeekdayTag(weekdays: List<Int>) {
     val names = stringArrayResource(R.array.weekdays)
     val shortNames = stringArrayResource(R.array.weekdays_short)
     val description = weekdays.joinToString { names[it - 1] }
+    Tag(if (weekdays.size == 1) description else weekdays.joinToString { shortNames[it - 1] }, description)
+}
+
+/** Etykieta bez akcji. */
+@Composable
+fun Tag(text: String, description: String = text) {
     Surface(
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         shape = MaterialTheme.shapes.small,
     ) {
         Text(
-            if (weekdays.size == 1) description else weekdays.joinToString { shortNames[it - 1] },
+            text,
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier
                 .padding(horizontal = 8.dp, vertical = 4.dp)

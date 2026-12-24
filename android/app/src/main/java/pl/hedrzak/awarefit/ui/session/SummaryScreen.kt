@@ -135,7 +135,14 @@ private fun TitleCard(state: SummaryUiState, viewModel: SummaryViewModel) {
                 modifier = Modifier.semantics { heading() },
             )
         }
-        TitleField(state, viewModel)
+        if (state.planName == null) {
+            TitleField(state, viewModel)
+        } else {
+            Column {
+                Text(viewModel.title, style = MaterialTheme.typography.titleLarge)
+                if (state.systemName != null) SystemNameText(state.systemName)
+            }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 painterResource(R.drawable.ic_calendar),
@@ -191,7 +198,7 @@ private fun Stats(state: SummaryUiState) {
 }
 
 @Composable
-private fun Stat(value: String, label: String, modifier: Modifier) {
+internal fun Stat(value: String, label: String, modifier: Modifier) {
     Column(modifier.semantics(mergeDescendants = true) {}) {
         val style = MaterialTheme.typography.titleLarge
         // Liczba nie może złamać się w środku, więc przy dużym tekście się zmniejsza.

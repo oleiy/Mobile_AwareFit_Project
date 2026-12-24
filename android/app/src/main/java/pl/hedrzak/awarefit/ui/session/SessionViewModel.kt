@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
@@ -23,6 +24,7 @@ import pl.hedrzak.awarefit.appContainer
 import pl.hedrzak.awarefit.data.repository.SessionRepository
 import pl.hedrzak.awarefit.domain.calc.ExerciseTotal
 import pl.hedrzak.awarefit.domain.calc.exerciseTotal
+import pl.hedrzak.awarefit.domain.calc.workoutVolumeKg
 import pl.hedrzak.awarefit.domain.model.ActiveSession
 import pl.hedrzak.awarefit.domain.model.SetField
 import pl.hedrzak.awarefit.domain.model.SetValues
@@ -42,14 +44,25 @@ data class SessionUiState(
     val isLoading: Boolean = true,
     /** Treningu już nie ma (odrzucony albo zapisany), więc ekran się zamyka. */
     val isClosed: Boolean = false,
+    /** Puste = pusty trening. */
+    val planName: String? = null,
+    val systemName: String? = null,
     val exercises: List<SessionExerciseUi> = emptyList(),
+    val completedCount: Int = 0,
+    val volumeKg: Double = 0.0,
+    /** Ćwiczenie, na którego karcie widać trwającą przerwę. */
+    val restHostId: Long? = null,
     val doneSetCount: Int = 0,
     val pendingSetCount: Int = 0,
     val focus: SetFocus? = null,
     val pendingSwap: PendingSwap? = null,
     val hasSaveError: Boolean = false,
     val isTimerPaused: Boolean = false,
-)
+) {
+    /** Cały plan wykonany (F-46). */
+    val isPlanCompleted: Boolean
+        get() = planName != null && exercises.isNotEmpty() && completedCount == exercises.size
+}
 
 private const val ACTIVE = "active"
 private const val SWAPPED = "swapped"
@@ -98,19 +111,28 @@ class SessionViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private fun ActiveSession.toUiState(activeId: Long, extras: Extras): SessionUiState {
-        // Bez wyboru aktywne jest pierwsze nieukończone ćwiczenie, a gdy takiego nie ma, ostatnie.
+        // Bez wyboru aktywne jest pierwsze nieukończone ćwiczenie, a gdy takiego nie ma, w pustym treningu ostatnie.
         val active = if (activeId == NOT_CHOSEN) {
-            (exercises.find { !it.isCompleted } ?: exercises.lastOrNull())?.id
+            (exercises.find { !it.isCompleted } ?: exercises.lastOrNull().takeIf { !isFromPlan })?.id
         } else {
             activeId
         }
+        // Plan prowadzi po jednym ćwiczeniu, więc następne czekają zwinięte.
+        val expandedIds = exercises.filter { it.id == active || !isFromPlan && !it.isCompleted }.map { it.id }
+        val restId = rest?.workoutExerciseId
         return SessionUiState(
             isLoading = false,
+            planName = planName,
+            systemName = systemName,
+            completedCount = completedExerciseCount,
+            volumeKg = workoutVolumeKg(exercises.map { it.copy(sets = it.doneSets) }, bodyWeightKg),
+            // Przerwa po ostatniej serii ćwiczenia przechodzi na kartę następnego (E3).
+            restHostId = if (isFromPlan && restId !in expandedIds) expandedIds.firstOrNull() ?: restId else restId,
             exercises = exercises.map {
                 SessionExerciseUi(
                     exercise = it,
                     total = exerciseTotal(it, bodyWeightKg),
-                    isExpanded = !it.isCompleted || it.id == active,
+                    isExpanded = it.id in expandedIds,
                 )
             },
             doneSetCount = doneSetCount,
@@ -126,7 +148,7 @@ class SessionViewModel(
         sessions.addExercises(exerciseIds)?.let { savedState[ACTIVE] = it }
     }
 
-    /** Ukończone ćwiczenie rozwija się i zwija; nieukończone jest zawsze rozwinięte. */
+    /** W pustym treningu zwija się tylko ukończone ćwiczenie, w treningu z planu każde poza bieżącym. */
     fun onExerciseToggle(id: Long, isExpanded: Boolean) {
         savedState[ACTIVE] = if (isExpanded) NONE else id
     }
@@ -146,7 +168,21 @@ class SessionViewModel(
         savedState[ACTIVE] = exerciseId
         write {
             val missing = sessions.confirmSet(setId)
-            if (missing != null) extras.update { it.copy(focus = SetFocus(setId, missing)) }
+            if (missing != null) {
+                extras.update { it.copy(focus = SetFocus(setId, missing)) }
+            } else {
+                goToNextExercise(exerciseId)
+            }
+        }
+    }
+
+    /** Po ostatniej serii ćwiczenia plan prowadzi do następnego (F-45). */
+    private suspend fun goToNextExercise(exerciseId: Long) {
+        val session = sessions.observeSession().first()?.takeIf { it.isFromPlan } ?: return
+        val isCompleted = session.exercises.find { it.id == exerciseId }?.isCompleted == true
+        // W międzyczasie użytkownik mógł otworzyć inne ćwiczenie.
+        if (isCompleted && savedState.get<Long>(ACTIVE) == exerciseId) {
+            savedState[ACTIVE] = session.nextUnfinishedExercise(exerciseId)?.id ?: NONE
         }
     }
 

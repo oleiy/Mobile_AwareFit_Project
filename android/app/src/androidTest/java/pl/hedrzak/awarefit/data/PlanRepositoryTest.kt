@@ -84,6 +84,25 @@ class PlanRepositoryTest {
         assertEquals(listOf(1, 4), summary.weekdays)
         assertEquals(3 to 6, summary.exerciseCount to summary.setCount)
         assertTrue(summary.groupNames.isNotEmpty())
+        assertEquals(listOf(120, 180, 180), summary.exercises.map { it.restSeconds })
+        assertEquals(listOf(6, 10), summary.exercises[1].sets.map { it.repsMin })
+    }
+
+    @Test
+    fun zakladka_pokazuje_wybrany_albo_ostatnio_dodany_system() = runBlocking {
+        suspend fun shown() = plans.observeOverview().first().selectedSystem?.name
+        val first = createSystem("A")
+        createSystem("B")
+        assertEquals("B", shown())
+        plans.selectSystem(first)
+        assertEquals("A", shown())
+        // Nowy plan bez systemu ma być od razu widoczny.
+        val looseId = plans.savePlan(Plan(name = "Luźny"))
+        assertNull(shown())
+        assertEquals(listOf(looseId), plans.observeOverview().first().selectedPlans.map { it.id })
+        // Bez planów poza systemem i bez wyboru pokazuje się pierwszy system.
+        plans.deletePlan(looseId)
+        assertEquals("A", shown())
     }
 
     @Test

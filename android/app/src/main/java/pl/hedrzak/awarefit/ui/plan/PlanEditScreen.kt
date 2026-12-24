@@ -1,17 +1,13 @@
 package pl.hedrzak.awarefit.ui.plan
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -22,23 +18,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenuPopup
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -59,7 +44,6 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
@@ -70,11 +54,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.model.Plan
 import pl.hedrzak.awarefit.domain.model.PlanExercise
-import pl.hedrzak.awarefit.domain.model.TrainingSystem
 import pl.hedrzak.awarefit.domain.validation.PLAN_NAME_MAX
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
-import pl.hedrzak.awarefit.ui.component.AwareTextField
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.BackButton
 import pl.hedrzak.awarefit.ui.component.ConfirmDialog
@@ -84,6 +66,7 @@ import pl.hedrzak.awarefit.ui.component.ExerciseThumbnail
 import pl.hedrzak.awarefit.ui.component.GroupLabel
 import pl.hedrzak.awarefit.ui.component.IconLabel
 import pl.hedrzak.awarefit.ui.component.MenuOption
+import pl.hedrzak.awarefit.ui.component.NumberedExerciseRow
 import pl.hedrzak.awarefit.ui.component.OptionsMenu
 import pl.hedrzak.awarefit.ui.component.RestTimeSheet
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
@@ -193,7 +176,11 @@ fun PlanEditScreen(
                             },
                         )
                     } else {
-                        CollapsedCard(exercise, index + 1) { viewModel.onExerciseToggle(exercise.id) }
+                        AwareCard {
+                            NumberedExerciseRow(index + 1, exercise.name, planTargetText(exercise)) {
+                                viewModel.onExerciseToggle(exercise.id)
+                            }
+                        }
                     }
                 }
                 item(key = "add") {
@@ -274,52 +261,8 @@ private fun Form(plan: Plan, state: PlanEditUiState, viewModel: PlanEditViewMode
             onLeft = viewModel::onNameLeft,
         )
         // Bez żadnego systemu nie ma z czego wybierać.
-        if (state.systems.isNotEmpty()) SystemField(plan.systemId, state.systems, viewModel::onSystemSelected)
+        if (state.systems.isNotEmpty()) SystemField(plan.systemId, state.systems, onSelect = viewModel::onSystemSelected)
         Weekdays(plan.weekdays, viewModel::onWeekdayToggle)
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun SystemField(selectedId: Long?, systems: List<TrainingSystem>, onSelect: (Long?) -> Unit) {
-    var isOpen by remember { mutableStateOf(false) }
-    val none = stringResource(R.string.plan_no_system)
-    ExposedDropdownMenuBox(expanded = isOpen, onExpandedChange = { isOpen = it }) {
-        AwareTextField(
-            value = systems.find { it.id == selectedId }?.name ?: none,
-            onValueChange = {},
-            readOnly = true,
-            label = stringResource(R.string.plan_system),
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = isOpen) },
-            modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-        )
-        DropdownMenuPopup(
-            expanded = isOpen,
-            onDismissRequest = { isOpen = false },
-            modifier = Modifier.exposedDropdownSize().verticalScroll(rememberScrollState()),
-        ) {
-            DropdownMenuGroup(
-                MenuDefaults.groupShapes(),
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            ) {
-                val options = listOf<Pair<Long?, String>>(null to none) + systems.map { it.id to it.name }
-                options.forEach { (id, name) ->
-                    DropdownMenuItem(
-                        text = { Text(name) },
-                        onClick = {
-                            isOpen = false
-                            onSelect(id)
-                        },
-                        trailingIcon = if (id == selectedId) {
-                            { Icon(painterResource(R.drawable.ic_check), contentDescription = null) }
-                        } else {
-                            null
-                        },
-                        modifier = Modifier.semantics { selected = id == selectedId },
-                    )
-                }
-            }
-        }
     }
 }
 
@@ -361,47 +304,6 @@ private fun ExercisesHeader(plan: Plan) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-    }
-}
-
-@Composable
-private fun CollapsedCard(exercise: PlanExercise, number: Int, onClick: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    AwareCard {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .clickable(onClickLabel = stringResource(R.string.action_expand), onClick = onClick)
-                .heightIn(min = 48.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val description = stringResource(R.string.plan_exercise_number, number)
-            Box(
-                Modifier.border(BorderStroke(1.dp, colors.outline), CircleShape).defaultMinSize(32.dp, 32.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    number.toString(),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = colors.onSurfaceVariant,
-                    modifier = Modifier.padding(4.dp).clearAndSetSemantics { contentDescription = description },
-                )
-            }
-            Column(Modifier.weight(1f)) {
-                Text(
-                    exercise.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.semantics { heading() },
-                )
-                Text(
-                    planTargetText(exercise),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                )
-            }
-            Icon(painterResource(R.drawable.ic_chevron_down), contentDescription = null, tint = colors.onSurfaceVariant)
-        }
     }
 }
 

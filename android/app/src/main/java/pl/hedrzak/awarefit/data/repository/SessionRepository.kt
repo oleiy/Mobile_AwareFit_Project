@@ -25,10 +25,12 @@ import pl.hedrzak.awarefit.domain.calc.isFinished
 import pl.hedrzak.awarefit.domain.calc.matchPrevious
 import pl.hedrzak.awarefit.domain.calc.paused
 import pl.hedrzak.awarefit.domain.calc.resumed
+import pl.hedrzak.awarefit.domain.calc.setHint
 import pl.hedrzak.awarefit.domain.calc.shifted
 import pl.hedrzak.awarefit.domain.calc.withHints
 import pl.hedrzak.awarefit.domain.model.ActiveSession
 import pl.hedrzak.awarefit.domain.model.LogType
+import pl.hedrzak.awarefit.domain.model.PlanSet
 import pl.hedrzak.awarefit.domain.model.Rest
 import pl.hedrzak.awarefit.domain.model.SetField
 import pl.hedrzak.awarefit.domain.model.SetValues
@@ -36,9 +38,13 @@ import pl.hedrzak.awarefit.domain.model.WorkoutExercise
 import pl.hedrzak.awarefit.domain.model.WorkoutSet
 import pl.hedrzak.awarefit.domain.validation.firstMissingField
 
+/** [CONFLICT] = inny trening już trwa i nie wolno go zastąpić, [PLAN_MISSING] = planu już nie ma. */
+enum class StartResult { STARTED, CONFLICT, PLAN_MISSING }
+
 /** Trwający trening. Każda zmiana od razu trafia do bazy, więc zamknięcie aplikacji niczego nie gubi. */
 class SessionRepository(private val database: AppDatabase, private val users: UserRepository) {
     private val dao = database.sessionDao()
+    private val planDao = database.planDao()
 
     // Zmiany idą po kolei: ✓ musi zobaczyć wartość wpisaną chwilę wcześniej.
     private val mutex = Mutex()
@@ -54,6 +60,8 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
                     groupNames = dao.getPrimaryGroups(row.workout.workout.id)
                         .groupBy({ it.exerciseId }, { it.groupName }),
                     previousSets = getPreviousSets(user.id, row.workout.workout.id),
+                    plannedCounts = dao.getPlannedSetCounts(row.workout.workout.id)
+                        .associate { it.workoutExerciseId to it.setCount },
                 )
             }
         }
@@ -72,17 +80,67 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
             rows.groupBy { it.set.workoutExerciseId }.values.map { sets -> sets.map { it.set.values } }
         }
 
-    /** Zwraca false, gdy inny trening już trwa i nie wolno go zastąpić. */
-    suspend fun startEmpty(replaceActive: Boolean = false): Boolean = write { userId ->
-        val activeId = dao.getActiveWorkoutId(userId)
+    suspend fun startEmpty(replaceActive: Boolean = false): StartResult = write { userId ->
+        val result = start(WorkoutEntity(ownerUserId = userId, startedAt = System.currentTimeMillis()), replaceActive)
+        if (result == null) StartResult.CONFLICT else StartResult.STARTED
+    }
+
+    /** Trening dostaje kopię planu, więc późniejsza zmiana albo usunięcie planu go nie rusza (F-43). */
+    suspend fun startPlan(planId: Long, replaceActive: Boolean = false): StartResult = write { userId ->
+        val plan = planDao.getPlan(planId, userId) ?: return@write StartResult.PLAN_MISSING
+        val workout = WorkoutEntity(
+            ownerUserId = userId,
+            planId = plan.id,
+            planName = plan.name,
+            systemName = planDao.getSystems(userId).find { it.id == plan.systemId }?.name,
+            title = plan.name,
+            startedAt = System.currentTimeMillis(),
+        )
+        val workoutId = start(workout, replaceActive) ?: return@write StartResult.CONFLICT
+        val sets = planDao.getSets(planId).groupBy { it.planExerciseId }
+        planDao.getExercises(planId).forEachIndexed { position, exercise ->
+            val id = dao.insertExercise(
+                WorkoutExerciseEntity(
+                    workoutId = workoutId,
+                    exerciseId = exercise.exerciseId,
+                    planExerciseId = exercise.id,
+                    position = position,
+                    restSeconds = exercise.restSeconds
+                        ?: dao.getPreferredRestSeconds(userId, exercise.exerciseId)
+                        ?: DEFAULT_REST_SECONDS,
+                    note = exercise.note,
+                ),
+            )
+            // Ćwiczenie bez serii w planie zaczyna od jednej pustej, tak jak dodane w trakcie.
+            val copies = sets[exercise.id].orEmpty().map { set ->
+                WorkoutSetEntity(
+                    workoutExerciseId = id,
+                    position = 0,
+                    targetRepsMin = set.repsMin,
+                    targetRepsMax = set.repsMax,
+                    targetRir = set.rir,
+                    targetDurationSeconds = set.durationSeconds,
+                    targetDistanceM = set.distanceM,
+                )
+            }
+            copies.ifEmpty { listOf(WorkoutSetEntity(workoutExerciseId = id, position = 0)) }
+                .forEachIndexed { index, set -> dao.insertSet(set.copy(position = index)) }
+        }
+        StartResult.STARTED
+    }
+
+    /** Zwraca numer treningu; puste = inny już trwa i nie wolno go zastąpić. */
+    private suspend fun start(workout: WorkoutEntity, replaceActive: Boolean): Long? {
+        val activeId = dao.getActiveWorkoutId(workout.ownerUserId)
         if (activeId != null) {
-            if (!replaceActive) return@write false
+            if (!replaceActive) return null
             dao.deleteWorkout(activeId)
         }
-        val now = System.currentTimeMillis()
-        val workoutId = dao.insertWorkout(WorkoutEntity(ownerUserId = userId, startedAt = now))
-        dao.insertSession(ActiveSessionEntity(userId = userId, workoutId = workoutId, runningSince = now))
-        true
+        val workoutId = dao.insertWorkout(workout)
+        dao.insertSession(
+            ActiveSessionEntity(userId = workout.ownerUserId, workoutId = workoutId, runningSince = workout.startedAt),
+        )
+        return workoutId
     }
 
     /** Dodaje ćwiczenia na koniec, każde z jedną pustą serią. Zwraca numer pierwszego dodanego wiersza. */
@@ -174,7 +232,7 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
 
     /**
      * Zatwierdza serię i zaczyna przerwę albo zwraca pole, którego w serii brakuje.
-     * Puste pola przyjmują podpowiedź z poprzedniego treningu, bo użytkownik ją w nich widzi.
+     * Puste pola przyjmują podpowiedź z planu albo z poprzedniego treningu, bo użytkownik ją w nich widzi.
      */
     suspend fun confirmSet(setId: Long): SetField? = write { userId ->
         val set = dao.getSet(setId, userId) ?: return@write null
@@ -182,15 +240,18 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
         val exercise = dao.getExercise(set.workoutExerciseId) ?: return@write null
         val exercises = dao.getExercises(exercise.workoutId)
         val previous = matchPrevious(exercises.map { it.exerciseId }, getPreviousSets(userId, exercise.workoutId))
-        val hint = previous[exercises.indexOfFirst { it.id == exercise.id }]
+        val previousSet = previous[exercises.indexOfFirst { it.id == exercise.id }]
             .getOrNull(dao.getSetIds(exercise.id).indexOf(setId))
-        val values = set.values.withHints(hint)
+        val values = set.values.withHints(setHint(previousSet, set.target))
         val missing = firstMissingField(LogType.of(dao.getLogTypeId(exercise.id)), values)
         if (missing == null) {
             dao.updateSet(set.withValues(values).copy(isDone = true))
             val now = System.currentTimeMillis()
             val isCorrection = dao.getSets(exercise.id).any { it.isDone && it.position > set.position }
+            val isPlanDone = dao.isPlanDone(exercise.workoutId)
             updateRest(userId) { rest ->
+                // Po całym planie nie ma już na co odpoczywać.
+                if (isPlanDone) return@updateRest null
                 // Poprawka wcześniejszej serii nie zaczyna od nowa przerwy po ostatniej.
                 if (isCorrection && rest?.workoutExerciseId == exercise.id && !rest.isFinished(now)) {
                     rest
@@ -330,6 +391,15 @@ private val ActiveSessionEntity.rest: Rest?
 private val WorkoutSetEntity.values: SetValues
     get() = SetValues(weightKg, assistKg, reps, durationSeconds, distanceM, rir)
 
+private val WorkoutSetEntity.target: PlanSet?
+    get() = PlanSet(
+        repsMin = targetRepsMin,
+        repsMax = targetRepsMax,
+        rir = targetRir,
+        durationSeconds = targetDurationSeconds,
+        distanceM = targetDistanceM,
+    ).takeIf { it != PlanSet() }
+
 private fun WorkoutSetEntity.withValues(values: SetValues) = copy(
     weightKg = values.weightKg,
     assistKg = values.assistKg,
@@ -344,9 +414,12 @@ private fun SessionWithWorkout.toModel(
     cardioPatternId: Long?,
     groupNames: Map<Long, List<String>>,
     previousSets: Map<Long, List<List<SetValues>>>,
+    plannedCounts: Map<Long, Int>,
 ) = ActiveSession(
     workoutId = workout.workout.id,
     title = workout.workout.title,
+    planName = workout.workout.planName,
+    systemName = workout.workout.systemName,
     startedAt = workout.workout.startedAt,
     durationSeconds = workout.workout.durationSeconds,
     runningSince = session.runningSince,
@@ -359,12 +432,14 @@ private fun SessionWithWorkout.toModel(
             name = row.exercise.name,
             logType = LogType.of(row.exercise.logTypeId),
             sets = row.sets.sortedBy { it.position }.mapIndexed { index, set ->
-                WorkoutSet(set.id, set.isDone, set.values, previous.getOrNull(index))
+                WorkoutSet(set.id, set.isDone, set.values, previous.getOrNull(index), set.target)
             },
             isCardio = row.exercise.movementPatternId == cardioPatternId,
             groupNames = groupNames[row.exercise.id].orEmpty(),
             imagePath = row.images.minByOrNull { it.frameNo }?.path,
             restSeconds = row.workoutExercise.restSeconds,
+            // Po usunięciu planu zostają tylko skopiowane cele.
+            plannedSetCount = plannedCounts[row.workoutExercise.id] ?: row.sets.count { it.target != null },
         )
     },
     bodyWeightKg = bodyWeightKg,

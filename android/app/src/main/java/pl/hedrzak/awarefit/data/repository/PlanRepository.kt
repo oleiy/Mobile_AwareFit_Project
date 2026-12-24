@@ -21,12 +21,23 @@ import pl.hedrzak.awarefit.domain.model.Plan
 import pl.hedrzak.awarefit.domain.model.PlanExercise
 import pl.hedrzak.awarefit.domain.model.PlanSet
 import pl.hedrzak.awarefit.domain.model.PlanSummary
+import pl.hedrzak.awarefit.domain.model.PlanSummaryExercise
 import pl.hedrzak.awarefit.domain.model.TrainingSystem
 import pl.hedrzak.awarefit.domain.validation.NameError
 import pl.hedrzak.awarefit.domain.validation.systemNameError
 
 /** Systemy treningowe i plany z podsumowaniami. */
-data class PlanOverview(val systems: List<TrainingSystem>, val loosePlans: List<PlanSummary>)
+data class PlanOverview(
+    val systems: List<TrainingSystem>,
+    val loosePlans: List<PlanSummary>,
+    private val selectedSystemId: Long? = null,
+) {
+    /** System pokazywany w zakładce Trening; puste = plany bez systemu. Bez wyboru pierwszy, który ma co pokazać. */
+    val selectedSystem: TrainingSystem?
+        get() = systems.find { it.id == selectedSystemId } ?: systems.firstOrNull().takeIf { loosePlans.isEmpty() }
+
+    val selectedPlans: List<PlanSummary> get() = selectedSystem?.plans ?: loosePlans
+}
 
 sealed interface SystemSaveResult {
     data class Saved(val id: Long) : SystemSaveResult
@@ -40,11 +51,12 @@ class PlanRepository(private val database: AppDatabase, private val users: UserR
     fun observeOverview(): Flow<PlanOverview> =
         users.observeCurrentUser().filterNotNull().flatMapLatest { user ->
             combine(
-                dao.observeSystems(user.id),
+                combine(dao.observeSystems(user.id), dao.observeSelectedSystemId(user.id), ::Pair),
                 dao.observePlans(user.id),
                 dao.observeDays(user.id),
                 dao.observeGroups(user.id),
-            ) { systems, plans, days, groups ->
+                observeSummaryExercises(user.id),
+            ) { (systems, selectedId), plans, days, groups, exercisesByPlan ->
                 val daysByPlan = days.groupBy({ it.planId }, { it.weekday })
                 val groupsByPlan = groups.groupBy({ it.planId }, { it.groupName })
                 val bySystem = plans.map {
@@ -56,14 +68,32 @@ class PlanRepository(private val database: AppDatabase, private val users: UserR
                         groupNames = groupsByPlan[it.id].orEmpty(),
                         exerciseCount = it.exerciseCount,
                         setCount = it.setCount,
+                        exercises = exercisesByPlan[it.id].orEmpty(),
                     )
                 }.groupBy { it.systemId }
                 PlanOverview(
                     systems = systems.map { TrainingSystem(it.id, it.name, it.description, bySystem[it.id].orEmpty()) },
                     loosePlans = bySystem[null].orEmpty(),
+                    selectedSystemId = selectedId,
                 )
             }
         }
+
+    private fun observeSummaryExercises(userId: Long): Flow<Map<Long, List<PlanSummaryExercise>>> =
+        combine(dao.observeExercises(userId), dao.observeSets(userId)) { exercises, sets ->
+            val setsByExercise = sets.groupBy({ it.planExerciseId }, { it.toModel() })
+            exercises.groupBy({ it.planId }) {
+                PlanSummaryExercise(
+                    name = it.name,
+                    logType = LogType.of(it.logTypeId),
+                    sets = setsByExercise[it.id].orEmpty(),
+                    restSeconds = it.restSeconds ?: DEFAULT_REST_SECONDS,
+                )
+            }
+        }
+
+    /** Puste = „Bez systemu”. */
+    suspend fun selectSystem(id: Long?) = write { dao.setSelectedSystemId(it, id) }
 
     /** Puste = systemu nie ma. */
     fun observeSystem(id: Long): Flow<TrainingSystem?> = observeOverview().map { it.systems.find { s -> s.id == id } }
@@ -72,7 +102,7 @@ class PlanRepository(private val database: AppDatabase, private val users: UserR
     suspend fun getOtherSystemNames(id: Long): List<String> =
         dao.getSystems(userId()).filter { it.id != id }.map { it.name }
 
-    /** [id] równe 0 tworzy nowy system. */
+    /** [id] równe 0 tworzy nowy system i pokazuje go w zakładce Trening. */
     suspend fun saveSystem(id: Long, name: String, description: String): SystemSaveResult = write { userId ->
         val systems = dao.getSystems(userId)
         systemNameError(name, systems.filter { it.id != id }.map { it.name })?.let {
@@ -87,7 +117,9 @@ class PlanRepository(private val database: AppDatabase, private val users: UserR
                 description = text,
                 createdAt = System.currentTimeMillis(),
             )
-            SystemSaveResult.Saved(dao.insertSystem(system))
+            val newId = dao.insertSystem(system)
+            dao.setSelectedSystemId(userId, newId)
+            SystemSaveResult.Saved(newId)
         } else {
             dao.updateSystem(existing.copy(name = name.trim(), description = text))
             SystemSaveResult.Saved(id)
@@ -154,6 +186,8 @@ class PlanRepository(private val database: AppDatabase, private val users: UserR
         val systemId = plan.systemId?.takeIf { id -> dao.getSystems(userId).any { it.id == id } }
         val existing = dao.getPlan(plan.id, userId)
         val planId = if (existing == null) {
+            // Nowy plan ma być od razu widoczny w zakładce Trening.
+            dao.setSelectedSystemId(userId, systemId)
             dao.insertPlan(
                 PlanEntity(
                     ownerUserId = userId,
@@ -211,7 +245,7 @@ class PlanRepository(private val database: AppDatabase, private val users: UserR
     }
 }
 
-private fun PlanSetEntity.toModel() = PlanSet(id, repsMin, repsMax, rir, durationSeconds, distanceM)
+internal fun PlanSetEntity.toModel() = PlanSet(id, repsMin, repsMax, rir, durationSeconds, distanceM)
 
 private fun PlanSet.toEntity(planExerciseId: Long, position: Int) = PlanSetEntity(
     planExerciseId = planExerciseId,

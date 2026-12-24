@@ -54,6 +54,16 @@ data class PlanSummary(
     val groupNames: List<String>,
     val exerciseCount: Int,
     val setCount: Int,
+    val exercises: List<PlanSummaryExercise> = emptyList(),
+)
+
+/** Ćwiczenie na karcie planu. */
+data class PlanSummaryExercise(
+    val name: String,
+    val logType: LogType,
+    val sets: List<PlanSet>,
+    /** Z planu, a bez niej domyślna użytkownika dla ćwiczenia. */
+    val restSeconds: Int,
 )
 
 data class TrainingSystem(

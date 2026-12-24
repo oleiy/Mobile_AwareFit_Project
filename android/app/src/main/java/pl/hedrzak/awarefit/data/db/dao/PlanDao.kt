@@ -21,6 +21,15 @@ data class PlanRow(
 
 data class PlanGroupRow(val planId: Long, val groupName: String)
 
+data class PlanSummaryExerciseRow(
+    val id: Long,
+    val planId: Long,
+    val name: String,
+    val logTypeId: Long,
+    /** Z planu albo domyślna użytkownika; puste = żadnej nie ustawiono. */
+    val restSeconds: Int?,
+)
+
 /** Dane ćwiczenia potrzebne w edytorze planu. */
 data class PlannedExerciseRow(
     val id: Long,
@@ -71,6 +80,35 @@ interface PlanDao {
         """,
     )
     fun observeGroups(userId: Long): Flow<List<PlanGroupRow>>
+
+    @Query(
+        """
+        SELECT pe.id, pe.plan_id AS planId, e.name_pl AS name, e.log_type_id AS logTypeId,
+            COALESCE(pe.rest_seconds, x.rest_seconds) AS restSeconds
+        FROM plan_exercise pe
+        JOIN plan p ON p.id = pe.plan_id
+        JOIN exercise e ON e.id = pe.exercise_id
+        LEFT JOIN exercise_preference x ON x.exercise_id = pe.exercise_id AND x.user_id = :userId
+        WHERE p.owner_user_id = :userId ORDER BY pe.plan_id, pe.position
+        """,
+    )
+    fun observeExercises(userId: Long): Flow<List<PlanSummaryExerciseRow>>
+
+    @Query(
+        """
+        SELECT s.* FROM plan_set s
+        JOIN plan_exercise pe ON pe.id = s.plan_exercise_id
+        JOIN plan p ON p.id = pe.plan_id
+        WHERE p.owner_user_id = :userId ORDER BY s.plan_exercise_id, s.position
+        """,
+    )
+    fun observeSets(userId: Long): Flow<List<PlanSetEntity>>
+
+    @Query("SELECT selected_system_id FROM user_settings WHERE user_id = :userId")
+    fun observeSelectedSystemId(userId: Long): Flow<Long?>
+
+    @Query("UPDATE user_settings SET selected_system_id = :systemId WHERE user_id = :userId")
+    suspend fun setSelectedSystemId(userId: Long, systemId: Long?)
 
     @Query("SELECT * FROM training_system WHERE owner_user_id = :userId")
     suspend fun getSystems(userId: Long): List<TrainingSystemEntity>

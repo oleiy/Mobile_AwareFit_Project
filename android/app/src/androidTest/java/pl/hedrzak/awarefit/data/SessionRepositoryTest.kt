@@ -16,10 +16,15 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import pl.hedrzak.awarefit.data.db.AppDatabase
 import pl.hedrzak.awarefit.data.repository.ExerciseRepository
+import pl.hedrzak.awarefit.data.repository.PlanRepository
 import pl.hedrzak.awarefit.data.repository.SessionRepository
+import pl.hedrzak.awarefit.data.repository.StartResult
+import pl.hedrzak.awarefit.data.repository.SystemSaveResult
 import pl.hedrzak.awarefit.data.repository.UserRepository
 import pl.hedrzak.awarefit.domain.model.ActiveSession
 import pl.hedrzak.awarefit.domain.model.LogType
+import pl.hedrzak.awarefit.domain.model.Plan
+import pl.hedrzak.awarefit.domain.model.PlanSet
 import pl.hedrzak.awarefit.domain.model.SetField
 import pl.hedrzak.awarefit.domain.model.SetValues
 
@@ -29,6 +34,7 @@ class SessionRepositoryTest {
     private lateinit var database: AppDatabase
     private lateinit var users: UserRepository
     private lateinit var sessions: SessionRepository
+    private lateinit var plans: PlanRepository
 
     @Before
     fun open() = runBlocking {
@@ -47,18 +53,136 @@ class SessionRepositoryTest {
         database = AppDatabase.create(context, TEST_FILE)
         users = UserRepository(database)
         sessions = SessionRepository(database, users)
+        plans = PlanRepository(database, users)
     }
 
     @Test
     fun drugi_trening_nie_startuje_bez_zgody() = runBlocking {
-        assertTrue(sessions.startEmpty())
+        assertEquals(StartResult.STARTED, sessions.startEmpty())
         val first = session().workoutId
-        assertFalse(sessions.startEmpty())
+        assertEquals(StartResult.CONFLICT, sessions.startEmpty())
         assertEquals(first, session().workoutId)
 
-        assertTrue(sessions.startEmpty(replaceActive = true))
+        assertEquals(StartResult.STARTED, sessions.startEmpty(replaceActive = true))
         assertTrue(session().workoutId != first)
         assertEquals(1, count("SELECT COUNT(*) FROM workout"))
+    }
+
+    @Test
+    fun trening_z_planu_ma_jego_serie_cele_i_przerwy() = runBlocking {
+        save(1L to listOf(SetValues(weightKg = 100.0, reps = 5, rir = 1)))
+        sessions.startEmpty()
+        sessions.addExercises(listOf(2))
+        sessions.setRestSeconds(session().exercises.single().id, 90)
+        sessions.discard()
+
+        val planId = createPlan()
+        assertEquals(StartResult.STARTED, sessions.startPlan(planId))
+        val session = session()
+        assertEquals(listOf("Push A", "Push A", "PPL"), listOf(session.title, session.planName, session.systemName))
+        // Przerwa: z planu, domyślna użytkownika, 3:00.
+        assertEquals(listOf(120, 90, 180), session.exercises.map { it.restSeconds })
+        assertEquals(listOf(2, 1, 1), session.exercises.map { it.sets.size })
+        assertEquals(1, count("SELECT COUNT(*) FROM workout_exercise WHERE note = 'Powoli'"))
+
+        val (range, single) = session.exercises[0].sets
+        assertEquals(PlanSet(repsMin = 6, repsMax = 8, rir = 2), range.target)
+        assertNull(session.exercises[1].sets.single().target)
+        // Zakres nie jest liczbą, więc trzeba ją wpisać; ciężar i RIR ✓ przyjmuje z podpowiedzi.
+        assertEquals(SetField.REPS, sessions.confirmSet(range.id))
+        sessions.updateSet(range.id) { it.copy(reps = 7) }
+        assertNull(sessions.confirmSet(range.id))
+        sessions.updateSet(single.id) { it.copy(weightKg = 90.0) }
+        assertNull(sessions.confirmSet(single.id))
+        assertEquals(
+            listOf(SetValues(weightKg = 100.0, reps = 7, rir = 2), SetValues(weightKg = 90.0, reps = 10)),
+            session().exercises[0].sets.map { it.values },
+        )
+        assertEquals(StartResult.CONFLICT, sessions.startPlan(planId))
+        assertEquals(StartResult.PLAN_MISSING, sessions.startPlan(planId + 1, replaceActive = true))
+        assertEquals(session.workoutId, session().workoutId)
+    }
+
+    @Test
+    fun usuniecie_planu_nie_zmienia_treningu() = runBlocking {
+        val planId = createPlan()
+        sessions.startPlan(planId)
+        val before = session()
+        val set = before.exercises[0].sets[0]
+        sessions.updateSet(set.id) { SetValues(weightKg = 100.0, reps = 7) }
+        sessions.confirmSet(set.id)
+        val done = session()
+
+        plans.deleteSystem(plans.getPlan(planId)!!.systemId!!)
+        // Liczba serii planu bez celu znika razem z nim; reszta zostaje.
+        fun ActiveSession.withoutCounts() = copy(exercises = exercises.map { it.copy(plannedSetCount = 0) })
+        assertEquals(done.withoutCounts(), session().withoutCounts())
+        assertEquals(listOf(2, 0, 0), session().exercises.map { it.plannedSetCount })
+        assertTrue(sessions.save("Push A", 60))
+        assertEquals(1, count("SELECT COUNT(*) FROM workout WHERE plan_name = 'Push A' AND system_name = 'PPL' AND plan_id IS NULL"))
+        assertEquals(1, count("SELECT COUNT(*) FROM workout_set WHERE target_reps_max = 8 AND is_done = 1"))
+    }
+
+    @Test
+    fun plan_bez_cwiczen_zaczyna_pusty_trening_z_nazwa() = runBlocking {
+        assertEquals(StartResult.STARTED, sessions.startPlan(plans.savePlan(Plan(name = "Luźny"))))
+        val session = session()
+        assertEquals(emptyList<Any>(), session.exercises)
+        assertEquals("Luźny" to null, session.planName to session.systemName)
+    }
+
+    @Test
+    fun zmiana_planu_w_trakcie_nie_rusza_treningu() = runBlocking {
+        val planId = createPlan()
+        sessions.startEmpty()
+        val emptyId = session().workoutId
+        assertEquals(StartResult.STARTED, sessions.startPlan(planId, replaceActive = true))
+        val before = session()
+        assertTrue(before.workoutId != emptyId)
+        assertEquals(1, count("SELECT COUNT(*) FROM workout"))
+
+        val plan = plans.getPlan(planId)!!
+        plans.savePlan(plan.copy(name = "Inny", exercises = plan.exercises.take(1).map { it.copy(restSeconds = 30, sets = it.sets.take(1)) }))
+        val after = session()
+        assertEquals("Push A", after.planName)
+        assertEquals(before.exercises.map { it.sets to it.restSeconds }, after.exercises.map { it.sets to it.restSeconds })
+    }
+
+    @Test
+    fun liczba_serii_planu_nie_zalezy_od_celow_i_zmian_w_treningu() = runBlocking {
+        val exercise = plans.getNewExercises(listOf(PLANK_ID)).single()
+        val planId = plans.savePlan(
+            Plan(name = "Plan", exercises = listOf(exercise.copy(id = -1, sets = listOf(PlanSet(-1, durationSeconds = 60), PlanSet(-2), PlanSet(-3))))),
+        )
+        sessions.startPlan(planId)
+        val sets = session().exercises.single().sets
+        assertEquals(listOf(PlanSet(durationSeconds = 60), null, null), sets.map { it.target })
+        sessions.deleteSet(sets[2].id)
+        assertEquals(3, session().exercises.single().plannedSetCount)
+        assertNull(sessions.confirmSet(sets[0].id))
+        assertEquals(60, session().exercises.single().sets[0].values.durationSeconds)
+        assertNotNull(session().rest)
+        // Po ostatniej serii planu nie ma na co odpoczywać.
+        sessions.updateSet(sets[1].id) { it.copy(durationSeconds = 50) }
+        assertNull(sessions.confirmSet(sets[1].id))
+        assertNull(session().rest)
+    }
+
+    private suspend fun createPlan(): Long {
+        val system = plans.saveSystem(0, "PPL", "") as SystemSaveResult.Saved
+        val exercises = plans.getNewExercises(listOf(1, 2, 3)).mapIndexed { index, it ->
+            it.copy(
+                id = -1L - index,
+                restSeconds = if (index == 0) 120 else null,
+                note = if (index == 0) "Powoli" else null,
+                sets = when (index) {
+                    0 -> listOf(PlanSet(-1, repsMin = 6, repsMax = 8, rir = 2), PlanSet(-2, repsMin = 10))
+                    1 -> listOf(PlanSet(-1))
+                    else -> emptyList()
+                },
+            )
+        }
+        return plans.savePlan(Plan(systemId = system.id, name = "Push A", exercises = exercises))
     }
 
     @Test
@@ -402,5 +526,8 @@ class SessionRepositoryTest {
 
     private companion object {
         const val TEST_FILE = "session-test.db"
+
+        /** Deska przodem: tryb z samym czasem. */
+        const val PLANK_ID = 64L
     }
 }

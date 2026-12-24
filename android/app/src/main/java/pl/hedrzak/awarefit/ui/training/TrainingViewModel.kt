@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -20,34 +21,54 @@ import pl.hedrzak.awarefit.domain.model.TrainingSystem
 data class TrainingUiState(
     val isLoading: Boolean = true,
     val systems: List<TrainingSystem> = emptyList(),
-    val loosePlans: List<PlanSummary> = emptyList(),
+    val hasLoosePlans: Boolean = false,
+    /** Puste = plany bez systemu. */
+    val selectedSystem: TrainingSystem? = null,
+    val plans: List<PlanSummary> = emptyList(),
+    val allPlanIds: List<Long> = emptyList(),
+    /** 1 = poniedziałek. */
+    val today: Int = 1,
     val hasSaveError: Boolean = false,
 )
 
 class TrainingViewModel(private val plans: PlanRepository, private val writeScope: CoroutineScope) : ViewModel() {
-    private val failedDeleteId = MutableStateFlow<Long?>(null)
+    /** Nieudany zapis do ponowienia. */
+    private val failedWrite = MutableStateFlow<(suspend () -> Unit)?>(null)
 
-    val uiState: StateFlow<TrainingUiState> = combine(plans.observeOverview(), failedDeleteId) { overview, failedId ->
-        TrainingUiState(isLoading = false, overview.systems, overview.loosePlans, hasSaveError = failedId != null)
+    val uiState: StateFlow<TrainingUiState> = combine(plans.observeOverview(), failedWrite) { overview, failed ->
+        TrainingUiState(
+            isLoading = false,
+            systems = overview.systems,
+            hasLoosePlans = overview.loosePlans.isNotEmpty(),
+            selectedSystem = overview.selectedSystem,
+            plans = overview.selectedPlans,
+            allPlanIds = (overview.systems.flatMap { it.plans } + overview.loosePlans).map { it.id },
+            today = LocalDate.now().dayOfWeek.value,
+            hasSaveError = failed != null,
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TrainingUiState())
 
-    fun onPlanDelete(planId: Long) {
-        failedDeleteId.value = null
-        writeScope.launch {
-            try {
-                plans.deletePlan(planId)
-            } catch (_: SQLException) {
-                failedDeleteId.value = planId
-            }
-        }
-    }
+    fun onSystemSelected(systemId: Long?) = write { plans.selectSystem(systemId) }
+
+    fun onPlanDelete(planId: Long) = write { plans.deletePlan(planId) }
 
     fun onSaveRetry() {
-        failedDeleteId.value?.let(::onPlanDelete)
+        failedWrite.value?.let(::write)
     }
 
     fun onSaveErrorDismiss() {
-        failedDeleteId.value = null
+        failedWrite.value = null
+    }
+
+    private fun write(block: suspend () -> Unit) {
+        failedWrite.value = null
+        writeScope.launch {
+            try {
+                block()
+            } catch (_: SQLException) {
+                failedWrite.value = block
+            }
+        }
     }
 
     companion object {

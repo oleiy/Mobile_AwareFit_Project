@@ -1,6 +1,26 @@
 package pl.hedrzak.awarefit.domain.calc
 
+import pl.hedrzak.awarefit.domain.model.PlanSet
 import pl.hedrzak.awarefit.domain.model.SetValues
+
+/**
+ * Wartości, które ✓ przyjmie w pustych polach. Cel z planu ma pierwszeństwo przed poprzednim wynikiem,
+ * a zakres powtórzeń nie jest liczbą, więc zostawia pole puste (W-8).
+ */
+fun setHint(previous: SetValues?, target: PlanSet?): SetValues? {
+    if (target == null) return previous
+    val base = previous ?: SetValues()
+    return base.copy(
+        reps = if (target.repsMin != null || target.repsMax != null) {
+            target.repsMin.takeIf { it == target.repsMax }
+        } else {
+            base.reps
+        },
+        rir = target.rir ?: base.rir,
+        durationSeconds = target.durationSeconds ?: base.durationSeconds,
+        distanceM = target.distanceM ?: base.distanceM,
+    )
+}
 
 /**
  * Puste pola wypełnione podpowiedzią z poprzedniego treningu; wpisane zostają bez zmian.

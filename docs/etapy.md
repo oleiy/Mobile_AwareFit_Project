@@ -15,7 +15,7 @@ F-95–F-99 (motyw, statusy, cele dotykowe, stany puste, potwierdzenia) obowiąz
 | 3 | Pusty trening: serie i zapis | zaakceptowany (24.12.2026) |
 | 4 | Liczniki i ciągłość treningu | zaakceptowany (24.12.2026) |
 | 5a | Systemy i plany: tworzenie | zaakceptowany (24.12.2026) |
-| 5b | Zakładka Trening i trening z planu | |
+| 5b | Zakładka Trening i trening z planu | zaakceptowany (24.12.2026) |
 | 6 | Historia i Start | |
 | 7 | Sprawdzenie rdzenia | |
 | 8 | Rekordy i balans | |

@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.model.LogType
+import pl.hedrzak.awarefit.domain.model.PlanSet
 import pl.hedrzak.awarefit.domain.model.SetField
 import pl.hedrzak.awarefit.domain.model.SetValues
 import pl.hedrzak.awarefit.domain.model.WorkoutExercise
@@ -393,6 +394,9 @@ private fun RowScope.ValueCell(logType: LogType, field: SetField, values: SetVal
     )
 }
 
+/** Zakres tylko podpowiada: przed ✓ trzeba wpisać liczbę. */
+private val PlanSet?.isRepsRange: Boolean get() = this != null && repsMin != repsMax
+
 @Composable
 private fun RowScope.EditableCell(
     logType: LogType,
@@ -408,7 +412,11 @@ private fun RowScope.EditableCell(
     // Bez rememberSaveable: jedynym źródłem jest baza, a zapamiętany tekst mógłby być starszy od niej.
     val savedText = saved.inputText(logType, field)
     var text by remember { mutableStateOf(TextFieldValue(savedText)) }
-    val hint = set.previous?.inputText(logType, field).orEmpty()
+    val hint = if (field == SetField.REPS && set.target.isRepsRange) {
+        stringResource(R.string.plan_range, "${set.target?.repsMin}", "${set.target?.repsMax}")
+    } else {
+        set.hint?.inputText(logType, field).orEmpty()
+    }
     // Pusta seria ma znak podpowiedzi, bo to ją zatwierdzi ✓.
     val emptyIsAssist = if (field == SetField.LOAD && hint.isNotEmpty()) {
         set.previous?.assistKg != null

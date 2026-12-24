@@ -2,6 +2,7 @@ package pl.hedrzak.awarefit.domain.calc
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import pl.hedrzak.awarefit.domain.model.PlanSet
 import pl.hedrzak.awarefit.domain.model.SetValues
 
 class PreviousSetsTest {
@@ -18,6 +19,16 @@ class PreviousSetsTest {
         val previous = SetValues(assistKg = 20.0, reps = 8)
         assertEquals(SetValues(weightKg = 5.0, reps = 8), SetValues(weightKg = 5.0).withHints(previous))
         assertEquals(previous, SetValues().withHints(previous))
+    }
+
+    @Test
+    fun `cel z planu ma pierwszeństwo, a zakres nie jest podpowiedzią`() {
+        val previous = SetValues(weightKg = 100.0, reps = 5, rir = 1)
+        assertEquals(previous, setHint(previous, null))
+        assertEquals(SetValues(weightKg = 100.0, rir = 2), setHint(previous, PlanSet(repsMin = 6, repsMax = 8, rir = 2)))
+        assertEquals(SetValues(weightKg = 100.0, reps = 8, rir = 1), setHint(previous, PlanSet(repsMin = 8, repsMax = 8)))
+        assertEquals(SetValues(durationSeconds = 60), setHint(null, PlanSet(durationSeconds = 60)))
+        assertEquals(previous.copy(rir = 0), setHint(previous, PlanSet(rir = 0)))
     }
 
     @Test

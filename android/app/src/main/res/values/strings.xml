@@ -134,11 +134,31 @@
     <string name="session_discard_title">Odrzucić trening?</string>
     <string name="session_discard_body">Zatwierdzone serie z tego treningu (%1$d) zostaną usunięte. Tej operacji nie można cofnąć.</string>
     <string name="session_discard_body_empty">Trening nie ma zatwierdzonych serii. Zniknie razem z dodanymi ćwiczeniami i nie da się go odzyskać.</string>
+    <string name="session_discard_body_plan">Zatwierdzone serie z treningu %1$s (%2$d) zostaną usunięte. Plan się nie zmieni.</string>
+    <string name="session_discard_body_plan_empty">Trening nie ma zatwierdzonych serii i nie da się go odzyskać. Plan się nie zmieni.</string>
     <string name="session_discard_confirm">Odrzuć</string>
     <string name="session_nothing_title">Trening nic nie zawiera</string>
     <string name="session_nothing_body">Nie ma żadnej zatwierdzonej serii, więc nie można go zapisać. Zatwierdź serię przyciskiem obok niej albo odrzuć trening.</string>
     <string name="session_finish_title">Zakończyć trening?</string>
     <string name="session_finish_time">Czas: %1$s.</string>
+    <plurals name="session_finish_plan">
+        <item quantity="one">Ukończono %1$d z %2$d ćwiczenia (%3$d z %4$d serii).</item>
+        <item quantity="few">Ukończono %1$d z %2$d ćwiczeń (%3$d z %4$d serii).</item>
+        <item quantity="many">Ukończono %1$d z %2$d ćwiczeń (%3$d z %4$d serii).</item>
+        <item quantity="other">Ukończono %1$d z %2$d ćwiczenia (%3$d z %4$d serii).</item>
+    </plurals>
+    <string name="session_finish_workout">Zakończ trening</string>
+    <string name="session_plan_completed">Wszystkie ćwiczenia ukończone</string>
+    <string name="session_volume">Objętość</string>
+    <string name="session_system">System: %1$s</string>
+    <plurals name="session_progress">
+        <item quantity="one">%1$d z %2$d ćwiczenia</item>
+        <item quantity="few">%1$d z %2$d ćwiczeń</item>
+        <item quantity="many">%1$d z %2$d ćwiczeń</item>
+        <item quantity="other">%1$d z %2$d ćwiczenia</item>
+    </plurals>
+    <string name="session_target">Plan: %1$s</string>
+    <string name="session_sets_done">%1$d z %2$d serii</string>
     <plurals name="session_finish_pending">
         <item quantity="one">Masz %1$d niezatwierdzoną serię, nie zostanie zapisana.</item>
         <item quantity="few">Masz %1$d niezatwierdzone serie, nie zostaną zapisane.</item>
@@ -251,11 +271,19 @@
     <string name="summary_exercises">Ćwiczenia</string>
     <string name="summary_save">Zapisz trening</string>
 
-    <string name="training_systems">Systemy treningowe</string>
-    <string name="training_loose_plans">Plany bez systemu</string>
-    <string name="training_empty_title">Nie masz jeszcze planów</string>
-    <string name="training_empty_body">Utwórz system treningowy, na przykład Push Pull Legs, albo pojedynczy plan dnia.</string>
+    <string name="training_empty_title">Zacznij od planu</string>
+    <string name="training_empty_body">Zapisz treningi w systemie, na przykład Push Pull Legs, a potem rozpoczynaj je jednym przyciskiem.</string>
 
+    <string name="training_create_system">Utwórz system treningowy</string>
+    <string name="training_create_plan">Utwórz plan na jeden dzień</string>
+    <string name="training_open_system">Otwórz system %1$s</string>
+    <string name="training_page">Plan %1$d z %2$d</string>
+    <string name="training_today">Dziś</string>
+    <string name="training_more">+ %1$d więcej</string>
+    <string name="training_minutes">ok. %1$d min</string>
+    <string name="training_start">Rozpocznij</string>
+    <string name="training_plan_empty">Ten plan nie ma jeszcze ćwiczeń.</string>
+    <string name="training_add_exercises">Dodaj ćwiczenia</string>
     <string name="system_new">Nowy system</string>
     <string name="system_edit">Edytuj system</string>
     <string name="system_name">Nazwa systemu</string>
@@ -302,6 +330,8 @@
     <string name="plan_note_edit">Notatka: %1$s</string>
     <string name="plan_reps_range">%1$s\u00A0powt.</string>
     <string name="plan_rir">RIR\u00A0%1$s</string>
+    <string name="plan_sets_times">%1$d × %2$s</string>
+    <string name="plan_no_sets">Brak serii</string>
     <string name="plan_range">%1$s–%2$s</string>
     <string name="plan_column_reps_min">Powt. od</string>
     <string name="plan_column_reps_max">Powt. do</string>
@@ -333,12 +363,6 @@
         <item>So</item>
         <item>Nd</item>
     </string-array>
-    <plurals name="plan_count">
-        <item quantity="one">%1$d plan dnia</item>
-        <item quantity="few">%1$d plany dni</item>
-        <item quantity="many">%1$d planów dni</item>
-        <item quantity="other">%1$d planu dni</item>
-    </plurals>
     <plurals name="group_count">
         <item quantity="one">%1$d partia</item>
         <item quantity="few">%1$d partie</item>
