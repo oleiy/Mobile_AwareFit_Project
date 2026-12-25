@@ -89,14 +89,12 @@ class SessionRepositoryTest {
         val (range, single) = session.exercises[0].sets
         assertEquals(PlanSet(repsMin = 6, repsMax = 8, rir = 2), range.target)
         assertNull(session.exercises[1].sets.single().target)
-        // Zakres nie jest liczbą, więc trzeba ją wpisać; ciężar i RIR ✓ przyjmuje z podpowiedzi.
-        assertEquals(SetField.REPS, sessions.confirmSet(range.id))
-        sessions.updateSet(range.id) { it.copy(reps = 7) }
+        // Ciężar i powtórzenia ✓ przyjmuje z poprzedniego treningu, a RIR z planu.
         assertNull(sessions.confirmSet(range.id))
         sessions.updateSet(single.id) { it.copy(weightKg = 90.0) }
         assertNull(sessions.confirmSet(single.id))
         assertEquals(
-            listOf(SetValues(weightKg = 100.0, reps = 7, rir = 2), SetValues(weightKg = 90.0, reps = 10)),
+            listOf(SetValues(weightKg = 100.0, reps = 5, rir = 2), SetValues(weightKg = 90.0, reps = 10)),
             session().exercises[0].sets.map { it.values },
         )
         assertEquals(StartResult.CONFLICT, sessions.startPlan(planId))

@@ -460,7 +460,7 @@ private fun RowScope.ValueCell(logType: LogType, field: SetField, values: SetVal
     )
 }
 
-/** Zakres tylko podpowiada: przed ✓ trzeba wpisać liczbę. */
+/** Zakres widać tylko bez wcześniejszego wyniku; przed ✓ trzeba go wtedy zastąpić liczbą. */
 private val PlanSet?.isRepsRange: Boolean get() = this != null && repsMin != repsMax
 
 @Composable
@@ -478,7 +478,7 @@ private fun RowScope.EditableCell(
     // Bez rememberSaveable: jedynym źródłem jest baza, a zapamiętany tekst mógłby być starszy od niej.
     val savedText = saved.inputText(logType, field)
     var text by remember { mutableStateOf(TextFieldValue(savedText)) }
-    val hint = if (field == SetField.REPS && set.target.isRepsRange) {
+    val hint = if (field == SetField.REPS && set.hint?.reps == null && set.target.isRepsRange) {
         stringResource(R.string.plan_range, "${set.target?.repsMin}", "${set.target?.repsMax}")
     } else {
         set.hint?.inputText(logType, field).orEmpty()

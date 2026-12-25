@@ -17,7 +17,7 @@ Obowiązuje kolumna „Rekomendacja”.
 | W-5 | Pierwsze wykonanie ćwiczenia | Nie jest rekordem, tylko punktem odniesienia | Inaczej w pierwszym treningu wszystko byłoby rekordem |
 | W-6 | Barki w balansie | Seria liczy się raz, z największą wagą spośród trzech części barku | 15 ćwiczeń ma w bazie po kilka części barku. Sumowanie dałoby więcej niż 1 serię za jedną serię |
 | W-7 | Cel serii na partię | 10–20 tygodniowo, 5–10 w planie dnia, dla każdej partii tak samo | Wartości z plansz I14 i I17; w bazie pola są puste |
-| W-8 | ✓ przy pustych polach | Przyjmuje podpowiedź, jeśli jest jedną liczbą. Zakres („6–8”) trzeba zastąpić liczbą, więc kursor przechodzi do pola | Szybkie zatwierdzanie bez zapisywania wartości, której użytkownik nie widział |
+| W-8 | ✓ przy pustych polach | Przyjmuje podpowiedź, jeśli jest jedną liczbą. Przy powtórzeniach to wynik z poprzedniego treningu (25.12.2026); zakres („6–8”) widać tylko bez takiego wyniku i trzeba go zastąpić liczbą, więc kursor przechodzi do pola | Szybkie zatwierdzanie bez zapisywania wartości, której użytkownik nie widział |
 | W-9 | Pomijanie ćwiczenia z zaliczonymi seriami | Zaliczone serie zostają i trafiają do historii | Wykonana praca nie znika |
 | W-10 | Wstrzymanie stopera a przerwa | Przerwa odlicza dalej, ma własne wstrzymanie | To dwa osobne liczniki (M2 i M4) |
 | W-11 | Bieżący tydzień w passie | Zwiększa passę, gdy jest w nim trening; dopóki trwa, brak treningu jej nie zeruje | Passa nie znika w poniedziałek rano |
