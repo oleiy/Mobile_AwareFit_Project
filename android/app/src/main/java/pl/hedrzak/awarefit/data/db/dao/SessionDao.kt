@@ -109,19 +109,24 @@ interface SessionDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun setPreference(preference: ExercisePreferenceEntity)
 
-    /** Serie każdego ćwiczenia z treningu, wzięte z ostatniego zapisanego treningu, w którym wystąpiło. */
+    /**
+     * Serie każdego ćwiczenia z treningu, wzięte z ostatniego zapisanego treningu, w którym wystąpiło.
+     * Ten ostatni trening szukany jest raz na ćwiczenie, a nie przy każdym jego dawnym wystąpieniu.
+     */
     @Query(
         """
         SELECT we.exercise_id AS previous_exercise_id, s.*
-        FROM workout_exercise we
-        JOIN workout_set s ON s.workout_exercise_id = we.id AND s.is_done = 1
-        WHERE we.exercise_id IN (SELECT exercise_id FROM workout_exercise WHERE workout_id = :workoutId)
-            AND we.workout_id = (
+        FROM (
+            SELECT e.exercise_id, (
                 SELECT w.id FROM workout w
                 JOIN workout_exercise x ON x.workout_id = w.id
-                WHERE x.exercise_id = we.exercise_id AND w.owner_user_id = :userId AND w.id != :workoutId
+                WHERE x.exercise_id = e.exercise_id AND w.owner_user_id = :userId AND w.id != :workoutId
                 ORDER BY w.started_at DESC, w.id DESC LIMIT 1
-            )
+            ) AS workout_id
+            FROM (SELECT DISTINCT exercise_id FROM workout_exercise WHERE workout_id = :workoutId) e
+        ) latest
+        JOIN workout_exercise we ON we.workout_id = latest.workout_id AND we.exercise_id = latest.exercise_id
+        JOIN workout_set s ON s.workout_exercise_id = we.id AND s.is_done = 1
         ORDER BY we.position, s.position
         """,
     )

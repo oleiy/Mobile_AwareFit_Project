@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -31,6 +32,17 @@ fun SheetOption(
     supportingText: String? = null,
     isEnabled: Boolean = true,
 ) {
+    // Obok wartości duży tekst łamałby się w środku słów.
+    val isStacked = LocalDensity.current.fontScale >= 1.3f
+    val valueText = @Composable {
+        if (value != null) {
+            Text(
+                value,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
     Row(
         Modifier
             .fillMaxWidth()
@@ -45,6 +57,7 @@ fun SheetOption(
         Icon(painterResource(icon), contentDescription = null, tint = color)
         Column(Modifier.weight(1f)) {
             Text(text, style = MaterialTheme.typography.bodyLarge, color = color)
+            if (isStacked) valueText()
             if (supportingText != null) {
                 Text(
                     supportingText,
@@ -53,12 +66,6 @@ fun SheetOption(
                 )
             }
         }
-        if (value != null) {
-            Text(
-                value,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        if (!isStacked) valueText()
     }
 }

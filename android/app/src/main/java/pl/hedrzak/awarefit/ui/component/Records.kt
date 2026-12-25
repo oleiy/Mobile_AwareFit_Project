@@ -5,9 +5,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
@@ -84,26 +86,16 @@ val PersonalRecord.fields: List<SetField>
 
 /** Rekord na liście: puchar, opis i złota wartość. Przy dużym tekście wartość schodzi pod opis. */
 @Composable
-fun RecordRow(title: String, subtitle: String, value: String, modifier: Modifier = Modifier, gain: String? = null) {
+fun RecordRow(title: String, subtitle: String, value: String) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val isStacked = LocalDensity.current.fontScale >= 1.3f
-    val result = @Composable {
-        Column(horizontalAlignment = if (isStacked) Alignment.Start else Alignment.End) {
-            Text(value, style = MaterialTheme.typography.titleMedium, color = AwareColors.record)
-            if (gain != null) Text(gain, style = MaterialTheme.typography.bodySmall, color = muted)
-        }
-    }
+    val result = @Composable { Text(value, style = MaterialTheme.typography.titleMedium, color = AwareColors.record) }
     Row(
-        modifier.fillMaxWidth().heightIn(min = 48.dp).semantics(mergeDescendants = true) {},
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            Modifier.size(40.dp).background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(painterResource(R.drawable.ic_trophy), contentDescription = null, Modifier.size(20.dp), tint = AwareColors.record)
-        }
+        Trophy()
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = muted)
@@ -111,6 +103,57 @@ fun RecordRow(title: String, subtitle: String, value: String, modifier: Modifier
         }
         if (!isStacked) result()
     }
+}
+
+/** Rekordy jednego ćwiczenia z jednego treningu pod wspólną nazwą; [date] puste = wiadomo, z którego treningu. */
+@Composable
+fun ExerciseRecordsRow(records: List<PersonalRecord>, modifier: Modifier = Modifier, date: String? = null) {
+    Row(
+        modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Trophy()
+        Column(Modifier.weight(1f)) {
+            Text(records.first().exerciseName, style = MaterialTheme.typography.titleMedium)
+            if (date != null) {
+                Text(date, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            records.forEach { RecordLine(it) }
+        }
+    }
+}
+
+/** „Ciężar  +2,5 kg  102,5 kg”; przy dużym tekście wynik schodzi pod nazwę. */
+@Composable
+private fun RecordLine(record: PersonalRecord) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val name = stringResource(record.type.shortName)
+    val result = @Composable { modifier: Modifier ->
+        Text(recordGainText(record), modifier, muted, style = MaterialTheme.typography.bodySmall)
+        Text(
+            recordValueText(record.type, record.value, record.logType),
+            modifier,
+            AwareColors.record,
+            style = MaterialTheme.typography.titleMedium,
+        )
+    }
+    if (LocalDensity.current.fontScale >= 1.3f) {
+        Text(name, Modifier.padding(top = 4.dp), muted, style = MaterialTheme.typography.bodyMedium)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) { result(Modifier.alignByBaseline()) }
+    } else {
+        Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(name, Modifier.weight(1f).alignByBaseline(), muted, style = MaterialTheme.typography.bodyMedium)
+            result(Modifier.alignByBaseline())
+        }
+    }
+}
+
+@Composable
+private fun Trophy() = Box(
+    Modifier.size(40.dp).background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
+    contentAlignment = Alignment.Center,
+) {
+    Icon(painterResource(R.drawable.ic_trophy), contentDescription = null, Modifier.size(20.dp), tint = AwareColors.record)
 }
 
 /** „3 rekordy” z pucharem. */

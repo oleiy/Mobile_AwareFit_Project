@@ -37,6 +37,14 @@ class MeasurementsTest {
     }
 
     @Test
+    fun `ostatnia waga pomija pomiary bez wagi`() {
+        val history = measurementHistory(measurements)
+        assertEquals(LatestWeight(82.4, measuredAt = 3000, change = 0.6, previousAt = 1000), latestWeight(history))
+        assertEquals(LatestWeight(81.8, measuredAt = 1000, change = null, previousAt = null), latestWeight(history.drop(1)))
+        assertNull(latestWeight(measurementHistory(listOf(measurements[1]))))
+    }
+
+    @Test
     fun `dzisiejszy pomiar ma bieżącą godzinę a wcześniejszy początek dnia`() {
         val now = ZonedDateTime.parse("2026-12-25T18:30:00+01:00[Europe/Warsaw]")
         assertEquals(now.toInstant().toEpochMilli(), measurementTime(LocalDate.parse("2026-12-25"), now, lastThatDay = 5))

@@ -12,11 +12,13 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.toRoute
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import pl.hedrzak.awarefit.appContainer
@@ -117,7 +119,8 @@ class ExercisesViewModel(
                     0
                 },
             )
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ExercisesUiState())
+        }.flowOn(Dispatchers.Default)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ExercisesUiState())
 
     val info = ExerciseInfo(repository, workouts, savedState, viewModelScope)
 

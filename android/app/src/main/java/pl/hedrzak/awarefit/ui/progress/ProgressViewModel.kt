@@ -31,6 +31,7 @@ import pl.hedrzak.awarefit.domain.calc.MetricTrend
 import pl.hedrzak.awarefit.domain.calc.TrendPeriod
 import pl.hedrzak.awarefit.domain.calc.VolumePeriod
 import pl.hedrzak.awarefit.domain.calc.VolumeSeries
+import pl.hedrzak.awarefit.domain.calc.byExercise
 import pl.hedrzak.awarefit.domain.calc.calendarMonth
 import pl.hedrzak.awarefit.domain.calc.datedVolumes
 import pl.hedrzak.awarefit.domain.calc.exerciseHistory
@@ -68,15 +69,15 @@ data class ProgressUiState(
     /** Treningi dnia otwartego w kalendarzu; puste = arkusz zamknięty. */
     val dayWorkouts: List<HistoryWorkout> = emptyList(),
     val exercise: ChartedExercise? = null,
-    /** Od najnowszego, tylko kilka. */
-    val recentRecords: List<PersonalRecord> = emptyList(),
+    /** Od najnowszego, tylko kilka; rekordy jednego ćwiczenia z treningu razem. */
+    val recentRecords: List<List<PersonalRecord>> = emptyList(),
     val weekBalance: TrainedBalance = TrainedBalance(),
 )
 
 /** Karta pomiarów. [hasMeasurements] dotyczy wagi i obwodów z całej historii, nie tylko z okresu. */
 data class BodyChanges(val period: TrendPeriod, val hasMeasurements: Boolean, val trends: List<MetricTrend>)
 
-private const val RECENT_RECORDS = 4
+private const val RECENT_RECORDS = 3
 internal const val WEEK_DAYS = 7
 private const val PERIOD = "period"
 private const val MONTH = "month"
@@ -104,11 +105,12 @@ class ProgressViewModel(
 
     /** Liczone raz po zmianie historii, nie przy każdym dotknięciu. */
     private val history = workouts.observeHistory().map { list ->
+        val records = recordHistory(list)
         Computed(
             list = list,
-            workouts = historyMonths(list).flatMap { it.workouts },
+            workouts = historyMonths(list, allRecords = records).flatMap { it.workouts },
             volumes = datedVolumes(list),
-            records = recordHistory(list),
+            records = records,
         )
     }.flowOn(Dispatchers.Default).shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
 
@@ -124,7 +126,9 @@ class ProgressViewModel(
             isCardio = details.isCardio,
             muscles = details.primaryMuscles,
             imagePath = details.imagePaths.firstOrNull(),
-            progress = exerciseProgress(exerciseHistory(details.id, computed.list).flatMap { it.performances }),
+            progress = exerciseProgress(
+                exerciseHistory(details.id, computed.list, allRecords = computed.records).flatMap { it.performances },
+            ),
         )
     }
 
@@ -148,7 +152,7 @@ class ProgressViewModel(
                         .sortedBy { it.workout.startedAt }
                 },
                 exercise = exercise,
-                recentRecords = computed.records.take(RECENT_RECORDS),
+                recentRecords = computed.records.byExercise().take(RECENT_RECORDS),
                 weekBalance = trainedBalance(computed.list, profile, WEEK_DAYS, today),
             )
         }.flowOn(Dispatchers.Default)

@@ -32,6 +32,9 @@ fun Rest.paused(now: Long): Rest =
 fun Rest.resumed(now: Long): Rest =
     if (isPaused) copy(endsAt = now + leftSeconds(now) * 1000L, leftSeconds = null) else this
 
+/** Zegar telefonu mógł się cofnąć; koniec przerwy nie może być dalej niż jej długość. */
+fun Rest.limited(now: Long): Rest = copy(endsAt = endsAt?.coerceAtMost(now + totalSeconds * 1000L))
+
 /** Wydłuża lub skraca przerwę. Skrócona do zera kończy się od razu, a zakończona rusza od nowa. */
 fun Rest.shifted(seconds: Int, now: Long): Rest {
     val left = leftSeconds(now)

@@ -1,6 +1,8 @@
 package pl.hedrzak.awarefit.data.repository
 
 import androidx.room.withTransaction
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -29,6 +31,11 @@ class WorkoutRepository(private val database: AppDatabase, private val users: Us
 
     /** Tylko treningi, w których było to ćwiczenie. */
     fun observeHistoryOf(exerciseId: Long): Flow<List<Workout>> = observe { dao.observeWorkoutsWith(exerciseId, it) }
+
+    suspend fun hasTrainedOn(day: LocalDate, zone: ZoneId = ZoneId.systemDefault()): Boolean =
+        dao.hasWorkoutBetween(getUserId(), day.startsAt(zone), day.plusDays(1).startsAt(zone))
+
+    private fun LocalDate.startsAt(zone: ZoneId): Long = atStartOfDay(zone).toInstant().toEpochMilli()
 
     suspend fun deleteWorkout(id: Long) = dao.deleteWorkout(id, getUserId())
 
@@ -239,4 +246,5 @@ private fun SavedWorkoutRow.toModel(
         )
     },
     bodyWeightKg = bodyWeightKg,
+    planId = workout.planId,
 )

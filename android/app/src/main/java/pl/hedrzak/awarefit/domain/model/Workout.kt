@@ -92,6 +92,8 @@ data class Workout(
     val exercises: List<WorkoutExercise>,
     /** Z ostatniego pomiaru przed treningiem; potrzebna w trybie [LogType.LOAD_REPS]. */
     val bodyWeightKg: Double?,
+    /** Puste = pusty trening albo plan już usunięto. */
+    val planId: Long? = null,
 ) {
     val setCount: Int get() = exercises.sumOf { it.sets.size }
 }

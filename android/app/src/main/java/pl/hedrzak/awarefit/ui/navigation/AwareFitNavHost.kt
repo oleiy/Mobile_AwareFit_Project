@@ -1,22 +1,37 @@
 package pl.hedrzak.awarefit.ui.navigation
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationItemColors
 import androidx.compose.material3.ShortNavigationBar
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.WideNavigationRail
+import androidx.compose.material3.WideNavigationRailDefaults
+import androidx.compose.material3.WideNavigationRailItem
+import androidx.compose.material3.WideNavigationRailItemDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,6 +41,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -614,89 +630,102 @@ private fun MainTabs(
         )
     }
 
-    AwareScaffold(
-        topBar = {
-            AwareTopBar(
-                title = stringResource(if (current == MainTab.START) R.string.app_name else current.label),
-                showLogo = true,
-                actions = {
-                    if (current == MainTab.START) NotificationBell(onNotificationsClick)
-                    accountState.user?.let { AccountButton(it) { isAccountOpen = true } }
-                },
-            )
-        },
-        bottomBar = {
-            Column {
-                bannerState.session?.let { SessionBanner(it, banner, onOpenSession) }
-                MainBar(current, onTabClick = tabController::switchTo)
-            }
-        },
-        snackbarHost = { SnackbarHost(snackbar) },
-    ) { padding ->
-        NavHost(
-            tabController,
-            startDestination = StartRoute,
-            modifier = Modifier.padding(padding).consumeWindowInsets(padding),
-        ) {
-            composable<StartRoute> {
-                val onProgressClick = { tabController.switchTo(MainTab.PROGRESS) }
-                val onCalendarClick = {
-                    isCalendarRequested = true
-                    onProgressClick()
-                }
-                StartScreen(
-                    onExercisesClick,
-                    onAddMeasurementClick,
-                    onPlanClick,
-                    onOpenSession,
-                    onProgressClick,
-                    onCalendarClick,
-                    snackbar,
-                )
-            }
-            composable<TrainingRoute> {
-                TrainingScreen(onOpenSession, onSystemClick, onNewSystemClick, onPlanClick, onNewPlanClick, snackbar)
-            }
-            composable<ProgressRoute> {
-                ProgressScreen(
-                    onRecordsClick = onRecordsClick,
-                    onBalanceClick = onShareClick,
-                    onStartClick = { tabController.switchTo(MainTab.TRAINING) },
-                    onHistoryClick = {
-                        focusedWorkoutId = it
-                        tabController.switchTo(MainTab.HISTORY)
+    // Telefon w poziomie: menu na dole zabrałoby treści za dużo wysokości.
+    val hasRail = LocalWindowInfo.current.containerDpSize.let { it.height < RAIL_MAX_HEIGHT && it.width >= RAIL_MIN_WIDTH }
+    val railInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+    Row {
+        if (hasRail) MainRail(current, railInsets, onTabClick = tabController::switchTo)
+        AwareScaffold(
+            modifier = if (hasRail) Modifier.weight(1f).consumeWindowInsets(railInsets.only(WindowInsetsSides.Start)) else Modifier,
+            topBar = {
+                AwareTopBar(
+                    title = stringResource(if (current == MainTab.START) R.string.app_name else current.label),
+                    showLogo = true,
+                    actions = {
+                        if (current == MainTab.START) NotificationBell(onNotificationsClick)
+                        accountState.user?.let { AccountButton(it) { isAccountOpen = true } }
                     },
-                    onPickExerciseClick = onPickForChartClick,
-                    onMeasurementsClick = accountActions.onMeasurementsClick,
-                    onAddMeasurementClick = onAddMeasurementClick,
-                    pickedExerciseId = pickedForChart,
-                    onPickedExerciseShown = onPickedForChartShown,
-                    shouldShowCalendar = isCalendarRequested,
-                    onCalendarShown = { isCalendarRequested = false },
                 )
+            },
+            bottomBar = {
+                // Bez dolnego menu miejsce na pasek systemu trzeba zostawić samemu.
+                val background = if (bannerState.session == null) Modifier else Modifier.background(AwareColors.surfaceBar)
+                Column(if (hasRail) background.navigationBarsPadding() else Modifier) {
+                    bannerState.session?.let { SessionBanner(it, banner, onOpenSession) }
+                    if (!hasRail) MainBar(current, onTabClick = tabController::switchTo)
+                }
+            },
+            snackbarHost = { SnackbarHost(snackbar) },
+        ) { padding ->
+            NavHost(
+                tabController,
+                startDestination = StartRoute,
+                modifier = Modifier.padding(padding).consumeWindowInsets(padding),
+            ) {
+                composable<StartRoute> {
+                    val onProgressClick = { tabController.switchTo(MainTab.PROGRESS) }
+                    val onCalendarClick = {
+                        isCalendarRequested = true
+                        onProgressClick()
+                    }
+                    StartScreen(
+                        onAddMeasurementClick = onAddMeasurementClick,
+                        onMeasurementsClick = accountActions.onMeasurementsClick,
+                        onPlanClick = onPlanClick,
+                        onWorkoutClick = {
+                            focusedWorkoutId = it
+                            tabController.switchTo(MainTab.HISTORY)
+                        },
+                        onOpenSession = onOpenSession,
+                        onProgressClick = onProgressClick,
+                        onCalendarClick = onCalendarClick,
+                        snackbar = snackbar,
+                    )
+                }
+                composable<TrainingRoute> {
+                    TrainingScreen(onOpenSession, onSystemClick, onNewSystemClick, onPlanClick, onNewPlanClick, snackbar)
+                }
+                composable<ProgressRoute> {
+                    ProgressScreen(
+                        onRecordsClick = onRecordsClick,
+                        onBalanceClick = onShareClick,
+                        onStartClick = { tabController.switchTo(MainTab.TRAINING) },
+                        onHistoryClick = {
+                            focusedWorkoutId = it
+                            tabController.switchTo(MainTab.HISTORY)
+                        },
+                        onPickExerciseClick = onPickForChartClick,
+                        onMeasurementsClick = accountActions.onMeasurementsClick,
+                        onAddMeasurementClick = onAddMeasurementClick,
+                        pickedExerciseId = pickedForChart,
+                        onPickedExerciseShown = onPickedForChartShown,
+                        shouldShowCalendar = isCalendarRequested,
+                        onCalendarShown = { isCalendarRequested = false },
+                    )
+                }
+                composable<HistoryRoute> {
+                    HistoryScreen(
+                        onStartClick = { tabController.switchTo(MainTab.TRAINING) },
+                        snackbar = snackbar,
+                        editActions = workoutEditActions,
+                        focusedWorkoutId = focusedWorkoutId,
+                        onFocused = { focusedWorkoutId = null },
+                    )
+                }
             }
-            composable<HistoryRoute> {
-                HistoryScreen(
-                    onStartClick = { tabController.switchTo(MainTab.TRAINING) },
-                    snackbar = snackbar,
-                    editActions = workoutEditActions,
-                    focusedWorkoutId = focusedWorkoutId,
-                    onFocused = { focusedWorkoutId = null },
-                )
+            // Za NavHost, bo wcześniej zakładki nie mają jeszcze tras.
+            LaunchedEffect(openedWorkoutId, isCalendarOpened) {
+                if (openedWorkoutId != null) {
+                    focusedWorkoutId = openedWorkoutId
+                    tabController.switchTo(MainTab.HISTORY)
+                } else if (isCalendarOpened) {
+                    isCalendarRequested = true
+                    tabController.switchTo(MainTab.PROGRESS)
+                } else {
+                    return@LaunchedEffect
+                }
+                onNotificationOpened()
             }
-        }
-        // Za NavHost, bo wcześniej zakładki nie mają jeszcze tras.
-        LaunchedEffect(openedWorkoutId, isCalendarOpened) {
-            if (openedWorkoutId != null) {
-                focusedWorkoutId = openedWorkoutId
-                tabController.switchTo(MainTab.HISTORY)
-            } else if (isCalendarOpened) {
-                isCalendarRequested = true
-                tabController.switchTo(MainTab.PROGRESS)
-            } else {
-                return@LaunchedEffect
-            }
-            onNotificationOpened()
         }
     }
 }
@@ -723,19 +752,45 @@ private fun MainBar(current: MainTab, onTabClick: (MainTab) -> Unit) {
                     onClick = { onTabClick(tab) },
                     icon = { Icon(painterResource(if (isSelected) tab.selectedIcon else tab.icon), null) },
                     label = { TabLabel(stringResource(tab.label), isSelected) },
-                    // Wskaźnik w kolorze przewodnim, napis pod nim w jaśniejszym primary.
-                    // Pasek ma ikonę nad napisem, więc liczy się kolor dla tego układu.
-                    colors = ShortNavigationBarItemDefaults.colors()
-                        .copy(
-                            selectedIndicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            selectedTextColorTopIconPosition = MaterialTheme.colorScheme.primary,
-                        ),
+                    colors = tabColors(ShortNavigationBarItemDefaults.colors()),
                 )
             }
         }
     }
 }
+
+private val RAIL_MAX_HEIGHT = 480.dp
+private val RAIL_MIN_WIDTH = 600.dp
+
+@Composable
+private fun MainRail(current: MainTab, insets: WindowInsets, onTabClick: (MainTab) -> Unit) {
+    WideNavigationRail(
+        colors = WideNavigationRailDefaults.colors(containerColor = AwareColors.surfaceBar),
+        windowInsets = insets.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start),
+        arrangement = Arrangement.Center,
+    ) {
+        MainTab.entries.forEach { tab ->
+            val isSelected = tab == current
+            WideNavigationRailItem(
+                selected = isSelected,
+                onClick = { onTabClick(tab) },
+                icon = { Icon(painterResource(if (isSelected) tab.selectedIcon else tab.icon), null) },
+                label = { TabLabel(stringResource(tab.label), isSelected) },
+                railExpanded = false,
+                colors = tabColors(WideNavigationRailItemDefaults.colors()),
+            )
+        }
+    }
+    VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+}
+
+/** Wskaźnik w kolorze przewodnim, a napis pod nim w jaśniejszym primary; oba menu mają ikonę nad napisem. */
+@Composable
+private fun tabColors(default: NavigationItemColors) = default.copy(
+    selectedIndicatorColor = MaterialTheme.colorScheme.primaryContainer,
+    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    selectedTextColorTopIconPosition = MaterialTheme.colorScheme.primary,
+)
 
 /** Przy dużym tekście na wąskim ekranie etykieta się zmniejsza, zamiast tracić ostatnie litery. */
 @Composable

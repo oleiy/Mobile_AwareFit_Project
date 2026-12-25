@@ -112,6 +112,10 @@ fun recordHistory(workouts: List<Workout>): List<PersonalRecord> {
     }.asReversed().flatten()
 }
 
+/** Rekordy jednego ćwiczenia z jednego treningu razem; kolejność zostaje. */
+fun List<PersonalRecord>.byExercise(): List<List<PersonalRecord>> =
+    groupBy { it.workoutId to it.exerciseId }.values.toList()
+
 /** Obecnie najlepsze wyniki ćwiczenia z datami, także z pierwszego wykonania. */
 fun currentBests(exerciseId: Long, workouts: List<Workout>): Map<RecordType, BestResult> {
     val results = workouts.sortedWith(compareBy({ it.startedAt }, { it.id })).flatMap { workout ->

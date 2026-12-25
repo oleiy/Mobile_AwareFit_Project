@@ -4,11 +4,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import pl.hedrzak.awarefit.R
@@ -71,25 +67,5 @@ fun SetsEditor(
         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
     ) {
         IconLabel(R.drawable.ic_add, stringResource(R.string.session_add_set))
-    }
-}
-
-/** „Usunięto serię” z przyciskiem „Cofnij”. */
-@Composable
-fun DeletedSetEffect(
-    deleted: DeletedWorkoutSet?,
-    snackbar: SnackbarHostState,
-    onRestore: (DeletedWorkoutSet) -> Unit,
-    onShown: (DeletedWorkoutSet) -> Unit,
-) {
-    val message = stringResource(R.string.plan_set_deleted)
-    val undo = stringResource(R.string.action_undo)
-    LaunchedEffect(deleted) {
-        if (deleted != null) {
-            when (snackbar.showSnackbar(message, undo, duration = SnackbarDuration.Long)) {
-                SnackbarResult.ActionPerformed -> onRestore(deleted)
-                SnackbarResult.Dismissed -> onShown(deleted)
-            }
-        }
     }
 }

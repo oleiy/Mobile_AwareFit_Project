@@ -1,5 +1,6 @@
 package pl.hedrzak.awarefit.ui.training
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,6 +15,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -162,11 +164,13 @@ private val MIN_ROW_WIDTH = 360.dp
 @Composable
 private fun Shortcuts(onNewSystemClick: () -> Unit, onNewPlanClick: () -> Unit) {
     val padding = PaddingValues(horizontal = 8.dp, vertical = ButtonDefaults.ContentPadding.calculateTopPadding())
+    // Domyślny obrys ginie na ciemnym tle.
+    val border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     val buttons = @Composable { modifier: Modifier ->
-        OutlinedButton(onNewSystemClick, modifier, contentPadding = padding) {
+        OutlinedButton(onNewSystemClick, modifier, border = border, contentPadding = padding) {
             IconLabel(R.drawable.ic_folder, stringResource(R.string.system_new))
         }
-        OutlinedButton(onNewPlanClick, modifier, contentPadding = padding) {
+        OutlinedButton(onNewPlanClick, modifier, border = border, contentPadding = padding) {
             IconLabel(R.drawable.ic_calendar, stringResource(R.string.plan_new_day))
         }
     }

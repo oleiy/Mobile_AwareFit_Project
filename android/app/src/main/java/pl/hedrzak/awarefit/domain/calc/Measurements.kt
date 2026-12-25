@@ -29,6 +29,17 @@ fun measurementHistory(measurements: List<Measurement>): List<MeasurementEntry> 
 fun latestValues(history: List<MeasurementEntry>): Map<BodyMetric, MeasuredValue> =
     BodyMetric.entries.mapNotNull { metric -> history.firstNotNullOfOrNull { it.values[metric] }?.let { metric to it } }.toMap()
 
+/** Ostatnia waga; [change] i [previousAt] są puste, gdy to jedyny pomiar wagi. */
+data class LatestWeight(val weightKg: Double, val measuredAt: Long, val change: Double?, val previousAt: Long?)
+
+/** Pomiary bez wagi są pomijane, bo wszystkie pola są nieobowiązkowe. */
+fun latestWeight(history: List<MeasurementEntry>): LatestWeight? {
+    val entries = history.filter { BodyMetric.WEIGHT in it.values }
+    val last = entries.firstOrNull() ?: return null
+    val weight = last.values.getValue(BodyMetric.WEIGHT)
+    return LatestWeight(weight.value, last.measuredAt, weight.change, entries.getOrNull(1)?.measuredAt)
+}
+
 /**
  * Chwila pomiaru z wybranego dnia. Dziś to bieżąca godzina, a wcześniej początek dnia, żeby waga liczyła się
  * już w treningu z tego dnia. Gdy tego dnia jest już pomiar ([lastThatDay]), nowy trafia tuż po nim: pomiarów

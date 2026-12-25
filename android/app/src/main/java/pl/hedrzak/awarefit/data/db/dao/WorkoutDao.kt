@@ -55,6 +55,9 @@ interface WorkoutDao {
     )
     fun observeWorkoutsWith(exerciseId: Long, userId: Long): Flow<List<SavedWorkoutRow>>
 
+    @Query("SELECT EXISTS (SELECT 1 FROM workout w WHERE $SAVED AND w.started_at >= :from AND w.started_at < :until)")
+    suspend fun hasWorkoutBetween(userId: Long, from: Long, until: Long): Boolean
+
     /** Partie główne ćwiczeń, które użytkownik ma w treningach. */
     @Query(
         """

@@ -38,6 +38,7 @@ import pl.hedrzak.awarefit.ui.component.ConfirmDialog
 import pl.hedrzak.awarefit.ui.component.InfoCard
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.component.SetTableActions
+import pl.hedrzak.awarefit.ui.component.UndoEffect
 import pl.hedrzak.awarefit.ui.component.rememberSavingBack
 import pl.hedrzak.awarefit.ui.format.formatLongDate
 
@@ -67,7 +68,7 @@ fun SetsEditScreen(onClose: () -> Unit, viewModel: SetsEditViewModel = viewModel
     )
     LaunchedEffect(state.isClosed) { if (state.isClosed) onClose() }
     SaveErrorEffect(state.hasSaveError, snackbar, viewModel::onSave, viewModel::onSaveErrorDismiss)
-    DeletedSetEffect(state.deletedSet, snackbar, viewModel::onSetRestore, viewModel::onDeletedSetShown)
+    UndoEffect(state.deletedSet, stringResource(R.string.plan_set_deleted), snackbar, viewModel::onSetRestore, viewModel::onDeletedSetShown)
 
     AwareScaffold(
         topBar = {

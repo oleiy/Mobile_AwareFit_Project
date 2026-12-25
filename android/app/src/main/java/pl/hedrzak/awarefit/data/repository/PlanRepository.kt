@@ -1,6 +1,8 @@
 package pl.hedrzak.awarefit.data.repository
 
 import androidx.room.withTransaction
+import java.time.DayOfWeek
+import java.time.LocalDate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -41,7 +43,15 @@ data class PlanOverview(
     /** Plan na podany dzień (1 = poniedziałek). Gdy jest ich kilka, wygrywa ten z wybranego systemu. */
     fun planFor(weekday: Int): PlanSummary? =
         (selectedPlans + systems.flatMap { it.plans } + loosePlans).find { weekday in it.weekdays }
+
+    /** Najbliższy plan po podanym dniu, najdalej za tydzień. */
+    fun nextPlanAfter(day: LocalDate): PlannedDay? = (1L..DayOfWeek.entries.size).firstNotNullOfOrNull { offset ->
+        val date = day.plusDays(offset)
+        planFor(date.dayOfWeek.value)?.let { PlannedDay(it, date) }
+    }
 }
+
+data class PlannedDay(val plan: PlanSummary, val date: LocalDate)
 
 sealed interface SystemSaveResult {
     data class Saved(val id: Long) : SystemSaveResult

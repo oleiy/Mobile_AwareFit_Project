@@ -78,4 +78,13 @@ class RestTimerTest {
         assertEquals(1800, rest.shifted(15, now).leftSeconds(now))
         assertEquals(1800, running(1800, 1800).shifted(15, now).leftSeconds(now))
     }
+
+    @Test
+    fun `koniec przerwy nie jest dalej niz jej dlugosc`() {
+        val hourEarlier = now - 3_600_000
+        val rest = running(72).limited(hourEarlier)
+        assertEquals(hourEarlier + rest.totalSeconds * 1000L, rest.endsAt)
+        assertEquals(running(72), running(72).limited(now))
+        assertEquals(Rest(1, 120, null, 72), Rest(1, 120, null, 72).limited(hourEarlier))
+    }
 }

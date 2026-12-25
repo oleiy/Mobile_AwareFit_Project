@@ -44,8 +44,12 @@ data class ExerciseHistoryMonth(val month: YearMonth, val performances: List<Exe
 }
 
 /** Treningi pogrupowane miesiącami w strefie telefonu; kolejność zostaje taka jak na wejściu. */
-fun historyMonths(workouts: List<Workout>, zone: ZoneId = ZoneId.systemDefault()): List<HistoryMonth> {
-    val records = recordHistory(workouts).groupBy { it.workoutId }
+fun historyMonths(
+    workouts: List<Workout>,
+    zone: ZoneId = ZoneId.systemDefault(),
+    allRecords: List<PersonalRecord> = recordHistory(workouts),
+): List<HistoryMonth> {
+    val records = allRecords.groupBy { it.workoutId }
     return workouts.groupBy { it.startedAt.toMonth(zone) }.map { (month, items) ->
         HistoryMonth(
             month = month,
@@ -66,8 +70,9 @@ fun exerciseHistory(
     exerciseId: Long,
     workouts: List<Workout>,
     zone: ZoneId = ZoneId.systemDefault(),
+    allRecords: List<PersonalRecord> = recordHistory(workouts),
 ): List<ExerciseHistoryMonth> {
-    val records = recordHistory(workouts).filter { it.exerciseId == exerciseId }.groupBy { it.workoutId }
+    val records = allRecords.filter { it.exerciseId == exerciseId }.groupBy { it.workoutId }
     return workouts.flatMap { workout ->
         workout.exercises.filter { it.exerciseId == exerciseId }.map { exercise ->
             ExercisePerformance(

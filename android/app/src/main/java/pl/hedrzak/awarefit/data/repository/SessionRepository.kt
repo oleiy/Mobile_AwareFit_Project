@@ -1,6 +1,7 @@
 package pl.hedrzak.awarefit.data.repository
 
 import androidx.room.withTransaction
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -8,6 +9,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -29,6 +31,7 @@ import pl.hedrzak.awarefit.domain.calc.bestsOf
 import pl.hedrzak.awarefit.domain.calc.elapsedSeconds
 import pl.hedrzak.awarefit.domain.calc.isExpired
 import pl.hedrzak.awarefit.domain.calc.isFinished
+import pl.hedrzak.awarefit.domain.calc.limited
 import pl.hedrzak.awarefit.domain.calc.matchPrevious
 import pl.hedrzak.awarefit.domain.calc.paused
 import pl.hedrzak.awarefit.domain.calc.reordered
@@ -72,7 +75,7 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
                     previousSets = getPreviousSets(user.id, row.workout.workout.id),
                 )?.withRecords(dao.getEarlierResults(user.id, row.workout.workout.id))
             }
-        }
+        }.flowOn(Dispatchers.Default)
 
     /** Sama przerwa, bez reszty treningu; puste = nie ma przerwy. */
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -340,15 +343,10 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
     /** Wstrzymuje albo wznawia stoper treningu. Przerwa ma własne wstrzymanie. */
     suspend fun setRunning(isRunning: Boolean) = write { userId ->
         val session = dao.getSession(userId)
-        if (session != null && isRunning != (session.runningSince != null)) {
-            val now = System.currentTimeMillis()
-            if (isRunning) {
-                dao.updateSession(session.copy(runningSince = now))
-            } else {
-                val counted = dao.getDurationSeconds(session.workoutId)
-                dao.setDurationSeconds(session.workoutId, elapsedSeconds(counted, session.runningSince, now))
-                dao.updateSession(session.copy(runningSince = null))
-            }
+        if (!isRunning) {
+            dao.pauseTimer(userId)
+        } else if (session != null && session.runningSince == null) {
+            dao.updateSession(session.copy(runningSince = System.currentTimeMillis()))
         }
     }
 
@@ -375,6 +373,9 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
     suspend fun endExpiredRest() = write { userId ->
         updateRest(userId) { rest -> rest?.takeUnless { it.isExpired(System.currentTimeMillis()) } }
     }
+
+    /** Po cofnięciu zegara telefonu przerwa trwałaby dłużej, niż ustawiono. */
+    suspend fun limitRest() = write { userId -> updateRest(userId) { it?.limited(System.currentTimeMillis()) } }
 
     private suspend fun updateRest(userId: Long, change: (Rest?) -> Rest?) {
         val session = dao.getSession(userId) ?: return
@@ -538,6 +539,15 @@ private fun SessionWithWorkout.toModel(
     bodyWeightKg = bodyWeightKg,
     rest = session.rest,
 )
+
+/** Zapisuje dotychczasowy czas i zatrzymuje stoper trwającego treningu. */
+internal suspend fun SessionDao.pauseTimer(userId: Long) {
+    val session = getSession(userId) ?: return
+    if (session.runningSince == null) return
+    val counted = getDurationSeconds(session.workoutId)
+    setDurationSeconds(session.workoutId, elapsedSeconds(counted, session.runningSince, System.currentTimeMillis()))
+    updateSession(session.copy(runningSince = null))
+}
 
 /** Przerwa ustawiona w planie dotyczy miejsca w planie, więc zostaje; domyślna należy do ćwiczenia. */
 internal suspend fun SessionDao.getRestAfterSwap(userId: Long, row: WorkoutExerciseEntity, exerciseId: Long): Int =

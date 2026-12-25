@@ -26,10 +26,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -79,6 +77,7 @@ import pl.hedrzak.awarefit.ui.component.ReorderItem
 import pl.hedrzak.awarefit.ui.component.ReorderScreen
 import pl.hedrzak.awarefit.ui.component.RestTimeSheet
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
+import pl.hedrzak.awarefit.ui.component.UndoEffect
 import pl.hedrzak.awarefit.ui.component.WeekdayPicker
 import pl.hedrzak.awarefit.ui.component.rememberGuardedBack
 import pl.hedrzak.awarefit.ui.format.formatCountdown
@@ -120,7 +119,7 @@ fun PlanEditScreen(
         if (state.scrollToId != null) viewModel.onScrolled()
     }
     SaveErrorEffect(state.hasSaveError, snackbar, viewModel::onSave, viewModel::onSaveErrorDismiss)
-    DeletedSetEffect(state.deletedSet, viewModel, snackbar)
+    UndoEffect(state.deletedSet, stringResource(R.string.plan_set_deleted), snackbar, viewModel::onSetRestore, viewModel::onDeletedSetShown)
 
     if (isReordering && !state.isLoading) {
         ReorderScreen(
@@ -280,20 +279,6 @@ fun PlanEditScreen(
             },
             onDismiss = { deletedId = null },
         )
-    }
-}
-
-@Composable
-private fun DeletedSetEffect(deleted: DeletedSet?, viewModel: PlanEditViewModel, snackbar: SnackbarHostState) {
-    val message = stringResource(R.string.plan_set_deleted)
-    val undo = stringResource(R.string.action_undo)
-    LaunchedEffect(deleted) {
-        if (deleted != null) {
-            when (snackbar.showSnackbar(message, undo, duration = SnackbarDuration.Long)) {
-                SnackbarResult.ActionPerformed -> viewModel.onSetRestore(deleted)
-                SnackbarResult.Dismissed -> viewModel.onDeletedSetShown(deleted)
-            }
-        }
     }
 }
 

@@ -7,11 +7,13 @@ import android.database.SQLException
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import pl.hedrzak.awarefit.AppContainer
 import pl.hedrzak.awarefit.AwareFitApp
 
 /**
  * Budzony o godzinie przypomnienia, a także po zdarzeniach, które kasują albo przesuwają alarm: ponownym
- * uruchomieniu telefonu, aktualizacji aplikacji i zmianie zegara. Te ostatnie mają nazwę akcji, alarm nie.
+ * uruchomieniu telefonu, aktualizacji aplikacji, zmianie zegara i zgody na dokładny alarm. Zdarzenia mają
+ * nazwę akcji, alarm nie. Tak samo przestawiają alarm końca przerwy.
  */
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -22,6 +24,7 @@ class ReminderReceiver : BroadcastReceiver() {
             try {
                 val settings = container.userRepository.observeSettings().first()
                 container.workoutReminder.sync(settings)
+                if (intent.action != null) syncRest(container)
                 // W otwartej aplikacji plan na dziś widać na Starcie.
                 if (intent.action == null && settings.isReminderEnabled && !app.isInForeground) {
                     container.workoutReminder.getPlanToRemind(LocalDate.now())
@@ -33,5 +36,12 @@ class ReminderReceiver : BroadcastReceiver() {
                 result.finish()
             }
         }
+    }
+
+    private suspend fun syncRest(container: AppContainer) {
+        val sessions = container.sessionRepository
+        // Bez zalogowanego użytkownika zapis czekałby na logowanie.
+        if (sessions.observeRest().first() != null) sessions.limitRest()
+        container.restAlarm.sync(sessions.observeRest().first())
     }
 }

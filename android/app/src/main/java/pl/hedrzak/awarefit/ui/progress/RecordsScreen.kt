@@ -31,6 +31,7 @@ import pl.hedrzak.awarefit.ui.component.AwareScaffold
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.BackButton
 import pl.hedrzak.awarefit.ui.component.EmptyState
+import pl.hedrzak.awarefit.ui.component.ExerciseRecordsRow
 import pl.hedrzak.awarefit.ui.component.MonthHeader
 import pl.hedrzak.awarefit.ui.component.NoFilterResults
 import pl.hedrzak.awarefit.ui.component.PeriodFilterBar
@@ -97,18 +98,18 @@ fun RecordsScreen(onBack: () -> Unit, viewModel: RecordsViewModel = viewModel(fa
                 }
                 state.months.forEach { (month, records) ->
                     item(key = month.toString()) {
-                        val count = records.size
+                        val count = records.sumOf { it.size }
                         MonthHeader(month, pluralStringResource(R.plurals.record_count, count, count), Modifier.padding(vertical = 8.dp))
                     }
-                    itemsIndexed(records, key = { _, it -> "${it.workoutId}-${it.exerciseId}-${it.type}" }) { index, record ->
+                    itemsIndexed(records, key = { _, it -> "${it[0].workoutId}-${it[0].exerciseId}" }) { index, record ->
                         Surface(
                             shape = ListItemDefaults.segmentedShapes(index, records.size).shape,
                             color = MaterialTheme.colorScheme.surfaceContainer,
                         ) {
-                            PersonalRecordRow(
+                            ExerciseRecordsRow(
                                 record,
-                                formatDayMonth(record.startedAt),
                                 Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                                date = formatDayMonth(record[0].startedAt),
                             )
                         }
                     }

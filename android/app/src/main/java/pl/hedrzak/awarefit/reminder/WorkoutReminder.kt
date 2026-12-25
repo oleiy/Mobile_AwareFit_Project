@@ -10,10 +10,8 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.getSystemService
 import java.time.Duration
-import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
-import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlinx.coroutines.flow.first
 import pl.hedrzak.awarefit.R
@@ -65,10 +63,7 @@ class WorkoutReminder(
     suspend fun getPlanToRemind(today: LocalDate): PlanSummary? {
         val plan = plans.observeOverview().first().planFor(today.dayOfWeek.value) ?: return null
         if (sessions.observeSession().first() != null) return null
-        val zone = ZoneId.systemDefault()
-        val hasTrained = workouts.observeHistory().first()
-            .any { Instant.ofEpochMilli(it.startedAt).atZone(zone).toLocalDate() == today }
-        return plan.takeIf { !hasTrained }
+        return plan.takeIf { !workouts.hasTrainedOn(today) }
     }
 
     fun show(planName: String) {

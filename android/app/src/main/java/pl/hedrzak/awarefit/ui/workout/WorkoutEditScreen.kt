@@ -17,10 +17,8 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -64,6 +62,7 @@ import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.component.SavedExerciseHeader
 import pl.hedrzak.awarefit.ui.component.SetTableActions
 import pl.hedrzak.awarefit.ui.component.TimeOfDayDialog
+import pl.hedrzak.awarefit.ui.component.UndoEffect
 import pl.hedrzak.awarefit.ui.component.rememberSavingBack
 import pl.hedrzak.awarefit.ui.format.formatStopwatch
 import pl.hedrzak.awarefit.ui.format.formatWeekdayDate
@@ -118,8 +117,8 @@ fun WorkoutEditScreen(
         if (index >= 0 && !isWhole) listState.scrollToItem(ROWS_BEFORE_EXERCISES + index)
         viewModel.onScrolled()
     }
-    DeletedSetEffect(state.deletedSet, snackbar, viewModel::onSetRestore, viewModel::onDeletedSetShown)
-    DeletedNoteEffect(state.deletedNote, snackbar, viewModel)
+    UndoEffect(state.deletedSet, stringResource(R.string.plan_set_deleted), snackbar, viewModel::onSetRestore, viewModel::onDeletedSetShown)
+    UndoEffect(state.deletedNote, stringResource(R.string.note_deleted), snackbar, viewModel::onNoteRestore, viewModel::onDeletedNoteShown)
     SaveErrorEffect(state.hasSaveError, snackbar, viewModel::onSave, viewModel::onSaveErrorDismiss)
 
     AwareScaffold(
@@ -309,21 +308,6 @@ private fun Form(form: WorkoutForm, state: WorkoutEditUiState, viewModel: Workou
             maxLength = NOTE_MAX,
             isSingleLine = false,
         )
-    }
-}
-
-/** „Usunięto notatkę” z przyciskiem „Cofnij”, tak jak przy serii. */
-@Composable
-private fun DeletedNoteEffect(deleted: DeletedNote?, snackbar: SnackbarHostState, viewModel: WorkoutEditViewModel) {
-    val message = stringResource(R.string.note_deleted)
-    val undo = stringResource(R.string.action_undo)
-    LaunchedEffect(deleted) {
-        if (deleted != null) {
-            when (snackbar.showSnackbar(message, undo, duration = SnackbarDuration.Long)) {
-                SnackbarResult.ActionPerformed -> viewModel.onNoteRestore(deleted)
-                SnackbarResult.Dismissed -> viewModel.onDeletedNoteShown(deleted)
-            }
-        }
     }
 }
 

@@ -30,6 +30,7 @@ class OwnDataPathTest : ScreenTest() {
     fun wlasne_cwiczenie_od_dodania_do_usuniecia() {
         enterAsGuest()
         click(button(R.string.tab_start))
+        click(hasContentDescription(rule.activity.getString(R.string.account_open, string(R.string.account_guest))))
         click(button(R.string.exercises_title))
         type(hasSetTextAction(), NAME)
         click(button(R.string.exercise_create))
@@ -67,7 +68,7 @@ class OwnDataPathTest : ScreenTest() {
     fun pomiar_z_ekranu_startowego() {
         enterAsGuest()
         click(button(R.string.tab_start))
-        click(button(R.string.start_measurement))
+        click(hasContentDescription(string(R.string.measurement_add)))
         val weight = rule.activity.getString(R.string.metric_label_kg, string(R.string.metric_weight))
         type(hasText(weight) and hasSetTextAction(), "8")
         click(button(R.string.action_save))

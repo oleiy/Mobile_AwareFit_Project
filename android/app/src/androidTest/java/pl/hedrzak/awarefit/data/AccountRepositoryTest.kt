@@ -114,6 +114,20 @@ class AccountRepositoryTest {
     }
 
     @Test
+    fun wylogowanie_zatrzymuje_stoper_treningu() = runBlocking {
+        users.register("Ola_1", PASSWORD)
+        sessions.startEmpty()
+        val hourAgo = System.currentTimeMillis() - 3_600_000
+        database.openHelper.writableDatabase.execSQL("UPDATE active_session SET running_since = $hourAgo")
+        users.logOut()
+        assertEquals(0, count("SELECT COUNT(*) FROM active_session WHERE running_since IS NOT NULL"))
+        assertTrue(count("SELECT duration_seconds FROM workout") in 3600..3660)
+
+        users.logIn("Ola_1", PASSWORD, isRemembered = true)
+        assertNull(sessions.observeSession().first()!!.runningSince)
+    }
+
+    @Test
     fun nazwa_i_email_sa_jedyne() = runBlocking {
         users.register("Ola_1", PASSWORD)
         assertEquals(UsernameError.TAKEN, users.register(" OLA_1 ", PASSWORD))

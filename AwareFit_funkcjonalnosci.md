@@ -28,10 +28,10 @@ Układ aplikacji: dolna nawigacja ma cztery pozycje: **Start, Trening, Progres, 
 | ID | Funkcja | Ekrany | FR |
 |----|---------|--------|----|
 | F-09 | Ekran startowy po zalogowaniu (Dashboard). | B1, B4 | FR-49 |
-| F-10 | Karta „Passa treningowa": liczba tygodni z rzędu i pasek bieżącego tygodnia (pn–nd) ze stanami: trening zaliczony, dzień bez treningu, dziś, przed Tobą. Licznik „W tym tygodniu: N". | B1 | FR-49, FR-52 |
+| F-10 | Karta „Passa treningowa": liczba tygodni z rzędu i pasek bieżącego tygodnia (pn–nd) ze stanami: trening zaliczony, dzień bez treningu, dziś, przed Tobą. Licznik wobec celu: „W tym tygodniu: 2 z 3 treningów”. | B1 | FR-49, FR-52 |
 | F-11 | Wykres „Objętość tygodniowa" z przełącznikiem okresu 4 / 8 / 12 tygodni i przejściem do Progresu. | B1 | FR-51 |
-| F-12 | Szybkie akcje: **Dodaj pomiar** i **Słownik ćwiczeń**. | B1 | — |
-| F-13 | Karta „Plan na dziś": dzień planu z aktywnego systemu (np. Push A, liczba ćwiczeń) z przyciskiem **Rozpocznij**. | B1 | FR-23, FR-50 |
+| F-12 | Karta masy ciała: ostatnia waga, zmiana i przycisk **Dodaj pomiar** (od 25.12.2026 zamiast kafli „Ćwiczenia” i „Pomiar”; słownik jest w panelu „Konto”). | B1 | — |
+| F-13 | Karta „Plan na dziś": dzień planu z aktywnego systemu (np. Push A, liczba ćwiczeń) z przyciskiem **Rozpocznij**, na górze ekranu. Po treningu „Zrobione dzisiaj”, a w dzień bez planu najbliższy plan. | B1 | FR-23, FR-50 |
 | F-14 | Przycisk **Pusty trening** na Starcie. | B1 | FR-24, FR-50 |
 | F-15 | Dwa warianty ekranu: z aktywną sesją i bez niej. Przy aktywnej sesji pojawia się baner nad dolną nawigacją, a układ strony się dostosowuje. | B1, B4 | — |
 | F-16 | **Baner aktywnej sesji** widoczny na ekranach głównych: nazwa treningu, „Ćwiczenie N z M" (pierścień postępu), czas, przycisk wstrzymania/wznowienia. Dotknięcie wraca do sesji. Warianty: trwa, wstrzymany, przerwa między seriami (odliczanie w drugiej linii). | B3 | FR-10, FR-26 |

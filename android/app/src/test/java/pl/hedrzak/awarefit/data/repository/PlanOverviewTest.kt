@@ -1,5 +1,6 @@
 package pl.hedrzak.awarefit.data.repository
 
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -28,5 +29,20 @@ class PlanOverviewTest {
         assertEquals(21L, PlanOverview(systems, loose, selectedSystemId = 1).planFor(3)?.id)
         assertEquals(30L, PlanOverview(systems, loose, selectedSystemId = 1).planFor(5)?.id)
         assertNull(PlanOverview(systems, loose, selectedSystemId = 1).planFor(7))
+    }
+
+    @Test
+    fun `następny plan to najbliższy dzień po dzisiejszym`() {
+        val overview = PlanOverview(systems, loose, selectedSystemId = 1)
+        val friday = LocalDate.of(2026, 12, 25)
+        assertEquals(PlannedDay(systems[0].plans[0], LocalDate.of(2026, 12, 28)), overview.nextPlanAfter(friday))
+        assertEquals(LocalDate.of(2026, 12, 29), overview.nextPlanAfter(LocalDate.of(2026, 12, 28))?.date)
+    }
+
+    @Test
+    fun `jedyny plan w tygodniu wraca za tydzień, a plan bez dni nigdy`() {
+        val friday = LocalDate.of(2026, 12, 25)
+        assertEquals(friday.plusWeeks(1), PlanOverview(emptyList(), listOf(plan(1, null, 5))).nextPlanAfter(friday)?.date)
+        assertNull(PlanOverview(emptyList(), listOf(plan(1, null))).nextPlanAfter(friday))
     }
 }

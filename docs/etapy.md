@@ -27,7 +27,7 @@ F-95–F-99 (motyw, statusy, cele dotykowe, stany puste, potwierdzenia) obowiąz
 | 14a | „Jak wykonać”, balans, karta pomiarów | **zaakceptowany** (25.12.2026) |
 | 14b | Powiadomienia i przypomnienie | zaakceptowany (25.12.2026) |
 | 14c | Jasny motyw | zaakceptowany (25.12.2026) |
-| 15 | Poprawki i testy | **w trakcie** |
+| 15 | Poprawki i testy | **zaakceptowany** 26.12.2026 |
 
 Do commita etapu 1 należą też porządki w plikach z 23.12.2026 (przeniesienia do `_archiwum/` i `docs/opisy/`, mapa w `../CLAUDE.md`).
 
@@ -259,4 +259,13 @@ Zakres ustalony z autorem 25.12.2026. Trzy części, każda z osobną akceptacj�
 
 ### 15. Poprawki i testy (7–10.01)
 
-- **Zakres:** testy, poprawki, dane przykładowe do pokazu, dokumentacja projektowa, próba prezentacji. Bez nowych funkcji.
+- **Zakres:** testy, poprawki, dane przykładowe do pokazu, dokumentacja projektowa, próba prezentacji. Bez nowych funkcji poza wybranymi niżej.
+- **Decyzje autora po przeglądzie aplikacji (25.12.2026):**
+  - **Start:** kolejność „Plan na dziś”, passa, masa ciała, objętość. Zamiast kafli „Ćwiczenia” i „Pomiar” jest karta masy ciała: ostatnia waga, zmiana i przycisk „+”; słownik zostaje w panelu „Konto”. Passa pokazuje cel („2 z 3 treningów”).
+  - **Karta planu:** po zapisaniu treningu z dzisiejszego planu „Zrobione dzisiaj”, przycisk „Zobacz trening” i następny plan. W dzień bez planu najbliższy plan z dniem i „Zacznij już dziś”.
+  - **Trening:** ekran nie gaśnie, gdy otwarty jest trwający trening (bez wibracji przy serii). Wylogowanie wstrzymuje stoper. Przy czasie ponad 4 godziny podsumowanie prosi o sprawdzenie czasu i niczego nie zmienia samo.
+  - **Rekordy:** rekordy jednego ćwiczenia z jednego treningu to jeden wiersz.
+  - **Telefon w poziomie:** menu główne z lewej strony (`WideNavigationRail`).
+  - **Drobne:** „Nowy system” i „Nowy plan dnia” z obrysem jak filtry; „Godzina przypomnienia” nie łamie się w środku wyrazu przy tekście 200%.
+  - **Kod:** szybsze „Poprzednio”, Progres i przypomnienie, liczenie poza głównym wątkiem; cofnięcie zegara nie zatrzymuje przerwy; na Androidzie 12 przypomnienie wraca po przywróceniu zgody na alarmy; wspólne „Cofnij” i „Ponów”, mniejszy `SessionScreen.kt`.
+  - **Pokaz:** na kopii danych autora z dorobionymi pomiarami, poza repozytorium. W repozytorium prosta dokumentacja w `README.md`; dokumentacja dla prowadzącego powstanie osobno.

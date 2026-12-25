@@ -147,7 +147,26 @@
     <string name="start_today_plan">Plan na dziś</string>
     <string name="start_no_plan_title">Brak planu na dziś</string>
     <string name="start_no_plan_body">Zacznij pusty trening albo wybierz plan w zakładce Trening.</string>
-    <string name="start_measurement">Pomiar</string>
+    <string name="start_plan_done">Zrobione dzisiaj</string>
+    <string name="start_open_workout">Zobacz trening</string>
+    <string name="start_next_plan">Następny: %1$s · %2$s</string>
+    <string name="start_no_plan_next">Dziś bez planu · następny %1$s</string>
+    <string name="start_next_today">Zacznij już dziś</string>
+    <string name="start_tomorrow">jutro</string>
+    <string name="start_in_a_week">za tydzień</string>
+    <string-array name="start_on_weekday">
+        <item>w poniedziałek</item>
+        <item>we wtorek</item>
+        <item>w środę</item>
+        <item>w czwartek</item>
+        <item>w piątek</item>
+        <item>w sobotę</item>
+        <item>w niedzielę</item>
+    </string-array>
+    <string name="start_weight">Waga %1$s</string>
+    <string name="start_weight_empty">Waga</string>
+    <string name="start_weight_empty_body">Dodaj pierwszy pomiar</string>
+    <string name="start_weight_change">%1$s od %2$s</string>
     <string name="start_conflict_title">Masz trwający trening</string>
     <string name="start_conflict_body">Możesz do niego wrócić albo zacząć nowy. Odrzucony trening zniknie razem z seriami i nie da się go odzyskać.</string>
     <string name="start_conflict_replace">Odrzuć i rozpocznij nowy</string>
@@ -314,6 +333,8 @@
     <string name="set_minus">−</string>
 
     <string name="summary_title">Podsumowanie</string>
+    <string name="summary_long_time">Trening trwał bardzo długo. Sprawdź czas.</string>
+    <string name="summary_fix_time">Popraw czas</string>
     <string name="summary_options">Opcje treningu</string>
     <string name="summary_done">Trening ukończony</string>
     <string name="summary_name">Nazwa treningu *</string>
@@ -631,7 +652,13 @@
     <string name="calendar_legend_record">Rekord</string>
     <string name="calendar_legend_goal">Cel tygodniowy: %1$d</string>
     <string name="calendar_open_history">Otwórz w Historii</string>
-    <string name="start_this_week">W tym tygodniu: %1$d</string>
+    <plurals name="start_week_goal">
+        <item quantity="one">W tym tygodniu: %1$d z %2$d treningu</item>
+        <item quantity="few">W tym tygodniu: %1$d z %2$d treningów</item>
+        <item quantity="many">W tym tygodniu: %1$d z %2$d treningów</item>
+        <item quantity="other">W tym tygodniu: %1$d z %2$d treningów</item>
+    </plurals>
+    <string name="start_week_goal_reached">W tym tygodniu: %1$d · cel osiągnięty</string>
     <string name="start_open_progress">Otwórz Progres</string>
     <string name="start_open_calendar">Otwórz kalendarz w Progresie</string>
     <string name="start_no_volume">Wykres pojawi się po pierwszym treningu.</string>
@@ -770,7 +797,7 @@
     <string name="logout">Wyloguj się</string>
     <string name="logout_title">Wylogować się?</string>
     <string name="logout_body">Wrócisz do ekranu powitalnego. Dane konta zostają na tym urządzeniu i będą dostępne po ponownym zalogowaniu.</string>
-    <string name="logout_body_session">Wrócisz do ekranu powitalnego. Dane konta, także trwający trening, zostają na tym urządzeniu i będą dostępne po ponownym zalogowaniu.</string>
+    <string name="logout_body_session">Wrócisz do ekranu powitalnego. Dane konta, także trwający trening, zostają na tym urządzeniu i będą dostępne po ponownym zalogowaniu. Stoper treningu się zatrzyma.</string>
     <string name="account_delete">Usuń konto</string>
     <string name="account_delete_title">Usunąć konto?</string>
     <string name="account_delete_body">Konto „%1$s” i wszystkie jego dane (treningi, plany, systemy, pomiary, własne ćwiczenia) zostaną trwale usunięte z tego urządzenia. Tej operacji nie można cofnąć.</string>

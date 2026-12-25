@@ -144,4 +144,17 @@ class RecordsTest {
         assertEquals(mapOf(RecordType.REPS to BestResult(12.0, startedAt = 2)), currentBests(1, workouts))
         assertEquals(emptyMap<Any, Any>(), currentBests(9, workouts))
     }
+
+    @Test
+    fun `rekordy ćwiczenia z jednego treningu są razem`() {
+        val records = recordHistory(
+            listOf(
+                workout(3, exercise(LogType.WEIGHT_REPS, lift(110.0, 5))),
+                workout(2, exercise(LogType.WEIGHT_REPS, lift(105.0, 5))),
+                workout(1, exercise(LogType.WEIGHT_REPS, lift(100.0, 5))),
+            ),
+        ).byExercise()
+        assertEquals(listOf(3L, 2L), records.map { it.first().workoutId })
+        assertEquals(listOf(3, 3), records.map { it.size })
+    }
 }

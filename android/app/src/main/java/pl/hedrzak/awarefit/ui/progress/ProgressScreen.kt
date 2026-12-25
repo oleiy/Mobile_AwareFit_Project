@@ -40,15 +40,12 @@ import pl.hedrzak.awarefit.domain.model.TrainedBalance
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.EmptyState
+import pl.hedrzak.awarefit.ui.component.ExerciseRecordsRow
 import pl.hedrzak.awarefit.ui.component.ExerciseThumbnail
 import pl.hedrzak.awarefit.ui.component.GroupLabel
 import pl.hedrzak.awarefit.ui.component.IconLabel
 import pl.hedrzak.awarefit.ui.component.LocalExerciseInfo
-import pl.hedrzak.awarefit.ui.component.RecordRow
 import pl.hedrzak.awarefit.ui.component.ShareRow
-import pl.hedrzak.awarefit.ui.component.recordGainText
-import pl.hedrzak.awarefit.ui.component.recordName
-import pl.hedrzak.awarefit.ui.component.recordValueText
 import pl.hedrzak.awarefit.ui.exercise.ExerciseProgressContent
 import pl.hedrzak.awarefit.ui.format.formatDate
 import pl.hedrzak.awarefit.ui.format.formatLongDate
@@ -184,7 +181,7 @@ private fun ExerciseCard(exercise: ChartedExercise, onPickClick: () -> Unit) {
 }
 
 @Composable
-private fun RecordsCard(records: List<PersonalRecord>, onAllClick: () -> Unit) {
+private fun RecordsCard(records: List<List<PersonalRecord>>, onAllClick: () -> Unit) {
     val title = @Composable {
         CardHeader(stringResource(R.string.progress_records), if (records.isEmpty()) Modifier else Modifier.padding(vertical = 8.dp)) {
             if (records.isNotEmpty()) {
@@ -198,20 +195,9 @@ private fun RecordsCard(records: List<PersonalRecord>, onAllClick: () -> Unit) {
         if (records.isEmpty()) MutedText(stringResource(R.string.records_empty_body))
         records.forEachIndexed { index, record ->
             if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            PersonalRecordRow(record, formatDate(record.startedAt))
+            ExerciseRecordsRow(record, date = formatDate(record.first().startedAt))
         }
     }
-}
-
-@Composable
-internal fun PersonalRecordRow(record: PersonalRecord, date: String, modifier: Modifier = Modifier) {
-    RecordRow(
-        title = record.exerciseName,
-        subtitle = stringResource(R.string.plan_joined, recordName(record.type, record.logType), date),
-        value = recordValueText(record.type, record.value, record.logType),
-        gain = recordGainText(record),
-        modifier = modifier,
-    )
 }
 
 @Composable

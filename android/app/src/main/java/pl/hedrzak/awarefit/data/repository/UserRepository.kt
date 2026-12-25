@@ -57,7 +57,7 @@ class UserRepository(
         // Gość musi powstać przed pierwszym kontem, bo ma zarezerwowany numer 1.
         if (!dao.hasUser(UserEntity.GUEST_ID)) createGuest()
         val state = dao.getAppState()
-        if (isNewLaunch && state?.isLoginRemembered == false) setLogin(null)
+        if (isNewLaunch && state?.isLoginRemembered == false) logOut()
         dao.getAppState()?.currentUserId != null
     }
 
@@ -66,8 +66,14 @@ class UserRepository(
         setLogin(UserEntity.GUEST_ID)
     }
 
-    /** Nie wraca do trybu gościa: kto ma dalej korzystać, wybiera się na ekranie powitalnym. */
-    suspend fun logOut() = setLogin(null)
+    /**
+     * Nie wraca do trybu gościa: kto ma dalej korzystać, wybiera się na ekranie powitalnym.
+     * Stoper staje, bo bez logowania nie da się go już zatrzymać.
+     */
+    suspend fun logOut() = database.withTransaction {
+        dao.getAppState()?.currentUserId?.let { database.sessionDao().pauseTimer(it) }
+        setLogin(null)
+    }
 
     /** Reszta wiersza, czyli motyw, należy do telefonu, a nie do konta. */
     private suspend fun setLogin(userId: Long?, isRemembered: Boolean = true) = database.withTransaction {

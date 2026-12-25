@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.stateIn
 import pl.hedrzak.awarefit.appContainer
 import pl.hedrzak.awarefit.data.repository.WorkoutRepository
 import pl.hedrzak.awarefit.domain.calc.PeriodFilter
+import pl.hedrzak.awarefit.domain.calc.byExercise
 import pl.hedrzak.awarefit.domain.calc.recordHistory
 import pl.hedrzak.awarefit.domain.model.PersonalRecord
 import pl.hedrzak.awarefit.domain.model.RecordType
@@ -33,8 +34,8 @@ data class RecordsUiState(
     val filter: PeriodFilter? = null,
     /** Wszystkie miesiące z rekordami; puste = nie ma żadnego rekordu. */
     val monthOptions: List<MonthOption> = emptyList(),
-    /** Od najnowszego miesiąca, już po filtrach. */
-    val months: Map<YearMonth, List<PersonalRecord>> = emptyMap(),
+    /** Od najnowszego miesiąca, już po filtrach; rekordy jednego ćwiczenia z treningu razem. */
+    val months: Map<YearMonth, List<List<PersonalRecord>>> = emptyMap(),
 )
 
 private const val TYPE = "type"
@@ -58,7 +59,7 @@ class RecordsViewModel(workouts: WorkoutRepository, private val savedState: Save
             monthOptions = records.filter { type == null || it.type == type }
                 .groupingBy { it.month(zone) }.eachCount().map { (month, count) -> MonthOption(month, count) },
             months = records.filter { (type == null || it.type == type) && (filter == null || filter.contains(it.startedAt, zone)) }
-                .groupBy { it.month(zone) },
+                .byExercise().groupBy { it.first().month(zone) },
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecordsUiState())
 

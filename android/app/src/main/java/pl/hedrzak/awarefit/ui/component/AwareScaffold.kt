@@ -14,12 +14,13 @@ import pl.hedrzak.awarefit.ui.theme.appBackground
  */
 @Composable
 fun AwareScaffold(
+    modifier: Modifier = Modifier,
     topBar: @Composable () -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
     snackbarHost: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) = Scaffold(
-    modifier = Modifier.appBackground(),
+    modifier = modifier.appBackground(),
     topBar = topBar,
     bottomBar = bottomBar,
     snackbarHost = snackbarHost,

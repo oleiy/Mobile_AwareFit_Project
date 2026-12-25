@@ -21,6 +21,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -43,6 +44,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import pl.hedrzak.awarefit.R
+import pl.hedrzak.awarefit.domain.calc.LONG_WORKOUT_SECONDS
+import pl.hedrzak.awarefit.domain.calc.byExercise
 import pl.hedrzak.awarefit.domain.model.PersonalRecord
 import pl.hedrzak.awarefit.domain.model.WorkoutExercise
 import pl.hedrzak.awarefit.domain.validation.WORKOUT_TITLE_MAX
@@ -53,18 +56,15 @@ import pl.hedrzak.awarefit.ui.component.AwareScaffold
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.CountedTextField
 import pl.hedrzak.awarefit.ui.component.EditableNote
+import pl.hedrzak.awarefit.ui.component.ExerciseRecordsRow
 import pl.hedrzak.awarefit.ui.component.NoteDialog
 import pl.hedrzak.awarefit.ui.component.RecordCount
-import pl.hedrzak.awarefit.ui.component.RecordRow
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.component.SavedExerciseHeader
 import pl.hedrzak.awarefit.ui.component.SetTable
 import pl.hedrzak.awarefit.ui.component.Stats
 import pl.hedrzak.awarefit.ui.component.SystemNameText
 import pl.hedrzak.awarefit.ui.component.WorkoutGroupsText
-import pl.hedrzak.awarefit.ui.component.recordGainText
-import pl.hedrzak.awarefit.ui.component.recordName
-import pl.hedrzak.awarefit.ui.component.recordValueText
 import pl.hedrzak.awarefit.ui.format.formatDuration
 import pl.hedrzak.awarefit.ui.format.formatFullDate
 import pl.hedrzak.awarefit.ui.format.formatNumber
@@ -142,6 +142,9 @@ fun SummaryScreen(
                 formatNumber(state.setCount) to stringResource(R.string.summary_sets),
                 formatNumber(state.exercises.size) to stringResource(R.string.summary_exercises),
             )
+            if (state.durationSeconds > LONG_WORKOUT_SECONDS) {
+                LongTimeCard { onEditClick(state.workoutId, state.durationSeconds) }
+            }
             if (state.records.isNotEmpty()) Records(state.records)
             state.note.let { note ->
                 val openNote = { isWorkoutNoteOpen = true }
@@ -253,6 +256,18 @@ private fun TitleField(state: SummaryUiState, viewModel: SummaryViewModel) {
     )
 }
 
+/** Tylko podpowiedź: czasu nie zmienia i nie zatrzymuje zapisu. */
+@Composable
+private fun LongTimeCard(onEditClick: () -> Unit) {
+    AwareCard {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(painterResource(R.drawable.ic_schedule), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.summary_long_time), style = MaterialTheme.typography.bodyMedium)
+        }
+        OutlinedButton(onEditClick, Modifier.fillMaxWidth()) { Text(stringResource(R.string.summary_fix_time)) }
+    }
+}
+
 @Composable
 private fun Records(records: List<PersonalRecord>) {
     Row(
@@ -264,14 +279,9 @@ private fun Records(records: List<PersonalRecord>) {
         RecordCount(formatNumber(records.size))
     }
     AwareCard {
-        records.forEachIndexed { index, record ->
+        records.byExercise().forEachIndexed { index, exerciseRecords ->
             if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            RecordRow(
-                title = record.exerciseName,
-                subtitle = recordName(record.type, record.logType),
-                value = recordValueText(record.type, record.value, record.logType),
-                gain = recordGainText(record),
-            )
+            ExerciseRecordsRow(exerciseRecords)
         }
     }
 }
