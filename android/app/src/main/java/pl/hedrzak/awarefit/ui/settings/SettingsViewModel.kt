@@ -15,11 +15,13 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import pl.hedrzak.awarefit.appContainer
 import pl.hedrzak.awarefit.data.repository.UserRepository
+import pl.hedrzak.awarefit.domain.model.AppTheme
 import pl.hedrzak.awarefit.domain.model.UserSettings
 
 data class SettingsUiState(
     /** Puste = jeszcze się wczytuje. */
     val settings: UserSettings? = null,
+    val theme: AppTheme = AppTheme.DARK,
     val hasSaveError: Boolean = false,
 )
 
@@ -27,10 +29,16 @@ data class SettingsUiState(
 class SettingsViewModel(private val users: UserRepository, private val writeScope: CoroutineScope) : ViewModel() {
     private val hasSaveError = MutableStateFlow(false)
 
-    val uiState: StateFlow<SettingsUiState> = combine(users.observeSettings(), hasSaveError, ::SettingsUiState)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
+    val uiState: StateFlow<SettingsUiState> =
+        combine(users.observeSettings(), users.observeTheme(), hasSaveError, ::SettingsUiState).stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5_000),
+            SettingsUiState(),
+        )
 
     fun onWeeklyGoalChange(goal: Int) = save { users.setWeeklyGoal(goal) }
+
+    fun onThemeChange(theme: AppTheme) = save { users.setTheme(theme) }
 
     fun onRestSignalChange(isEnabled: Boolean) = save { users.setRestSignalEnabled(isEnabled) }
 

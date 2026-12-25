@@ -175,7 +175,7 @@ Układ aplikacji: dolna nawigacja ma cztery pozycje: **Start, Trening, Progres, 
 
 | ID | Funkcja | FR / NFR |
 |----|---------|----------|
-| F-95 | Spójny ciemny motyw zgodny z Material Design 3 (górny pasek, dolna nawigacja, arkusze, dialogi, menu, pola tekstowe, przyciski, chipy). Czerwień tylko dla akcji destrukcyjnych, złoto tylko dla rekordów. | NFR-13, NFR-16 |
+| F-95 | Spójny motyw zgodny z Material Design 3, ciemny (domyślny) albo jasny, do wyboru w Ustawieniach (górny pasek, dolna nawigacja, arkusze, dialogi, menu, pola tekstowe, przyciski, chipy). Czerwień tylko dla akcji destrukcyjnych, złoto tylko dla rekordów. | NFR-13, NFR-16 |
 | F-96 | Status zawsze oznaczony ikoną, tekstem i kolorem jednocześnie. | NFR-19 |
 | F-97 | Cele dotykowe co najmniej 48 dp, obsługa jedną ręką, klawiatura numeryczna przy wpisywaniu serii. | NFR-15, NFR-20 |
 | F-98 | Stany puste i komunikaty błędów na większości ekranów. | NFR-11, NFR-17 |

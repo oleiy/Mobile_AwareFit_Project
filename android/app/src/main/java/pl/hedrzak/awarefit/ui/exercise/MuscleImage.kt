@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.Constraints
 import coil3.compose.AsyncImage
 import pl.hedrzak.awarefit.ui.component.assetUri
 import kotlin.math.roundToInt
+import pl.hedrzak.awarefit.ui.theme.AwareColors
 
 // Wymiary w jednostkach viewBox rysunków sylwetki (przód i tył są takie same).
 private const val BODY_WIDTH = 33.5f
@@ -48,6 +49,7 @@ fun MuscleImage(path: String, modifier: Modifier = Modifier) {
         AsyncImage(
             assetUri(path),
             contentDescription = null,
+            colorFilter = AwareColors.muscleFilter,
             // Nieznany rysunek pokazujemy w całości.
             modifier = if (center == null) {
                 Modifier.matchParentSize()

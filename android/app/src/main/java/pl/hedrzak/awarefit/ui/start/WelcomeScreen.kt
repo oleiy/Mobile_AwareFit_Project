@@ -99,6 +99,7 @@ fun WelcomeScreen(actions: WelcomeActions? = null) {
         targetValue = 1.1f,
         animationSpec = infiniteRepeatable(tween(700, easing = EaseInOutSine), RepeatMode.Reverse),
     )
+    val colors = AwareColors
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val glowSize = maxOf(maxWidth, maxHeight)
         // Przewija się całość, bo przy dużym tekście przyciski nie mieszczą się pod logo.
@@ -116,7 +117,7 @@ fun WelcomeScreen(actions: WelcomeActions? = null) {
                     // Poświata wychodzi poza logo i przesuwa się razem z nim.
                     .drawBehind {
                         val radius = glowSize.toPx() * 0.32f * pulse * (0.6f + 0.4f * appear.value)
-                        drawCircle(AwareColors.welcomeGlow(center, radius), radius, alpha = appear.value)
+                        drawCircle(colors.welcomeGlow(center, radius), radius, alpha = appear.value)
                     },
             )
             NameAndTagline(Modifier.graphicsLayer { alpha = appear.value })

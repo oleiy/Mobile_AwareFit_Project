@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Before
@@ -102,6 +103,22 @@ class MainPathTest : ScreenTest() {
         click(button(R.string.record_details))
         waitFor(hasText(string(R.string.record_sheet_title)))
         waitFor(hasText(string(R.string.record_one_rep_max)))
+    }
+
+    /** Panel zamknięty, zanim się wysunął, nie może zostać niewidoczny i blokować ekranu. */
+    @Test
+    fun panel_zamkniety_w_trakcie_wysuwania() {
+        enterAsGuest()
+        val account = hasContentDescription(rule.activity.getString(R.string.account_open, string(R.string.account_guest)))
+        val close = hasContentDescription(string(R.string.action_close)) and hasAnyAncestor(isDialog())
+        waitFor(account)
+        rule.mainClock.autoAdvance = false
+        rule.onNode(account).performClick()
+        repeat(4) { rule.mainClock.advanceTimeByFrame() }
+        rule.onNode(close).performClick()
+        rule.mainClock.autoAdvance = true
+        waitUntil("panel się nie zamknął") { !exists(isDialog()) }
+        click(button(R.string.tab_history))
     }
 
     private fun setField(@StringRes name: Int) = hasSetTextAction() and hasContentDescription(

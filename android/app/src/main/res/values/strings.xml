@@ -901,6 +901,10 @@
         <item quantity="many">%1$d treningów w tygodniu</item>
         <item quantity="other">%1$d treningu w tygodniu</item>
     </plurals>
+    <string name="settings_theme">Motyw</string>
+    <string name="settings_theme_dark">Ciemny</string>
+    <string name="settings_theme_light">Jasny</string>
+    <string name="settings_theme_system">Jak w telefonie</string>
     <string name="settings_rest_signal">Sygnał końca przerwy</string>
     <string name="settings_rest_signal_body">Dźwięk i wibracja. Poza aplikacją tylko razem z powiadomieniem.</string>
     <string name="settings_notifications">Powiadomienie o końcu przerwy</string>

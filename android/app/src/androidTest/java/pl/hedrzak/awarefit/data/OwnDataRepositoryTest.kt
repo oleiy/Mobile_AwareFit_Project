@@ -36,6 +36,7 @@ import pl.hedrzak.awarefit.domain.calc.MeasuredValue
 import pl.hedrzak.awarefit.domain.calc.filterExercises
 import pl.hedrzak.awarefit.domain.calc.similarExercises
 import pl.hedrzak.awarefit.domain.calc.workoutVolumeKg
+import pl.hedrzak.awarefit.domain.model.AppTheme
 import pl.hedrzak.awarefit.domain.model.BodyMetric
 import pl.hedrzak.awarefit.domain.model.FIRST_OWN_EXERCISE_ID
 import pl.hedrzak.awarefit.domain.model.LogType
@@ -251,6 +252,21 @@ class OwnDataRepositoryTest {
         assertEquals(UserSettings(), users.observeSettings().first())
         users.enterAsGuest()
         assertEquals(5, users.observeSettings().first().weeklyGoal)
+    }
+
+    @Test
+    fun motyw_jest_wspolny_dla_telefonu() = runBlocking {
+        assertEquals(AppTheme.DARK, users.observeTheme().first())
+        users.setTheme(AppTheme.LIGHT)
+        users.register("Ola_2", PASSWORD)
+        assertEquals(AppTheme.LIGHT, users.observeTheme().first())
+        users.setTheme(AppTheme.SYSTEM)
+        users.logOut()
+        assertEquals(AppTheme.SYSTEM, users.observeTheme().first())
+        assertTrue(users.logIn("Ola_2", PASSWORD, isRemembered = false))
+        assertEquals(AppTheme.SYSTEM, users.observeTheme().first())
+        assertTrue(users.deleteAccount(PASSWORD))
+        assertEquals(AppTheme.SYSTEM, users.observeTheme().first())
     }
 
     private fun count(sql: String): Int =

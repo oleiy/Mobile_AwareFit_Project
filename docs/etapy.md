@@ -26,8 +26,8 @@ F-95–F-99 (motyw, statusy, cele dotykowe, stany puste, potwierdzenia) obowiąz
 | 13 | Własne ćwiczenia, pomiary, Ustawienia | zaakceptowany (25.12.2026) |
 | 14a | „Jak wykonać”, balans, karta pomiarów | **zaakceptowany** (25.12.2026) |
 | 14b | Powiadomienia i przypomnienie | zaakceptowany (25.12.2026) |
-| 14c | Jasny motyw | **w trakcie** |
-| 15 | Poprawki i testy | |
+| 14c | Jasny motyw | zaakceptowany (25.12.2026) |
+| 15 | Poprawki i testy | **w trakcie** |
 
 Do commita etapu 1 należą też porządki w plikach z 23.12.2026 (przeniesienia do `_archiwum/` i `docs/opisy/`, mapa w `../CLAUDE.md`).
 
@@ -227,7 +227,7 @@ Zakres ustalony z autorem 25.12.2026. Trzy części, każda z osobną akceptacj�
 #### 14a. „Jak wykonać”, balans, karta pomiarów
 
 - **Szczegóły ćwiczenia (F-35):** zakładki „Informacje” → „Jak wykonać” → „Historia”. W „Jak wykonać” są rysunki albo zdjęcie, instrukcja i wskazówka; w „Informacje” zostają rekordy, wykres i mięśnie.
-- **Balans mięśniowy (F-32):** przycisk w zakładce Trening ma fioletową obwódkę i wyraźniejszą ikonę.
+- **Balans mięśniowy (F-32):** przycisk w zakładce Trening ma wyraźniejszą ikonę (fioletową obwódkę zastąpił w 14c zwykły przycisk tonalny).
 - **Karta pomiarów w Progresie:** okres 3 miesiące, rok albo całość; waga z małą linią trendu, obwody w krótkich wierszach. Porównujemy ostatni pomiar z pierwszym w okresie, a z jednego dnia liczy się ostatni. Zmiana to strzałka i liczba, bez zieleni i czerwieni. Wzrostu nie porównujemy.
 - **Własne ćwiczenie (prośba z 25.12.2026):** partię główną i drugorzędne wybiera się tymi samymi kafelkami z sylwetką co w filtrze słownika; barki są tu podzielone na trzy części.
 - **Gotowe, gdy:** karta działa bez pomiarów, z jednym i z wieloma; nowy pomiar od razu ją zmienia; instrukcja jest tylko w swojej zakładce.

@@ -3,92 +3,33 @@ package pl.hedrzak.awarefit.ui.theme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
-import kotlin.math.exp
+import androidx.compose.ui.graphics.ColorFilter
 
-// Paleta z docs/zasady_ui.md, rozdział 7. Ustawione są wszystkie role, bo dla pominiętej
+// Palety z docs/zasady_ui.md, rozdział 7. Ustawione są wszystkie role, bo dla pominiętej
 // biblioteka wstawia własny kolor. Kształty są domyślne z Material 3, typografia w Type.kt.
-// Kolor z logo; zostaje tylko w gradiencie i poświacie.
-private val Cyan = Color(0xFF00B9F0)
-private val Blue = Color(0xFF087BFA)
-private val Violet = Color(0xFF7138EB)
+
+/** Nasycone wypełnienie głównych przycisków i zatwierdzonej serii, z białym tekstem; takie samo w obu motywach. */
+private val Vivid = Color(0xFF3939BD)
 
 private val Accent = Color(0xFF4D8BFF)
-private val OnAccent = Color(0xFF00163F)
-/** Nasycone wypełnienie głównych przycisków i zatwierdzonej serii, z białym tekstem. */
-private val Vivid = Color(0xFF3939BD)
 private val Background = Color(0xFF04050A)
 private val Card = Color(0xFF0D0F19)
 private val CardHigh = Color(0xFF161A29)
-private val Tonal = Color(0xFF1C2033)
-private val OnTonal = Color(0xFFE4E5FF)
 private val Text = Color(0xFFF3F3F8)
-private val TextMuted = Color(0xFFA6A8BC)
 
-private const val GLOW_STOPS = 24
-private const val GLOW_FALLOFF = 4f
-
-/** Jeden kolor, a przezroczystość spada po krzywej Gaussa, żeby nie było widać pierścieni. */
-private fun glow(color: Color, alpha: Float, center: Offset, radius: Float): Brush {
-    val edge = exp(-GLOW_FALLOFF)
-    val stops = Array(GLOW_STOPS + 1) {
-        val t = it / GLOW_STOPS.toFloat()
-        t to color.copy(alpha = alpha * (exp(-GLOW_FALLOFF * t * t) - edge) / (1f - edge))
-    }
-    return Brush.radialGradient(*stops, center = center, radius = radius)
-}
-
-/** Kolory, dla których Material 3 nie ma roli. */
-object AwareColors {
-    val surfaceBar = Color(0xFF0D0F19)
-    val success = Color(0xFF3DDC97)
-
-    /** Wyłącznie dla rekordów. */
-    val record = Color(0xFFF5C451)
-    val onRecord = Color(0xFF3A2A00)
-
-    /** Przycisk balansu w zakładce Trening: jedyna kontrolka z fioletem, żeby się wyróżniała. */
-    val balanceOutline = Violet
-    val balanceContainer = lerp(Card, Violet, 0.32f)
-    val onBalanceContainer = Color.White
-
-    /** „Powyżej zakresu” w balansie. */
-    val above = Color(0xFFE58BE8)
-
-    /** Tło zapisanej serii; przezroczyste, bo karta bywa w dwóch odcieniach. */
-    val savedSet = Accent.copy(alpha = 0.10f)
-
-    /** Poświata na ekranie powitalnym. */
-    fun welcomeGlow(center: Offset, radius: Float): Brush = glow(lerp(Blue, Violet, 0.3f), 0.16f, center, radius)
-
-    // Tło ekranów. Poświaty zostają ciemniejsze od kart, więc karty nadal się od niego odcinają.
-    val backgroundBase = Background
-    fun backgroundTop(center: Offset, radius: Float): Brush = glow(Blue, 0.06f, center, radius)
-    fun backgroundBottom(center: Offset, radius: Float): Brush = glow(Violet, 0.06f, center, radius)
-
-    /** Karta planu na dziś: z koloru karty w ciemny fiolet; tekst zachowuje na nim kontrast ponad 6:1. */
-    val planGradient = Brush.linearGradient(0.25f to Card, 1f to lerp(Card, Violet, 0.32f))
-
-    /** Słupek wykresu: od fioletu u podstawy do `primary` na szczycie. Oba końce mają na karcie kontrast ponad 3:1. */
-    fun barGradient(top: Float, bottom: Float): Brush = Brush.verticalGradient(listOf(Accent, Violet), top, bottom)
-
-    /** Tylko ozdoba: logo. */
-    val brandGradient = Brush.horizontalGradient(0f to Cyan, 0.55f to Blue, 1f to Violet)
-}
-
-private val colors = darkColorScheme(
+private val darkColors = darkColorScheme(
     primary = Accent,
-    onPrimary = OnAccent,
+    onPrimary = Color(0xFF00163F),
     primaryContainer = Vivid,
     onPrimaryContainer = Color.White,
     secondary = Color(0xFF9DBBFF),
     onSecondary = Color(0xFF08204A),
-    secondaryContainer = Tonal,
-    onSecondaryContainer = OnTonal,
+    secondaryContainer = Color(0xFF1C2033),
+    onSecondaryContainer = Color(0xFFE4E5FF),
     tertiary = Color(0xFF6C6FE0),
     onTertiary = Color(0xFF04050A),
     tertiaryContainer = Color(0xFF0B4A8F),
@@ -98,7 +39,7 @@ private val colors = darkColorScheme(
     surface = Background,
     onSurface = Text,
     surfaceVariant = CardHigh,
-    onSurfaceVariant = TextMuted,
+    onSurfaceVariant = Color(0xFFA6A8BC),
     surfaceTint = Accent,
     surfaceDim = Background,
     surfaceBright = Color(0xFF2A3048),
@@ -119,12 +60,85 @@ private val colors = darkColorScheme(
     scrim = Color.Black,
 )
 
+internal val DarkPalette = AwarePalette(
+    card = Card,
+    accent = Accent,
+    backgroundBase = Background,
+    success = Color(0xFF3DDC97),
+    record = Color(0xFFF5C451),
+    onRecord = Color(0xFF3A2A00),
+    above = Color(0xFFE58BE8),
+    violetShare = 0.32f,
+    drawingFilter = null,
+    muscleFilter = null,
+)
+
+private val LightAccent = Color(0xFF1D54D0)
+private val LightBackground = Color(0xFFF7F8FD)
+private val LightCard = Color.White
+private val LightCardHigh = Color(0xFFEEF0F9)
+private val LightText = Color(0xFF12142A)
+
+private val lightColors = lightColorScheme(
+    primary = LightAccent,
+    onPrimary = Color.White,
+    primaryContainer = Vivid,
+    onPrimaryContainer = Color.White,
+    secondary = Color(0xFF30499C),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFE1E4F8),
+    onSecondaryContainer = Color(0xFF1F2358),
+    tertiary = Color(0xFF4B4FC4),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFD6E4FF),
+    onTertiaryContainer = Color(0xFF0A3568),
+    background = LightBackground,
+    onBackground = LightText,
+    surface = LightBackground,
+    onSurface = LightText,
+    surfaceVariant = LightCardHigh,
+    onSurfaceVariant = Color(0xFF52566B),
+    surfaceTint = LightAccent,
+    surfaceDim = Color(0xFFD9DCEA),
+    surfaceBright = LightBackground,
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = LightBackground,
+    surfaceContainer = LightCard,
+    surfaceContainerHigh = LightCardHigh,
+    surfaceContainerHighest = Color(0xFFE3E6F3),
+    inverseSurface = Color(0xFF1C2033),
+    inverseOnSurface = Color(0xFFF3F3F8),
+    inversePrimary = Color(0xFF9DBBFF),
+    outline = Color(0xFF74778F),
+    outlineVariant = Color(0xFFD7DAE8),
+    error = Color(0xFFB3202F),
+    onError = Color.White,
+    errorContainer = Color(0xFFFFDAD8),
+    onErrorContainer = Color(0xFF7A1020),
+    scrim = Color.Black,
+)
+
+internal val LightPalette = AwarePalette(
+    card = LightCard,
+    accent = LightAccent,
+    backgroundBase = LightBackground,
+    success = Color(0xFF0A6B42),
+    record = Color(0xFF7E5200),
+    onRecord = Color.White,
+    above = Color(0xFF96298F),
+    violetShare = 0.14f,
+    drawingFilter = ColorFilter.tint(LightText),
+    muscleFilter = muscleFilter(line = Color.White, body = Color(0xFFB6BBCF), highlight = LightAccent),
+)
+
 @Composable
-fun AwareFitTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = colors,
-        typography = AwareTypography,
-        motionScheme = MotionScheme.standard(),
-        content = content,
-    )
+fun AwareFitTheme(isDark: Boolean, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalAwarePalette provides if (isDark) DarkPalette else LightPalette) {
+        MaterialTheme(
+            colorScheme = if (isDark) darkColors else lightColors,
+            typography = AwareTypography,
+            motionScheme = MotionScheme.standard(),
+            content = content,
+        )
+    }
 }

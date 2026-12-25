@@ -35,14 +35,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.DialogWindowProvider
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.first
@@ -64,7 +62,12 @@ fun SideSheet(title: String, onDismiss: () -> Unit, content: @Composable ColumnS
     val scope = rememberCoroutineScope()
     val motion = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     val currentOnDismiss by rememberUpdatedState(onDismiss)
-    val close: () -> Unit = { scope.launch { state.animateTo(false, motion) } }
+    val close: () -> Unit = {
+        scope.launch {
+            state.animateTo(false, motion)
+            currentOnDismiss()
+        }
+    }
 
     // Okno ma własny rejestr stanu, który ginie po przejściu na inny ekran; ten z ekranu zostaje.
     val savedState = LocalSaveableStateRegistry.current
@@ -73,7 +76,7 @@ fun SideSheet(title: String, onDismiss: () -> Unit, content: @Composable ColumnS
         onDismissRequest = close,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        val window = dialogWindow()
         // Przyciemnienie i ruch rysuje arkusz, razem z gestem.
         SideEffect {
             window?.setDimAmount(0f)
@@ -89,9 +92,11 @@ fun SideSheet(title: String, onDismiss: () -> Unit, content: @Composable ColumnS
                 }
             }
             SideEffect { state.updateAnchors(anchors, state.targetValue) }
+            LaunchedEffect(Unit) { state.animateTo(true, motion) }
+            // Osobno, bo zamknięcie w trakcie wysuwania przerywa tamtą animację; bez tego zostałoby
+            // niewidoczne okno, które blokuje ekran.
             LaunchedEffect(Unit) {
-                state.animateTo(true, motion)
-                snapshotFlow { state.settledValue }.dropWhile { !it }.first { !it }
+                snapshotFlow { state.offset < state.anchors.maxPosition() }.dropWhile { !it }.first { !it }
                 currentOnDismiss()
             }
             Box(

@@ -33,6 +33,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.transformations
 import pl.hedrzak.awarefit.R
+import pl.hedrzak.awarefit.ui.theme.AwareColors
 
 private val PADDING = 4.dp
 
@@ -40,7 +41,7 @@ private val PADDING = 4.dp
 val LocalExerciseInfo = staticCompositionLocalOf<(exerciseId: Long) -> Unit> { {} }
 
 /**
- * Rysunek ćwiczenia w ciemnym kwadracie (sam rysunek jest biały) albo zdjęcie własnego ćwiczenia. Nazwa stoi zawsze obok,
+ * Rysunek ćwiczenia w kwadracie albo zdjęcie własnego ćwiczenia. Nazwa stoi zawsze obok,
  * więc czytnik go pomija; [checkedDescription] podaj, gdy znak ✓ mówi coś, czego nie ma w tekście.
  * Z [onInfoClick] dotknięcie rysunku pokazuje informacje o ćwiczeniu [name].
  */
@@ -111,5 +112,5 @@ private fun Drawing(path: String, side: Dp) {
             .transformations(TrimTransformation(sidePx))
             .build()
     }
-    AsyncImage(request, contentDescription = null, Modifier.fillMaxSize())
+    AsyncImage(request, contentDescription = null, Modifier.fillMaxSize(), colorFilter = AwareColors.drawingFilter)
 }

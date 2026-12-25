@@ -1,5 +1,6 @@
 package pl.hedrzak.awarefit.ui.component
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,7 +18,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import pl.hedrzak.awarefit.R
 
-/** Przycisk filtra nad listą: z obrysem, a po wybraniu tonalny z nazwą wyboru. */
+/**
+ * Przycisk filtra nad listą. Otwiera wybór, więc ma tło i obrys jak pola (`AwareTextField`);
+ * po wybraniu jest tonalny z nazwą wyboru.
+ */
 @Composable
 fun FilterButton(
     text: String,
@@ -37,6 +42,18 @@ fun FilterButton(
     if (isSelected) {
         FilledTonalButton(onClick, modifier, isEnabled, contentPadding = padding, content = content)
     } else {
-        OutlinedButton(onClick, modifier, isEnabled, contentPadding = padding, content = content)
+        val scheme = MaterialTheme.colorScheme
+        OutlinedButton(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = isEnabled,
+            colors = ButtonDefaults.outlinedButtonColors(
+                containerColor = scheme.surfaceContainerHigh,
+                disabledContainerColor = scheme.surfaceContainerHigh,
+            ),
+            border = BorderStroke(1.dp, if (isEnabled) scheme.outline else scheme.outlineVariant),
+            contentPadding = padding,
+            content = content,
+        )
     }
 }

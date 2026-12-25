@@ -6,4 +6,15 @@
         <!-- Ten sam rysunek co na ekranie powitalnym, żeby logo nie drgnęło. -->
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
     </style>
+
+    <!-- Ekran startowy przy jasnym motywie; aplikacja wybiera go sama (MainActivity). -->
+    <style name="Theme.AwareFit.Light">
+        <item name="android:windowBackground">@color/window_background_light</item>
+        <item name="android:windowSplashScreenBackground">@color/window_background_light</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <!-- „Jak w telefonie”: tu wersja dzienna, nocna jest w values-night-v31. -->
+    <style name="Theme.AwareFit.System" parent="Theme.AwareFit.Light" />
 </resources>

@@ -49,6 +49,7 @@ fun VolumeChart(series: VolumeSeries, modifier: Modifier = Modifier) {
     var selected by rememberSaveable(series.period) { mutableIntStateOf(series.buckets.lastIndex) }
     val measurer = rememberTextMeasurer()
     val colors = MaterialTheme.colorScheme
+    val palette = AwareColors
     val axisStyle = MaterialTheme.typography.bodySmall.copy(color = colors.onSurfaceVariant)
     val valueStyle: TextStyle = MaterialTheme.typography.labelSmall.copy(color = colors.onSurface)
     val months = stringArrayResource(R.array.months_short)
@@ -110,7 +111,7 @@ fun VolumeChart(series: VolumeSeries, modifier: Modifier = Modifier) {
             if (t > 0) {
                 val radius = CornerRadius(4.dp.toPx())
                 drawRoundRect(
-                    AwareColors.barGradient(barTop, bottom),
+                    palette.barGradient(barTop, bottom),
                     Offset(center - barWidth / 2, barTop),
                     Size(barWidth, bottom - barTop),
                     radius,

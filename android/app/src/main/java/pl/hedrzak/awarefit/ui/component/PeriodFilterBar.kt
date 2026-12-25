@@ -231,6 +231,7 @@ private fun RangeDialog(filter: PeriodFilter?, firstYear: Int, onSave: (LocalDat
     }
 
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        dialogWindow()
         AwareScaffold(
             topBar = {
                 AwareTopBar(

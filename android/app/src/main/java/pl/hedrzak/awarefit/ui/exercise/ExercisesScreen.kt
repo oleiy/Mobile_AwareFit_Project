@@ -1,5 +1,8 @@
 package pl.hedrzak.awarefit.ui.exercise
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -354,9 +357,14 @@ internal fun SelectionBar(label: String, onClear: () -> Unit, onAdd: () -> Unit)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SearchField(query: String, onQueryChange: (String) -> Unit, onDone: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val interactionSource = remember { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
     Surface(
         shape = SearchBarDefaults.inputFieldShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = scheme.surfaceContainerHigh,
+        // Obrys jak w `AwareTextField`: samo tło pola prawie nie różni się od tła ekranu.
+        border = if (isFocused) BorderStroke(2.dp, scheme.primary) else BorderStroke(1.dp, scheme.outline),
         // Widać po 12 dp nad i pod polem: niżej 4 dp dokłada cel dotyku przycisków.
         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),
     ) {
@@ -377,6 +385,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, onDone: 
                     }
                 }
             },
+            interactionSource = interactionSource,
             modifier = Modifier.fillMaxWidth(),
         )
     }

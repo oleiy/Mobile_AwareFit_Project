@@ -15,6 +15,7 @@ import pl.hedrzak.awarefit.data.db.entity.UserEntity
 import pl.hedrzak.awarefit.data.db.entity.UserSettingsEntity
 import pl.hedrzak.awarefit.data.photo.ExercisePhotos
 import pl.hedrzak.awarefit.data.photo.ProfilePhotos
+import pl.hedrzak.awarefit.domain.model.AppTheme
 import pl.hedrzak.awarefit.domain.model.Gender
 import pl.hedrzak.awarefit.domain.model.User
 import pl.hedrzak.awarefit.domain.model.UserSettings
@@ -158,6 +159,13 @@ class UserRepository(
             )
         }
     }.distinctUntilChanged()
+
+    /** Wspólny dla wszystkich kont na telefonie; przed pierwszym wejściem do aplikacji ciemny. */
+    fun observeTheme(): Flow<AppTheme> = dao.observeTheme()
+        .map { code -> AppTheme.entries.find { it.code == code } ?: AppTheme.DARK }
+        .distinctUntilChanged()
+
+    suspend fun setTheme(theme: AppTheme) = dao.setTheme(theme.code)
 
     suspend fun setWeeklyGoal(goal: Int) = dao.setWeeklyGoal(goal)
 

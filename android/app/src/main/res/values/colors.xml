@@ -2,4 +2,5 @@
 <resources>
     <!-- Tylko dla okna i ikony, zanim ruszy Compose. Kolory ekranów są w Theme.kt. -->
     <color name="window_background">#04050A</color>
+    <color name="window_background_light">#F7F8FD</color>
 </resources>

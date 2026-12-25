@@ -46,19 +46,17 @@ Kolory z plansz, których **nie przenosimy**:
 | Gradient na przyciskach, paskach postępu, pierścieniach i dniach passy | decyzja: gradient tylko jako ozdoba | jednolite `primary` |
 | `#1B2A5C`, `#2B3A70`, `#17204A` i inne odcienie granatu | niepotrzebne warianty | najbliższa rola z tabeli wyżej |
 
-**Przycisk balansu w zakładce Trening** ma wyróżniać funkcję (decyzja autora z 25.12.2026): `AwareColors.balanceContainer` z obwódką 2 dp `AwareColors.balanceOutline` (`#7138EB`, 3,4:1 do tła) i białą ikoną. Nigdzie indziej fioletu nie używamy do kontrolek.
+**Przycisk balansu w zakładce Trening** to zwykły `FilledTonalIconButton` 56 dp (prośba autora z 25.12.2026, zamiast fioletowej obwódki): akcja pomocnicza obok głównego „Rozpocznij”, w tym samym kolorze co „Pusty trening”. Fioletu nie używamy do kontrolek.
 
 Gradient zostaje w czterech miejscach: tło aplikacji (`Modifier.appBackground()`, rozdział 7; decyzja z 25.12.2026), słupki wykresu objętości (2.6), logo (także „Fit” w nazwie i poświata na ekranie powitalnym) i delikatne tło karty planu na dziś na Starcie (`AwareColors.planGradient`, z koloru karty w ciemny fiolet; decyzja z 25.12.2026). Avatar to zdjęcie profilowe, a bez niego litera na jednolitym `primaryContainer` (decyzja z 25.12.2026). Pod górnym paskiem jest linia `outlineVariant`, tak jak nad dolnym menu (decyzja z 24.12.2026).
 
-**Jeden ciemny motyw.** Aplikacja jest ciemna także przy jasnym systemie, bez kolorów dynamicznych. Wynika z tego:
+**Dwa motywy (25.12.2026, etap 14c, prośba autora).** W Ustawieniach: Ciemny (domyślny), Jasny, Jak w telefonie; wybór jest wspólny dla wszystkich kont na telefonie (`app_state.theme`). Bez kolorów dynamicznych. Wartości w tabeli wyżej są dla ciemnego motywu, jasne są w rozdziale 7. Zasady:
 
-- jasne ikony pasków systemowych, ciemny ekran startowy;
-- okna aplikacji są nasze, z Compose, więc są ciemne; wygląd powiadomień ustala system i tego nie zmieniamy;
-- rysunki ćwiczeń są białe, więc nigdy nie kładziemy ich na jasnym tle.
-
-MD3 nie wymaga dwóch motywów ([system kolorów](https://m3.material.io/styles/color/system/overview)), ale wytyczne jakości Androida zalecają obsługę obu (`Theme_Support`, [core app quality](https://developer.android.com/docs/quality-guidelines/core-app-quality)). To świadome odstępstwo. Zdanie do dokumentacji:
-
-> Aplikacja używa jednego, ciemnego motywu, bo jest częścią identyfikacji AwareFit. Kolory są przypisane do ról Material 3, więc jasny motyw można dodać bez zmian w ekranach.
+- `AwareFitTheme(isDark)` podstawia obie palety: `MaterialTheme.colorScheme` i `AwareColors`. Ekran nie pyta, który motyw działa;
+- `AwareColors` czyta się tylko w funkcji `@Composable`; do `Canvas` i `drawBehind` przekazujemy je w zmiennej;
+- pliki rysunków ćwiczeń są białe, a sylwetki mają kolory ciemnego motywu. W jasnym przebarwiają je `AwareColors.drawingFilter` i `muscleFilter`; plików nie zmieniamy, a zdjęć użytkownika nie przebarwiamy;
+- ikony pasków systemowych, tło okna i ekran startowy ustawia `MainActivity`. Do pierwszej klatki czeka na motyw z bazy, żeby jasna aplikacja nie mignęła na ciemno. Od Androida 12 także ekran startowy systemu ma kolor motywu; na starszych jest zawsze ciemny;
+- wygląd powiadomień ustala system.
 
 ### 1.2 Kolor nigdy sam
 
@@ -158,8 +156,8 @@ Jedna wypełniona akcja w trwającym treningu **[zalecenie]**: „Zakończ” wy
 |---|---|---|
 | Pole | wspólny `AwareTextField`: wypełnione pole Material 3 (`surfaceContainerHigh`, etykieta w środku) z rogami 16 dp i obrysem `outline`, aktywne 2 dp `primary`; tekst z limitem: `CountedTextField` | Wybór autora z 24.12.2026 zamiast `OutlinedTextField`; licznik znaków dopiero od 80% limitu. Jeden wariant w całej aplikacji; jednostka w `suffix`; etykieta nie znika, `placeholder` jej nie zastępuje |
 | Lista rozwijana | `ExposedDropdownMenuBox` | System treningowy, dzień tygodnia |
-| Wyszukiwanie | `SearchBarDefaults.InputField` w pasku pod tytułem (jedna z trzech wersji jest stabilna, pozostałe OptIn) | Kontener pełny, ikona lupy, „Wyczyść” po wpisaniu ([search](https://m3.material.io/components/search/guidelines)) |
-| Filtr listy (partia, funkcja) | Dwa przyciski obok siebie (`weight(1f)`): `OutlinedButton`, po wyborze `FilledTonalButton`, ikona rozwijania; otwierają `ModalBottomSheet` | Zamiast pól rozwijanych i chipów (decyzja z 23.12.2026). Zawsze oba, tej samej szerokości; niedostępny wyłączony. Długa nazwa kończy się wielokropkiem, kilka wartości to „Partie: 3”. Pełne zaokrąglenie jak w wyszukiwarce. Wyszukiwarka i przyciski są przypięte nad listą |
+| Wyszukiwanie | `SearchBarDefaults.InputField` w pasku pod tytułem (jedna z trzech wersji jest stabilna, pozostałe OptIn) | Kontener pełny, tło i obrys jak w polach (`surfaceContainerHigh`, `outline`, aktywne 2 dp `primary`; 25.12.2026), ikona lupy, „Wyczyść” po wpisaniu ([search](https://m3.material.io/components/search/guidelines)) |
+| Filtr listy (partia, funkcja) | Dwa przyciski obok siebie (`weight(1f)`), wspólny `FilterButton`: `OutlinedButton` z tłem `surfaceContainerHigh` i obrysem `outline` jak pola (wyłączony: `outlineVariant`; 25.12.2026), po wyborze `FilledTonalButton`, ikona rozwijania; otwierają `ModalBottomSheet` | Zamiast pól rozwijanych i chipów (decyzja z 23.12.2026). Zawsze oba, tej samej szerokości; niedostępny wyłączony. Długa nazwa kończy się wielokropkiem, kilka wartości to „Partie: 3”. Pełne zaokrąglenie jak w wyszukiwarce. Wyszukiwarka i przyciski są przypięte nad listą |
 | Ćwiczenia domowe | `FilledTonalIconToggleButton` z domkiem po prawej od przycisków filtrów, domyślnie włączony (przekreślony domek), podpowiedź „Ukryj domowe” | Decyzja z 24.12.2026. Gdy pasują tylko domowe, pusty stan daje „Pokaż domowe (n)” |
 | Data | `DatePickerDialog` | |
 | Filtr miesiąca i dat nad listą | wspólny `PeriodFilterBar`: dwa równe przyciski jak w słowniku i ✕ po wybraniu | Historia i Rekordy (25.12.2026); wybór jednego zastępuje drugi |
@@ -310,7 +308,9 @@ Wynik trzeba przejrzeć: np. `Text("${index + 1}. $step")` jest w porządku, bo 
 
 ## 7. Pełna paleta motywu
 
-Przyjęta 24.12.2026 (wybór autora, „czerń granatowa”): tło i karty w odcieniach czerni z nutą granatu, kolor tylko w akcentach (`#3939BD` i żywy niebieski `#4D8BFF`). Ustawione są **wszystkie** role, bo dla pominiętej biblioteka wstawia własny kolor. Wartości są w `ui/theme/Theme.kt` i w tabeli w rozdziale 1.1.
+### Ciemny motyw
+
+Przyjęty 24.12.2026 (wybór autora, „czerń granatowa”): tło i karty w odcieniach czerni z nutą granatu, kolor tylko w akcentach (`#3939BD` i żywy niebieski `#4D8BFF`). Ustawione są **wszystkie** role, bo dla pominiętej biblioteka wstawia własny kolor. Wartości są w `ui/theme/Theme.kt` i `AwareColors.kt` oraz w tabeli w rozdziale 1.1.
 
 | Rola | Wartość |
 |---|---|
@@ -326,7 +326,33 @@ Przyjęta 24.12.2026 (wybór autora, „czerń granatowa”): tło i karty w odc
 | `AwareColors.record` / `onRecord` (tylko rekordy) | `#F5C451` / `#3A2A00` |
 | `AwareColors.brandGradient` (tylko ozdoba) | `#00B9F0` 0%, `#087BFA` 55%, `#7138EB` 100%, poziomo |
 
-**Tło aplikacji (25.12.2026, prośba autora):** na `#04050A` leżą dwie szerokie, bardzo słabe poświaty: niebieska u góry po prawej i fioletowa na dole po lewej (`ui/theme/Background.kt`), z drobnym ziarnem, żeby na ekranie nie było widać pierścieni. Karty, paski i arkusze zostają jednolite.
+### Jasny motyw (25.12.2026)
+
+Tło prawie białe, karty i paski białe z obrysem, pola nieco ciemniejsze od karty. Główne przyciski (`#3939BD` z białym tekstem) są takie same jak w ciemnym. Niebieski, złoty, zielony i różowy są ciemniejsze, bo na bieli jasne odcienie byłyby nieczytelne. Najgorszy kontrast tekstu to 4,9:1 (`primary` na zapisanej serii w arkuszu), a granic kontrolek 3,3:1.
+
+| Rola | Wartość |
+|---|---|
+| `surface`, `background`, `surfaceContainerLow`, `surfaceBright` | `#F7F8FD` |
+| `surfaceContainer`, `surfaceContainerLowest`, `AwareColors.surfaceBar` | `#FFFFFF` |
+| `surfaceContainerHigh`, `surfaceVariant` / `surfaceContainerHighest` / `surfaceDim` | `#EEF0F9` / `#E3E6F3` / `#D9DCEA` |
+| `onSurface` / `onSurfaceVariant` | `#12142A` / `#52566B` |
+| `primary` / `onPrimary` | `#1D54D0` / `#FFFFFF` |
+| `primaryContainer` / `onPrimaryContainer` | `#3939BD` / `#FFFFFF` |
+| `secondary` / `onSecondary` | `#30499C` / `#FFFFFF` |
+| `secondaryContainer` / `onSecondaryContainer` | `#E1E4F8` / `#1F2358` |
+| `tertiary` / `onTertiary`, `tertiaryContainer` / `onTertiaryContainer` | `#4B4FC4` / `#FFFFFF`, `#D6E4FF` / `#0A3568` |
+| `outline` / `outlineVariant` | `#74778F` / `#D7DAE8` |
+| `error` / `onError`, `errorContainer` / `onErrorContainer` | `#B3202F` / `#FFFFFF`, `#FFDAD8` / `#7A1020` |
+| `inverseSurface` / `inverseOnSurface` / `inversePrimary` | `#1C2033` / `#F3F3F8` / `#9DBBFF` |
+| `AwareColors.success`, `above` | `#0A6B42`, `#96298F` |
+| `AwareColors.record` / `onRecord` (tylko rekordy) | `#7E5200` / `#FFFFFF` |
+| `AwareColors.savedSet` | `#1D54D0`, 10% |
+| Rysunek ćwiczenia | `#12142A` |
+| Sylwetka: kreska, ciało, partia | `#FFFFFF`, `#B6BBCF`, `#1D54D0` |
+
+### Tło i zakładki
+
+**Tło aplikacji (25.12.2026, prośba autora):** na kolorze `surface` leżą dwie szerokie, bardzo słabe poświaty: niebieska u góry po prawej i fioletowa na dole po lewej (`ui/theme/Background.kt`), z drobnym ziarnem (w ciemnym motywie białym, w jasnym czarnym), żeby na ekranie nie było widać pierścieni. Karty, paski i arkusze zostają jednolite.
 
 Wybrana zakładka ma wskaźnik w `primaryContainer`, białą ikonę i napis w `primary`. Przycisk rozpoznaje się po etykiecie, nie po kontraście tła. Liczby o rozróżnianiu kolorów w rozdziale 1.2 dotyczą dawnej palety i nie były przeliczane.
 

@@ -16,15 +16,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** Pozycja do wyboru w arkuszu: jedna z wielu albo, z [isMulti], jedna z kilku zaznaczonych. */
+/** Pozycja do wyboru w arkuszu albo karcie: jedna z wielu albo, z [isMulti], jedna z kilku zaznaczonych. */
 @Composable
 fun ChoiceRow(
     text: String,
     isSelected: Boolean,
     supportingText: String? = null,
     isMulti: Boolean = false,
+    horizontalPadding: Dp = 24.dp,
     onClick: () -> Unit,
 ) {
     Row(
@@ -38,7 +40,7 @@ fun ChoiceRow(
                 },
             )
             .heightIn(min = 56.dp)
-            .padding(horizontal = 24.dp, vertical = 8.dp),
+            .padding(horizontal = horizontalPadding, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

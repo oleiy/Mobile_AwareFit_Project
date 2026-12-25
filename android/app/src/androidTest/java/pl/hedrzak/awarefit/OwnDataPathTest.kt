@@ -1,11 +1,14 @@
 package pl.hedrzak.awarefit
 
+import android.content.res.Configuration
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isSelected
+import androidx.core.view.WindowCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -18,7 +21,7 @@ import pl.hedrzak.awarefit.domain.model.LogType
 
 private const val NAME = "Deska z talerzem"
 
-/** Własne ćwiczenie od pustego wyniku wyszukiwania do usunięcia oraz nowy pomiar, przez prawdziwe ekrany. */
+/** Własne ćwiczenie od pustego wyniku wyszukiwania do usunięcia, nowy pomiar i zmiana motywu, przez prawdziwe ekrany. */
 @RunWith(AndroidJUnit4::class)
 class OwnDataPathTest : ScreenTest() {
     private val container get() = (rule.activity.application as AwareFitApp).container
@@ -79,6 +82,44 @@ class OwnDataPathTest : ScreenTest() {
         // Karta zmian w Progresie; treningi mogły zostać po innym teście, więc ich nie zakładamy.
         click(button(R.string.tab_progress))
         waitFor(hasContentDescription(string(R.string.body_changes_one), substring = true))
+    }
+
+    @Test
+    fun jasny_motyw_z_ustawien() {
+        enterAsGuest()
+        click(button(R.string.tab_start))
+        click(hasContentDescription(rule.activity.getString(R.string.account_open, string(R.string.account_guest))))
+        click(button(R.string.settings_title))
+        val light = button(R.string.settings_theme_light)
+        val dark = button(R.string.settings_theme_dark)
+        waitFor(dark and isSelected())
+        assertFalse(areStatusIconsDark())
+        click(light)
+        waitUntil("motyw się nie zmienił") { exists(light and isSelected()) && areStatusIconsDark() }
+        changeWindowSize()
+        waitUntil("ikony pasków nie pasują do jasnego motywu") { areStatusIconsDark() }
+        recreate()
+        waitUntil("motyw nie przetrwał odtworzenia ekranu") { exists(light and isSelected()) && areStatusIconsDark() }
+        // Baza jest jedna dla wszystkich testów z ekranami.
+        click(dark)
+        waitUntil("ciemny motyw nie wrócił") { exists(dark and isSelected()) && !areStatusIconsDark() }
+        changeWindowSize()
+        waitUntil("ikony pasków nie pasują do ciemnego motywu") { !areStatusIconsDark() }
+    }
+
+    /** Np. przesunięcie podziału ekranu: ekran nie jest odtwarzany, a `enableEdgeToEdge` samo ustawia wtedy paski. */
+    private fun changeWindowSize() {
+        rule.runOnUiThread {
+            val config = Configuration(rule.activity.resources.configuration)
+            config.screenHeightDp -= 1
+            rule.activity.window.decorView.dispatchConfigurationChanged(config)
+        }
+        rule.waitForIdle()
+    }
+
+    private fun areStatusIconsDark() = rule.runOnUiThread {
+        val window = rule.activity.window
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars
     }
 
     private fun picker(label: Int) = hasContentDescription(string(label), substring = true) and hasClickAction()

@@ -22,6 +22,7 @@ import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.ui.component.PageIndicator
 import pl.hedrzak.awarefit.ui.component.assetUri
 import pl.hedrzak.awarefit.ui.component.isPhoto
+import pl.hedrzak.awarefit.ui.theme.AwareColors
 
 /** Rysunki ćwiczenia albo zdjęcie własnego. Początek i koniec ruchu, po jednym rysunku na stronie; strzałka i kropki pokazują, że jest drugi. */
 @Composable
@@ -43,6 +44,7 @@ fun ExerciseDrawings(name: String, paths: List<String>) {
                     AsyncImage(
                         assetUri(paths[page]),
                         contentDescription = stringResource(R.string.details_drawing_frame, page + 1, name),
+                        colorFilter = AwareColors.drawingFilter,
                         modifier = Modifier.fillMaxWidth(0.72f).aspectRatio(1f),
                     )
                 }

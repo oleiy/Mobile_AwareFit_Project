@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CardDefaults
@@ -54,17 +55,19 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlin.math.roundToInt
 import pl.hedrzak.awarefit.R
+import pl.hedrzak.awarefit.domain.model.AppTheme
 import pl.hedrzak.awarefit.domain.model.WEEKLY_GOAL_MAX
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.AwareScaffold
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.BackButton
+import pl.hedrzak.awarefit.ui.component.ChoiceRow
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.component.SheetOption
 import pl.hedrzak.awarefit.ui.component.TimeOfDayDialog
 import pl.hedrzak.awarefit.ui.format.formatTime
 
-/** Cel tygodniowy, koniec przerwy, przypomnienie o treningu i informacje o aplikacji. */
+/** Cel tygodniowy, koniec przerwy, przypomnienie o treningu, motyw i informacje o aplikacji. */
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
@@ -125,6 +128,7 @@ fun SettingsScreen(
                     )
                 }
             }
+            ThemeCard(state.theme, viewModel::onThemeChange)
             OptionsCard { SheetOption(R.drawable.ic_info, stringResource(R.string.about_title), onAboutClick) }
         }
         if (isTimeOpen) {
@@ -166,6 +170,31 @@ private fun WeeklyGoalCard(goal: Int, onChange: (Int) -> Unit) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+/** Wybór od razu widać na całym ekranie. */
+@Composable
+private fun ThemeCard(theme: AppTheme, onChange: (AppTheme) -> Unit) = OptionsCard {
+    Text(
+        stringResource(R.string.settings_theme),
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp).semantics { heading() },
+    )
+    Column(Modifier.selectableGroup().padding(vertical = 8.dp)) {
+        AppTheme.entries.forEach { option ->
+            ChoiceRow(
+                stringResource(
+                    when (option) {
+                        AppTheme.DARK -> R.string.settings_theme_dark
+                        AppTheme.LIGHT -> R.string.settings_theme_light
+                        AppTheme.SYSTEM -> R.string.settings_theme_system
+                    },
+                ),
+                isSelected = option == theme,
+                horizontalPadding = 16.dp,
+            ) { onChange(option) }
+        }
     }
 }
 
