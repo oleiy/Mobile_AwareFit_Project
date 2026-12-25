@@ -3,6 +3,7 @@ package pl.hedrzak.awarefit.data.repository
 import androidx.room.withTransaction
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -11,6 +12,7 @@ import pl.hedrzak.awarefit.data.db.AppDatabase
 import pl.hedrzak.awarefit.data.db.entity.AppStateEntity
 import pl.hedrzak.awarefit.data.db.entity.UserEntity
 import pl.hedrzak.awarefit.data.db.entity.UserSettingsEntity
+import pl.hedrzak.awarefit.data.photo.ProfilePhotos
 import pl.hedrzak.awarefit.domain.model.Gender
 import pl.hedrzak.awarefit.domain.model.User
 import pl.hedrzak.awarefit.domain.validation.EmailError
@@ -27,11 +29,16 @@ data class ProfileSaveResult(val usernameError: UsernameError? = null, val email
 }
 
 /** Konta na tym urządzeniu i to, kto z nich teraz korzysta. */
-class UserRepository(private val database: AppDatabase) {
+class UserRepository(private val database: AppDatabase, private val photos: ProfilePhotos) {
     private val dao = database.userDao()
 
     /** Puste = nikt nie jest zalogowany. */
     fun observeCurrentUser(): Flow<User?> = dao.observeCurrentUser().map { it?.toModel() }.distinctUntilChanged()
+
+    /** Osobno, bo zdjęcie leży w pliku, a sam użytkownik jest potrzebny przy prawie każdym zapytaniu. */
+    fun observeCurrentUserWithPhoto(): Flow<User?> =
+        combine(observeCurrentUser(), photos.changes) { user, _ -> user?.copy(photoPath = photos.find(user.id)) }
+            .distinctUntilChanged()
 
     /**
      * Wywoływane przy starcie aplikacji. Nowe uruchomienie ([isNewLaunch]) kończy logowanie bez
@@ -49,6 +56,9 @@ class UserRepository(private val database: AppDatabase) {
         if (!dao.hasUser(UserEntity.GUEST_ID)) createGuest()
         dao.setAppState(AppStateEntity(currentUserId = UserEntity.GUEST_ID))
     }
+
+    /** Nie wraca do trybu gościa: kto ma dalej korzystać, wybiera się na ekranie powitalnym. */
+    suspend fun logOut() = dao.setAppState(AppStateEntity(currentUserId = null))
 
     /** Zwraca false przy złej nazwie albo haśle; nie mówi, które z nich się nie zgadza. */
     suspend fun logIn(username: String, password: String, isRemembered: Boolean): Boolean {
@@ -114,6 +124,7 @@ class UserRepository(private val database: AppDatabase) {
         val account = dao.getAccounts().find { it.id == id } ?: return false
         if (!account.hasPassword(password)) return false
         dao.deleteAccount(account.id)
+        photos.delete(account.id)
         return true
     }
 

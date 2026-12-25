@@ -1,6 +1,7 @@
 package pl.hedrzak.awarefit.ui.account
 
 import android.database.SQLException
+import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -8,21 +9,24 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import java.io.IOException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import pl.hedrzak.awarefit.appContainer
+import pl.hedrzak.awarefit.data.photo.ProfilePhotos
 import pl.hedrzak.awarefit.data.repository.SessionRepository
 import pl.hedrzak.awarefit.data.repository.UserRepository
 import pl.hedrzak.awarefit.domain.model.User
-
-enum class AccountExit { LOGGED_OUT, DELETED }
 
 data class AccountUiState(
     /** Puste = jeszcze się wczytuje. */
@@ -31,20 +35,26 @@ data class AccountUiState(
     val isDeleting: Boolean = false,
     val isPasswordWrong: Boolean = false,
     val hasSaveError: Boolean = false,
+    val hasPhotoError: Boolean = false,
     /** Konto przestało być zalogowane, więc wszystkie jego ekrany trzeba zamknąć. */
-    val exit: AccountExit? = null,
+    val hasLeft: Boolean = false,
 )
 
 /** Kto korzysta z aplikacji, wylogowanie i usunięcie konta; dla panelu „Konto” i profilu. */
-class AccountViewModel(private val users: UserRepository, sessions: SessionRepository) : ViewModel() {
+class AccountViewModel(
+    private val users: UserRepository,
+    sessions: SessionRepository,
+    private val photos: ProfilePhotos,
+    private val writeScope: CoroutineScope,
+) : ViewModel() {
     private val state = MutableStateFlow(AccountUiState())
 
-    /** Przy wylogowaniu ekran do końca pokazuje konto, a nie na chwilę gościa. */
+    /** Przy wylogowaniu i usunięciu ekran do końca pokazuje konto, a nie na chwilę puste miejsce. */
     private var leavingUser: User? = null
 
     val uiState: StateFlow<AccountUiState> = combine(
         state,
-        users.observeCurrentUser(),
+        users.observeCurrentUserWithPhoto(),
         sessions.observeSession().map { it != null }.distinctUntilChanged(),
     ) { state, user, hasActiveSession ->
         state.copy(user = leavingUser ?: user, hasActiveSession = hasActiveSession)
@@ -60,8 +70,8 @@ class AccountViewModel(private val users: UserRepository, sessions: SessionRepos
         state.update { it.copy(hasSaveError = false) }
         viewModelScope.launch {
             try {
-                users.enterAsGuest()
-                state.update { it.copy(exit = AccountExit.LOGGED_OUT) }
+                users.logOut()
+                state.update { it.copy(hasLeft = true) }
             } catch (_: SQLException) {
                 leavingUser = null
                 state.update { it.copy(hasSaveError = true) }
@@ -95,17 +105,54 @@ class AccountViewModel(private val users: UserRepository, sessions: SessionRepos
                 it.copy(
                     isDeleting = false,
                     isPasswordWrong = isDeleted == false,
-                    exit = if (isDeleted == true) AccountExit.DELETED else null,
+                    hasLeft = isDeleted == true,
                 )
             }
         }
     }
 
+    /** Adres pliku dla aplikacji aparatu. */
+    fun cameraUri(): Uri = photos.cameraUri()
+
+    fun onCameraResult(hasPhoto: Boolean) {
+        if (hasPhoto) onPhotoPicked(photos.cameraUri()) else writeScope.launch { photos.clearCamera() }
+    }
+
+    /** Aplikację aparatu system może przeczekać bez naszej, więc konto czytamy z bazy, a nie ze stanu ekranu. */
+    fun onPhotoPicked(uri: Uri) {
+        writeScope.launch {
+            val account = users.observeCurrentUser().filterNotNull().first()
+            try {
+                if (!account.isGuest) photos.save(account.id, uri)
+            } catch (_: IOException) {
+                onPhotoError()
+            }
+            photos.clearCamera()
+        }
+    }
+
+    fun onPhotoDelete() {
+        val id = uiState.value.user?.id ?: return
+        writeScope.launch { photos.delete(id) }
+    }
+
+    /** Także wtedy, gdy na telefonie nie ma czym zrobić ani wybrać zdjęcia. */
+    fun onPhotoError() = state.update { it.copy(hasPhotoError = true) }
+
+    fun onPhotoErrorDismiss() = state.update { it.copy(hasPhotoError = false) }
+
     fun onSaveErrorDismiss() = state.update { it.copy(hasSaveError = false) }
 
     companion object {
         val Factory = viewModelFactory {
-            initializer { AccountViewModel(appContainer.userRepository, appContainer.sessionRepository) }
+            initializer {
+                AccountViewModel(
+                    appContainer.userRepository,
+                    appContainer.sessionRepository,
+                    appContainer.profilePhotos,
+                    appContainer.writeScope,
+                )
+            }
         }
     }
 }

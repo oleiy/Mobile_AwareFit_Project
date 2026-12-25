@@ -47,7 +47,6 @@ import androidx.navigation.toRoute
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.model.User
 import pl.hedrzak.awarefit.ui.account.AccountActions
-import pl.hedrzak.awarefit.ui.account.AccountExit
 import pl.hedrzak.awarefit.ui.account.AccountSheet
 import pl.hedrzak.awarefit.ui.account.AccountViewModel
 import pl.hedrzak.awarefit.ui.account.GuestDataScreen
@@ -76,6 +75,8 @@ import pl.hedrzak.awarefit.ui.progress.ShareScreen
 import pl.hedrzak.awarefit.ui.session.SessionScreen
 import pl.hedrzak.awarefit.ui.session.SessionViewModel
 import pl.hedrzak.awarefit.ui.session.SummaryScreen
+import pl.hedrzak.awarefit.ui.settings.AboutScreen
+import pl.hedrzak.awarefit.ui.settings.PrivacyScreen
 import pl.hedrzak.awarefit.ui.settings.SourcesScreen
 import pl.hedrzak.awarefit.ui.start.StartScreen
 import pl.hedrzak.awarefit.ui.start.WelcomeActions
@@ -105,12 +106,8 @@ private fun NavController.startOver(route: Any) = navigate(route) {
 
 private fun NavController.onSignedIn(result: SignedIn) = startOver(if (result.hasGuestData) GuestDataRoute else MainRoute)
 
-private fun NavController.onAccountExit(exit: AccountExit) = startOver(
-    when (exit) {
-        AccountExit.LOGGED_OUT -> MainRoute
-        AccountExit.DELETED -> WelcomeRoute
-    },
-)
+/** Po wylogowaniu i po usunięciu konta. */
+private fun NavController.onAccountLeft() = startOver(WelcomeRoute)
 
 @Composable
 private fun Screens(navController: NavHostController, startsInApp: Boolean) {
@@ -166,7 +163,7 @@ private fun Screens(navController: NavHostController, startsInApp: Boolean) {
                 onEditClick = { navController.navigate(ProfileEditRoute) { launchSingleTop = true } },
                 onLoginClick = { navController.navigate(LoginRoute) { launchSingleTop = true } },
                 onRegisterClick = { navController.navigate(RegisterRoute) { launchSingleTop = true } },
-                onExit = navController::onAccountExit,
+                onAccountLeft = navController::onAccountLeft,
             )
         }
         composable<ProfileEditRoute> {
@@ -199,8 +196,9 @@ private fun Screens(navController: NavHostController, startsInApp: Boolean) {
                     onProfileEditClick = { navController.navigate(ProfileEditRoute) { launchSingleTop = true } },
                     onLoginClick = { navController.navigate(LoginRoute) { launchSingleTop = true } },
                     onRegisterClick = { navController.navigate(RegisterRoute) { launchSingleTop = true } },
+                    onAboutClick = { navController.navigate(AboutRoute) { launchSingleTop = true } },
                 ),
-                onAccountExit = navController::onAccountExit,
+                onAccountLeft = navController::onAccountLeft,
             )
         }
         composable<SessionRoute> { entry ->
@@ -312,6 +310,16 @@ private fun Screens(navController: NavHostController, startsInApp: Boolean) {
         composable<ShareRoute> {
             ShareScreen(onBack = { navController.popBackStack<ShareRoute>(inclusive = true) })
         }
+        composable<AboutRoute> {
+            AboutScreen(
+                onBack = { navController.popBackStack<AboutRoute>(inclusive = true) },
+                onPrivacyClick = { navController.navigate(PrivacyRoute) { launchSingleTop = true } },
+                onSourcesClick = { navController.navigate(SourcesRoute) { launchSingleTop = true } },
+            )
+        }
+        composable<PrivacyRoute> {
+            PrivacyScreen(onBack = { navController.popBackStack<PrivacyRoute>(inclusive = true) })
+        }
         composable<SourcesRoute> {
             SourcesScreen(onBack = { navController.popBackStack<SourcesRoute>(inclusive = true) })
         }
@@ -334,7 +342,7 @@ private fun MainTabs(
     onRecordsClick: () -> Unit,
     onShareClick: () -> Unit,
     accountActions: AccountActions,
-    onAccountExit: (AccountExit) -> Unit,
+    onAccountLeft: () -> Unit,
 ) {
     val snackbar = remember { SnackbarHostState() }
     var focusedWorkoutId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -357,7 +365,7 @@ private fun MainTabs(
     val accountState by account.uiState.collectAsStateWithLifecycle()
     var isAccountOpen by rememberSaveable { mutableStateOf(false) }
     var isLogOutOpen by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(accountState.exit) { accountState.exit?.let(onAccountExit) }
+    LaunchedEffect(accountState.hasLeft) { if (accountState.hasLeft) onAccountLeft() }
     SaveErrorEffect(accountState.hasSaveError, snackbar, account::onLogOut, account::onSaveErrorDismiss)
     accountState.user?.takeIf { isAccountOpen }?.let {
         AccountSheet(it, accountActions, onExercisesClick, { isLogOutOpen = true }) { isAccountOpen = false }

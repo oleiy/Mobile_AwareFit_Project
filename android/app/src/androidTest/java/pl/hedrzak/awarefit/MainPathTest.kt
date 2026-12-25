@@ -74,6 +74,17 @@ class MainPathTest : ScreenTest() {
         waitFor(hasText(EXERCISE, substring = true))
         waitFor(hasContentDescription("62,5", substring = true))
 
+        click(hasText(PLAN) and hasClickAction())
+
+        // Kalendarz: ten sam podgląd w arkuszu, a Historia otwiera się z rozwiniętym treningiem.
+        click(button(R.string.tab_progress))
+        click(hasContentDescription(string(R.string.calendar_day_trained), substring = true) and hasClickAction())
+        click(hasText(PLAN) and hasClickAction())
+        waitFor(hasContentDescription("62,5", substring = true))
+        click(button(R.string.calendar_open_history))
+        waitFor(hasContentDescription(rule.activity.getString(R.string.history_options, PLAN)))
+        waitFor(hasContentDescription("62,5", substring = true))
+
         // Drugi trening: ćwiczenie ma już historię, więc cięższa seria jest rekordem.
         click(button(R.string.tab_training))
         click(button(R.string.training_start))

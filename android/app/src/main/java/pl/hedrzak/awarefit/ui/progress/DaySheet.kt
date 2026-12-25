@@ -13,19 +13,22 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.calc.HistoryWorkout
-import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.IconLabel
 import pl.hedrzak.awarefit.ui.component.SheetHeader
 import pl.hedrzak.awarefit.ui.format.formatFullDate
-import pl.hedrzak.awarefit.ui.history.WorkoutSummary
+import pl.hedrzak.awarefit.ui.history.WorkoutCard
 
-/** Treningi z dnia wybranego w kalendarzu (J4). */
+/** Treningi z dnia wybranego w kalendarzu (J4). Dotknięcie karty rozwija cały trening, jak w Historii. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DaySheet(workouts: List<HistoryWorkout>, onOpenHistory: (workoutId: Long) -> Unit, onDismiss: () -> Unit) {
@@ -37,12 +40,20 @@ fun DaySheet(workouts: List<HistoryWorkout>, onOpenHistory: (workoutId: Long) ->
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             workouts.forEach { item ->
-                AwareCard(Modifier.semantics(mergeDescendants = true) {}, MaterialTheme.colorScheme.surfaceContainerHigh) {
-                    WorkoutSummary(item, formatFullDate(item.workout.startedAt).substringAfter(" · "))
+                key(item.workout.id) {
+                    var isExpanded by rememberSaveable { mutableStateOf(false) }
+                    WorkoutCard(
+                        item,
+                        isExpanded = isExpanded,
+                        onToggle = { isExpanded = !isExpanded },
+                        date = formatFullDate(item.workout.startedAt).substringAfter(" · "),
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ) {
+                        FilledTonalButton({ onOpenHistory(item.workout.id) }, Modifier.fillMaxWidth()) {
+                            IconLabel(R.drawable.ic_nav_history, stringResource(R.string.calendar_open_history))
+                        }
+                    }
                 }
-            }
-            FilledTonalButton({ onOpenHistory(workouts.last().workout.id) }, Modifier.fillMaxWidth()) {
-                IconLabel(R.drawable.ic_nav_history, stringResource(R.string.calendar_open_history))
             }
         }
     }

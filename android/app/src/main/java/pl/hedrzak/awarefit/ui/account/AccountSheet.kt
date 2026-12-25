@@ -8,11 +8,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,8 +22,8 @@ import androidx.compose.ui.unit.dp
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.model.User
 import pl.hedrzak.awarefit.ui.component.ConfirmDialog
-import pl.hedrzak.awarefit.ui.component.SheetHeader
 import pl.hedrzak.awarefit.ui.component.SheetOption
+import pl.hedrzak.awarefit.ui.component.SideSheet
 import pl.hedrzak.awarefit.ui.component.UserAvatar
 import pl.hedrzak.awarefit.ui.component.userDescription
 import pl.hedrzak.awarefit.ui.component.userName
@@ -36,10 +34,10 @@ class AccountActions(
     val onProfileEditClick: () -> Unit,
     val onLoginClick: () -> Unit,
     val onRegisterClick: () -> Unit,
+    val onAboutClick: () -> Unit,
 )
 
-/** Panel „Konto” (B2, B5). Pomiary i Ustawienia dojdą w etapie 13. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** Panel „Konto” (B2, B5), wysuwany od strony avatara, który go otwiera. Pomiary i Ustawienia dojdą w etapie 13. */
 @Composable
 fun AccountSheet(
     user: User,
@@ -53,8 +51,7 @@ fun AccountSheet(
         onDismiss()
         action()
     }
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        SheetHeader(stringResource(R.string.account_title), onDismiss)
+    SideSheet(stringResource(R.string.account_title), onDismiss) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
             Row(
                 Modifier
@@ -91,8 +88,9 @@ fun AccountSheet(
                 SheetOption(R.drawable.ic_edit, stringResource(R.string.profile_edit), closing(actions.onProfileEditClick))
             }
             SheetOption(R.drawable.ic_book, stringResource(R.string.exercises_title), closing(onExercisesClick))
+            Divider()
+            SheetOption(R.drawable.ic_info, stringResource(R.string.about_title), closing(actions.onAboutClick))
             if (!user.isGuest) {
-                Divider()
                 SheetOption(R.drawable.ic_logout, stringResource(R.string.logout), closing(onLogOutClick))
             }
         }

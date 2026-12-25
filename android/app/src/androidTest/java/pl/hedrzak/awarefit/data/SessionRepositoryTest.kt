@@ -15,6 +15,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import pl.hedrzak.awarefit.data.db.AppDatabase
+import pl.hedrzak.awarefit.data.photo.ProfilePhotos
 import pl.hedrzak.awarefit.data.repository.ExerciseRepository
 import pl.hedrzak.awarefit.data.repository.PlanRepository
 import pl.hedrzak.awarefit.data.repository.SessionRepository
@@ -52,7 +53,7 @@ class SessionRepositoryTest {
 
     private fun connect() {
         database = AppDatabase.create(context, TEST_FILE)
-        users = UserRepository(database)
+        users = UserRepository(database, ProfilePhotos(context, TEST_FILE))
         sessions = SessionRepository(database, users)
         plans = PlanRepository(database, users)
     }

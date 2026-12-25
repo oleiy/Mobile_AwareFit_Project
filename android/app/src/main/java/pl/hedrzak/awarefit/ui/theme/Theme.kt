@@ -71,11 +71,8 @@ object AwareColors {
     /** Słupek wykresu: od fioletu u podstawy do `primary` na szczycie. Oba końce mają na karcie kontrast ponad 3:1. */
     fun barGradient(top: Float, bottom: Float): Brush = Brush.verticalGradient(listOf(Accent, Violet), top, bottom)
 
-    /** Tylko ozdoba: logo i avatar. */
+    /** Tylko ozdoba: logo. */
     val brandGradient = Brush.horizontalGradient(0f to Cyan, 0.55f to Blue, 1f to Violet)
-
-    /** Litera na środku avatara, czyli na niebieskiej części gradientu; kontrast ponad 5:1. */
-    val onBrandGradient = Background
 }
 
 private val colors = darkColorScheme(

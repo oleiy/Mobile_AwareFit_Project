@@ -1,6 +1,7 @@
 package pl.hedrzak.awarefit.ui.account
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -44,6 +46,8 @@ import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.component.ViewToggle
 import pl.hedrzak.awarefit.ui.component.rememberGuardedBack
 
+private val AVATAR_SIZE = 96.dp
+
 private val NameKeyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Words, autoCorrectEnabled = false)
 
 /** Dane konta (K6–K8). Wymagana jest tylko nazwa użytkownika. */
@@ -51,12 +55,16 @@ private val NameKeyboard = KeyboardOptions(capitalization = KeyboardCapitalizati
 fun ProfileEditScreen(
     onBack: () -> Unit,
     viewModel: ProfileEditViewModel = viewModel(factory = ProfileEditViewModel.Factory),
+    /** Tylko zdjęcie: zapisuje się poza formularzem. */
+    account: AccountViewModel = viewModel(factory = AccountViewModel.Factory),
 ) {
+    val accountState by account.uiState.collectAsStateWithLifecycle()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val onGuardedBack = rememberGuardedBack(viewModel.hasChanges && !state.isSaved, onBack)
     LaunchedEffect(state.isSaved) { if (state.isSaved) onBack() }
     SaveErrorEffect(state.hasSaveError, snackbar, viewModel::onSave, viewModel::onSaveErrorDismiss)
+    PhotoErrorEffect(accountState.hasPhotoError, snackbar, account::onPhotoErrorDismiss)
 
     AwareScaffold(
         topBar = {
@@ -88,6 +96,9 @@ fun ProfileEditScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
+            accountState.user?.let { user ->
+                Box(Modifier.align(Alignment.CenterHorizontally)) { ProfilePhotoButton(user, AVATAR_SIZE, account) }
+            }
             CountedTextField(
                 value = form.username,
                 onValueChange = viewModel::onUsernameChange,

@@ -10,13 +10,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
@@ -41,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
@@ -53,6 +52,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlin.math.ceil
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.calc.CalendarDay
 import pl.hedrzak.awarefit.domain.calc.DayState
@@ -142,12 +142,11 @@ private fun DayStrip(days: List<CalendarDay>) {
     // Celowo bez zapamiętywania: po powrocie na Start na środku znowu jest dzisiejszy dzień.
     val listState = remember(today) { LazyListState(days.indexOfFirst { it.isToday } - DAYS_VISIBLE / 2) }
     BoxWithConstraints {
-        val dayWidth = maxWidth / DAYS_VISIBLE
-        // Do krawędzi karty, więc widać brzeg następnego dnia i to, że pasek się przewija.
+        // W górę do całego piksela, bo inaczej zostaje skrawek ósmego dnia.
+        val dayWidth = with(LocalDensity.current) { ceil(maxWidth.toPx() / DAYS_VISIBLE).toDp() }
+        // Tylko całe dni: brzeg sąsiedniego kółka wyglądał jak błąd (decyzja autora).
         LazyRow(
-            Modifier.requiredWidth(maxWidth + CARD_PADDING * 2),
             state = listState,
-            contentPadding = PaddingValues(horizontal = CARD_PADDING),
             flingBehavior = rememberSnapFlingBehavior(listState, SnapPosition.Start),
         ) {
             items(days, key = { it.date.toEpochDay() }) { day ->

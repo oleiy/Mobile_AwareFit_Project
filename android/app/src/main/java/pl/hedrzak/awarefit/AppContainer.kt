@@ -5,6 +5,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import pl.hedrzak.awarefit.data.db.AppDatabase
+import pl.hedrzak.awarefit.data.photo.ProfilePhotos
 import pl.hedrzak.awarefit.data.repository.ExerciseRepository
 import pl.hedrzak.awarefit.data.repository.GuestDataRepository
 import pl.hedrzak.awarefit.data.repository.PlanRepository
@@ -16,7 +17,8 @@ import pl.hedrzak.awarefit.rest.RestAlarm
 /** Ręczne łączenie zależności: jedno miejsce, w którym powstają repozytoria. */
 class AppContainer(context: Context, databaseName: String) {
     private val database = AppDatabase.create(context, databaseName)
-    val userRepository = UserRepository(database)
+    val profilePhotos = ProfilePhotos(context, databaseName)
+    val userRepository = UserRepository(database, profilePhotos)
     val guestDataRepository = GuestDataRepository(database, userRepository)
     val exerciseRepository = ExerciseRepository(database, userRepository)
     val sessionRepository = SessionRepository(database, userRepository)

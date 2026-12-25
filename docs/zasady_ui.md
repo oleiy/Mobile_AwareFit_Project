@@ -46,7 +46,7 @@ Kolory z plansz, których **nie przenosimy**:
 | Gradient na przyciskach, paskach postępu, pierścieniach i dniach passy | decyzja: gradient tylko jako ozdoba | jednolite `primary` |
 | `#1B2A5C`, `#2B3A70`, `#17204A` i inne odcienie granatu | niepotrzebne warianty | najbliższa rola z tabeli wyżej |
 
-Gradient zostaje w pięciu miejscach: tło aplikacji (`Modifier.appBackground()`, rozdział 7; decyzja z 25.12.2026), słupki wykresu objętości (2.6), logo (także „Fit” w nazwie i poświata na ekranie powitalnym), avatar i delikatne tło karty planu na dziś na Starcie (`AwareColors.planGradient`, z koloru karty w ciemny fiolet; decyzja z 25.12.2026). Pod górnym paskiem jest linia `outlineVariant`, tak jak nad dolnym menu (decyzja z 24.12.2026).
+Gradient zostaje w czterech miejscach: tło aplikacji (`Modifier.appBackground()`, rozdział 7; decyzja z 25.12.2026), słupki wykresu objętości (2.6), logo (także „Fit” w nazwie i poświata na ekranie powitalnym) i delikatne tło karty planu na dziś na Starcie (`AwareColors.planGradient`, z koloru karty w ciemny fiolet; decyzja z 25.12.2026). Avatar to zdjęcie profilowe, a bez niego litera na jednolitym `primaryContainer` (decyzja z 25.12.2026). Pod górnym paskiem jest linia `outlineVariant`, tak jak nad dolnym menu (decyzja z 24.12.2026).
 
 **Jeden ciemny motyw.** Aplikacja jest ciemna także przy jasnym systemie, bez kolorów dynamicznych. Wynika z tego:
 
@@ -332,7 +332,7 @@ Do czasu odpowiedzi stosujemy rekomendację; jest już wpisana przy etapach w `e
 
 | Nr | Sprawa | Rekomendacja | Potrzebne |
 |---|---|---|---|
-| Z-1 | Panel „Konto” (B2) i panel balansu (I13–I18) wysuwają się z boku. MD3 dopuszcza boczny arkusz na telefonie ([side sheets](https://m3.material.io/components/side-sheets/guidelines)), ale `material3` 1.5.0 nie ma takiego komponentu | **Rozstrzygnięte dla balansu (24.12.2026):** boczny arkusz `SideSheet` własnej roboty według opisu MD3. „Konto” jako `ModalBottomSheet` (`AccountSheet`, etap 10) | zrobione |
+| Z-1 | Panel „Konto” (B2) i panel balansu (I13–I18) wysuwają się z boku. MD3 dopuszcza boczny arkusz na telefonie ([side sheets](https://m3.material.io/components/side-sheets/guidelines)), ale `material3` 1.5.0 nie ma takiego komponentu | **Rozstrzygnięte dla balansu (24.12.2026):** boczny arkusz `SideSheet` własnej roboty według opisu MD3. **„Konto” też z boku (decyzja autora z 25.12.2026):** ten sam `SideSheet`; wysuwa się od strony avatara, który go otwiera, i działa tak samo jak balans | zrobione |
 | Z-2 | „Nowy rekord!” (G1) to snackbar z pucharem, złotem i 3 wierszami, a MD3 odradza ikony i ozdobny tekst w snackbarze | Zwykły snackbar „Nowy rekord: 102,5 kg” z akcją „Szczegóły”; złoto i puchar w wierszu serii | poziom 2 |
 | Z-3 | F-95: czerwień tylko dla akcji destrukcyjnych, ale J16 pokazuje regresję na czerwono, a plansze i `tokens.json` także błędy pól | Czerwień dla usuwania i błędów; regresja w `onSurfaceVariant` ze strzałką ↓ i tekstem | poziom 2 |
 | Z-4 | Pasek sesji (D15) ma trzy akcje: notatkę, kolejność i „Zakończ” | Notatka i „Zakończ”; kolejność w menu ćwiczenia | poziom 2 |

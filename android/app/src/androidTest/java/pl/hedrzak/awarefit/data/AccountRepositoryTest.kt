@@ -15,6 +15,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import pl.hedrzak.awarefit.data.db.AppDatabase
+import pl.hedrzak.awarefit.data.photo.ProfilePhotos
 import pl.hedrzak.awarefit.data.repository.GuestDataRepository
 import pl.hedrzak.awarefit.data.repository.PlanRepository
 import pl.hedrzak.awarefit.data.repository.SessionRepository
@@ -45,7 +46,7 @@ class AccountRepositoryTest {
     fun open() {
         context.deleteDatabase(TEST_FILE)
         database = AppDatabase.create(context, TEST_FILE)
-        users = UserRepository(database)
+        users = UserRepository(database, ProfilePhotos(context, TEST_FILE))
         guestData = GuestDataRepository(database, users)
         plans = PlanRepository(database, users)
         sessions = SessionRepository(database, users)
@@ -99,6 +100,16 @@ class AccountRepositoryTest {
         assertTrue(users.restoreLogin(isNewLaunch = false))
         assertFalse(users.restoreLogin(isNewLaunch = true))
         assertNull(user())
+    }
+
+    @Test
+    fun po_wylogowaniu_nikt_nie_jest_zalogowany_a_konto_zostaje() = runBlocking {
+        users.register("Ola_1", PASSWORD)
+        users.logOut()
+        assertNull(user())
+        assertFalse(users.restoreLogin(isNewLaunch = false))
+        assertFalse(users.restoreLogin(isNewLaunch = true))
+        assertTrue(users.logIn("Ola_1", PASSWORD, isRemembered = true))
     }
 
     @Test

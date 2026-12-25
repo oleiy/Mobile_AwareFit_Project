@@ -51,7 +51,7 @@ class GuestDataViewModel(
 
     init {
         viewModelScope.launch {
-            val user = users.observeCurrentUser().first()
+            val user = users.observeCurrentUserWithPhoto().first()
             val data = guestData.getGuestData()
             state.update { it.copy(user = user, data = data, shouldLeave = data.isEmpty || user?.isGuest != false) }
         }

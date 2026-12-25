@@ -47,6 +47,7 @@ class AccountPathTest : ScreenTest() {
 
         openAccount(USERNAME)
         click(button(R.string.profile_edit))
+        waitFor(hasContentDescription(string(R.string.photo_add)))
         type(field(R.string.profile_email), EMAIL)
         recreate()
         waitFor(hasText(EMAIL) and hasSetTextAction())
@@ -55,7 +56,8 @@ class AccountPathTest : ScreenTest() {
         click(button(R.string.logout))
         click(button(R.string.logout) and hasAnyAncestor(isDialog()))
 
-        // Gość nie widzi już danych konta.
+        // Po wylogowaniu trzeba wybrać od nowa, a gość nie widzi już danych konta.
+        click(button(R.string.account_continue_as_guest))
         openAccount(string(R.string.account_guest))
         click(hasContentDescription(string(R.string.action_close)))
         click(button(R.string.tab_training))
@@ -75,6 +77,11 @@ class AccountPathTest : ScreenTest() {
         openAccount(USERNAME)
         click(hasText(string(R.string.account_description)) and hasClickAction())
         waitFor(hasText(EMAIL))
+        click(hasContentDescription(string(R.string.photo_add)))
+        waitFor(button(R.string.photo_pick))
+        // Bez zdjęcia nie ma czego usuwać.
+        check(!exists(button(R.string.photo_delete)))
+        click(hasContentDescription(string(R.string.action_close)))
         click(button(R.string.account_delete))
         type(field(R.string.account_password), "inne")
         click(button(R.string.account_delete) and hasAnyAncestor(isDialog()))

@@ -18,6 +18,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -49,53 +50,58 @@ import pl.hedrzak.awarefit.ui.plan.Tag
 
 /** Zapisany trening. Dotknięcie karty w dowolnym miejscu pokazuje albo chowa serie. */
 @Composable
-fun WorkoutCard(item: HistoryWorkout, onDelete: () -> Unit, onCollapse: () -> Unit) {
+fun WorkoutCard(
+    item: HistoryWorkout,
+    isExpanded: Boolean,
+    onToggle: () -> Unit,
+    date: String = formatFullDate(item.workout.startedAt),
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
+    /** Puste = sam podgląd, bez menu. */
+    onDelete: (() -> Unit)? = null,
+    /** Przycisk pod treningiem, widoczny także na zwiniętej karcie. */
+    action: (@Composable () -> Unit)? = null,
+) {
     val workout = item.workout
-    var isExpanded by rememberSaveable { mutableStateOf(false) }
-    val currentOnCollapse by rememberUpdatedState(onCollapse)
-    val toggle = {
-        if (isExpanded) currentOnCollapse()
-        isExpanded = !isExpanded
-    }
+    val currentOnToggle by rememberUpdatedState(onToggle)
     // Sam gest, bez `clickable`: czytnik ekranu ma przycisk w nagłówku, a serie czyta osobno.
-    AwareCard(Modifier.pointerInput(Unit) { detectTapGestures { toggle() } }) {
+    AwareCard(Modifier.pointerInput(Unit) { detectTapGestures { currentOnToggle() } }, containerColor) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Row(
                 Modifier
                     .weight(1f)
                     .clickable(
                         onClickLabel = stringResource(if (isExpanded) R.string.action_collapse else R.string.action_expand),
-                        onClick = toggle,
+                        onClick = onToggle,
                     )
                     .heightIn(min = 48.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                WorkoutSummary(item, formatFullDate(workout.startedAt), Modifier.weight(1f), hasResult = !isExpanded)
+                WorkoutSummary(item, date, Modifier.weight(1f), hasResult = !isExpanded)
                 Icon(
                     painterResource(if (isExpanded) R.drawable.ic_chevron_up else R.drawable.ic_chevron_down),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (isExpanded) WorkoutMenu(workout, onDelete)
+            if (isExpanded && onDelete != null) WorkoutMenu(workout, onDelete)
         }
         if (isExpanded) {
             WorkoutStats(item)
             workout.note?.let { NoteText(it) }
             item.exercises.forEach { ExerciseSets(it, item.records) }
         }
+        action?.invoke()
     }
 }
 
-/** Opis zapisanego treningu, ten sam w Historii i w arkuszu dnia. */
 @Composable
-fun WorkoutSummary(
+private fun WorkoutSummary(
     item: HistoryWorkout,
     date: String,
-    modifier: Modifier = Modifier,
+    modifier: Modifier,
     /** Czas i objętość; zbędne, gdy te same liczby są w kafelkach. */
-    hasResult: Boolean = true,
+    hasResult: Boolean,
 ) {
     val workout = item.workout
     val muted = MaterialTheme.colorScheme.onSurfaceVariant

@@ -61,16 +61,17 @@ fun ProfileScreen(
     onEditClick: () -> Unit,
     onLoginClick: () -> Unit,
     onRegisterClick: () -> Unit,
-    onExit: (AccountExit) -> Unit,
+    onAccountLeft: () -> Unit,
     viewModel: AccountViewModel = viewModel(factory = AccountViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var isLogOutOpen by rememberSaveable { mutableStateOf(false) }
     var isDeleteOpen by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(state.exit) { state.exit?.let(onExit) }
+    LaunchedEffect(state.hasLeft) { if (state.hasLeft) onAccountLeft() }
     // Bez „Ponów”: usunięcie konta ponawia się tylko świadomie, tym samym przyciskiem co wcześniej.
     SaveErrorEffect(state.hasSaveError, snackbar, onRetry = null, viewModel::onSaveErrorDismiss)
+    PhotoErrorEffect(state.hasPhotoError, snackbar, viewModel::onPhotoErrorDismiss)
     val user = state.user
 
     AwareScaffold(
@@ -98,7 +99,7 @@ fun ProfileScreen(
                 GuestCard(user, onLoginClick, onRegisterClick)
                 InfoCard(R.drawable.ic_info, stringResource(R.string.profile_guest_info))
             } else {
-                AccountCard(user)
+                AccountCard(user, viewModel)
                 FilledTonalButton({ isLogOutOpen = true }, Modifier.fillMaxWidth()) {
                     IconLabel(R.drawable.ic_logout, stringResource(R.string.logout))
                 }
@@ -122,7 +123,7 @@ fun ProfileScreen(
         )
     }
     // Po usunięciu konta okno znika od razu, a nie dopiero razem z ekranem.
-    if (isDeleteOpen && user != null && state.exit == null) {
+    if (isDeleteOpen && user != null && !state.hasLeft) {
         DeleteAccountDialog(user, state, viewModel) {
             isDeleteOpen = false
             viewModel.onDeleteDismiss()
@@ -131,9 +132,9 @@ fun ProfileScreen(
 }
 
 @Composable
-private fun AccountCard(user: User) {
+private fun AccountCard(user: User, viewModel: AccountViewModel) {
     AwareCard {
-        UserHeader(user)
+        UserHeader(user) { ProfilePhotoButton(user, AVATAR_SIZE, viewModel) }
         ProfileRow(R.string.profile_email, user.email)
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         ProfileRow(R.string.profile_gender, user.gender?.let { stringResource(it.label) })
@@ -145,7 +146,7 @@ private fun AccountCard(user: User) {
 @Composable
 private fun GuestCard(user: User, onLoginClick: () -> Unit, onRegisterClick: () -> Unit) {
     AwareCard {
-        UserHeader(user)
+        UserHeader(user) { UserAvatar(user, AVATAR_SIZE, MaterialTheme.typography.headlineMedium) }
         ProfileRow(R.string.profile_account, stringResource(R.string.profile_account_none))
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             AwareButton(onLoginClick, Modifier.fillMaxWidth()) { Text(stringResource(R.string.login_title)) }
@@ -155,13 +156,13 @@ private fun GuestCard(user: User, onLoginClick: () -> Unit, onRegisterClick: () 
 }
 
 @Composable
-private fun UserHeader(user: User) {
+private fun UserHeader(user: User, avatar: @Composable () -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        UserAvatar(user, 72.dp, MaterialTheme.typography.headlineMedium)
+        avatar()
         Column(Modifier.weight(1f)) {
             Text(
                 userName(user),
@@ -176,6 +177,8 @@ private fun UserHeader(user: User) {
         }
     }
 }
+
+private val AVATAR_SIZE = 72.dp
 
 @Composable
 private fun ProfileRow(@StringRes label: Int, value: String?) {

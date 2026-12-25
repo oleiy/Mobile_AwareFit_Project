@@ -27,12 +27,14 @@ data class Source(
     val licenseText: String?,
 )
 
-data class SourcesUiState(val sources: List<Source> = emptyList())
+/** [apacheText] = treść licencji wszystkich [libraries]. */
+data class SourcesUiState(val sources: List<Source> = emptyList(), val apacheText: String? = null)
 
 // Teksty licencji leżą w assets.
+private const val APACHE_FILE = "miesnie/LICENSE"
 private val licenseFiles = mapOf(
     "CC BY-SA 4.0" to listOf("licencje/cc_by_sa_4.0.txt"),
-    "Apache-2.0" to listOf("miesnie/NOTICE", "miesnie/LICENSE"),
+    "Apache-2.0" to listOf("miesnie/NOTICE", APACHE_FILE),
     "SIL Open Font License 1.1" to listOf("licencje/poppins_OFL.txt"),
 )
 
@@ -46,7 +48,7 @@ class SourcesViewModel(
     init {
         viewModelScope.launch {
             val attributions = repository.getAttributions()
-            state.value = SourcesUiState(withContext(Dispatchers.IO) { group(attributions) })
+            state.value = withContext(Dispatchers.IO) { SourcesUiState(group(attributions), read(APACHE_FILE)) }
         }
     }
 
@@ -60,10 +62,12 @@ class SourcesViewModel(
                 changes = changes,
                 urls = rows.map { it.sourceUrl }.distinct(),
                 licenseText = licenseFiles[license]?.joinToString("\n\n") { file ->
-                    assets.open(file).bufferedReader().use { it.readText().trim() }
+                    read(file)
                 },
             )
         }
+
+    private fun read(file: String) = assets.open(file).bufferedReader().use { it.readText().trim() }
 
     companion object {
         val Factory = viewModelFactory {

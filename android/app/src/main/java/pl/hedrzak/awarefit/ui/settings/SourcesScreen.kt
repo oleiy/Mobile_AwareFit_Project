@@ -1,8 +1,12 @@
 package pl.hedrzak.awarefit.ui.settings
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -21,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -56,6 +61,7 @@ fun SourcesScreen(onBack: () -> Unit, viewModel: SourcesViewModel = viewModel(fa
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             items(state.sources) { SourceCard(it, openLink) }
+            state.apacheText?.let { item { LibrariesCard(it, openLink) } }
         }
     }
 }
@@ -63,7 +69,6 @@ fun SourcesScreen(onBack: () -> Unit, viewModel: SourcesViewModel = viewModel(fa
 @Composable
 private fun SourceCard(source: Source, openLink: (String) -> Unit) {
     var areSourcesShown by rememberSaveable { mutableStateOf(false) }
-    var isLicenseShown by rememberSaveable { mutableStateOf(false) }
 
     AwareCard {
         Text(
@@ -81,14 +86,7 @@ private fun SourceCard(source: Source, openLink: (String) -> Unit) {
         TextButton(onClick = { openLink(source.licenseUrl) }) {
             Text(stringResource(R.string.sources_license_link))
         }
-        source.licenseText?.let { text ->
-            TextButton(onClick = { isLicenseShown = !isLicenseShown }) {
-                Text(
-                    stringResource(if (isLicenseShown) R.string.sources_hide_text else R.string.sources_show_text),
-                )
-            }
-            if (isLicenseShown) Text(text, style = MaterialTheme.typography.bodySmall)
-        }
+        source.licenseText?.let { LicenseText(it) }
         TextButton(onClick = { areSourcesShown = !areSourcesShown }) {
             Text(
                 stringResource(
@@ -104,6 +102,47 @@ private fun SourceCard(source: Source, openLink: (String) -> Unit) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun LicenseText(text: String) {
+    var isShown by rememberSaveable { mutableStateOf(false) }
+    TextButton(onClick = { isShown = !isShown }) {
+        Text(stringResource(if (isShown) R.string.sources_hide_text else R.string.sources_show_text))
+    }
+    if (isShown) Text(text, style = MaterialTheme.typography.bodySmall)
+}
+
+@Composable
+private fun LibrariesCard(licenseText: String, openLink: (String) -> Unit) {
+    AwareCard {
+        Text(
+            stringResource(R.string.sources_libraries),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(stringResource(R.string.sources_libraries_body), style = MaterialTheme.typography.bodyMedium)
+        Column {
+            libraries.forEach { library ->
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable(role = Role.Button) { openLink(library.url) }
+                        .heightIn(min = 48.dp)
+                        .padding(vertical = 4.dp),
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Text(library.name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        library.author,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        LicenseText(licenseText)
     }
 }
 

@@ -154,14 +154,21 @@ Stany: puste, **w trakcie**, **czeka na akceptację**, **zaakceptowany** (z dat�
 - **Funkcje:** F-01, F-03, F-04, F-05, F-06, F-07, F-08, F-18, F-87, F-88, F-89, F-90.
 - **Plansze:** A1, A2, A3, A4, A5, A6, A7, A8, A9, B2, B5, K1, K4, K6, K7, K8, K9, K10.
 - **Korekty:**
-  - Z-1: panel „Konto” jako arkusz od dołu;
+  - Z-1: panel „Konto” wysuwa się z prawej, jak na planszy B2 (decyzja autora z 25.12.2026);
   - P-2: bez „Usuń dane” na A9; P-5: treść błędu z A3; P-6: „Pozostań zalogowany” działa;
   - P-4: rejestracja jak na A4, resztę danych uzupełnia się w edycji profilu;
   - hasło zapisywane tylko jako skrót z solą;
   - A1 jest już w aplikacji bez przycisków (etap 2): tu dochodzą przyciski i dopisek o gościu;
   - A6 i A7 mają też wiersz „Systemy treningowe”; gdy konto i gość mają trwający trening, nic się nie przenosi, a pytanie wraca przy następnym logowaniu; powtórzona nazwa systemu dostaje „(2)”;
-  - po wylogowaniu wraca tryb gościa, po usunięciu konta ekran powitalny.
+  - po wylogowaniu i po usunięciu konta wraca ekran powitalny; gość, który raz wybrał ten tryb, wchodzi od razu na Start (decyzja autora z 25.12.2026).
 - **Dodatkowo (prośby autora z 25.12.2026):** na Starcie dziś jest zawsze na środku paska dni, pasek przewija się 4 tygodnie wstecz i 2 naprzód, a strzałka otwiera kalendarz w Progresie; tło aplikacji z ciemną poświatą.
+- **Uwagi autora po etapie (25.12.2026):**
+  - pasek dni pokazuje tylko całe kółka;
+  - arkusz dnia w kalendarzu rozwija cały trening jak karta w Historii, a „Otwórz w Historii” otwiera go od razu rozwinięty;
+  - ekran powitalny: logo z nazwą rusza ze środka w górę, a przyciski wchodzą od dołu; układ liczy się z prawdziwych wysokości i omija pasek nawigacji telefonu (na telefonie z trzema przyciskami dopisek o gościu wchodził pod nie);
+  - zdjęcie profilowe konta z aparatu albo galerii, z możliwością usunięcia, w profilu i w „Edytuj profil” (zapisuje się od razu, bez „Zapisz”); gość ma ikonę. Zdjęcie to plik w pamięci aplikacji (`data/photo/ProfilePhotos.kt`), więc baza się nie zmieniła; znika razem z kontem;
+  - avatar bez gradientu;
+  - „O aplikacji” w panelu „Konto”: wersja, prywatność, źródła i licencje z listą bibliotek, zastrzeżenie o zdrowiu.
 - **Bez:** pomiary w profilu i w panelu, pozycja Ustawienia (etap 13).
 - **Gotowe, gdy:** testy przenoszenia i usuwania konta przechodzą, także gdy obie strony mają trwający trening; jedno konto nie widzi danych drugiego.
 
@@ -193,7 +200,8 @@ Stany: puste, **w trakcie**, **czeka na akceptację**, **zaakceptowany** (z dat�
 - **Korekty:**
   - pomiary tylko do dodawania i podglądu; data w standardowym oknie;
   - własne ćwiczenie: jedno opcjonalne zdjęcie, po pierwszym użyciu nie można zmienić trybu zapisu serii;
-  - Ustawienia: cel tygodniowy (1–7), sygnał końca przerwy, powiadomienia, źródła i licencje.
+  - Ustawienia (pozycja w panelu „Konto”): cel tygodniowy (1–7), sygnał końca przerwy, powiadomienia; „O aplikacji” ze źródłami i licencjami już jest i ma się tam przenieść, a wejście do źródeł z menu słownika znika;
+  - po dodaniu pomiarów i własnych ćwiczeń dopisz je w „Prywatność”.
 - **Gotowe, gdy:** własne ćwiczenie działa w treningu, planie i filtrach; tryb 6 sprawdzony; masa ciała liczy się w trybie 5.
 
 ## Na końcu

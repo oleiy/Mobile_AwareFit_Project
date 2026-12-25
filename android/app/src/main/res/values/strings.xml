@@ -697,10 +697,36 @@
 
     <string name="logout">Wyloguj się</string>
     <string name="logout_title">Wylogować się?</string>
-    <string name="logout_body">Wrócisz do trybu gościa. Dane konta zostają na tym urządzeniu i będą dostępne po ponownym zalogowaniu.</string>
-    <string name="logout_body_session">Wrócisz do trybu gościa. Dane konta, także trwający trening, zostają na tym urządzeniu i będą dostępne po ponownym zalogowaniu.</string>
+    <string name="logout_body">Wrócisz do ekranu powitalnego. Dane konta zostają na tym urządzeniu i będą dostępne po ponownym zalogowaniu.</string>
+    <string name="logout_body_session">Wrócisz do ekranu powitalnego. Dane konta, także trwający trening, zostają na tym urządzeniu i będą dostępne po ponownym zalogowaniu.</string>
     <string name="account_delete">Usuń konto</string>
     <string name="account_delete_title">Usunąć konto?</string>
     <string name="account_delete_body">Konto „%1$s” i wszystkie jego dane (treningi, plany, systemy, pomiary) zostaną trwale usunięte z tego urządzenia. Tej operacji nie można cofnąć.</string>
     <string name="account_delete_wrong">Nieprawidłowe hasło</string>
+
+    <!-- Zdjęcie profilowe -->
+    <string name="photo_title">Zdjęcie profilowe</string>
+    <string name="photo_add">Dodaj zdjęcie profilowe</string>
+    <string name="photo_change">Zmień zdjęcie profilowe</string>
+    <string name="photo_take">Zrób zdjęcie</string>
+    <string name="photo_pick">Wybierz z galerii</string>
+    <string name="photo_delete">Usuń zdjęcie</string>
+    <string name="photo_error">Nie udało się ustawić zdjęcia</string>
+
+    <!-- O aplikacji -->
+    <string name="about_title">O aplikacji</string>
+    <string name="about_version">Wersja %1$s</string>
+    <string name="about_body">Dziennik treningowy, który z historii liczy postępy, rekordy i balans partii mięśniowych. Projekt zaliczeniowy, Uniwersytet Rzeszowski. Autor: Oliwier Hędrzak.</string>
+    <string name="about_health">AwareFit nie jest wyrobem medycznym i nie zastępuje porady lekarza, fizjoterapeuty ani trenera. Szacowane 1RM, objętość i balans partii są orientacyjne.</string>
+    <string name="privacy_title">Prywatność</string>
+    <string name="privacy_where_title">Gdzie są Twoje dane</string>
+    <string name="privacy_where">Wszystko jest zapisane tylko w pamięci tego telefonu. Aplikacja nie łączy się z internetem, nie ma reklam ani statystyk i nikomu nie przekazuje danych. Nie trafiają one też do kopii zapasowej telefonu, więc po odinstalowaniu aplikacji nie da się ich odzyskać.</string>
+    <string name="privacy_what_title">Co zapisujemy</string>
+    <string name="privacy_what">Treningi, plany i systemy treningowe, a na koncie także nazwę użytkownika oraz to, co podasz w profilu: e-mail, imię, nazwisko, płeć i zdjęcie. Pola profilu są dobrowolne. Hasła nie przechowujemy: zostaje tylko skrót, z którego nie da się go odczytać.</string>
+    <string name="privacy_permissions_title">Uprawnienia</string>
+    <string name="privacy_permissions">Powiadomienia, budzik i wibracje służą tylko do sygnału końca przerwy. Zdjęcie robi aplikacja aparatu, a galerię pokazuje system, więc AwareFit dostaje tylko to jedno zdjęcie. Zapisuje jego pomniejszoną kopię, bez informacji o miejscu.</string>
+    <string name="privacy_delete_title">Usuwanie danych</string>
+    <string name="privacy_delete">Konto razem ze wszystkimi danymi usuniesz w profilu. Dane gościa znikną po odinstalowaniu aplikacji albo wyczyszczeniu jej danych w ustawieniach telefonu.</string>
+    <string name="sources_libraries">Biblioteki i ikony</string>
+    <string name="sources_libraries_body">Wszystkie na licencji Apache 2.0. Dotknij nazwy, żeby otworzyć stronę projektu.</string>
 </resources>

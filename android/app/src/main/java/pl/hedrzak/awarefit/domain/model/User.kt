@@ -9,6 +9,8 @@ data class User(
     val firstName: String? = null,
     val lastName: String? = null,
     val gender: Gender? = null,
+    /** Plik zdjęcia profilowego; wypełnia go tylko `observeCurrentUserWithPhoto`. */
+    val photoPath: String? = null,
 ) {
     /** Puste = użytkownik nie podał imienia ani nazwiska. */
     val fullName: String? get() = listOfNotNull(firstName, lastName).joinToString(" ").ifEmpty { null }

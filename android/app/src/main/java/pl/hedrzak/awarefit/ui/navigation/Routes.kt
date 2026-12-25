@@ -38,6 +38,8 @@ data class ExercisesRoute(
 )
 @Serializable data object SessionRoute
 @Serializable data object SummaryRoute
+@Serializable data object AboutRoute
+@Serializable data object PrivacyRoute
 @Serializable data object SourcesRoute
 @Serializable data object RecordsRoute
 @Serializable data object ShareRoute

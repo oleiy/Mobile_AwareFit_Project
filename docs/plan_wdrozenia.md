@@ -73,6 +73,7 @@ pl.hedrzak.awarefit
 │  ├─ db            AppDatabase, Converters
 │  │  ├─ entity     po jednym pliku na grupę tabel
 │  │  └─ dao
+│  ├─ photo         zdjęcia profilowe w plikach aplikacji
 │  └─ repository    User, Exercise, Plan, Workout, Session, Measurement
 ├─ domain
 │  ├─ model         modele używane przez ekrany

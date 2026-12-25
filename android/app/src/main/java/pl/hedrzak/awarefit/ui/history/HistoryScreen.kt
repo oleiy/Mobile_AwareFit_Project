@@ -40,7 +40,7 @@ fun HistoryScreen(
     /** Przejście do zakładki Trening, gdzie wybiera się plan albo pusty trening. */
     onStartClick: () -> Unit,
     snackbar: SnackbarHostState,
-    /** Trening wskazany w kalendarzu Progresu; lista przewija się do niego raz. */
+    /** Trening wskazany w kalendarzu Progresu; lista przewija się do niego raz i go rozwija. */
     focusedWorkoutId: Long? = null,
     onFocused: () -> Unit = {},
     viewModel: HistoryViewModel = viewModel(factory = HistoryViewModel.Factory),
@@ -51,6 +51,7 @@ fun HistoryScreen(
     val list = rememberLazyListState()
     var seenId by rememberSaveable { mutableLongStateOf(Long.MAX_VALUE) }
     var seenFilter by rememberSaveable { mutableStateOf<String?>(null) }
+    var expandedIds by rememberSaveable { mutableStateOf(emptySet<Long>()) }
     if (state.isLoading) return
     if (state.monthOptions.isEmpty()) {
         EmptyState(
@@ -74,6 +75,7 @@ fun HistoryScreen(
             val rows = state.months.flatMap { month -> listOf(null) + month.workouts.map { it.workout.id } }
             val index = rows.indexOf(focusedWorkoutId)
             if (index >= 0) {
+                expandedIds += focusedWorkoutId
                 list.scrollToItem(index)
                 seenId = newestId
                 seenFilter = filter
@@ -111,14 +113,22 @@ fun HistoryScreen(
             state.months.forEach { month ->
                 item(key = month.month.toString()) { MonthHeader(month.month, monthText(month)) }
                 items(month.workouts, key = { it.workout.id }) { item ->
+                    val id = item.workout.id
+                    val isExpanded = id in expandedIds
                     WorkoutCard(
                         item,
-                        onDelete = { viewModel.onDelete(item.workout.id) },
-                        onCollapse = {
-                            // Zwijana od dołu długa karta uciekłaby nad ekran, więc wracamy na jej początek.
-                            val row = list.layoutInfo.visibleItemsInfo.find { it.key == item.workout.id }
-                            if (row != null && row.offset < 0) list.requestScrollToItem(row.index)
+                        isExpanded = isExpanded,
+                        onToggle = {
+                            if (isExpanded) {
+                                // Zwijana od dołu długa karta uciekłaby nad ekran, więc wracamy na jej początek.
+                                val row = list.layoutInfo.visibleItemsInfo.find { it.key == id }
+                                if (row != null && row.offset < 0) list.requestScrollToItem(row.index)
+                                expandedIds -= id
+                            } else {
+                                expandedIds += id
+                            }
                         },
+                        onDelete = { viewModel.onDelete(id) },
                     )
                 }
             }
