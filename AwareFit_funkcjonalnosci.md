@@ -55,7 +55,7 @@ Układ aplikacji: dolna nawigacja ma cztery pozycje: **Start, Trening, Progres, 
 |----|---------|--------|----|
 | F-25 | Utworzenie nowego systemu treningowego (nazwa) z walidacją (błąd nazwy). | I1, I2 | FR-20 |
 | F-26 | Widok systemu: stan pusty lub lista planów dni z podsumowaniem (partie, liczba ćwiczeń i serii) oraz skrót „Dodaj plan dnia". | I3, I4 | FR-20, FR-22 |
-| F-27 | Menu systemu (⋮): **Zmień nazwę**, **Duplikuj system**, **Usuń system** (z potwierdzeniem). | I5, I6 | FR-22 |
+| F-27 | Menu systemu (⋮): **Zmień nazwę**, **Usuń system** (z potwierdzeniem). „Duplikuj system” z planszy wypadł z zakresu (25.12.2026). | I5, I6 | FR-22 |
 | F-28 | Opcje planu dnia (⋮ przy planie). | I4 | FR-22 |
 | F-29 | Nowy plan dnia: nazwa planu, wybór dnia tygodnia, dodawanie ćwiczeń (wybór partii kafelkami). | I7, I8 | FR-20, FR-21 |
 | F-30 | Edytor planu: dla każdego ćwiczenia **serie z zakresem powtórzeń (od–do) i RIR**, dodawanie i usuwanie serii, domyślny czas przerwy ćwiczenia, notatka do ćwiczenia w planie. | I9, I10, I11 | FR-21 |
@@ -68,7 +68,7 @@ Układ aplikacji: dolna nawigacja ma cztery pozycje: **Start, Trening, Progres, 
 |----|---------|--------|----|
 | F-33 | Rozpoczęcie pustego treningu, ekran pustej sesji. | D1 | FR-24 |
 | F-34 | **Wybór ćwiczenia** (to samo okno służy do dodawania do sesji, do planu, do zamiany i jako słownik): lista z sekcją „Ostatnio używane", wyszukiwarka, filtr **partii mięśniowej** (kafelki z grafikami), filtr **funkcji mięśnia**, osobna obsługa cardio (bez funkcji), stany: filtr aktywny, brak wyników, zaznaczone. | D2–D10 | FR-27, FR-41 |
-| F-35 | **Szczegóły ćwiczenia** (arkusz): zakładki Informacje i Historia. Informacje: rekordy (1RM, największy ciężar, najlepsza objętość serii), wykres postępu (przełącznik 1RM / ciężar / objętość), partie główne i drugorzędne, instrukcja wykonania i wskazówka. Historia: poprzednie wykonania. Przycisk „Dodaj do treningu". | D11–D13 | FR-40, FR-41 |
+| F-35 | **Szczegóły ćwiczenia** (arkusz): zakładki Informacje, Jak wykonać i Historia (25.12.2026). Informacje: rekordy (1RM, największy ciężar, najlepsza objętość serii), wykres postępu (przełącznik 1RM / ciężar / objętość), partie główne i drugorzędne. Jak wykonać: rysunki albo zdjęcie, instrukcja i wskazówka. Historia: poprzednie wykonania. Przycisk „Dodaj do treningu". | D11–D13 | FR-40, FR-41 |
 | F-36 | Sesja z ćwiczeniem: **tabela serii** (numer serii, „Poprzednio", kg, powtórzenia, RIR), dodawanie serii, dodawanie ćwiczenia. | D14 | FR-28 |
 | F-37 | **Podpowiedź z poprzedniego treningu** w kolumnie „Poprzednio" i w polach formularza. | D14 | FR-29 |
 | F-38 | Zatwierdzanie **każdej serii osobno** (przycisk ✓ przy serii). | D14, D15 | FR-30 |
@@ -153,7 +153,7 @@ Układ aplikacji: dolna nawigacja ma cztery pozycje: **Start, Trening, Progres, 
 | F-82 | **Ostatnie rekordy** (karty z typem rekordu, datą i przyrostem) oraz pełna lista „Wszystkie rekordy". | J5, J12 | FR-39 |
 | F-83 | **Balans partii** w Progresie (udział partii w objętości z 7 dni) i ekran szczegółów z listą partii, zakresem i statusem. | J6, J13 | FR-58 |
 | F-84 | **Ćwiczenie w czasie**: wybór ćwiczenia z listy i wykres postępu 1RM / ciężar / objętość. | J7, J8 | FR-60 |
-| F-85 | **Szczegóły ćwiczenia – progres**: szacowane 1RM i zmiana od początku okresu, krótka ocena trendu z dwóch ostatnich sesji, rekordy w ćwiczeniu, tabela ostatnich sesji (data, najlepsza seria, 1RM). Warianty: progres, regresja, nowe ćwiczenie. 1RM liczone wzorem Wathena. | J14–J17 | FR-55, FR-59 |
+| F-85 | **Szczegóły ćwiczenia – progres**: szacowane 1RM i zmiana od początku okresu, krótka ocena trendu z dwóch ostatnich sesji, rekordy w ćwiczeniu, tabela ostatnich sesji (data, najlepsza seria, 1RM). Warianty: progres, regresja, nowe ćwiczenie. 1RM liczone wzorem Wathena. Ocena trendu i tabela sesji wypadły z zakresu (25.12.2026). | J14–J17 | FR-55, FR-59 |
 | F-86 | Stany: mało danych, brak danych. | J10, J11 | NFR-11, NFR-17 |
 
 ## 13. Profil, pomiary i słownik (grupy K i O)

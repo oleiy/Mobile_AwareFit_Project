@@ -80,6 +80,7 @@
     <string name="details_tip">Wskazówka</string>
 
     <string name="details_tab_info">Informacje</string>
+    <string name="details_tab_how">Jak wykonać</string>
     <string name="details_tab_history">Historia</string>
     <string name="details_best_set">Najlepsza seria: %1$s</string>
     <string name="details_history_empty_title">Brak historii</string>
@@ -600,7 +601,9 @@
     <!-- Progres i passa -->
     <string name="value_tonnes">%1$s\u00A0t</string>
     <string name="period_weeks">%1$d tyg.</string>
+    <string name="period_months">%1$d mies.</string>
     <string name="period_year">Rok</string>
+    <string name="period_all">Całość</string>
     <string name="volume_weekly">Objętość tygodniowa (t)</string>
     <string name="volume_weekly_tonnes">Objętość tygodniowa (t)</string>
     <string name="volume_monthly">Objętość miesięczna (t)</string>
@@ -810,6 +813,14 @@
     <string name="measurements_add_first">Dodaj pierwszy pomiar</string>
     <string name="measurements_order">Od najnowszego</string>
     <string name="measurements_units">Waga w kg · obwody w cm</string>
+    <string name="body_changes_empty">Dodaj wagę lub obwody, a zobaczysz tutaj, jak się zmieniają.</string>
+    <string name="body_changes_none_in_period">Brak wagi i obwodów w tym okresie.</string>
+    <string name="body_changes_one">jeden pomiar w tym okresie</string>
+    <string name="body_changes_info">Zmiana między pierwszym a ostatnim pomiarem w okresie.</string>
+    <string name="body_changes_up">wzrost o %1$s od %2$s</string>
+    <string name="body_changes_down">spadek o %1$s od %2$s</string>
+    <string name="body_changes_same">bez zmian od %1$s</string>
+    <string name="body_changes_description">%1$s: %2$s, %3$s</string>
     <string name="measurement_add">Dodaj pomiar</string>
     <string name="measurement_saved">Pomiar zapisany</string>
     <string name="measurement_date">Data pomiaru</string>
@@ -847,7 +858,6 @@
     <string name="exercise_muscle">Partia główna (wymagana)</string>
     <string name="exercise_muscle_title">Partia główna</string>
     <string name="exercise_muscle_error">Wybierz partię główną albo cardio</string>
-    <string name="exercise_cardio_body">Bez partii mięśniowych, np. bieg lub rower</string>
     <string name="exercise_function">Funkcja mięśnia</string>
     <string name="exercise_function_hint">Po niej aplikacja szuka podobnych ćwiczeń do zamiany</string>
     <string name="exercise_secondary">Partie drugorzędne</string>

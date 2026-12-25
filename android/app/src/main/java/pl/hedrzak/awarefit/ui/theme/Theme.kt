@@ -51,6 +51,11 @@ object AwareColors {
     val record = Color(0xFFF5C451)
     val onRecord = Color(0xFF3A2A00)
 
+    /** Przycisk balansu w zakładce Trening: jedyna kontrolka z fioletem, żeby się wyróżniała. */
+    val balanceOutline = Violet
+    val balanceContainer = lerp(Card, Violet, 0.32f)
+    val onBalanceContainer = Color.White
+
     /** „Powyżej zakresu” w balansie. */
     val above = Color(0xFFE58BE8)
 

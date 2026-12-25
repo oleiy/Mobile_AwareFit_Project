@@ -630,6 +630,8 @@ private fun MainTabs(
                         tabController.switchTo(MainTab.HISTORY)
                     },
                     onPickExerciseClick = onPickForChartClick,
+                    onMeasurementsClick = accountActions.onMeasurementsClick,
+                    onAddMeasurementClick = onAddMeasurementClick,
                     pickedExerciseId = pickedForChart,
                     onPickedExerciseShown = onPickedForChartShown,
                     shouldShowCalendar = isCalendarRequested,

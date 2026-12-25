@@ -55,7 +55,14 @@ data class ExerciseDetails(
 }
 
 /** Mięsień do wyboru we własnym ćwiczeniu; barki są podzielone na trzy części, jak w bazie. */
-data class Muscle(val id: Long, val groupId: Long, val name: String, val functions: List<MuscleFunction>)
+data class Muscle(
+    val id: Long,
+    val groupId: Long,
+    val name: String,
+    val functions: List<MuscleFunction>,
+    val imagePath: String,
+    val isLowerBody: Boolean,
+)
 
 /** Ćwiczenie dodane przez użytkownika. Formularz zapisuje się w stanie ekranu, stąd [Serializable]. */
 data class OwnExercise(

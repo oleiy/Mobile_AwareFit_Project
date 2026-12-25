@@ -71,6 +71,8 @@ fun formatShortDate(time: Long, zone: ZoneId = ZoneId.systemDefault()): String =
 fun formatDate(time: Long, zone: ZoneId = ZoneId.systemDefault()): String =
     dayYearFormat.format(Instant.ofEpochMilli(time).atZone(zone))
 
+fun formatDate(date: LocalDate): String = dayYearFormat.format(date)
+
 /** „19 lis”; rok stoi w nagłówku miesiąca. */
 fun formatDayMonth(time: Long, zone: ZoneId = ZoneId.systemDefault()): String =
     dayMonthFormat.format(Instant.ofEpochMilli(time).atZone(zone))

@@ -20,12 +20,15 @@ import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import pl.hedrzak.awarefit.appContainer
 import pl.hedrzak.awarefit.data.repository.ExerciseRepository
+import pl.hedrzak.awarefit.data.repository.MeasurementRepository
 import pl.hedrzak.awarefit.data.repository.UserRepository
 import pl.hedrzak.awarefit.data.repository.WorkoutRepository
 import pl.hedrzak.awarefit.domain.calc.CalendarMonth
 import pl.hedrzak.awarefit.domain.calc.DatedVolume
 import pl.hedrzak.awarefit.domain.calc.ExerciseProgress
 import pl.hedrzak.awarefit.domain.calc.HistoryWorkout
+import pl.hedrzak.awarefit.domain.calc.MetricTrend
+import pl.hedrzak.awarefit.domain.calc.TrendPeriod
 import pl.hedrzak.awarefit.domain.calc.VolumePeriod
 import pl.hedrzak.awarefit.domain.calc.VolumeSeries
 import pl.hedrzak.awarefit.domain.calc.calendarMonth
@@ -33,6 +36,7 @@ import pl.hedrzak.awarefit.domain.calc.datedVolumes
 import pl.hedrzak.awarefit.domain.calc.exerciseHistory
 import pl.hedrzak.awarefit.domain.calc.exerciseProgress
 import pl.hedrzak.awarefit.domain.calc.historyMonths
+import pl.hedrzak.awarefit.domain.calc.measurementTrends
 import pl.hedrzak.awarefit.domain.calc.mostTrainedExerciseId
 import pl.hedrzak.awarefit.domain.calc.recordHistory
 import pl.hedrzak.awarefit.domain.calc.trainedBalance
@@ -69,19 +73,24 @@ data class ProgressUiState(
     val weekBalance: TrainedBalance = TrainedBalance(),
 )
 
+/** Karta pomiarów. [hasMeasurements] dotyczy wagi i obwodów z całej historii, nie tylko z okresu. */
+data class BodyChanges(val period: TrendPeriod, val hasMeasurements: Boolean, val trends: List<MetricTrend>)
+
 private const val RECENT_RECORDS = 4
 internal const val WEEK_DAYS = 7
 private const val PERIOD = "period"
 private const val MONTH = "month"
 private const val DAY = "day"
 private const val EXERCISE = "exercise"
+private const val TREND_PERIOD = "trendPeriod"
 private const val NO_DAY = Long.MIN_VALUE
 
-/** Okres, miesiąc, otwarty dzień i wybrane ćwiczenie przeżywają obrót i zmianę zakładki. */
+/** Okresy, miesiąc, otwarty dzień i wybrane ćwiczenie przeżywają obrót i zmianę zakładki. */
 class ProgressViewModel(
     workouts: WorkoutRepository,
     exercises: ExerciseRepository,
     users: UserRepository,
+    measurements: MeasurementRepository,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
     private val choice = combine(
@@ -145,6 +154,24 @@ class ProgressViewModel(
         }.flowOn(Dispatchers.Default)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProgressUiState())
 
+    /** Puste = jeszcze się wczytuje. */
+    val bodyChanges: StateFlow<BodyChanges?> = combine(
+        measurements.observeHistory(),
+        savedState.getStateFlow(TREND_PERIOD, TrendPeriod.MONTHS_3.name),
+        todayFlow(),
+    ) { entries, name, today ->
+        val period = TrendPeriod.valueOf(name)
+        BodyChanges(
+            period = period,
+            hasMeasurements = measurementTrends(entries, TrendPeriod.ALL, today).isNotEmpty(),
+            trends = measurementTrends(entries, period, today),
+        )
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun onTrendPeriodSelected(period: TrendPeriod) {
+        savedState[TREND_PERIOD] = period.name
+    }
+
     fun onPeriodSelected(period: VolumePeriod) {
         savedState[PERIOD] = period.name
     }
@@ -184,6 +211,7 @@ class ProgressViewModel(
                     appContainer.workoutRepository,
                     appContainer.exerciseRepository,
                     appContainer.userRepository,
+                    appContainer.measurementRepository,
                     createSavedStateHandle(),
                 )
             }

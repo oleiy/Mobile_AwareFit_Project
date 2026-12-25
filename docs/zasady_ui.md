@@ -46,6 +46,8 @@ Kolory z plansz, których **nie przenosimy**:
 | Gradient na przyciskach, paskach postępu, pierścieniach i dniach passy | decyzja: gradient tylko jako ozdoba | jednolite `primary` |
 | `#1B2A5C`, `#2B3A70`, `#17204A` i inne odcienie granatu | niepotrzebne warianty | najbliższa rola z tabeli wyżej |
 
+**Przycisk balansu w zakładce Trening** ma wyróżniać funkcję (decyzja autora z 25.12.2026): `AwareColors.balanceContainer` z obwódką 2 dp `AwareColors.balanceOutline` (`#7138EB`, 3,4:1 do tła) i białą ikoną. Nigdzie indziej fioletu nie używamy do kontrolek.
+
 Gradient zostaje w czterech miejscach: tło aplikacji (`Modifier.appBackground()`, rozdział 7; decyzja z 25.12.2026), słupki wykresu objętości (2.6), logo (także „Fit” w nazwie i poświata na ekranie powitalnym) i delikatne tło karty planu na dziś na Starcie (`AwareColors.planGradient`, z koloru karty w ciemny fiolet; decyzja z 25.12.2026). Avatar to zdjęcie profilowe, a bez niego litera na jednolitym `primaryContainer` (decyzja z 25.12.2026). Pod górnym paskiem jest linia `outlineVariant`, tak jak nad dolnym menu (decyzja z 24.12.2026).
 
 **Jeden ciemny motyw.** Aplikacja jest ciemna także przy jasnym systemie, bez kolorów dynamicznych. Wynika z tego:
@@ -118,7 +120,7 @@ Znaków ✓, ↑ i ↓ nie ma w czcionce: to zawsze ikony, nie litery w tekście
 | Górny pasek | `AwareTopBar` (`TopAppBar`) | Na 4 ekranach głównych logo po lewej od tytułu (`showLogo = true`). Pod paskiem linia `outlineVariant`. Tytuł jednowierszowy, najwyżej 2 akcje ([app bar](https://m3.material.io/components/app-bars/guidelines)). Strzałka = cofnij, ✕ = porzuć edycję |
 | Dolny pasek | `ShortNavigationBar` + `ShortNavigationBarItem` | Zastępuje `NavigationBar`, który jest „no longer recommended” ([specs](https://m3.material.io/components/navigation-bar/specs)). Aktywna ikona wypełniona, pozostałe konturowe; etykieta zawsze, bez zawijania. **Napis wybranej zakładki** to `onSurface` w wadze 500, pozostałych `onSurfaceVariant` w wadze 400 (decyzja z 23.12.2026, zamiast domyślnego koloru akcentu). Jedyne miejsce, gdzie ustawiamy `fontWeight` ręcznie. Pasek tylko na 4 ekranach głównych |
 | Baner sesji | karta nad dolnym paskiem, w `bottomBar` | Dzięki temu nie zasłania końca listy |
-| Zakładki w ekranie | `PrimaryTabRow`; niżej w treści `SecondaryTabRow` | Dla powiązanych treści, etykieta krótka ([tabs](https://m3.material.io/components/tabs/guidelines)) |
+| Zakładki w ekranie | `PrimaryTabRow`; niżej w treści `SecondaryTabRow` | Dla powiązanych treści, etykieta krótka ([tabs](https://m3.material.io/components/tabs/guidelines)). Trzy zakładki szczegółów ćwiczenia przy tekście od 130% się przewijają (`PrimaryScrollableTabRow`) |
 | Plakietka powiadomień | `BadgedBox` + `Badge` | Domyślne kolory; licznik także w opisie ikony ([badges](https://m3.material.io/components/badges/guidelines)) |
 
 ### 2.2 Akcje
@@ -148,7 +150,7 @@ Jedna wypełniona akcja w trwającym treningu **[zalecenie]**: „Zakończ” wy
 | Tabela serii | własny komponent, rozdział 3 | |
 | Kalendarz passy | własny komponent | Dzień to jeden przycisk 48 dp z pełnym opisem („12 listopada, trening, rekord”) |
 | Wykres | `Canvas` | Rozdział 2.6 |
-| Obraz ćwiczenia | `AsyncImage`, miniatura: wspólny `ExerciseThumbnail`; w informacjach `ExerciseDrawings` (`HorizontalPager`) | W informacjach dwa rysunki, pierwszy i ostatni z bazy, po jednym na stronie, ze strzałką i kropkami; środkowy ma grubszą kreskę i go nie pokazujemy (25.12.2026). Opis „Rysunek: nazwa”. Dotknięcie miniatury na każdym ekranie otwiera informacje o ćwiczeniu, więc ma ona opis „Informacje: nazwa” (25.12.2026). W sesji miniatura (64 dp) jest tylko na otwartej karcie, zwinięta pokazuje sam znak ukończenia; pod nazwą na otwartej karcie jest partia główna w `primary` (decyzje autora, 24.12.2026) |
+| Obraz ćwiczenia | `AsyncImage`, miniatura: wspólny `ExerciseThumbnail`; w zakładce „Jak wykonać” `ExerciseDrawings` (`HorizontalPager`) | W „Jak wykonać” dwa rysunki, pierwszy i ostatni z bazy, po jednym na stronie, ze strzałką i kropkami; środkowy ma grubszą kreskę i go nie pokazujemy (25.12.2026). Opis „Rysunek: nazwa”. Dotknięcie miniatury na każdym ekranie otwiera informacje o ćwiczeniu, więc ma ona opis „Informacje: nazwa” (25.12.2026). W sesji miniatura (64 dp) jest tylko na otwartej karcie, zwinięta pokazuje sam znak ukończenia; pod nazwą na otwartej karcie jest partia główna w `primary` (decyzje autora, 24.12.2026) |
 
 ### 2.4 Wprowadzanie danych
 
@@ -195,6 +197,7 @@ MD3 nie opisuje wykresów, więc to **[zalecenie]** oparte na kontraście i zasa
 - Gdy wartości nie mieszczą się nad słupkami, tracą miejsce po przecinku, a przy dużym tekście wartość ma tylko bieżący albo dotknięty słupek; cel dotyku sięga całej wysokości wykresu.
 - Dla TalkBacka cały wykres ma jeden opis z sensem, np. „Objętość tygodniowa, 8 tygodni. Ostatni tydzień 12,4 tony, najwyższy 12,6 tony”.
 - Mniej niż 2 punkty: tekst zamiast wykresu (J10).
+- Karta pomiarów (25.12.2026): waga ma małą linię `TrendLine` bez osi, bo skalę dają wpisane wartości i daty na obu końcach; odstępy między punktami są takie jak między datami. Obwody to wiersze z samą kreską, wartością i zmianą. Zmiana ma strzałkę w `onSurfaceVariant`: wzrost nie jest z góry dobry ani zły.
 
 ## 3. Tabela serii
 

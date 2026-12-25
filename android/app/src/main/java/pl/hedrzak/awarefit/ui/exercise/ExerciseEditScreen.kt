@@ -3,6 +3,7 @@ package pl.hedrzak.awarefit.ui.exercise
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -39,6 +40,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.model.LogType
+import pl.hedrzak.awarefit.domain.model.Muscle
 import pl.hedrzak.awarefit.domain.validation.EXERCISE_NAME_MAX
 import pl.hedrzak.awarefit.domain.validation.INSTRUCTION_MAX
 import pl.hedrzak.awarefit.domain.validation.TIP_MAX
@@ -213,30 +215,31 @@ private fun ChoiceSheets(sheet: EditSheet?, state: ExerciseEditUiState, viewMode
                 }
             }
         }
-        EditSheet.MUSCLE -> ChoiceSheet(R.string.exercise_muscle_title, onDismiss) {
-            items(state.muscles) { muscle ->
-                ChoiceRow(muscle.name, muscle.id == form.muscleId) {
-                    viewModel.onMuscleChange(muscle)
+        EditSheet.MUSCLE -> TileSheet(R.string.exercise_muscle_title, onDismiss) {
+            MuscleTiles(
+                tiles = state.muscles.map { it.toTile() },
+                selectedIds = setOfNotNull(form.muscleId),
+                onClick = { id ->
+                    viewModel.onMuscleChange(state.muscles.first { it.id == id })
                     onDismiss()
-                }
-            }
-            item {
-                ChoiceRow(
-                    stringResource(R.string.exercises_cardio),
-                    form.isCardio,
-                    stringResource(R.string.exercise_cardio_body),
-                ) {
+                },
+                isMulti = false,
+            )
+            CardioTile(
+                form.isCardio,
+                onClick = {
                     viewModel.onMuscleChange(null)
                     onDismiss()
-                }
-            }
+                },
+                isMulti = false,
+            )
         }
-        EditSheet.SECONDARY -> ChoiceSheet(R.string.exercise_secondary, onDismiss, hasDone = true) {
-            items(state.muscles.filter { it.id != form.muscleId }) { muscle ->
-                ChoiceRow(muscle.name, muscle.id in form.secondaryMuscleIds, isMulti = true) {
-                    viewModel.onSecondaryToggle(muscle.id)
-                }
-            }
+        EditSheet.SECONDARY -> TileSheet(R.string.exercise_secondary, onDismiss, hasDone = true) {
+            MuscleTiles(
+                tiles = state.muscles.filter { it.id != form.muscleId }.map { it.toTile() },
+                selectedIds = form.secondaryMuscleIds,
+                onClick = viewModel::onSecondaryToggle,
+            )
         }
         EditSheet.FUNCTION -> ChoiceSheet(R.string.exercise_function, onDismiss, hasDone = true) {
             items(state.muscles.find { it.id == form.muscleId }?.functions.orEmpty()) { function ->
@@ -248,19 +251,43 @@ private fun ChoiceSheets(sheet: EditSheet?, state: ExerciseEditUiState, viewMode
     }
 }
 
-/** [hasDone]: wybór kilku pozycji, więc dotknięcie wiersza nie zamyka arkusza. */
+@Composable
+private fun ChoiceSheet(@StringRes title: Int, onDismiss: () -> Unit, hasDone: Boolean = false, rows: LazyListScope.() -> Unit) =
+    EditSheetFrame(title, onDismiss, hasDone) { LazyColumn(Modifier.weight(1f, fill = false), content = rows) }
+
+/** Te same kafelki co w filtrze słownika. */
+@Composable
+private fun TileSheet(@StringRes title: Int, onDismiss: () -> Unit, hasDone: Boolean = false, tiles: @Composable () -> Unit) =
+    EditSheetFrame(title, onDismiss, hasDone) {
+        Column(
+            Modifier
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) { tiles() }
+    }
+
+/** [hasDone]: wybór kilku pozycji, więc dotknięcie jednej nie zamyka arkusza. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ChoiceSheet(@StringRes title: Int, onDismiss: () -> Unit, hasDone: Boolean = false, rows: LazyListScope.() -> Unit) {
+private fun EditSheetFrame(
+    @StringRes title: Int,
+    onDismiss: () -> Unit,
+    hasDone: Boolean,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     // Od razu cały: w połowie wysokości „Gotowe” byłoby niewidoczne.
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         SheetHeader(stringResource(title), onDismiss)
-        LazyColumn(Modifier.weight(1f, fill = false), content = rows)
+        content()
         if (hasDone) {
             FilledTonalButton(onDismiss, Modifier.fillMaxWidth().padding(16.dp)) { Text(stringResource(R.string.action_done)) }
         }
     }
 }
+
+private fun Muscle.toTile() = MuscleTile(id, name, imagePath, isLowerBody)
 
 private fun String.capitalized() = replaceFirstChar { it.uppercase() }
 

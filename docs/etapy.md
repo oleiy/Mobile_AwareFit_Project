@@ -24,7 +24,9 @@ F-95–F-99 (motyw, statusy, cele dotykowe, stany puste, potwierdzenia) obowiąz
 | 11 | Edycja zapisanych treningów | zaakceptowany (25.12.2026) |
 | 12 | Zamiana, pomijanie, notatki, kolejność | zaakceptowany (25.12.2026) |
 | 13 | Własne ćwiczenia, pomiary, Ustawienia | zaakceptowany (25.12.2026) |
-| 14 | Poziom 3 | |
+| 14a | „Jak wykonać”, balans, karta pomiarów | **zaakceptowany** (25.12.2026) |
+| 14b | Powiadomienia i przypomnienie | **w trakcie** |
+| 14c | Jasny motyw | |
 | 15 | Poprawki i testy | |
 
 Do commita etapu 1 należą też porządki w plikach z 23.12.2026 (przeniesienia do `_archiwum/` i `docs/opisy/`, mapa w `../CLAUDE.md`).
@@ -218,14 +220,42 @@ Stany: puste, **w trakcie**, **czeka na akceptację**, **zaakceptowany** (z dat�
 
 ## Na końcu
 
-### 14. Poziom 3
+### 14. Poziom 3 i prośby autora
 
-Tylko jeśli zostanie czas przed 7.01.
+Zakres ustalony z autorem 25.12.2026. Trzy części, każda z osobną akceptacją i commitem. **Wypadły:** duplikowanie systemu (F-27, tylko powiela istniejący) oraz ocena trendu i tabela sesji z F-85 (trend ćwiczenia jest już w Progresie), więc nie ma „Duplikuj system” z I5 ani tabeli z J14–J17. Nowe widoki nie mają plansz: powstają w stylu reszty.
 
-- **Funkcje:** F-17, F-27 (duplikowanie), F-85 (wykres już jest; zostają ocena trendu i tabela sesji).
-- **Plansze:** J14, J15, J16, J17; „Duplikuj system” z I5, dzwonek z B1.
-- **Korekty:** Z-3: regresja w kolorze pomocniczym ze strzałką ↓, nie na czerwono; kalendarz zakresu bez kropek z treningami.
-- **Przed startem:** autor ustala rodzaje powiadomień w aplikacji (F-17).
+#### 14a. „Jak wykonać”, balans, karta pomiarów
+
+- **Szczegóły ćwiczenia (F-35):** zakładki „Informacje” → „Jak wykonać” → „Historia”. W „Jak wykonać” są rysunki albo zdjęcie, instrukcja i wskazówka; w „Informacje” zostają rekordy, wykres i mięśnie.
+- **Balans mięśniowy (F-32):** przycisk w zakładce Trening ma fioletową obwódkę i wyraźniejszą ikonę.
+- **Karta pomiarów w Progresie:** okres 3 miesiące, rok albo całość; waga z małą linią trendu, obwody w krótkich wierszach. Porównujemy ostatni pomiar z pierwszym w okresie, a z jednego dnia liczy się ostatni. Zmiana to strzałka i liczba, bez zieleni i czerwieni. Wzrostu nie porównujemy.
+- **Własne ćwiczenie (prośba z 25.12.2026):** partię główną i drugorzędne wybiera się tymi samymi kafelkami z sylwetką co w filtrze słownika; barki są tu podzielone na trzy części.
+- **Gotowe, gdy:** karta działa bez pomiarów, z jednym i z wieloma; nowy pomiar od razu ją zmienia; instrukcja jest tylko w swojej zakładce.
+
+#### 14b. Powiadomienia i przypomnienie
+
+- **Funkcje:** F-17; przypomnienie o treningu (spoza listy). **Plansze:** dzwonek z B1.
+- **Lista pod dzwonkiem na Starcie, z licznikiem nieprzeczytanych:**
+
+| Kiedy | Przykład | Dotknięcie otwiera |
+|---|---|---|
+| Ukończony trening | „Ukończono: Upper A · 2 nowe rekordy” | podgląd treningu |
+| Liczba treningów: 10, 25, 50, 100, potem co 50 | „To Twój 150. trening. Gratulacje!” | podgląd treningu |
+| Tygodnie z rzędu: 4, 8, 12, 26, 52 | „12 tygodni z rzędu” | kalendarz w Progresie |
+| Cel tygodniowy | „Cel tygodnia osiągnięty: 3 z 3” | kalendarz w Progresie |
+
+- Progi sprzed wprowadzenia powiadomień nie pojawiają się wstecz.
+- **Przypomnienie systemowe w dniu planu:** w Ustawieniach przełącznik (domyślnie wyłączony) i godzina (domyślnie 12:00). Przy kilku planach na dany dzień dotyczy planu z wybranego systemu. Nie przychodzi, gdy tego dnia był już trening albo trening trwa. Działa po ponownym uruchomieniu telefonu.
+- **Baza (zgoda autora z 25.12.2026):** trzy nowe pola (motyw wspólny dla telefonu, włącznik przypomnienia, godzina) i wersja 2 z migracją, bez odinstalowania. Najpierw `projekt_bazy.md` i `.sql`.
+- **Gotowe, gdy:** po aktualizacji aplikacji dane zostają; to samo zdarzenie nie pojawia się dwa razy.
+
+#### 14c. Jasny motyw
+
+- W Ustawieniach: Ciemny (domyślny), Jasny, Jak w telefonie; wspólny dla wszystkich kont na telefonie.
+- Główne przyciski bez zmian. Dolne menu jasne, z zaznaczeniem w kolorze marki. Pola takie jak wybór systemu nieco jaśniejsze.
+- Niebieskie napisy i złoto rekordów na jasnym tle ciemniejsze (kontrast 4,5:1). Białe rysunki ćwiczeń przyciemnione.
+- Najpierw jasna paleta w `zasady_ui.md` (rozdziały 1.1 i 7).
+- **Gotowe, gdy:** każdy ekran obejrzany w obu motywach; `grep` kolorów w ekranach nadal pusty.
 
 ### 15. Poprawki i testy (7–10.01)
 

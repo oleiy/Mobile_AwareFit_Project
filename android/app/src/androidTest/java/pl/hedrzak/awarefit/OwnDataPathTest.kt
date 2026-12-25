@@ -10,6 +10,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.junit.runner.RunWith
 import pl.hedrzak.awarefit.domain.model.BodyMetric
@@ -41,12 +42,17 @@ class OwnDataPathTest : ScreenTest() {
         click(button(R.string.action_save))
 
         // Po zapisie słownik pokazuje szczegóły nowego ćwiczenia.
-        click(hasContentDescription(string(R.string.exercise_options)))
+        waitFor(hasContentDescription(string(R.string.exercise_options)))
         val saved = runBlocking {
             container.exerciseRepository.observeCatalog().first().exercises.single { it.name == NAME }
                 .let { container.exerciseRepository.getOwnExercise(it.id)!! }
         }
         assertEquals(LogType.TIME_WEIGHT, saved.logType)
+        // Instrukcja jest tylko w swojej zakładce.
+        assertFalse(exists(hasText(string(R.string.details_instruction))))
+        click(hasText(string(R.string.details_tab_how)) and hasClickAction())
+        waitFor(hasText(string(R.string.details_instruction)))
+        click(hasContentDescription(string(R.string.exercise_options)))
         click(button(R.string.exercise_delete))
         click(button(R.string.action_delete) and hasAnyAncestor(isDialog()))
         waitUntil("ćwiczenie nie zniknęło") {
@@ -69,6 +75,10 @@ class OwnDataPathTest : ScreenTest() {
         waitFor(hasText(string(R.string.measurement_saved)))
         val last = runBlocking { container.measurementRepository.observeHistory().first().first() }
         assertEquals(82.4, last.values.getValue(BodyMetric.WEIGHT).value, 0.0)
+
+        // Karta zmian w Progresie; treningi mogły zostać po innym teście, więc ich nie zakładamy.
+        click(button(R.string.tab_progress))
+        waitFor(hasContentDescription(string(R.string.body_changes_one), substring = true))
     }
 
     private fun picker(label: Int) = hasContentDescription(string(label), substring = true) and hasClickAction()

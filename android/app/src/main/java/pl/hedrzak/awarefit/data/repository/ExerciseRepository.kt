@@ -119,7 +119,15 @@ class ExerciseRepository(
     suspend fun getMuscles(): List<Muscle> {
         val functions = dao.getFunctionsByMuscle().groupBy({ it.muscleId }) { MuscleFunction(it.id, it.groupId, it.name) }
         return dao.getAllMuscles().map {
-            Muscle(it.id, it.groupId, muscleLabel(it.groupName, it.muscleName, it.musclesInGroup), functions[it.id].orEmpty())
+            Muscle(
+                id = it.id,
+                groupId = it.groupId,
+                name = muscleLabel(it.groupName, it.muscleName, it.musclesInGroup),
+                functions = functions[it.id].orEmpty(),
+                // W bazie obrazek ma partia, a części barku mają osobne sylwetki.
+                imagePath = "assets/miesnie/${it.code}.svg",
+                isLowerBody = it.isLowerBody,
+            )
         }
     }
 

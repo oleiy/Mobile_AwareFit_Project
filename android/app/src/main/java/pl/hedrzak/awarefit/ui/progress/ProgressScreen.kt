@@ -56,7 +56,7 @@ import pl.hedrzak.awarefit.ui.format.formatLongDate
 /** Tyle pominiętych partii wymieniamy z nazwy. */
 private const val NAMED_SKIPPED = 3
 
-/** Zakładka Progres: objętość (J1, J9, J10), kalendarz i passa (J3, J4), ćwiczenie w czasie (J7), rekordy (J5) i balans partii (J6). */
+/** Zakładka Progres: objętość (J1, J9, J10), kalendarz i passa (J3, J4), ćwiczenie w czasie (J7), pomiary ciała, rekordy (J5) i balans partii (J6). */
 @Composable
 fun ProgressScreen(
     onRecordsClick: () -> Unit,
@@ -65,6 +65,8 @@ fun ProgressScreen(
     onStartClick: () -> Unit,
     onHistoryClick: (workoutId: Long) -> Unit,
     onPickExerciseClick: () -> Unit,
+    onMeasurementsClick: () -> Unit,
+    onAddMeasurementClick: () -> Unit,
     /** Ćwiczenie wybrane w słowniku; puste = nic nowego. */
     pickedExerciseId: Long?,
     onPickedExerciseShown: () -> Unit,
@@ -74,6 +76,7 @@ fun ProgressScreen(
     viewModel: ProgressViewModel = viewModel(factory = ProgressViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val bodyChanges by viewModel.bodyChanges.collectAsStateWithLifecycle()
     LaunchedEffect(pickedExerciseId) {
         if (pickedExerciseId != null) {
             viewModel.onExerciseSelected(pickedExerciseId)
@@ -90,22 +93,29 @@ fun ProgressScreen(
             onCalendarShown()
         }
     }
-    if (state.isLoading) return
-    if (!state.hasWorkouts) {
-        EmptyState(
-            icon = R.drawable.ic_nav_progress,
-            title = stringResource(R.string.progress_empty_title),
-            body = stringResource(R.string.progress_empty_body),
-            action = {
-                AwareButton(onStartClick) { IconLabel(R.drawable.ic_play, stringResource(R.string.history_empty_start)) }
-            },
-        )
-        return
+    val body = bodyChanges
+    if (state.isLoading || body == null) return
+    val bodyCard = @Composable {
+        BodyChangesCard(body, viewModel::onTrendPeriodSelected, onMeasurementsClick, onAddMeasurementClick)
     }
     Column(
         Modifier.fillMaxSize().verticalScroll(scrollState).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        if (!state.hasWorkouts) {
+            EmptyState(
+                icon = R.drawable.ic_nav_progress,
+                title = stringResource(R.string.progress_empty_title),
+                body = stringResource(R.string.progress_empty_body),
+                isScrollable = false,
+                action = {
+                    AwareButton(onStartClick) { IconLabel(R.drawable.ic_play, stringResource(R.string.history_empty_start)) }
+                },
+            )
+            // Pomiary można mieć także bez żadnego treningu.
+            bodyCard()
+            return@Column
+        }
         state.volume?.let { VolumeCard(it, viewModel::onPeriodSelected) }
         state.calendar?.let {
             // Kolumna ma już 16 dp marginesu, więc karta zatrzymuje się 16 dp pod górnym paskiem.
@@ -114,6 +124,7 @@ fun ProgressScreen(
             }
         }
         state.exercise?.let { ExerciseCard(it, onPickExerciseClick) }
+        bodyCard()
         RecordsCard(state.recentRecords, onRecordsClick)
         BalanceCard(state.weekBalance, onBalanceClick)
     }
@@ -130,7 +141,7 @@ fun ProgressScreen(
 }
 
 @Composable
-private fun CardHeader(title: String, modifier: Modifier = Modifier, action: @Composable () -> Unit) {
+internal fun CardHeader(title: String, modifier: Modifier = Modifier, action: @Composable () -> Unit) {
     FlowRow(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,

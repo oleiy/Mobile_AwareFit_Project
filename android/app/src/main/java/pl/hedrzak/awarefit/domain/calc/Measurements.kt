@@ -40,4 +40,4 @@ fun measurementTime(date: LocalDate, now: ZonedDateTime, lastThatDay: Long?): Lo
 }
 
 // 82,4 − 81,8 daje w pamięci 0,6000000000000085.
-private fun roundToTenth(value: Double) = (value * 10).roundToLong() / 10.0
+internal fun roundToTenth(value: Double) = (value * 10).roundToLong() / 10.0

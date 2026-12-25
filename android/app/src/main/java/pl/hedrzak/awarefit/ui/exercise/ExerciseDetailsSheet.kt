@@ -11,11 +11,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
@@ -28,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -45,7 +48,7 @@ import pl.hedrzak.awarefit.ui.component.recordName
 import pl.hedrzak.awarefit.ui.component.recordValueText
 import pl.hedrzak.awarefit.ui.format.formatDate
 
-/** Informacje o ćwiczeniu i jego poprzednie wykonania. */
+/** Informacje o ćwiczeniu, sposób wykonania i poprzednie wyniki. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExerciseDetailsSheet(
@@ -74,20 +77,12 @@ fun ExerciseDetailsSheet(
             }
         }
         var tab by rememberSaveable(details.id) { mutableStateOf(DetailsTab.INFO) }
-        PrimaryTabRow(selectedTabIndex = tab.ordinal, containerColor = Color.Transparent) {
-            DetailsTab.entries.forEach {
-                Tab(
-                    selected = tab == it,
-                    onClick = { tab = it },
-                    text = { Text(stringResource(it.label)) },
-                    unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        // Obie zakładki mają tę samą wysokość, żeby arkusz nie skakał przy przełączaniu.
+        DetailsTabs(tab) { tab = it }
+        // Wszystkie zakładki mają tę samą wysokość, żeby arkusz nie skakał przy przełączaniu.
         val content = Modifier.weight(1f)
         when (tab) {
             DetailsTab.INFO -> Info(details, results, content)
+            DetailsTab.HOW -> HowTo(details, content)
             DetailsTab.HISTORY -> if (results == null) Box(content) else ExerciseHistory(results.months, content)
         }
         if (onAdd != null) {
@@ -98,25 +93,65 @@ fun ExerciseDetailsSheet(
     }
 }
 
+/** Na wąskim ekranie najdłuższy napis lekko się zmniejsza, a przy dużym tekście zakładki się przewijają. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DetailsTabs(selected: DetailsTab, onSelect: (DetailsTab) -> Unit) {
+    val style = MaterialTheme.typography.titleSmall
+    val isLarge = LocalDensity.current.fontScale >= 1.3f
+    val tabs = @Composable {
+        DetailsTab.entries.forEach {
+            Tab(
+                selected = selected == it,
+                onClick = { onSelect(it) },
+                text = {
+                    Text(
+                        stringResource(it.label),
+                        maxLines = 1,
+                        autoSize = if (isLarge) null else TextAutoSize.StepBased(style.fontSize * 0.75f, style.fontSize),
+                    )
+                },
+                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+    if (isLarge) {
+        PrimaryScrollableTabRow(selected.ordinal, containerColor = Color.Transparent, edgePadding = 0.dp, tabs = tabs)
+    } else {
+        PrimaryTabRow(selected.ordinal, containerColor = Color.Transparent, tabs = tabs)
+    }
+}
+
 class OwnExerciseActions(val onEdit: () -> Unit, val onDelete: () -> Unit)
 
 private enum class DetailsTab(@param:StringRes val label: Int) {
     INFO(R.string.details_tab_info),
+    HOW(R.string.details_tab_how),
     HISTORY(R.string.details_tab_history),
 }
 
 @Composable
+private fun TabContent(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) = Column(
+    modifier
+        .verticalScroll(rememberScrollState())
+        .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp),
+    verticalArrangement = Arrangement.spacedBy(12.dp),
+    content = content,
+)
+
+@Composable
 private fun Info(details: ExerciseDetails, results: ExerciseResults?, modifier: Modifier) {
-    Column(
-        modifier
-            .verticalScroll(rememberScrollState())
-            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Drawings(details)
+    TabContent(modifier) {
         Bests(details, results)
         if (!results?.progress.isNullOrEmpty()) ExerciseProgressCard(results.progress, details.logType)
         Muscles(details)
+    }
+}
+
+@Composable
+private fun HowTo(details: ExerciseDetails, modifier: Modifier) {
+    TabContent(modifier) {
+        Drawings(details)
         SheetCard(stringResource(R.string.details_instruction)) {
             if (details.instructionSteps.isEmpty()) Missing()
             details.instructionSteps.forEachIndexed { index, step ->

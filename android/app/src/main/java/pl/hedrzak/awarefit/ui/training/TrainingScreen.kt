@@ -1,5 +1,6 @@
 package pl.hedrzak.awarefit.ui.training
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,9 +13,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,6 +45,7 @@ import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.plan.SystemField
 import pl.hedrzak.awarefit.ui.session.WorkoutStartViewModel
 import pl.hedrzak.awarefit.ui.session.WorkoutStarter
+import pl.hedrzak.awarefit.ui.theme.AwareColors
 
 /** Zakładka Trening: wybrany system i jego plany (C1–C8). */
 @Composable
@@ -88,8 +91,16 @@ fun TrainingScreen(
                 onNewClick = onNewSystemClick,
             )
             if (state.plans.isNotEmpty()) {
-                FilledTonalIconButton({ isBalanceOpen = true }, Modifier.size(56.dp)) {
-                    Icon(painterResource(R.drawable.ic_balance), stringResource(R.string.balance_title))
+                OutlinedIconButton(
+                    onClick = { isBalanceOpen = true },
+                    modifier = Modifier.size(56.dp),
+                    colors = IconButtonDefaults.outlinedIconButtonColors(
+                        containerColor = AwareColors.balanceContainer,
+                        contentColor = AwareColors.onBalanceContainer,
+                    ),
+                    border = BorderStroke(2.dp, AwareColors.balanceOutline),
+                ) {
+                    Icon(painterResource(R.drawable.ic_balance), stringResource(R.string.balance_title), Modifier.size(28.dp))
                 }
             }
         }

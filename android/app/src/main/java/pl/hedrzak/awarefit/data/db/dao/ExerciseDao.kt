@@ -42,6 +42,8 @@ data class MuscleRow(
     val groupName: String,
     val muscleName: String,
     val musclesInGroup: Int,
+    val code: String,
+    val isLowerBody: Boolean,
 )
 
 data class OwnFunctionRow(val id: Long, val muscleId: Long, val groupId: Long, val name: String)
@@ -168,7 +170,8 @@ interface ExerciseDao {
     @Query(
         """
         SELECT m.id, g.id AS groupId, g.name_pl AS groupName, m.name_pl AS muscleName,
-            (SELECT COUNT(*) FROM muscle x WHERE x.group_id = g.id) AS musclesInGroup
+            (SELECT COUNT(*) FROM muscle x WHERE x.group_id = g.id) AS musclesInGroup,
+            m.code, g.is_lower_body AS isLowerBody
         FROM muscle m JOIN muscle_group g ON g.id = m.group_id
         ORDER BY g.sort_order, m.sort_order
         """,
