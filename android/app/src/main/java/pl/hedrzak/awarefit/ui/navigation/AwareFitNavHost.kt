@@ -62,12 +62,16 @@ import pl.hedrzak.awarefit.ui.account.rememberGuestEntry
 import pl.hedrzak.awarefit.ui.component.AwareScaffold
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
+import pl.hedrzak.awarefit.ui.component.SavedMessageEffect
 import pl.hedrzak.awarefit.ui.component.UserAvatar
 import pl.hedrzak.awarefit.ui.component.userName
+import pl.hedrzak.awarefit.ui.exercise.ExerciseEditScreen
 import pl.hedrzak.awarefit.ui.exercise.ExerciseInfoHost
 import pl.hedrzak.awarefit.ui.exercise.ExercisesScreen
 import pl.hedrzak.awarefit.ui.exercise.SimilarExercisesScreen
 import pl.hedrzak.awarefit.ui.history.HistoryScreen
+import pl.hedrzak.awarefit.ui.measurement.MeasurementEditScreen
+import pl.hedrzak.awarefit.ui.measurement.MeasurementHistoryScreen
 import pl.hedrzak.awarefit.ui.plan.PlanEditScreen
 import pl.hedrzak.awarefit.ui.plan.PlanEditViewModel
 import pl.hedrzak.awarefit.ui.plan.SystemEditScreen
@@ -81,6 +85,7 @@ import pl.hedrzak.awarefit.ui.session.SummaryScreen
 import pl.hedrzak.awarefit.ui.session.SummaryViewModel
 import pl.hedrzak.awarefit.ui.settings.AboutScreen
 import pl.hedrzak.awarefit.ui.settings.PrivacyScreen
+import pl.hedrzak.awarefit.ui.settings.SettingsScreen
 import pl.hedrzak.awarefit.ui.settings.SourcesScreen
 import pl.hedrzak.awarefit.ui.start.StartScreen
 import pl.hedrzak.awarefit.ui.start.WelcomeActions
@@ -98,6 +103,8 @@ private const val PICKED_REPLACEMENT = "pickedReplacement"
 private const val PICKED_FOR_CHART = "pickedForChart"
 private const val WORKOUT_SAVED = "workoutSaved"
 private const val EDITED_TITLE = "editedTitle"
+private const val MEASUREMENT_SAVED = "measurementSaved"
+private const val SAVED_EXERCISE = "savedExercise"
 
 /** [isSignedIn] liczy się tylko przy starcie; potem o ekranie decyduje nawigacja. */
 @Composable
@@ -161,6 +168,10 @@ private inline fun <reified T : Any> NavController.onReplacementPicked(
     }
 }
 
+private fun NavController.openAddMeasurement() = navigate(MeasurementEditRoute) { launchSingleTop = true }
+
+private fun NavController.openMeasurements() = navigate(MeasurementsRoute) { launchSingleTop = true }
+
 /** Po wylogowaniu i po usunięciu konta. */
 private fun NavController.onAccountLeft() = startOver(WelcomeRoute)
 
@@ -212,13 +223,19 @@ private fun Screens(navController: NavHostController, startsInApp: Boolean) {
         composable<GuestDataRoute> {
             GuestDataScreen(onDone = { navController.startOver(MainRoute) })
         }
-        composable<ProfileRoute> {
+        composable<ProfileRoute> { entry ->
+            val isMeasurementSaved by entry.savedStateHandle.getStateFlow(MEASUREMENT_SAVED, false)
+                .collectAsStateWithLifecycle()
             ProfileScreen(
                 onBack = { navController.popBackStack<ProfileRoute>(inclusive = true) },
                 onEditClick = { navController.navigate(ProfileEditRoute) { launchSingleTop = true } },
                 onLoginClick = { navController.navigate(LoginRoute) { launchSingleTop = true } },
                 onRegisterClick = { navController.navigate(RegisterRoute) { launchSingleTop = true } },
                 onAccountLeft = navController::onAccountLeft,
+                onAddMeasurementClick = navController::openAddMeasurement,
+                onMeasurementsClick = navController::openMeasurements,
+                isMeasurementSaved = isMeasurementSaved,
+                onMeasurementSavedShown = { entry.savedStateHandle[MEASUREMENT_SAVED] = false },
             )
         }
         composable<ProfileEditRoute> {
@@ -226,6 +243,8 @@ private fun Screens(navController: NavHostController, startsInApp: Boolean) {
         }
         composable<MainRoute> { entry ->
             val isWorkoutSaved by entry.savedStateHandle.getStateFlow(WORKOUT_SAVED, false).collectAsStateWithLifecycle()
+            val isMeasurementSaved by entry.savedStateHandle.getStateFlow(MEASUREMENT_SAVED, false)
+                .collectAsStateWithLifecycle()
             val pickedForChart by entry.savedStateHandle.getStateFlow<Long?>(PICKED_FOR_CHART, null)
                 .collectAsStateWithLifecycle()
             MainTabs(
@@ -236,6 +255,9 @@ private fun Screens(navController: NavHostController, startsInApp: Boolean) {
                 },
                 isWorkoutSaved = isWorkoutSaved,
                 onWorkoutSavedShown = { entry.savedStateHandle[WORKOUT_SAVED] = false },
+                isMeasurementSaved = isMeasurementSaved,
+                onMeasurementSavedShown = { entry.savedStateHandle[MEASUREMENT_SAVED] = false },
+                onAddMeasurementClick = navController::openAddMeasurement,
                 onExercisesClick = { navController.navigate(ExercisesRoute()) { launchSingleTop = true } },
                 onOpenSession = { navController.navigate(SessionRoute) { launchSingleTop = true } },
                 onSystemClick = { navController.navigate(SystemRoute(it)) { launchSingleTop = true } },
@@ -251,7 +273,8 @@ private fun Screens(navController: NavHostController, startsInApp: Boolean) {
                     onProfileEditClick = { navController.navigate(ProfileEditRoute) { launchSingleTop = true } },
                     onLoginClick = { navController.navigate(LoginRoute) { launchSingleTop = true } },
                     onRegisterClick = { navController.navigate(RegisterRoute) { launchSingleTop = true } },
-                    onAboutClick = { navController.navigate(AboutRoute) { launchSingleTop = true } },
+                    onMeasurementsClick = navController::openMeasurements,
+                    onSettingsClick = { navController.navigate(SettingsRoute) { launchSingleTop = true } },
                 ),
                 onAccountLeft = navController::onAccountLeft,
                 workoutEditActions = WorkoutEditActions(
@@ -371,6 +394,8 @@ private fun Screens(navController: NavHostController, startsInApp: Boolean) {
         }
         composable<ExercisesRoute> { entry ->
             val route = entry.toRoute<ExercisesRoute>()
+            val savedExerciseId by entry.savedStateHandle.getStateFlow<Long?>(SAVED_EXERCISE, null)
+                .collectAsStateWithLifecycle()
             ExercisesScreen(
                 onPicked = when (route.target) {
                     ExerciseTarget.DICTIONARY -> null
@@ -397,7 +422,19 @@ private fun Screens(navController: NavHostController, startsInApp: Boolean) {
                 replacedName = route.replacedName,
                 target = route.target,
                 onBack = { navController.popBackStack<ExercisesRoute>(inclusive = true) },
-                onSourcesClick = { navController.navigate(SourcesRoute) { launchSingleTop = true } },
+                onCreateClick = { name -> navController.navigate(ExerciseEditRoute(name = name)) { launchSingleTop = true } },
+                onEditClick = { navController.navigate(ExerciseEditRoute(it)) { launchSingleTop = true } },
+                savedExerciseId = savedExerciseId,
+                onSavedExerciseShown = { entry.savedStateHandle[SAVED_EXERCISE] = null },
+            )
+        }
+        composable<ExerciseEditRoute> {
+            ExerciseEditScreen(
+                onBack = { navController.popBackStack<ExerciseEditRoute>(inclusive = true) },
+                onSaved = { exerciseId ->
+                    navController.previousBackStackEntry?.savedStateHandle?.set(SAVED_EXERCISE, exerciseId)
+                    navController.popBackStack<ExerciseEditRoute>(inclusive = true)
+                },
             )
         }
         composable<SystemRoute> { entry ->
@@ -448,6 +485,31 @@ private fun Screens(navController: NavHostController, startsInApp: Boolean) {
         composable<ShareRoute> {
             ShareScreen(onBack = { navController.popBackStack<ShareRoute>(inclusive = true) })
         }
+        composable<MeasurementsRoute> { entry ->
+            val isMeasurementSaved by entry.savedStateHandle.getStateFlow(MEASUREMENT_SAVED, false)
+                .collectAsStateWithLifecycle()
+            MeasurementHistoryScreen(
+                onBack = { navController.popBackStack<MeasurementsRoute>(inclusive = true) },
+                onAddClick = navController::openAddMeasurement,
+                isMeasurementSaved = isMeasurementSaved,
+                onSavedShown = { entry.savedStateHandle[MEASUREMENT_SAVED] = false },
+            )
+        }
+        composable<MeasurementEditRoute> {
+            MeasurementEditScreen(
+                onBack = { navController.popBackStack<MeasurementEditRoute>(inclusive = true) },
+                onSaved = {
+                    navController.previousBackStackEntry?.savedStateHandle?.set(MEASUREMENT_SAVED, true)
+                    navController.popBackStack<MeasurementEditRoute>(inclusive = true)
+                },
+            )
+        }
+        composable<SettingsRoute> {
+            SettingsScreen(
+                onBack = { navController.popBackStack<SettingsRoute>(inclusive = true) },
+                onAboutClick = { navController.navigate(AboutRoute) { launchSingleTop = true } },
+            )
+        }
         composable<AboutRoute> {
             AboutScreen(
                 onBack = { navController.popBackStack<AboutRoute>(inclusive = true) },
@@ -471,6 +533,9 @@ private fun MainTabs(
     onPickForChartClick: () -> Unit,
     isWorkoutSaved: Boolean,
     onWorkoutSavedShown: () -> Unit,
+    isMeasurementSaved: Boolean,
+    onMeasurementSavedShown: () -> Unit,
+    onAddMeasurementClick: () -> Unit,
     onExercisesClick: () -> Unit,
     onOpenSession: () -> Unit,
     onSystemClick: (Long) -> Unit,
@@ -486,13 +551,8 @@ private fun MainTabs(
     val snackbar = remember { SnackbarHostState() }
     var focusedWorkoutId by rememberSaveable { mutableStateOf<Long?>(null) }
     var isCalendarRequested by rememberSaveable { mutableStateOf(false) }
-    val savedMessage = stringResource(R.string.workout_saved)
-    LaunchedEffect(isWorkoutSaved) {
-        if (isWorkoutSaved) {
-            snackbar.showSnackbar(savedMessage)
-            onWorkoutSavedShown()
-        }
-    }
+    SavedMessageEffect(isWorkoutSaved, stringResource(R.string.workout_saved), snackbar, onWorkoutSavedShown)
+    SavedMessageEffect(isMeasurementSaved, stringResource(R.string.measurement_saved), snackbar, onMeasurementSavedShown)
     val tabController = rememberNavController()
     val entry by tabController.currentBackStackEntryAsState()
     val current = entry?.destination.toTab()
@@ -547,7 +607,15 @@ private fun MainTabs(
                     isCalendarRequested = true
                     onProgressClick()
                 }
-                StartScreen(onExercisesClick, onPlanClick, onOpenSession, onProgressClick, onCalendarClick, snackbar)
+                StartScreen(
+                    onExercisesClick,
+                    onAddMeasurementClick,
+                    onPlanClick,
+                    onOpenSession,
+                    onProgressClick,
+                    onCalendarClick,
+                    snackbar,
+                )
             }
             composable<TrainingRoute> {
                 TrainingScreen(onOpenSession, onSystemClick, onNewSystemClick, onPlanClick, onNewPlanClick, snackbar)

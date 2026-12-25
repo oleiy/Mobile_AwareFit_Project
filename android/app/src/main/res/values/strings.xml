@@ -126,6 +126,7 @@
     <string name="action_collapse">Zwiń</string>
     <string name="save_error">Nie udało się zapisać</string>
     <string name="value_kg">%1$s\u00A0kg</string>
+    <string name="value_cm">%1$s\u00A0cm</string>
     <string name="value_km">%1$s\u00A0km</string>
     <string name="value_m">%1$s\u00A0m</string>
 
@@ -229,6 +230,7 @@
     <string name="time_seconds">s</string>
     <string name="action_ok">OK</string>
     <string name="action_save">Zapisz</string>
+    <string name="action_done">Gotowe</string>
 
     <string name="rest_title">Przerwa</string>
     <string name="rest_idle">Przerwa %1$s</string>
@@ -768,7 +770,7 @@
     <string name="logout_body_session">Wrócisz do ekranu powitalnego. Dane konta, także trwający trening, zostają na tym urządzeniu i będą dostępne po ponownym zalogowaniu.</string>
     <string name="account_delete">Usuń konto</string>
     <string name="account_delete_title">Usunąć konto?</string>
-    <string name="account_delete_body">Konto „%1$s” i wszystkie jego dane (treningi, plany, systemy, pomiary) zostaną trwale usunięte z tego urządzenia. Tej operacji nie można cofnąć.</string>
+    <string name="account_delete_body">Konto „%1$s” i wszystkie jego dane (treningi, plany, systemy, pomiary, własne ćwiczenia) zostaną trwale usunięte z tego urządzenia. Tej operacji nie można cofnąć.</string>
     <string name="account_delete_wrong">Nieprawidłowe hasło</string>
 
     <!-- Zdjęcie profilowe -->
@@ -789,11 +791,110 @@
     <string name="privacy_where_title">Gdzie są Twoje dane</string>
     <string name="privacy_where">Wszystko jest zapisane tylko w pamięci tego telefonu. Aplikacja nie łączy się z internetem, nie ma reklam ani statystyk i nikomu nie przekazuje danych. Nie trafiają one też do kopii zapasowej telefonu, więc po odinstalowaniu aplikacji nie da się ich odzyskać.</string>
     <string name="privacy_what_title">Co zapisujemy</string>
-    <string name="privacy_what">Treningi, plany i systemy treningowe, a na koncie także nazwę użytkownika oraz to, co podasz w profilu: e-mail, imię, nazwisko, płeć i zdjęcie. Pola profilu są dobrowolne. Hasła nie przechowujemy: zostaje tylko skrót, z którego nie da się go odczytać.</string>
+    <string name="privacy_what">Treningi, plany i systemy treningowe, pomiary ciała, własne ćwiczenia z ich zdjęciami i ustawienia, a na koncie także nazwę użytkownika oraz to, co podasz w profilu: e-mail, imię, nazwisko, płeć i zdjęcie. Pomiary i pola profilu są dobrowolne. Hasła nie przechowujemy: zostaje tylko skrót, z którego nie da się go odczytać.</string>
     <string name="privacy_permissions_title">Uprawnienia</string>
-    <string name="privacy_permissions">Powiadomienia, budzik i wibracje służą tylko do sygnału końca przerwy. Zdjęcie robi aplikacja aparatu, a galerię pokazuje system, więc AwareFit dostaje tylko to jedno zdjęcie. Zapisuje jego pomniejszoną kopię, bez informacji o miejscu.</string>
+    <string name="privacy_permissions">Powiadomienia, budzik i wibracje służą tylko do sygnału końca przerwy. Zdjęcie profilowe i zdjęcie własnego ćwiczenia robi aplikacja aparatu, a galerię pokazuje system, więc AwareFit dostaje tylko to jedno zdjęcie. Zapisuje jego pomniejszoną kopię, bez informacji o miejscu.</string>
     <string name="privacy_delete_title">Usuwanie danych</string>
-    <string name="privacy_delete">Konto razem ze wszystkimi danymi usuniesz w profilu. Dane gościa znikną po odinstalowaniu aplikacji albo wyczyszczeniu jej danych w ustawieniach telefonu.</string>
+    <string name="privacy_delete">Konto razem ze wszystkimi danymi i zdjęciami usuniesz w profilu, a własne ćwiczenie w słowniku (użyte zostaje w treningach i planach). Zapisanych pomiarów nie da się usuwać pojedynczo. Dane gościa znikną po odinstalowaniu aplikacji albo wyczyszczeniu jej danych w ustawieniach telefonu.</string>
     <string name="sources_libraries">Biblioteki i ikony</string>
     <string name="sources_libraries_body">Wszystkie na licencji Apache 2.0. Dotknij nazwy, żeby otworzyć stronę projektu.</string>
+
+    <!-- Pomiary ciała -->
+    <string name="measurements_title">Pomiary ciała</string>
+    <string name="measurements_last">Ostatni: %1$s</string>
+    <string name="measurements_circumferences">Obwody</string>
+    <string name="measurements_history">Historia pomiarów</string>
+    <string name="measurements_history_short">Historia</string>
+    <string name="measurements_empty_title">Brak pomiarów</string>
+    <string name="measurements_empty_body">Dodaj wagę, wzrost i obwody, aby śledzić zmiany ciała. Wszystkie pola są opcjonalne.</string>
+    <string name="measurements_add_first">Dodaj pierwszy pomiar</string>
+    <string name="measurements_order">Od najnowszego</string>
+    <string name="measurements_units">Waga w kg · obwody w cm</string>
+    <string name="measurement_add">Dodaj pomiar</string>
+    <string name="measurement_saved">Pomiar zapisany</string>
+    <string name="measurement_date">Data pomiaru</string>
+    <string name="measurement_date_short">Data</string>
+    <string name="measurement_previous">Poprzednio %1$s</string>
+    <string name="measurement_range_kg">Podaj wartość od %1$d do %2$d\u00A0kg</string>
+    <string name="measurement_range_cm">Podaj wartość od %1$d do %2$d\u00A0cm</string>
+    <string name="measurement_info">Wpisz tylko to, co znasz. Waga liczy się też w objętości ćwiczeń z masą ciała, np. podciągania. Zapisanego pomiaru nie można zmienić ani usunąć, ale zawsze możesz dodać nowy.</string>
+    <string name="measurement_column_name">Pomiar</string>
+    <string name="measurement_column_value">Wartość</string>
+    <string name="measurement_column_change">Zmiana</string>
+    <string name="measurement_no_change">bez zmian</string>
+    <string name="measurement_value_change">%1$s (%2$s)</string>
+    <string name="state_expanded">rozwinięte</string>
+    <string name="state_collapsed">zwinięte</string>
+    <string name="metric_label_kg">%1$s (kg)</string>
+    <string name="metric_label_cm">%1$s (cm)</string>
+    <string name="metric_weight">Waga</string>
+    <string name="metric_height">Wzrost</string>
+    <string name="metric_chest">Klatka</string>
+    <string name="metric_waist">Pas</string>
+    <string name="metric_biceps">Biceps</string>
+    <string name="metric_thigh">Udo</string>
+    <string name="metric_hips">Biodra</string>
+    <string name="metric_neck">Szyja</string>
+
+    <!-- Własne ćwiczenie -->
+    <string name="exercise_create">Dodaj własne ćwiczenie</string>
+    <string name="exercise_new">Nowe ćwiczenie</string>
+    <string name="exercise_edit">Edytuj ćwiczenie</string>
+    <string name="exercise_options">Opcje ćwiczenia</string>
+    <string name="exercise_own_group">%1$s · Własne</string>
+    <string name="exercise_name">Nazwa (wymagana)</string>
+    <string name="exercise_name_error">Wpisz nazwę ćwiczenia</string>
+    <string name="exercise_muscle">Partia główna (wymagana)</string>
+    <string name="exercise_muscle_title">Partia główna</string>
+    <string name="exercise_muscle_error">Wybierz partię główną albo cardio</string>
+    <string name="exercise_cardio_body">Bez partii mięśniowych, np. bieg lub rower</string>
+    <string name="exercise_function">Funkcja mięśnia</string>
+    <string name="exercise_function_hint">Po niej aplikacja szuka podobnych ćwiczeń do zamiany</string>
+    <string name="exercise_secondary">Partie drugorzędne</string>
+    <string name="exercise_secondary_hint">W objętości liczą się jako pół serii</string>
+    <string name="exercise_log_type">Co zapisujesz w serii</string>
+    <string name="exercise_log_type_hint">Po pierwszym użyciu ćwiczenia nie można tego zmienić</string>
+    <string name="exercise_log_type_locked">Ćwiczenie jest już w treningu albo planie, więc nie można tego zmienić</string>
+    <string name="exercise_photo">Zdjęcie ćwiczenia</string>
+    <string name="exercise_photo_of">Zdjęcie: %1$s</string>
+    <string name="exercise_photo_add">Dodaj zdjęcie</string>
+    <string name="exercise_photo_change">Zmień zdjęcie</string>
+    <string name="exercise_instruction">Instrukcja</string>
+    <string name="exercise_instruction_hint">Każdy krok w nowej linii</string>
+    <string name="exercise_tip">Wskazówka</string>
+    <string name="exercise_delete">Usuń ćwiczenie</string>
+    <string name="exercise_delete_title">Usunąć ćwiczenie?</string>
+    <string name="exercise_delete_used">„%1$s” zniknie ze słownika, ale zostanie w zapisanych treningach i planach, w których już jest. Tej operacji nie można cofnąć.</string>
+    <string name="exercise_delete_unused">„%1$s” zniknie na stałe razem ze zdjęciem i opisem. Nie ma go w żadnym treningu ani planie.</string>
+    <string name="log_type_weight_reps">Ciężar i powtórzenia</string>
+    <string name="log_type_weight_reps_example">np. wyciskanie sztangi</string>
+    <string name="log_type_reps">Powtórzenia</string>
+    <string name="log_type_reps_example">np. brzuszki</string>
+    <string name="log_type_time">Czas</string>
+    <string name="log_type_time_example">np. deska</string>
+    <string name="log_type_distance_weight">Dystans i ciężar</string>
+    <string name="log_type_distance_weight_example">np. spacer farmera</string>
+    <string name="log_type_load_reps">Masa ciała i powtórzenia</string>
+    <string name="log_type_load_reps_example">z dodatkowym ciężarem albo asystą, np. podciąganie</string>
+    <string name="log_type_time_weight">Czas i ciężar</string>
+    <string name="log_type_time_weight_example">np. deska z obciążeniem</string>
+    <string name="log_type_distance_time">Dystans i czas</string>
+    <string name="log_type_distance_time_example">np. bieg</string>
+
+    <!-- Ustawienia -->
+    <string name="settings_title">Ustawienia</string>
+    <string name="settings_weekly_goal">Cel tygodniowy</string>
+    <string name="settings_weekly_goal_body">Kalendarz w zakładce Progres pokazuje, ile treningów z tego celu masz już w tym tygodniu.</string>
+    <plurals name="settings_goal_value">
+        <item quantity="one">%1$d trening w tygodniu</item>
+        <item quantity="few">%1$d treningi w tygodniu</item>
+        <item quantity="many">%1$d treningów w tygodniu</item>
+        <item quantity="other">%1$d treningu w tygodniu</item>
+    </plurals>
+    <string name="settings_rest_signal">Sygnał końca przerwy</string>
+    <string name="settings_rest_signal_body">Dźwięk i wibracja. Poza aplikacją tylko razem z powiadomieniami.</string>
+    <string name="settings_notifications">Powiadomienia</string>
+    <string name="settings_notifications_body">Koniec przerwy, gdy telefon jest zablokowany albo używasz innej aplikacji</string>
+    <string name="settings_notifications_allow">Zezwól na powiadomienia</string>
+    <string name="settings_notifications_blocked">Telefon ich teraz nie pokaże, bo AwareFit nie ma na to zgody.</string>
 </resources>

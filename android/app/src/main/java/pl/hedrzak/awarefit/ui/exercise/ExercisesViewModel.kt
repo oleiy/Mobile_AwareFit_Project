@@ -1,5 +1,6 @@
 package pl.hedrzak.awarefit.ui.exercise
 
+import android.database.SQLException
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -10,10 +11,14 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.toRoute
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import pl.hedrzak.awarefit.appContainer
 import pl.hedrzak.awarefit.data.repository.ExerciseRepository
 import pl.hedrzak.awarefit.data.repository.WorkoutRepository
@@ -22,6 +27,7 @@ import pl.hedrzak.awarefit.domain.calc.availableFunctions
 import pl.hedrzak.awarefit.domain.calc.filterExercises
 import pl.hedrzak.awarefit.domain.calc.keptFunction
 import pl.hedrzak.awarefit.domain.model.Exercise
+import pl.hedrzak.awarefit.domain.model.ExerciseDetails
 import pl.hedrzak.awarefit.domain.model.MuscleFunction
 import pl.hedrzak.awarefit.domain.model.MuscleGroup
 import pl.hedrzak.awarefit.ui.navigation.ExercisesRoute
@@ -43,6 +49,9 @@ data class ExercisesUiState(
     val hiddenHomeCount: Int = 0,
 )
 
+/** [isUsed]: ćwiczenie zniknie tylko ze słownika, bo jest w treningach albo planach. */
+data class ExerciseRemoval(val id: Long, val name: String, val isUsed: Boolean)
+
 private const val QUERY = "query"
 private const val GROUPS = "groups"
 private const val CARDIO = "cardio"
@@ -54,8 +63,9 @@ private const val RECENT_LIMIT = 5
 
 /** Filtry i otwarty arkusz są w [SavedStateHandle], więc przeżywają obrót i zamknięcie przez system. */
 class ExercisesViewModel(
-    repository: ExerciseRepository,
+    private val repository: ExerciseRepository,
     workouts: WorkoutRepository,
+    private val writeScope: CoroutineScope,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
     /** Stan Compose, nie przepływ: pole tekstowe musi dostać wpisany znak od razu. */
@@ -123,6 +133,43 @@ class ExercisesViewModel(
         }
     }
 
+    /** Nowe ćwiczenie dodaje się do zaznaczonych; przy zamianie zastępuje zaznaczone. */
+    fun onCreated(id: Long, isSingle: Boolean) {
+        if (id !in selectedIds.value) onSelectionToggle(id, isSingle)
+    }
+
+    /** Własne ćwiczenie, o którego usunięcie pytamy. */
+    var removal by mutableStateOf<ExerciseRemoval?>(null)
+        private set
+
+    private val _hasSaveError = MutableStateFlow(false)
+    val hasSaveError: StateFlow<Boolean> = _hasSaveError.asStateFlow()
+
+    fun onRemoveClick(exercise: ExerciseDetails) {
+        viewModelScope.launch { removal = ExerciseRemoval(exercise.id, exercise.name, repository.isUsed(exercise.id)) }
+    }
+
+    fun onRemoveDismiss() {
+        removal = null
+    }
+
+    fun onRemoveConfirm() {
+        val id = removal?.id ?: return
+        removal = null
+        info.close()
+        writeScope.launch {
+            try {
+                repository.removeOwnExercise(id)
+            } catch (_: SQLException) {
+                _hasSaveError.value = true
+            }
+        }
+    }
+
+    fun onSaveErrorDismiss() {
+        _hasSaveError.value = false
+    }
+
     fun onSelectionClear() {
         savedState[SELECTED] = LongArray(0)
     }
@@ -158,6 +205,7 @@ class ExercisesViewModel(
                 ExercisesViewModel(
                     appContainer.exerciseRepository,
                     appContainer.workoutRepository,
+                    appContainer.writeScope,
                     createSavedStateHandle(),
                 )
             }

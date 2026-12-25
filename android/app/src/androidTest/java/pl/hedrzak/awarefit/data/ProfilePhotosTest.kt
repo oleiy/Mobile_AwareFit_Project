@@ -23,6 +23,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import pl.hedrzak.awarefit.data.db.AppDatabase
+import pl.hedrzak.awarefit.data.photo.ExercisePhotos
 import pl.hedrzak.awarefit.data.photo.ProfilePhotos
 import pl.hedrzak.awarefit.data.repository.UserRepository
 
@@ -100,7 +101,7 @@ class ProfilePhotosTest {
     fun zdjecie_widac_na_koncie_i_znika_razem_z_nim() = runBlocking {
         val database = AppDatabase.create(context, TEST_FILE)
         try {
-            val users = UserRepository(database, photos)
+            val users = UserRepository(database, photos, ExercisePhotos(context, TEST_FILE))
             assertNull(users.register("Ola_1", PASSWORD))
             val id = users.observeCurrentUserWithPhoto().first()!!.id
             writeSource(600, 600) { Color.RED }

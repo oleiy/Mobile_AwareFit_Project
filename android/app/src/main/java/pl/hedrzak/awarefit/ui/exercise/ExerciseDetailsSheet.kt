@@ -37,6 +37,8 @@ import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.model.ExerciseDetails
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
+import pl.hedrzak.awarefit.ui.component.MenuOption
+import pl.hedrzak.awarefit.ui.component.OptionsMenu
 import pl.hedrzak.awarefit.ui.component.RecordRow
 import pl.hedrzak.awarefit.ui.component.SheetHeader
 import pl.hedrzak.awarefit.ui.component.recordName
@@ -54,13 +56,23 @@ fun ExerciseDetailsSheet(
     /** Puste w słowniku, gdzie nie ma do czego dodać ćwiczenia. */
     onAdd: (() -> Unit)? = null,
     addLabel: String = stringResource(R.string.details_add),
+    /** Tylko własne ćwiczenie otwarte ze słownika można zmienić i usunąć. */
+    ownActions: OwnExerciseActions? = null,
 ) {
     // Z przyciskiem na dole arkusz otwiera się od razu w całości.
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = onAdd != null),
     ) {
-        SheetHeader(details.name, onDismiss)
+        SheetHeader(details.name, onDismiss) {
+            if (ownActions != null) {
+                OptionsMenu(
+                    stringResource(R.string.exercise_options),
+                    delete = MenuOption(R.drawable.ic_delete, stringResource(R.string.exercise_delete), ownActions.onDelete),
+                    options = listOf(MenuOption(R.drawable.ic_edit, stringResource(R.string.exercise_edit), ownActions.onEdit)),
+                )
+            }
+        }
         var tab by rememberSaveable(details.id) { mutableStateOf(DetailsTab.INFO) }
         PrimaryTabRow(selectedTabIndex = tab.ordinal, containerColor = Color.Transparent) {
             DetailsTab.entries.forEach {
@@ -85,6 +97,8 @@ fun ExerciseDetailsSheet(
         }
     }
 }
+
+class OwnExerciseActions(val onEdit: () -> Unit, val onDelete: () -> Unit)
 
 private enum class DetailsTab(@param:StringRes val label: Int) {
     INFO(R.string.details_tab_info),
@@ -119,7 +133,7 @@ private fun Info(details: ExerciseDetails, results: ExerciseResults?, modifier: 
 @Composable
 private fun Drawings(details: ExerciseDetails) {
     if (details.imagePaths.isEmpty()) {
-        SheetCard(stringResource(R.string.details_drawing)) { Missing() }
+        SheetCard(stringResource(if (details.isOwn) R.string.exercise_photo else R.string.details_drawing)) { Missing() }
         return
     }
     ExerciseDrawings(details.name, details.imagePaths)

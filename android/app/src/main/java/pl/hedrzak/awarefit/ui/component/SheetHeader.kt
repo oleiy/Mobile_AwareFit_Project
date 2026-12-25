@@ -19,7 +19,11 @@ import pl.hedrzak.awarefit.R
 
 /** Tytuł arkusza z przyciskiem zamknięcia. */
 @Composable
-fun SheetHeader(title: String, onClose: () -> Unit) {
+fun SheetHeader(title: String, onClose: () -> Unit) = SheetHeader(title, onClose, actions = {})
+
+/** To samo z menu przed przyciskiem zamknięcia. */
+@Composable
+fun SheetHeader(title: String, onClose: () -> Unit, actions: @Composable () -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -29,6 +33,7 @@ fun SheetHeader(title: String, onClose: () -> Unit) {
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.weight(1f).semantics { heading() },
         )
+        actions()
         IconButton(onClick = onClose) {
             Icon(painterResource(R.drawable.ic_close), stringResource(R.string.action_close))
         }

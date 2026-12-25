@@ -233,7 +233,7 @@ private fun SavedWorkoutRow.toModel(
             sets = row.sets.sortedBy { it.position }.map { WorkoutSet(it.id, it.isDone, it.values) },
             isCardio = row.exercise.movementPatternId == cardioPatternId,
             groupNames = groupNames[row.exercise.id].orEmpty(),
-            imagePath = row.images.minByOrNull { it.frameNo }?.path,
+            imagePath = row.images.minByOrNull { it.frameNo }?.path ?: row.exercise.photoPath,
             restSeconds = row.workoutExercise.restSeconds,
             note = row.workoutExercise.note?.ifBlank { null },
         )

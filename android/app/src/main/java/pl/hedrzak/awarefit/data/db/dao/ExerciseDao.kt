@@ -1,9 +1,14 @@
 package pl.hedrzak.awarefit.data.db.dao
 
 import androidx.room.Dao
+import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import pl.hedrzak.awarefit.data.db.entity.AttributionEntity
+import pl.hedrzak.awarefit.data.db.entity.ExerciseEntity
+import pl.hedrzak.awarefit.data.db.entity.ExerciseFunctionEntity
+import pl.hedrzak.awarefit.data.db.entity.ExerciseMuscleEntity
 import pl.hedrzak.awarefit.data.db.entity.MuscleGroupEntity
 
 data class ExerciseRow(
@@ -11,6 +16,7 @@ data class ExerciseRow(
     val name: String,
     val pattern: String,
     val isHome: Boolean,
+    val isArchived: Boolean,
     val imagePath: String?,
 )
 
@@ -29,6 +35,17 @@ data class GroupWeightRow(val exerciseId: Long, val groupId: Long, val weight: D
 
 data class ExerciseFunctionRow(val exerciseId: Long, val functionId: Long)
 
+/** Mięsień do wyboru we własnym ćwiczeniu. */
+data class MuscleRow(
+    val id: Long,
+    val groupId: Long,
+    val groupName: String,
+    val muscleName: String,
+    val musclesInGroup: Int,
+)
+
+data class OwnFunctionRow(val id: Long, val muscleId: Long, val groupId: Long, val name: String)
+
 data class MuscleFunctionRow(val id: Long, val groupId: Long, val name: String)
 
 data class ExerciseTextRow(
@@ -37,16 +54,20 @@ data class ExerciseTextRow(
     val pattern: String,
     val instruction: String?,
     val tip: String?,
+    val photoPath: String?,
 )
 
-private const val VISIBLE = "e.is_archived = 0 AND (e.owner_user_id IS NULL OR e.owner_user_id = :userId)"
+private const val VISIBLE = "(e.owner_user_id IS NULL OR e.owner_user_id = :userId)"
 
 @Dao
 interface ExerciseDao {
     @Query(
         """
-        SELECT e.id, e.name_pl AS name, p.code AS pattern, e.is_home AS isHome,
-            (SELECT i.path FROM exercise_image i WHERE i.exercise_id = e.id ORDER BY i.frame_no LIMIT 1) AS imagePath
+        SELECT e.id, e.name_pl AS name, p.code AS pattern, e.is_home AS isHome, e.is_archived AS isArchived,
+            COALESCE(
+                (SELECT i.path FROM exercise_image i WHERE i.exercise_id = e.id ORDER BY i.frame_no LIMIT 1),
+                e.photo_path
+            ) AS imagePath
         FROM exercise e JOIN movement_pattern p ON p.id = e.movement_pattern_id
         WHERE $VISIBLE
         """,
@@ -120,7 +141,8 @@ interface ExerciseDao {
 
     @Query(
         """
-        SELECT e.name_pl AS name, e.log_type_id AS logTypeId, p.code AS pattern, e.instruction, e.tip
+        SELECT e.name_pl AS name, e.log_type_id AS logTypeId, p.code AS pattern, e.instruction, e.tip,
+            e.photo_path AS photoPath
         FROM exercise e JOIN movement_pattern p ON p.id = e.movement_pattern_id
         WHERE e.id = :id AND (e.owner_user_id IS NULL OR e.owner_user_id = :userId)
         """,
@@ -142,6 +164,81 @@ interface ExerciseDao {
 
     @Query("SELECT path FROM exercise_image WHERE exercise_id = :id ORDER BY frame_no")
     suspend fun getImagePaths(id: Long): List<String>
+
+    @Query(
+        """
+        SELECT m.id, g.id AS groupId, g.name_pl AS groupName, m.name_pl AS muscleName,
+            (SELECT COUNT(*) FROM muscle x WHERE x.group_id = g.id) AS musclesInGroup
+        FROM muscle m JOIN muscle_group g ON g.id = m.group_id
+        ORDER BY g.sort_order, m.sort_order
+        """,
+    )
+    suspend fun getAllMuscles(): List<MuscleRow>
+
+    @Query(
+        """
+        SELECT f.id, f.muscle_id AS muscleId, m.group_id AS groupId, mv.name_pl AS name
+        FROM muscle_function f
+        JOIN muscle m ON m.id = f.muscle_id
+        JOIN movement mv ON mv.id = f.movement_id
+        WHERE f.in_awarefit = 1
+        ORDER BY f.id
+        """,
+    )
+    suspend fun getFunctionsByMuscle(): List<OwnFunctionRow>
+
+    // Własne ćwiczenia
+
+    @Query("SELECT * FROM exercise WHERE id = :id AND owner_user_id = :userId")
+    suspend fun getOwn(id: Long, userId: Long): ExerciseEntity?
+
+    @Query("SELECT * FROM exercise_muscle WHERE exercise_id = :id")
+    suspend fun getOwnMuscles(id: Long): List<ExerciseMuscleEntity>
+
+    @Query("SELECT muscle_function_id FROM exercise_function WHERE exercise_id = :id")
+    suspend fun getOwnFunctionIds(id: Long): List<Long>
+
+    /** W treningu, także trwającym, albo w planie. */
+    @Query(
+        """
+        SELECT EXISTS (SELECT 1 FROM workout_exercise WHERE exercise_id = :id)
+            OR EXISTS (SELECT 1 FROM plan_exercise WHERE exercise_id = :id)
+        """,
+    )
+    suspend fun isUsed(id: Long): Boolean
+
+    @Query("SELECT MAX(id) FROM exercise WHERE owner_user_id IS NOT NULL")
+    suspend fun getLastOwnId(): Long?
+
+    @Query("SELECT id FROM movement_pattern WHERE code = :code")
+    suspend fun getPatternId(code: String): Long
+
+    @Query("SELECT id FROM equipment WHERE code = :code")
+    suspend fun getEquipmentId(code: String): Long
+
+    @Insert
+    suspend fun insertExercise(exercise: ExerciseEntity)
+
+    @Update
+    suspend fun updateExercise(exercise: ExerciseEntity)
+
+    @Query("DELETE FROM exercise WHERE id = :id AND owner_user_id = :userId")
+    suspend fun deleteOwn(id: Long, userId: Long)
+
+    @Insert
+    suspend fun insertMuscles(muscles: List<ExerciseMuscleEntity>)
+
+    @Query("DELETE FROM exercise_muscle WHERE exercise_id = :id")
+    suspend fun deleteMuscles(id: Long)
+
+    @Insert
+    suspend fun insertFunctions(functions: List<ExerciseFunctionEntity>)
+
+    @Query("DELETE FROM exercise_function WHERE exercise_id = :id")
+    suspend fun deleteFunctions(id: Long)
+
+    @Query("SELECT photo_path FROM exercise WHERE owner_user_id = :userId AND photo_path IS NOT NULL")
+    suspend fun getPhotoPaths(userId: Long): List<String>
 
     @Query("SELECT * FROM attribution ORDER BY id")
     suspend fun getAttributions(): List<AttributionEntity>

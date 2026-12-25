@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import pl.hedrzak.awarefit.appContainer
 import pl.hedrzak.awarefit.data.repository.ExerciseRepository
+import pl.hedrzak.awarefit.data.repository.UserRepository
 import pl.hedrzak.awarefit.data.repository.WorkoutRepository
 import pl.hedrzak.awarefit.domain.calc.CalendarMonth
 import pl.hedrzak.awarefit.domain.calc.DatedVolume
@@ -59,6 +60,7 @@ data class ProgressUiState(
     val hasWorkouts: Boolean = false,
     val volume: VolumeSeries? = null,
     val calendar: CalendarMonth? = null,
+    val weeklyGoal: Int = 0,
     /** Treningi dnia otwartego w kalendarzu; puste = arkusz zamknięty. */
     val dayWorkouts: List<HistoryWorkout> = emptyList(),
     val exercise: ChartedExercise? = null,
@@ -79,14 +81,16 @@ private const val NO_DAY = Long.MIN_VALUE
 class ProgressViewModel(
     workouts: WorkoutRepository,
     exercises: ExerciseRepository,
+    users: UserRepository,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
     private val choice = combine(
         savedState.getStateFlow(PERIOD, VolumePeriod.WEEKS_8.name),
         savedState.getStateFlow<String?>(MONTH, null),
         savedState.getStateFlow(DAY, NO_DAY),
-    ) { period, month, day ->
-        Triple(VolumePeriod.valueOf(period), month?.let(YearMonth::parse), day)
+        users.observeSettings(),
+    ) { period, month, day, settings ->
+        Choice(VolumePeriod.valueOf(period), month?.let(YearMonth::parse), day, settings.weeklyGoal)
     }
 
     /** Liczone raz po zmianie historii, nie przy każdym dotknięciu. */
@@ -117,7 +121,7 @@ class ProgressViewModel(
 
     val uiState: StateFlow<ProgressUiState> =
         combine(history, exercises.observeMuscleProfile(), todayFlow(), choice, exercise) {
-                computed, profile, today, (period, chosenMonth, day), exercise ->
+                computed, profile, today, (period, chosenMonth, day, weeklyGoal), exercise ->
             val zone = ZoneId.systemDefault()
             fun dateOf(time: Long) = Instant.ofEpochMilli(time).atZone(zone).toLocalDate()
             val month = chosenMonth ?: YearMonth.from(today)
@@ -127,6 +131,7 @@ class ProgressViewModel(
                 hasWorkouts = computed.list.isNotEmpty(),
                 volume = volumeSeries(computed.volumes, period, today),
                 calendar = calendarMonth(dates, computed.records.map { dateOf(it.startedAt) }, month, today),
+                weeklyGoal = weeklyGoal,
                 dayWorkouts = if (day == NO_DAY) {
                     emptyList()
                 } else {
@@ -163,6 +168,8 @@ class ProgressViewModel(
         savedState[EXERCISE] = id
     }
 
+    private data class Choice(val period: VolumePeriod, val month: YearMonth?, val day: Long, val weeklyGoal: Int)
+
     private class Computed(
         val list: List<Workout>,
         val workouts: List<HistoryWorkout>,
@@ -176,6 +183,7 @@ class ProgressViewModel(
                 ProgressViewModel(
                     appContainer.workoutRepository,
                     appContainer.exerciseRepository,
+                    appContainer.userRepository,
                     createSavedStateHandle(),
                 )
             }

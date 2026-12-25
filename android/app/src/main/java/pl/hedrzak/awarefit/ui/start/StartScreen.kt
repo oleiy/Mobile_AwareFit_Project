@@ -78,6 +78,7 @@ private val CARD_PADDING = 16.dp
 @Composable
 fun StartScreen(
     onExercisesClick: () -> Unit,
+    onAddMeasurementClick: () -> Unit,
     onPlanClick: (planId: Long) -> Unit,
     onOpenSession: () -> Unit,
     onProgressClick: () -> Unit,
@@ -96,7 +97,7 @@ fun StartScreen(
     ) {
         StreakCard(state.streakWeeks, state.thisWeek, state.days, onCalendarClick)
         StartVolumeCard(state.volume, viewModel::onPeriodSelected, onProgressClick)
-        Shortcuts(onExercisesClick)
+        Shortcuts(onExercisesClick, onAddMeasurementClick)
         val plan = state.plan
         if (plan == null) {
             NoPlanCard(starter::onEmptyWorkoutClick)
@@ -237,7 +238,7 @@ private fun CardArrow(description: String, onClick: () -> Unit) {
 
 /** Dwa równe skróty; przy dużym tekście jeden pod drugim. */
 @Composable
-private fun Shortcuts(onExercisesClick: () -> Unit) {
+private fun Shortcuts(onExercisesClick: () -> Unit, onAddMeasurementClick: () -> Unit) {
     val exercises = @Composable { width: Modifier ->
         Shortcut(
             R.drawable.ic_book,
@@ -245,9 +246,12 @@ private fun Shortcuts(onExercisesClick: () -> Unit) {
             width.clip(CardDefaults.outlinedShape).clickable(role = Role.Button, onClick = onExercisesClick),
         )
     }
-    // Dodawanie pomiaru powstanie razem z pomiarami ciała; do tego czasu skrót nic nie robi.
     val measurement = @Composable { width: Modifier ->
-        Shortcut(R.drawable.ic_add, stringResource(R.string.start_measurement), width)
+        Shortcut(
+            R.drawable.ic_add,
+            stringResource(R.string.start_measurement),
+            width.clip(CardDefaults.outlinedShape).clickable(role = Role.Button, onClick = onAddMeasurementClick),
+        )
     }
     if (LocalDensity.current.fontScale >= 1.3f) {
         exercises(Modifier.fillMaxWidth())

@@ -23,10 +23,12 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import pl.hedrzak.awarefit.appContainer
+import pl.hedrzak.awarefit.data.photo.CameraFile
 import pl.hedrzak.awarefit.data.photo.ProfilePhotos
 import pl.hedrzak.awarefit.data.repository.SessionRepository
 import pl.hedrzak.awarefit.data.repository.UserRepository
 import pl.hedrzak.awarefit.domain.model.User
+import pl.hedrzak.awarefit.ui.component.PhotoActions
 
 data class AccountUiState(
     /** Puste = jeszcze się wczytuje. */
@@ -45,8 +47,9 @@ class AccountViewModel(
     private val users: UserRepository,
     sessions: SessionRepository,
     private val photos: ProfilePhotos,
+    private val camera: CameraFile,
     private val writeScope: CoroutineScope,
-) : ViewModel() {
+) : ViewModel(), PhotoActions {
     private val state = MutableStateFlow(AccountUiState())
 
     /** Przy wylogowaniu i usunięciu ekran do końca pokazuje konto, a nie na chwilę puste miejsce. */
@@ -111,15 +114,14 @@ class AccountViewModel(
         }
     }
 
-    /** Adres pliku dla aplikacji aparatu. */
-    fun cameraUri(): Uri = photos.cameraUri()
+    override fun cameraUri(): Uri = camera.uri()
 
-    fun onCameraResult(hasPhoto: Boolean) {
-        if (hasPhoto) onPhotoPicked(photos.cameraUri()) else writeScope.launch { photos.clearCamera() }
+    override fun onCameraResult(hasPhoto: Boolean) {
+        if (hasPhoto) onPhotoPicked(camera.uri()) else writeScope.launch { camera.clear() }
     }
 
     /** Aplikację aparatu system może przeczekać bez naszej, więc konto czytamy z bazy, a nie ze stanu ekranu. */
-    fun onPhotoPicked(uri: Uri) {
+    override fun onPhotoPicked(uri: Uri) {
         writeScope.launch {
             val account = users.observeCurrentUser().filterNotNull().first()
             try {
@@ -127,17 +129,16 @@ class AccountViewModel(
             } catch (_: IOException) {
                 onPhotoError()
             }
-            photos.clearCamera()
+            camera.clear()
         }
     }
 
-    fun onPhotoDelete() {
+    override fun onPhotoDelete() {
         val id = uiState.value.user?.id ?: return
         writeScope.launch { photos.delete(id) }
     }
 
-    /** Także wtedy, gdy na telefonie nie ma czym zrobić ani wybrać zdjęcia. */
-    fun onPhotoError() = state.update { it.copy(hasPhotoError = true) }
+    override fun onPhotoError() = state.update { it.copy(hasPhotoError = true) }
 
     fun onPhotoErrorDismiss() = state.update { it.copy(hasPhotoError = false) }
 
@@ -150,6 +151,7 @@ class AccountViewModel(
                     appContainer.userRepository,
                     appContainer.sessionRepository,
                     appContainer.profilePhotos,
+                    appContainer.cameraFile,
                     appContainer.writeScope,
                 )
             }

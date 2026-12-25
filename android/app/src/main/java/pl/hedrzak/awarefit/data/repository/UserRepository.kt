@@ -12,9 +12,11 @@ import pl.hedrzak.awarefit.data.db.AppDatabase
 import pl.hedrzak.awarefit.data.db.entity.AppStateEntity
 import pl.hedrzak.awarefit.data.db.entity.UserEntity
 import pl.hedrzak.awarefit.data.db.entity.UserSettingsEntity
+import pl.hedrzak.awarefit.data.photo.ExercisePhotos
 import pl.hedrzak.awarefit.data.photo.ProfilePhotos
 import pl.hedrzak.awarefit.domain.model.Gender
 import pl.hedrzak.awarefit.domain.model.User
+import pl.hedrzak.awarefit.domain.model.UserSettings
 import pl.hedrzak.awarefit.domain.validation.EmailError
 import pl.hedrzak.awarefit.domain.validation.UsernameError
 import pl.hedrzak.awarefit.domain.validation.emailError
@@ -29,8 +31,13 @@ data class ProfileSaveResult(val usernameError: UsernameError? = null, val email
 }
 
 /** Konta na tym urządzeniu i to, kto z nich teraz korzysta. */
-class UserRepository(private val database: AppDatabase, private val photos: ProfilePhotos) {
+class UserRepository(
+    private val database: AppDatabase,
+    private val photos: ProfilePhotos,
+    private val exercisePhotos: ExercisePhotos,
+) {
     private val dao = database.userDao()
+    private val exerciseDao = database.exerciseDao()
 
     /** Puste = nikt nie jest zalogowany. */
     fun observeCurrentUser(): Flow<User?> = dao.observeCurrentUser().map { it?.toModel() }.distinctUntilChanged()
@@ -123,10 +130,23 @@ class UserRepository(private val database: AppDatabase, private val photos: Prof
         val id = observeCurrentUser().first()?.id
         val account = dao.getAccounts().find { it.id == id } ?: return false
         if (!account.hasPassword(password)) return false
+        val exercisePhotoPaths = exerciseDao.getPhotoPaths(account.id)
         dao.deleteAccount(account.id)
         photos.delete(account.id)
+        exercisePhotos.delete(exercisePhotoPaths)
         return true
     }
+
+    /** Ustawienia zalogowanego użytkownika albo gościa. */
+    fun observeSettings(): Flow<UserSettings> = dao.observeSettings().map { row ->
+        if (row == null) UserSettings() else UserSettings(row.weeklyGoal, row.isRestSignalEnabled, row.isNotificationsEnabled)
+    }.distinctUntilChanged()
+
+    suspend fun setWeeklyGoal(goal: Int) = dao.setWeeklyGoal(goal)
+
+    suspend fun setRestSignalEnabled(isEnabled: Boolean) = dao.setRestSignalEnabled(isEnabled)
+
+    suspend fun setNotificationsEnabled(isEnabled: Boolean) = dao.setNotificationsEnabled(isEnabled)
 
     private suspend fun UserEntity.hasPassword(password: String) =
         withContext(Dispatchers.Default) { isPasswordCorrect(password, passwordHash.orEmpty()) }

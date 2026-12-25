@@ -73,7 +73,7 @@ pl.hedrzak.awarefit
 │  ├─ db            AppDatabase, Converters
 │  │  ├─ entity     po jednym pliku na grupę tabel
 │  │  └─ dao
-│  ├─ photo         zdjęcia profilowe w plikach aplikacji
+│  ├─ photo         zdjęcia profilowe i własnych ćwiczeń w plikach aplikacji
 │  └─ repository    User, Exercise, Plan, Workout, Session, Measurement
 ├─ domain
 │  ├─ model         modele używane przez ekrany
@@ -85,7 +85,7 @@ pl.hedrzak.awarefit
    ├─ component     AwareCard, SetTable, EmptyState, ConfirmDialog…
    ├─ format        liczby, daty i czas po polsku
    ├─ navigation    trasy, dolny pasek, baner sesji
-   └─ start, training, plan, session, workout (edycja treningu i serii), exercise, history, progress, account, settings
+   └─ start, training, plan, session, workout (edycja treningu i serii), exercise, history, progress, account, measurement, settings
 ```
 
 Każdy pakiet w `ui` ma ten sam układ: `XxxScreen.kt`, `XxxViewModel.kt`, `XxxUiState.kt`. Element trafia do `ui/component` dopiero wtedy, gdy używają go dwa ekrany; wyjątkiem jest `SetTable`, bo od początku wiadomo, że użyją go cztery.

@@ -17,7 +17,7 @@ data class SimilarExercises(
 
 /** Puste = nie ma takiego ćwiczenia. */
 fun similarExercises(catalog: ExerciseCatalog, exerciseId: Long): SimilarExercises? {
-    val replaced = catalog.exercises.find { it.id == exerciseId } ?: return null
+    val replaced = (catalog.exercises + catalog.archived).find { it.id == exerciseId } ?: return null
     fun sharedCount(exercise: Exercise) = exercise.functionIds.count { it in replaced.functionIds }
     // Filtr bez warunków daje kolejność alfabetyczną, a sortowanie po niej jej nie psuje.
     val similar = filterExercises(catalog.exercises.filter { it.id != exerciseId && sharedCount(it) > 0 }, ExerciseFilter())

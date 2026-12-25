@@ -30,7 +30,7 @@
         <receiver
             android:name=".rest.RestEndReceiver"
             android:exported="false" />
-        <!-- Zdjęcie profilowe robi aplikacja aparatu, więc nie potrzebujemy uprawnienia CAMERA. -->
+        <!-- Zdjęcia robi aplikacja aparatu, więc nie potrzebujemy uprawnienia CAMERA. -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

@@ -136,12 +136,7 @@ data class ExerciseEntity(
     @ColumnInfo(name = "is_home", defaultValue = "0") val isHome: Boolean = false,
     /** Zdjęcie własnego ćwiczenia w pamięci aplikacji. */
     @ColumnInfo(name = "photo_path") val photoPath: String?,
-) {
-    companion object {
-        /** Niższe numery są zarezerwowane dla ćwiczeń wbudowanych; pilnuje tego też baza. */
-        const val FIRST_OWN_ID = 1_000_000L
-    }
-}
+)
 
 @Entity(
     tableName = "exercise_muscle",

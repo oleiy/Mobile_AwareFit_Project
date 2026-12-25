@@ -18,7 +18,7 @@ data class SavedExerciseRow(
         parentColumn = "exercise_id",
         entityColumn = "id",
         entity = ExerciseEntity::class,
-        projection = ["id", "name_pl", "log_type_id", "movement_pattern_id"],
+        projection = ["id", "name_pl", "log_type_id", "movement_pattern_id", "photo_path"],
     )
     val exercise: ExerciseHead,
     @Relation(parentColumn = "id", entityColumn = "workout_exercise_id")

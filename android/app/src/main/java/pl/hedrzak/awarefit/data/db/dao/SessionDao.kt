@@ -23,6 +23,8 @@ data class ExerciseHead(
     @ColumnInfo(name = "name_pl") val name: String,
     @ColumnInfo(name = "log_type_id") val logTypeId: Long,
     @ColumnInfo(name = "movement_pattern_id") val movementPatternId: Long,
+    /** Zdjęcie własnego ćwiczenia; zastępuje rysunek. */
+    @ColumnInfo(name = "photo_path") val photoPath: String?,
 )
 
 data class WorkoutExerciseWithSets(
@@ -31,7 +33,7 @@ data class WorkoutExerciseWithSets(
         parentColumn = "exercise_id",
         entityColumn = "id",
         entity = ExerciseEntity::class,
-        projection = ["id", "name_pl", "log_type_id", "movement_pattern_id"],
+        projection = ["id", "name_pl", "log_type_id", "movement_pattern_id", "photo_path"],
     )
     val exercise: ExerciseHead,
     @Relation(parentColumn = "exercise_id", entityColumn = "exercise_id")

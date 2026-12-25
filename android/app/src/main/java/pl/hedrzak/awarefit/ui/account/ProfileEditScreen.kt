@@ -42,6 +42,7 @@ import pl.hedrzak.awarefit.domain.validation.USERNAME_MAX
 import pl.hedrzak.awarefit.ui.component.AwareScaffold
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.CountedTextField
+import pl.hedrzak.awarefit.ui.component.PhotoErrorEffect
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.component.ViewToggle
 import pl.hedrzak.awarefit.ui.component.rememberGuardedBack

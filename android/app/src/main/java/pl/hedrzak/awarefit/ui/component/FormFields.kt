@@ -227,7 +227,10 @@ fun PickerField(
     @DrawableRes icon: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    hint: String? = null,
     error: String? = null,
+    /** Niedostępne pole zostaje czytelne, bo jego wartość nadal obowiązuje; powód podaje [hint]. */
+    isEnabled: Boolean = true,
     /** Ekran ma przewinąć się do pola, bo przez nie nie udał się zapis. */
     shouldShow: Boolean = false,
     onShown: () -> Unit = {},
@@ -248,16 +251,16 @@ fun PickerField(
             // Długa data łamie się, zamiast znikać za krawędzią.
             singleLine = false,
             isError = error != null,
-            supportingText = error?.let { { Text(it) } },
-            trailingIcon = { Icon(painterResource(icon), contentDescription = null) },
+            supportingText = (error ?: hint)?.let { { Text(it) } },
+            trailingIcon = { Icon(painterResource(if (isEnabled) icon else R.drawable.ic_lock), contentDescription = null) },
             modifier = Modifier.fillMaxWidth().focusProperties { canFocus = false }.clearAndSetSemantics {},
         )
         Box(
             Modifier
                 .matchParentSize()
                 .clip(MaterialTheme.shapes.large)
-                .clickable(role = Role.Button, onClick = onClick)
-                .semantics { contentDescription = listOfNotNull(label, value, error).joinToString() },
+                .clickable(enabled = isEnabled, role = Role.Button, onClick = onClick)
+                .semantics { contentDescription = listOf(label, value, error ?: hint).filterNot { it.isNullOrEmpty() }.joinToString() },
         )
     }
 }

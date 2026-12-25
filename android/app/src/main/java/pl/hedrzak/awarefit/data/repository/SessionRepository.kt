@@ -528,7 +528,7 @@ private fun SessionWithWorkout.toModel(
             },
             isCardio = row.exercise.movementPatternId == cardioPatternId,
             groupNames = groupNames[row.exercise.id].orEmpty(),
-            imagePath = row.images.minByOrNull { it.frameNo }?.path,
+            imagePath = row.images.minByOrNull { it.frameNo }?.path ?: row.exercise.photoPath,
             restSeconds = row.workoutExercise.restSeconds,
             plannedSetCount = row.workoutExercise.plannedSetCount ?: 0,
             note = row.workoutExercise.note?.ifBlank { null },

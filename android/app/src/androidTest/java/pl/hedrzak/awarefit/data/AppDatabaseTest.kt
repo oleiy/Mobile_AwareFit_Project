@@ -15,6 +15,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import pl.hedrzak.awarefit.data.db.AppDatabase
+import pl.hedrzak.awarefit.data.photo.ExercisePhotos
 import pl.hedrzak.awarefit.data.photo.ProfilePhotos
 import pl.hedrzak.awarefit.data.repository.UserRepository
 
@@ -48,7 +49,7 @@ class AppDatabaseTest {
 
     @Test
     fun gosc_powstaje_tylko_raz() = runBlocking {
-        val users = UserRepository(database, ProfilePhotos(context, TEST_FILE))
+        val users = UserRepository(database, ProfilePhotos(context, TEST_FILE), ExercisePhotos(context, TEST_FILE))
         assertNull(users.observeCurrentUser().first())
 
         users.enterAsGuest()
@@ -63,7 +64,7 @@ class AppDatabaseTest {
 
     @Test
     fun po_wylogowaniu_wraca_ten_sam_gosc() = runBlocking {
-        val users = UserRepository(database, ProfilePhotos(context, TEST_FILE))
+        val users = UserRepository(database, ProfilePhotos(context, TEST_FILE), ExercisePhotos(context, TEST_FILE))
         users.enterAsGuest()
         val guest = users.observeCurrentUser().first()
         execute("UPDATE app_state SET current_user_id = NULL")

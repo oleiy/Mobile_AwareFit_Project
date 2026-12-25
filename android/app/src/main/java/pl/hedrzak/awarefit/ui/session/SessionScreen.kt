@@ -935,7 +935,8 @@ private fun NewRecordEffect(
 private fun NotificationPermissionEffect(viewModel: SessionViewModel) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
     val rest by viewModel.rest.collectAsStateWithLifecycle()
-    val isResting = rest?.isFinished == false
+    val isEnabled by viewModel.isNotificationsEnabled.collectAsStateWithLifecycle()
+    val isResting = isEnabled && rest?.isFinished == false
     val activity = LocalActivity.current
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     var isAsked by rememberSaveable { mutableStateOf(false) }

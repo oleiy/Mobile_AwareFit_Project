@@ -10,6 +10,8 @@ import pl.hedrzak.awarefit.data.db.entity.AppStateEntity
 import pl.hedrzak.awarefit.data.db.entity.UserEntity
 import pl.hedrzak.awarefit.data.db.entity.UserSettingsEntity
 
+private const val CURRENT_USER = "(SELECT current_user_id FROM app_state)"
+
 @Dao
 interface UserDao {
     @Query("SELECT u.* FROM app_state s JOIN user u ON u.id = s.current_user_id")
@@ -37,6 +39,18 @@ interface UserDao {
 
     @Insert
     suspend fun insertSettings(settings: UserSettingsEntity)
+
+    @Query("SELECT x.* FROM app_state s JOIN user_settings x ON x.user_id = s.current_user_id")
+    fun observeSettings(): Flow<UserSettingsEntity?>
+
+    @Query("UPDATE user_settings SET weekly_goal = :goal WHERE user_id = $CURRENT_USER")
+    suspend fun setWeeklyGoal(goal: Int)
+
+    @Query("UPDATE user_settings SET is_rest_signal_enabled = :isEnabled WHERE user_id = $CURRENT_USER")
+    suspend fun setRestSignalEnabled(isEnabled: Boolean)
+
+    @Query("UPDATE user_settings SET is_notifications_enabled = :isEnabled WHERE user_id = $CURRENT_USER")
+    suspend fun setNotificationsEnabled(isEnabled: Boolean)
 
     @Upsert
     suspend fun setAppState(state: AppStateEntity)

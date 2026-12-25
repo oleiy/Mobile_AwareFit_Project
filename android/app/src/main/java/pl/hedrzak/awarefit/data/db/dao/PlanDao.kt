@@ -179,7 +179,10 @@ interface PlanDao {
     @Query(
         """
         SELECT e.id, e.name_pl AS name, e.log_type_id AS logTypeId, p.code = 'cardio' AS isCardio,
-            (SELECT i.path FROM exercise_image i WHERE i.exercise_id = e.id ORDER BY i.frame_no LIMIT 1) AS imagePath,
+            COALESCE(
+                (SELECT i.path FROM exercise_image i WHERE i.exercise_id = e.id ORDER BY i.frame_no LIMIT 1),
+                e.photo_path
+            ) AS imagePath,
             (SELECT x.rest_seconds FROM exercise_preference x
                 WHERE x.user_id = :userId AND x.exercise_id = e.id) AS restSeconds
         FROM exercise e JOIN movement_pattern p ON p.id = e.movement_pattern_id

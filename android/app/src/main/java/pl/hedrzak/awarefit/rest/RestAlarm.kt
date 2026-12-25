@@ -82,7 +82,8 @@ class RestAlarm(private val context: Context) {
         vibrator?.vibrate(VibrationEffect.createWaveform(VIBRATION, -1))
     }
 
-    fun showNotification(exerciseName: String?) {
+    /** [isSilent]: użytkownik wyłączył dźwięk i wibrację. */
+    fun showNotification(exerciseName: String?, isSilent: Boolean) {
         // Zgoda jest osobnym uprawnieniem dopiero od Androida 13.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
@@ -114,6 +115,7 @@ class RestAlarm(private val context: Context) {
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setContentIntent(openApp())
                 .setAutoCancel(true)
+                .setSilent(isSilent)
                 .build(),
         )
     }

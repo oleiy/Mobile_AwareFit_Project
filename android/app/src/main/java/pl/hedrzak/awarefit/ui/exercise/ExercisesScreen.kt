@@ -1,7 +1,6 @@
 package pl.hedrzak.awarefit.ui.exercise
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,20 +16,19 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -42,6 +40,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -61,13 +60,17 @@ import pl.hedrzak.awarefit.domain.calc.ExerciseFilter
 import pl.hedrzak.awarefit.domain.calc.shownFunction
 import pl.hedrzak.awarefit.domain.model.Exercise
 import pl.hedrzak.awarefit.domain.model.MuscleGroup
+import pl.hedrzak.awarefit.domain.validation.EXERCISE_NAME_MAX
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareScaffold
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.BackButton
+import pl.hedrzak.awarefit.ui.component.ConfirmDialog
 import pl.hedrzak.awarefit.ui.component.EmptyState
 import pl.hedrzak.awarefit.ui.component.ExerciseThumbnail
 import pl.hedrzak.awarefit.ui.component.FilterButton
+import pl.hedrzak.awarefit.ui.component.IconLabel
+import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.navigation.ExerciseTarget
 import pl.hedrzak.awarefit.ui.theme.AwareColors
 
@@ -76,7 +79,12 @@ import pl.hedrzak.awarefit.ui.theme.AwareColors
 @Composable
 fun ExercisesScreen(
     onBack: () -> Unit,
-    onSourcesClick: () -> Unit,
+    /** Nowe własne ćwiczenie, od razu z wpisaną nazwą. */
+    onCreateClick: (name: String) -> Unit,
+    onEditClick: (exerciseId: Long) -> Unit,
+    /** Ćwiczenie właśnie dodane albo zmienione w formularzu. */
+    savedExerciseId: Long?,
+    onSavedExerciseShown: () -> Unit,
     /** Puste = sam słownik, bez zaznaczania. */
     onPicked: ((List<Long>) -> Unit)? = null,
     /** Podane = zamiana tego ćwiczenia: można zaznaczyć tylko jedno. */
@@ -96,6 +104,20 @@ fun ExercisesScreen(
     val focusManager = LocalFocusManager.current
     val isForChart = target == ExerciseTarget.PROGRESS
     val isInstant = isForChart || target == ExerciseTarget.WORKOUT
+
+    LaunchedEffect(savedExerciseId) {
+        if (savedExerciseId != null) {
+            if (onPicked == null || isInstant) {
+                viewModel.info.open(savedExerciseId)
+            } else {
+                viewModel.onCreated(savedExerciseId, isSingle = replacedName != null)
+            }
+            onSavedExerciseShown()
+        }
+    }
+    val snackbar = remember { SnackbarHostState() }
+    val hasSaveError by viewModel.hasSaveError.collectAsStateWithLifecycle()
+    SaveErrorEffect(hasSaveError, snackbar, onRetry = null, viewModel::onSaveErrorDismiss)
 
     // Po zmianie filtra lista zaczyna się od góry.
     var shownFilter by rememberSaveable { mutableStateOf(filter.toString()) }
@@ -119,9 +141,17 @@ fun ExercisesScreen(
                     },
                 ),
                 navigationIcon = { BackButton(onBack) },
-                actions = { if (onPicked == null) MoreMenu(onSourcesClick) },
+                actions = {
+                    // Nowe ćwiczenie nie ma jeszcze wyników, więc do wykresu nie ma po co go dodawać.
+                    if (!isForChart) {
+                        IconButton({ onCreateClick("") }) {
+                            Icon(painterResource(R.drawable.ic_add), stringResource(R.string.exercise_create))
+                        }
+                    }
+                },
             )
         },
+        snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             if (onPicked != null && selectedIds.isNotEmpty()) {
                 SelectionBar(
@@ -213,6 +243,7 @@ fun ExercisesScreen(
                             onShowHome = viewModel::onHomeToggle,
                             onClearQuery = { viewModel.onQueryChange("") },
                             onClearFilters = viewModel::onClearFilters,
+                            onCreate = if (isForChart) null else ({ onCreateClick(query.trim().take(EXERCISE_NAME_MAX)) }),
                             modifier = Modifier.fillParentMaxWidth().padding(top = 32.dp),
                         )
                     }
@@ -272,6 +303,29 @@ fun ExercisesScreen(
                     else -> R.string.details_add
                 },
             ),
+            ownActions = if (onPicked == null && shown.isOwn) {
+                OwnExerciseActions(
+                    onEdit = {
+                        // Po powrocie arkusz otworzy się od nowa, już ze zmianami.
+                        viewModel.info.close()
+                        onEditClick(shown.id)
+                    },
+                    onDelete = { viewModel.onRemoveClick(shown) },
+                )
+            } else {
+                null
+            },
+        )
+    }
+    viewModel.removal?.let {
+        ConfirmDialog(
+            title = stringResource(R.string.exercise_delete_title),
+            body = stringResource(if (it.isUsed) R.string.exercise_delete_used else R.string.exercise_delete_unused, it.name),
+            confirmLabel = stringResource(R.string.action_delete),
+            icon = R.drawable.ic_delete,
+            isDestructive = true,
+            onConfirm = viewModel::onRemoveConfirm,
+            onDismiss = viewModel::onRemoveDismiss,
         )
     }
 }
@@ -292,28 +346,6 @@ internal fun SelectionBar(label: String, onClear: () -> Unit, onAdd: () -> Unit)
             TextButton(onClick = onClear) { Text(stringResource(R.string.action_clear)) }
             AwareButton(onClick = onAdd, modifier = Modifier.weight(1f)) {
                 Text(label, textAlign = TextAlign.Center)
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun MoreMenu(onSourcesClick: () -> Unit) {
-    var isOpen by rememberSaveable { mutableStateOf(false) }
-    Box {
-        IconButton(onClick = { isOpen = true }) {
-            Icon(painterResource(R.drawable.ic_more), stringResource(R.string.action_more))
-        }
-        DropdownMenuPopup(expanded = isOpen, onDismissRequest = { isOpen = false }) {
-            DropdownMenuGroup(shapes = MenuDefaults.groupShapes()) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.sources_title)) },
-                    onClick = {
-                        isOpen = false
-                        onSourcesClick()
-                    },
-                )
             }
         }
     }
@@ -444,6 +476,8 @@ private fun NoResults(
     onShowHome: () -> Unit,
     onClearQuery: () -> Unit,
     onClearFilters: () -> Unit,
+    /** Puste = z tego miejsca nie dodaje się własnych ćwiczeń. */
+    onCreate: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val hasQuery = query.isNotBlank()
@@ -458,12 +492,17 @@ private fun NoResults(
         modifier = modifier,
         isScrollable = false,
         action = {
-            when {
-                hiddenHomeCount > 0 -> TextButton(onShowHome) {
-                    Text(stringResource(R.string.exercises_show_home, hiddenHomeCount))
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                if (hasQuery && onCreate != null) {
+                    FilledTonalButton(onCreate) { IconLabel(R.drawable.ic_add, stringResource(R.string.exercise_create)) }
                 }
-                hasQuery -> TextButton(onClearQuery) { Text(stringResource(R.string.exercises_clear_search)) }
-                else -> TextButton(onClearFilters) { Text(stringResource(R.string.exercises_clear_filters)) }
+                when {
+                    hiddenHomeCount > 0 -> TextButton(onShowHome) {
+                        Text(stringResource(R.string.exercises_show_home, hiddenHomeCount))
+                    }
+                    hasQuery -> TextButton(onClearQuery) { Text(stringResource(R.string.exercises_clear_search)) }
+                    else -> TextButton(onClearFilters) { Text(stringResource(R.string.exercises_clear_filters)) }
+                }
             }
         },
     )
@@ -505,7 +544,7 @@ internal fun ExerciseRow(
         Column {
             // Partia w kolorze i grubsza, funkcja zwykłym tekstem pomocniczym.
             Text(
-                group,
+                if (exercise.isOwn) stringResource(R.string.exercise_own_group, group) else group,
                 // Długa nazwa partii dzieli się z łącznikiem, a nie w przypadkowym miejscu.
                 style = MaterialTheme.typography.labelLarge.copy(hyphens = Hyphens.Auto),
                 color = MaterialTheme.colorScheme.primary,

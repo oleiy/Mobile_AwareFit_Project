@@ -19,7 +19,7 @@ interface GuestDataDao {
         SELECT (SELECT COUNT(*) FROM workout WHERE owner_user_id = :userId) AS workoutCount,
             (SELECT COUNT(*) FROM training_system WHERE owner_user_id = :userId) AS systemCount,
             (SELECT COUNT(*) FROM plan WHERE owner_user_id = :userId) AS planCount,
-            (SELECT COUNT(*) FROM exercise WHERE owner_user_id = :userId) AS exerciseCount,
+            (SELECT COUNT(*) FROM exercise WHERE owner_user_id = :userId AND is_archived = 0) AS exerciseCount,
             (SELECT COUNT(*) FROM measurement WHERE owner_user_id = :userId) AS measurementCount
         """,
     )

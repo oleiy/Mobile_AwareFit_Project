@@ -39,7 +39,6 @@ import java.time.LocalDate
 import java.time.YearMonth
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.calc.CalendarMonth
-import pl.hedrzak.awarefit.domain.calc.WEEKLY_GOAL
 import pl.hedrzak.awarefit.domain.calc.leadingBlanks
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.Stats
@@ -50,7 +49,12 @@ import pl.hedrzak.awarefit.ui.theme.AwareColors
 
 /** Kalendarz miesiąca i passa tygodni (J3). Dotknąć można tylko dni z treningiem. */
 @Composable
-fun CalendarCard(data: CalendarMonth, onMonthChange: (YearMonth) -> Unit, onDayClick: (LocalDate) -> Unit) {
+fun CalendarCard(
+    data: CalendarMonth,
+    weeklyGoal: Int,
+    onMonthChange: (YearMonth) -> Unit,
+    onDayClick: (LocalDate) -> Unit,
+) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     AwareCard {
         Text(
@@ -61,7 +65,7 @@ fun CalendarCard(data: CalendarMonth, onMonthChange: (YearMonth) -> Unit, onDayC
         Stats(
             formatNumber(data.streakWeeks) to stringResource(R.string.calendar_streak),
             formatNumber(data.workoutCount) to stringResource(R.string.calendar_workouts),
-            stringResource(R.string.calendar_goal_value, data.thisWeek, WEEKLY_GOAL) to stringResource(R.string.calendar_goal),
+            stringResource(R.string.calendar_goal_value, data.thisWeek, weeklyGoal) to stringResource(R.string.calendar_goal),
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { onMonthChange(data.month.minusMonths(1)) }) {
@@ -99,7 +103,7 @@ fun CalendarCard(data: CalendarMonth, onMonthChange: (YearMonth) -> Unit, onDayC
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), itemVerticalAlignment = Alignment.CenterVertically) {
             Legend(MaterialTheme.colorScheme.primaryContainer, 12, stringResource(R.string.calendar_legend_workout))
             Legend(AwareColors.record, 6, stringResource(R.string.calendar_legend_record))
-            Text(stringResource(R.string.calendar_legend_goal, WEEKLY_GOAL), style = MaterialTheme.typography.bodySmall, color = muted)
+            Text(stringResource(R.string.calendar_legend_goal, weeklyGoal), style = MaterialTheme.typography.bodySmall, color = muted)
         }
     }
 }

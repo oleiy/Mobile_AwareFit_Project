@@ -38,7 +38,7 @@ private fun typeTime(text: String): String {
 private fun parseTime(text: String): Int? =
     if (text.isEmpty()) null else text.split(':').fold(0) { total, part -> total * 60 + part.toInt() }
 
-private fun parseDecimal(text: String): Double? = text.replace(',', '.').toDoubleOrNull()
+internal fun parseDecimal(text: String): Double? = text.replace(',', '.').toDoubleOrNull()
 
 /** Wartości serii po wpisaniu [text]. Przy „± KG” [isAssist] mówi, czy liczba jest asystą. */
 fun SetValues.withInput(logType: LogType, field: SetField, text: String, isAssist: Boolean = false): SetValues =

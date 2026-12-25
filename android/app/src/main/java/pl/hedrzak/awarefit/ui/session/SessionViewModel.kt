@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import pl.hedrzak.awarefit.appContainer
 import pl.hedrzak.awarefit.data.repository.SessionRepository
+import pl.hedrzak.awarefit.data.repository.UserRepository
 import pl.hedrzak.awarefit.domain.calc.ExerciseTotal
 import pl.hedrzak.awarefit.domain.calc.exerciseTotal
 import pl.hedrzak.awarefit.domain.calc.workoutVolumeKg
@@ -77,6 +78,7 @@ private const val SWAPPED = "swapped"
 
 class SessionViewModel(
     private val sessions: SessionRepository,
+    users: UserRepository,
     private val writeScope: CoroutineScope,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
@@ -111,6 +113,10 @@ class SessionViewModel(
     /** Plan, w którym można zapisać zmiany z treningu (E6); puste = nie ma czego albo gdzie zapisać. */
     val changedPlanName: StateFlow<String?> = sessions.observeChangedPlanName()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Przy wyłączonych powiadomieniach nie prosimy o zgodę na nie. */
+    val isNotificationsEnabled: StateFlow<Boolean> = users.observeSettings().map { it.isNotificationsEnabled }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     /** Osobno od [uiState], żeby co sekundę odświeżał się tylko licznik. */
     val elapsed: StateFlow<Long> = session.filterNotNull()
@@ -312,7 +318,12 @@ class SessionViewModel(
 
         val Factory = viewModelFactory {
             initializer {
-                SessionViewModel(appContainer.sessionRepository, appContainer.writeScope, createSavedStateHandle())
+                SessionViewModel(
+                    appContainer.sessionRepository,
+                    appContainer.userRepository,
+                    appContainer.writeScope,
+                    createSavedStateHandle(),
+                )
             }
         }
     }

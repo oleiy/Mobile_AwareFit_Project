@@ -10,12 +10,16 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -36,7 +40,7 @@ private val PADDING = 4.dp
 val LocalExerciseInfo = staticCompositionLocalOf<(exerciseId: Long) -> Unit> { {} }
 
 /**
- * Rysunek ćwiczenia w ciemnym kwadracie (sam rysunek jest biały). Nazwa stoi zawsze obok,
+ * Rysunek ćwiczenia w ciemnym kwadracie (sam rysunek jest biały) albo zdjęcie własnego ćwiczenia. Nazwa stoi zawsze obok,
  * więc czytnik go pomija; [checkedDescription] podaj, gdy znak ✓ mówi coś, czego nie ma w tekście.
  * Z [onInfoClick] dotknięcie rysunku pokazuje informacje o ćwiczeniu [name].
  */
@@ -53,6 +57,8 @@ fun ExerciseThumbnail(
 ) {
     val colors = MaterialTheme.colorScheme
     val infoLabel = stringResource(R.string.exercises_info, name)
+    var isPhotoBroken by remember(path) { mutableStateOf(false) }
+    val photo = path?.takeIf { isPhoto(it) && !isPhotoBroken }
     Box(modifier) {
         Box(
             Modifier
@@ -61,10 +67,18 @@ fun ExerciseThumbnail(
                 .background(containerColor)
                 .clickable(role = Role.Button, onClick = onInfoClick)
                 .semantics { contentDescription = infoLabel }
-                .padding(PADDING),
+                .padding(if (photo == null) PADDING else 0.dp),
             contentAlignment = Alignment.Center,
         ) {
-            if (path == null) {
+            if (photo != null) {
+                AsyncImage(
+                    model = photoFile(LocalContext.current, photo),
+                    contentDescription = null,
+                    onError = { isPhotoBroken = true },
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else if (path == null || isPhotoBroken) {
                 Icon(painterResource(R.drawable.ic_nav_training), contentDescription = null)
             } else {
                 Drawing(path, size - PADDING * 2)

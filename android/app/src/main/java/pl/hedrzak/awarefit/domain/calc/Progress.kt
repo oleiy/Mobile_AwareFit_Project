@@ -10,9 +10,6 @@ import kotlin.math.floor
 import kotlin.math.log10
 import kotlin.math.pow
 
-/** Treningi w tygodniu, do których dąży użytkownik; ustawianie dojdzie razem z Ustawieniami. */
-const val WEEKLY_GOAL = 3
-
 enum class VolumePeriod(val buckets: Int) {
     WEEKS_4(4),
     WEEKS_8(8),

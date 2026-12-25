@@ -15,6 +15,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import pl.hedrzak.awarefit.data.db.AppDatabase
+import pl.hedrzak.awarefit.data.photo.ExercisePhotos
 import pl.hedrzak.awarefit.data.photo.ProfilePhotos
 import pl.hedrzak.awarefit.data.repository.SessionRepository
 import pl.hedrzak.awarefit.data.repository.UserRepository
@@ -33,7 +34,7 @@ class WorkoutRepositoryTest {
     fun open() = runBlocking {
         context.deleteDatabase(TEST_FILE)
         database = AppDatabase.create(context, TEST_FILE)
-        val users = UserRepository(database, ProfilePhotos(context, TEST_FILE))
+        val users = UserRepository(database, ProfilePhotos(context, TEST_FILE), ExercisePhotos(context, TEST_FILE))
         sessions = SessionRepository(database, users)
         workouts = WorkoutRepository(database, users)
         users.enterAsGuest()

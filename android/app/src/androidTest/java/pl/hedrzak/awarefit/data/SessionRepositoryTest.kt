@@ -15,6 +15,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import pl.hedrzak.awarefit.data.db.AppDatabase
+import pl.hedrzak.awarefit.data.photo.ExercisePhotos
 import pl.hedrzak.awarefit.data.photo.ProfilePhotos
 import pl.hedrzak.awarefit.data.repository.ExerciseRepository
 import pl.hedrzak.awarefit.data.repository.PlanRepository
@@ -53,7 +54,7 @@ class SessionRepositoryTest {
 
     private fun connect() {
         database = AppDatabase.create(context, TEST_FILE)
-        users = UserRepository(database, ProfilePhotos(context, TEST_FILE))
+        users = UserRepository(database, ProfilePhotos(context, TEST_FILE), ExercisePhotos(context, TEST_FILE))
         sessions = SessionRepository(database, users)
         plans = PlanRepository(database, users)
     }
@@ -529,7 +530,7 @@ class SessionRepositoryTest {
             sessions.updateSet(set.id) { SetValues(weightKg = 10.0, reps = 5, durationSeconds = 5, distanceM = 5) }
             assertNull(sessions.confirmSet(set.id))
         }
-        assertEquals(listOf(5L, 3L), ExerciseRepository(database, users).observeRecentIds(5).first())
+        assertEquals(listOf(5L, 3L), ExerciseRepository(database, users, ExercisePhotos(context, TEST_FILE)).observeRecentIds(5).first())
     }
 
     @Test

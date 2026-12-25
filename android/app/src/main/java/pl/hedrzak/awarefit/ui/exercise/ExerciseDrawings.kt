@@ -21,10 +21,15 @@ import kotlinx.coroutines.launch
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.ui.component.PageIndicator
 import pl.hedrzak.awarefit.ui.component.assetUri
+import pl.hedrzak.awarefit.ui.component.isPhoto
 
-/** Początek i koniec ruchu, po jednym rysunku na stronie; strzałka i kropki pokazują, że jest drugi. */
+/** Rysunki ćwiczenia albo zdjęcie własnego. Początek i koniec ruchu, po jednym rysunku na stronie; strzałka i kropki pokazują, że jest drugi. */
 @Composable
 fun ExerciseDrawings(name: String, paths: List<String>) {
+    paths.singleOrNull()?.takeIf { isPhoto(it) }?.let {
+        ExercisePhoto(it, name)
+        return
+    }
     val pager = rememberPagerState { paths.size }
     val scope = rememberCoroutineScope()
     Column(

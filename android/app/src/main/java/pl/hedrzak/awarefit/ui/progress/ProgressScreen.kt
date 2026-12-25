@@ -110,7 +110,7 @@ fun ProgressScreen(
         state.calendar?.let {
             // Kolumna ma już 16 dp marginesu, więc karta zatrzymuje się 16 dp pod górnym paskiem.
             Box(Modifier.onPlaced { box -> calendarTop = box.positionInParent().y.roundToInt() }) {
-                CalendarCard(it, viewModel::onMonthSelected, viewModel::onDaySelected)
+                CalendarCard(it, state.weeklyGoal, viewModel::onMonthSelected, viewModel::onDaySelected)
             }
         }
         state.exercise?.let { ExerciseCard(it, onPickExerciseClick) }

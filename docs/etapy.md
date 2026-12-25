@@ -23,7 +23,7 @@ F-95–F-99 (motyw, statusy, cele dotykowe, stany puste, potwierdzenia) obowiąz
 | 10 | Konta i dane gościa | zaakceptowany (25.12.2026) |
 | 11 | Edycja zapisanych treningów | zaakceptowany (25.12.2026) |
 | 12 | Zamiana, pomijanie, notatki, kolejność | zaakceptowany (25.12.2026) |
-| 13 | Własne ćwiczenia, pomiary, Ustawienia | |
+| 13 | Własne ćwiczenia, pomiary, Ustawienia | zaakceptowany (25.12.2026) |
 | 14 | Poziom 3 | |
 | 15 | Poprawki i testy | |
 

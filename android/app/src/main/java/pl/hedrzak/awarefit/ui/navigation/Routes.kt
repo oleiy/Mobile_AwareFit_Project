@@ -43,6 +43,9 @@ data class ExercisesRoute(
     val workoutExerciseId: Long = NEW_ID,
 )
 
+/** Własne ćwiczenie. [name] wpisuje się od razu w nowym. */
+@Serializable data class ExerciseEditRoute(val exerciseId: Long = NEW_ID, val name: String = "")
+
 /** Podobne ćwiczenia do zamiany (N2). Numery treningu znaczą to samo, co w [ExercisesRoute]. */
 @Serializable
 data class SimilarRoute(
@@ -78,6 +81,10 @@ data class SummaryRoute(
     val updatesPlan: Boolean = false,
 )
 
+@Serializable data object MeasurementsRoute
+@Serializable data object MeasurementEditRoute
+
+@Serializable data object SettingsRoute
 @Serializable data object AboutRoute
 @Serializable data object PrivacyRoute
 @Serializable data object SourcesRoute

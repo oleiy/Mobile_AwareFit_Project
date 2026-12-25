@@ -20,11 +20,13 @@ class RestEndReceiver : BroadcastReceiver() {
                 val rest = session?.rest
                 // Przerwę mógł w ostatniej chwili ktoś wydłużyć, wstrzymać albo pominąć.
                 if (rest != null && rest.isFinished(System.currentTimeMillis())) {
+                    val settings = container.userRepository.observeSettings().first()
                     if (app.isInForeground) {
-                        container.restAlarm.playInApp()
-                    } else {
+                        if (settings.isRestSignalEnabled) container.restAlarm.playInApp()
+                    } else if (settings.isNotificationsEnabled) {
                         container.restAlarm.showNotification(
                             session.exercises.find { it.id == rest.workoutExerciseId }?.name,
+                            isSilent = !settings.isRestSignalEnabled,
                         )
                     }
                 }

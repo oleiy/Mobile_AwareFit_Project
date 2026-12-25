@@ -49,12 +49,16 @@ import pl.hedrzak.awarefit.ui.component.IconLabel
 import pl.hedrzak.awarefit.ui.component.InfoCard
 import pl.hedrzak.awarefit.ui.component.NameValueRow
 import pl.hedrzak.awarefit.ui.component.PasswordField
+import pl.hedrzak.awarefit.ui.component.PhotoErrorEffect
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
+import pl.hedrzak.awarefit.ui.component.SavedMessageEffect
 import pl.hedrzak.awarefit.ui.component.UserAvatar
 import pl.hedrzak.awarefit.ui.component.userDescription
 import pl.hedrzak.awarefit.ui.component.userName
+import pl.hedrzak.awarefit.ui.measurement.MeasurementsCard
+import pl.hedrzak.awarefit.ui.measurement.MeasurementsViewModel
 
-/** Profil konta (K1) albo gościa (K4). Pomiary ciała dojdą w etapie 13. */
+/** Profil konta (K1) albo gościa (K4), oba z ostatnimi pomiarami ciała. */
 @Composable
 fun ProfileScreen(
     onBack: () -> Unit,
@@ -62,7 +66,12 @@ fun ProfileScreen(
     onLoginClick: () -> Unit,
     onRegisterClick: () -> Unit,
     onAccountLeft: () -> Unit,
+    onAddMeasurementClick: () -> Unit,
+    onMeasurementsClick: () -> Unit,
+    isMeasurementSaved: Boolean,
+    onMeasurementSavedShown: () -> Unit,
     viewModel: AccountViewModel = viewModel(factory = AccountViewModel.Factory),
+    measurements: MeasurementsViewModel = viewModel(factory = MeasurementsViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -72,6 +81,8 @@ fun ProfileScreen(
     // Bez „Ponów”: usunięcie konta ponawia się tylko świadomie, tym samym przyciskiem co wcześniej.
     SaveErrorEffect(state.hasSaveError, snackbar, onRetry = null, viewModel::onSaveErrorDismiss)
     PhotoErrorEffect(state.hasPhotoError, snackbar, viewModel::onPhotoErrorDismiss)
+    val history by measurements.history.collectAsStateWithLifecycle()
+    SavedMessageEffect(isMeasurementSaved, stringResource(R.string.measurement_saved), snackbar, onMeasurementSavedShown)
     val user = state.user
 
     AwareScaffold(
@@ -97,9 +108,11 @@ fun ProfileScreen(
         ) {
             if (user.isGuest) {
                 GuestCard(user, onLoginClick, onRegisterClick)
+                history?.let { MeasurementsCard(it, onAddMeasurementClick, onMeasurementsClick) }
                 InfoCard(R.drawable.ic_info, stringResource(R.string.profile_guest_info))
             } else {
                 AccountCard(user, viewModel)
+                history?.let { MeasurementsCard(it, onAddMeasurementClick, onMeasurementsClick) }
                 FilledTonalButton({ isLogOutOpen = true }, Modifier.fillMaxWidth()) {
                     IconLabel(R.drawable.ic_logout, stringResource(R.string.logout))
                 }

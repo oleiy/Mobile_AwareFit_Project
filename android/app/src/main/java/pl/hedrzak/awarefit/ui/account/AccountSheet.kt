@@ -34,10 +34,11 @@ class AccountActions(
     val onProfileEditClick: () -> Unit,
     val onLoginClick: () -> Unit,
     val onRegisterClick: () -> Unit,
-    val onAboutClick: () -> Unit,
+    val onMeasurementsClick: () -> Unit,
+    val onSettingsClick: () -> Unit,
 )
 
-/** Panel „Konto” (B2, B5), wysuwany od strony avatara, który go otwiera. Pomiary i Ustawienia dojdą w etapie 13. */
+/** Panel „Konto” (B2, B5), wysuwany od strony avatara, który go otwiera. */
 @Composable
 fun AccountSheet(
     user: User,
@@ -87,9 +88,14 @@ fun AccountSheet(
             } else {
                 SheetOption(R.drawable.ic_edit, stringResource(R.string.profile_edit), closing(actions.onProfileEditClick))
             }
+            SheetOption(
+                R.drawable.ic_ruler,
+                stringResource(R.string.measurements_title),
+                closing(actions.onMeasurementsClick),
+            )
             SheetOption(R.drawable.ic_book, stringResource(R.string.exercises_title), closing(onExercisesClick))
             Divider()
-            SheetOption(R.drawable.ic_info, stringResource(R.string.about_title), closing(actions.onAboutClick))
+            SheetOption(R.drawable.ic_settings, stringResource(R.string.settings_title), closing(actions.onSettingsClick))
             if (!user.isGuest) {
                 SheetOption(R.drawable.ic_logout, stringResource(R.string.logout), closing(onLogOutClick))
             }
