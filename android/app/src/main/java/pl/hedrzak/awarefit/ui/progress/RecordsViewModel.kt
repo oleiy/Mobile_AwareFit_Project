@@ -18,9 +18,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import pl.hedrzak.awarefit.appContainer
 import pl.hedrzak.awarefit.data.repository.WorkoutRepository
+import pl.hedrzak.awarefit.domain.calc.PeriodFilter
 import pl.hedrzak.awarefit.domain.calc.recordHistory
 import pl.hedrzak.awarefit.domain.model.PersonalRecord
 import pl.hedrzak.awarefit.domain.model.RecordType
+import pl.hedrzak.awarefit.ui.component.MonthOption
 
 data class RecordsUiState(
     val isLoading: Boolean = true,
@@ -28,17 +30,23 @@ data class RecordsUiState(
     val types: List<RecordType> = emptyList(),
     /** Puste = wszystkie. */
     val type: RecordType? = null,
-    /** Od najnowszego miesiąca. */
+    val filter: PeriodFilter? = null,
+    /** Wszystkie miesiące z rekordami; puste = nie ma żadnego rekordu. */
+    val monthOptions: List<MonthOption> = emptyList(),
+    /** Od najnowszego miesiąca, już po filtrach. */
     val months: Map<YearMonth, List<PersonalRecord>> = emptyMap(),
 )
 
 private const val TYPE = "type"
+private const val FILTER = "filter"
 
 class RecordsViewModel(workouts: WorkoutRepository, private val savedState: SavedStateHandle) : ViewModel() {
     val uiState: StateFlow<RecordsUiState> = combine(
         workouts.observeHistory().map { recordHistory(it) },
         savedState.getStateFlow<RecordType?>(TYPE, null),
-    ) { records, chosen ->
+        savedState.getStateFlow<String?>(FILTER, null),
+    ) { records, chosen, period ->
+        val filter = PeriodFilter.decode(period)
         val types = RecordType.entries.filter { type -> records.any { it.type == type } }
         val type = chosen.takeIf { it in types }
         val zone = ZoneId.systemDefault()
@@ -46,14 +54,23 @@ class RecordsViewModel(workouts: WorkoutRepository, private val savedState: Save
             isLoading = false,
             types = types,
             type = type,
-            months = records.filter { type == null || it.type == type }
-                .groupBy { YearMonth.from(Instant.ofEpochMilli(it.startedAt).atZone(zone)) },
+            filter = filter,
+            monthOptions = records.filter { type == null || it.type == type }
+                .groupingBy { it.month(zone) }.eachCount().map { (month, count) -> MonthOption(month, count) },
+            months = records.filter { (type == null || it.type == type) && (filter == null || filter.contains(it.startedAt, zone)) }
+                .groupBy { it.month(zone) },
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecordsUiState())
 
     fun onTypeSelected(type: RecordType?) {
         savedState[TYPE] = type
     }
+
+    fun onFilterChange(filter: PeriodFilter?) {
+        savedState[FILTER] = filter?.encode()
+    }
+
+    private fun PersonalRecord.month(zone: ZoneId) = YearMonth.from(Instant.ofEpochMilli(startedAt).atZone(zone))
 
     companion object {
         val Factory = viewModelFactory {

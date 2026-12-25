@@ -1,11 +1,12 @@
 package pl.hedrzak.awarefit.ui.format
 
+import java.time.LocalDate
+import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import pl.hedrzak.awarefit.domain.model.LogType
 import pl.hedrzak.awarefit.domain.model.SetField
 import pl.hedrzak.awarefit.domain.model.SetValues
-import java.time.ZoneId
 
 class FormatsTest {
     private fun type(field: SetField, keys: String, logType: LogType = LogType.WEIGHT_REPS): String =
@@ -101,5 +102,16 @@ class FormatsTest {
         val lateEvening = java.time.ZonedDateTime.of(2026, 11, 19, 23, 50, 0, 0, zone).toInstant().toEpochMilli()
         assertEquals(0, daysSince(lateEvening, java.time.LocalDate.of(2026, 11, 19), zone))
         assertEquals(1, daysSince(lateEvening, java.time.LocalDate.of(2026, 11, 20), zone))
+    }
+
+    @Test
+    fun `zakres dat jest tak krótki, jak się da`() {
+        fun range(from: String, to: String) =
+            formatDateRange(LocalDate.parse(from), LocalDate.parse(to), LocalDate.parse("2026-12-25"))
+        assertEquals("12–19 lis", range("2026-11-12", "2026-11-19"))
+        assertEquals("12 lis", range("2026-11-12", "2026-11-12"))
+        assertEquals("28 lis – 3 gru", range("2026-11-28", "2026-12-03"))
+        assertEquals("28 gru 2025 – 3 sty 2026", range("2025-12-28", "2026-01-03"))
+        assertEquals("1–7 maj 2025", range("2025-05-01", "2025-05-07"))
     }
 }

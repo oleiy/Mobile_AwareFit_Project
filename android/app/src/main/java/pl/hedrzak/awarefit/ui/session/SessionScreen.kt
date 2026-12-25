@@ -88,7 +88,7 @@ import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.component.SetFocus
 import pl.hedrzak.awarefit.ui.component.SetTable
 import pl.hedrzak.awarefit.ui.component.SetTableActions
-import pl.hedrzak.awarefit.ui.component.Stat
+import pl.hedrzak.awarefit.ui.component.Stats
 import pl.hedrzak.awarefit.ui.component.SystemNameText
 import pl.hedrzak.awarefit.ui.component.TimeText
 import pl.hedrzak.awarefit.ui.component.recordValueText
@@ -548,21 +548,13 @@ private fun PlanCompletedCard(state: SessionUiState, viewModel: SessionViewModel
                 modifier = Modifier.semantics { heading() },
             )
         }
-        val stats = @Composable { modifier: Modifier ->
-            val elapsed by viewModel.elapsed.collectAsStateWithLifecycle()
-            Stat(formatDuration(elapsed), stringResource(R.string.summary_time), modifier)
-            Stat(formatNumber(state.doneSetCount), stringResource(R.string.summary_sets), modifier)
-            Stat(
-                stringResource(R.string.value_kg, formatNumber(state.volumeKg, maxDecimals = 0)),
+        val elapsed by viewModel.elapsed.collectAsStateWithLifecycle()
+        Stats(
+            formatDuration(elapsed) to stringResource(R.string.summary_time),
+            formatNumber(state.doneSetCount) to stringResource(R.string.summary_sets),
+            stringResource(R.string.value_kg, formatNumber(state.volumeKg, maxDecimals = 0)) to
                 stringResource(R.string.session_volume),
-                modifier,
-            )
-        }
-        if (LocalDensity.current.fontScale >= 1.3f) {
-            stats(Modifier)
-        } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) { stats(Modifier.weight(1f)) }
-        }
+        )
         AwareButton(onFinishClick, Modifier.fillMaxWidth()) { Text(stringResource(R.string.session_finish_workout)) }
     }
 }

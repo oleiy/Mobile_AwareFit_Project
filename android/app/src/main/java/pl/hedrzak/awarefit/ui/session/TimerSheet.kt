@@ -40,7 +40,7 @@ import pl.hedrzak.awarefit.ui.component.ErrorText
 import pl.hedrzak.awarefit.ui.component.IconLabel
 import pl.hedrzak.awarefit.ui.component.SheetHeader
 import pl.hedrzak.awarefit.ui.component.TimePartField
-import pl.hedrzak.awarefit.ui.component.TimePartRow
+import pl.hedrzak.awarefit.ui.component.FieldRow
 import pl.hedrzak.awarefit.ui.component.TimeText
 import pl.hedrzak.awarefit.ui.format.formatStopwatch
 import pl.hedrzak.awarefit.ui.theme.AwareColors
@@ -125,7 +125,7 @@ fun TimerEditDialog(initialSeconds: Long, onSave: (Long) -> Unit, onDismiss: () 
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(stringResource(R.string.timer_edit_body))
-                TimePartRow(
+                FieldRow(
                     fields = listOf(
                         { TimePartField(hours, { hours = it }, stringResource(R.string.time_hours), false, false, it) },
                         {

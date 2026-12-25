@@ -2,27 +2,21 @@ package pl.hedrzak.awarefit.ui.progress
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -34,10 +28,11 @@ import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.BackButton
 import pl.hedrzak.awarefit.ui.component.BalanceStatusText
-import pl.hedrzak.awarefit.ui.component.IconLabel
+import pl.hedrzak.awarefit.ui.component.GroupNamesText
 import pl.hedrzak.awarefit.ui.component.NameValueRow
 import pl.hedrzak.awarefit.ui.component.ShareRow
-import pl.hedrzak.awarefit.ui.component.StatsCard
+import pl.hedrzak.awarefit.ui.component.Stats
+import pl.hedrzak.awarefit.ui.component.ViewToggle
 import pl.hedrzak.awarefit.ui.component.balanceStatusText
 import pl.hedrzak.awarefit.ui.format.formatDate
 import pl.hedrzak.awarefit.ui.format.formatNumber
@@ -57,20 +52,27 @@ fun ShareScreen(onBack: () -> Unit, viewModel: ShareViewModel = viewModel(factor
         if (state.isLoading) return@Scaffold
         LazyColumn(
             Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item(key = "days") { DaysToggle(state.days, viewModel::onDaysSelected) }
-            item(key = "stats") {
-                StatsCard(
-                    formatNumber(balance.setCount, maxDecimals = 1) to stringResource(R.string.share_sets),
-                    stringResource(
-                        R.string.balance_of,
-                        balance.trained.size,
-                        balance.trained.size + balance.skipped.size,
-                    ) to stringResource(R.string.share_groups),
-                    formatNumber(balance.skipped.size) to stringResource(R.string.share_skipped),
-                )
+            item(key = "days") {
+                // Przyciski mają po 8 dp pola dotyku nad i pod sobą, więc widać zwykłe 16 i 12 dp.
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    ViewToggle(
+                        options = listOf(WEEK_DAYS, MONTH_DAYS).map { it to stringResource(R.string.share_days, it) },
+                        selected = state.days,
+                        onSelect = viewModel::onDaysSelected,
+                    )
+                    Stats(
+                        formatNumber(balance.setCount, maxDecimals = 1) to stringResource(R.string.share_sets),
+                        stringResource(
+                            R.string.balance_of,
+                            balance.trained.size,
+                            balance.trained.size + balance.skipped.size,
+                        ) to stringResource(R.string.share_groups),
+                        formatNumber(balance.skipped.size) to stringResource(R.string.share_skipped),
+                    )
+                }
             }
             if (balance.trained.isEmpty()) {
                 item(key = "empty") { MutedText(stringResource(R.string.share_empty, state.days)) }
@@ -96,28 +98,6 @@ fun ShareScreen(onBack: () -> Unit, viewModel: ShareViewModel = viewModel(factor
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun DaysToggle(selected: Int, onSelect: (Int) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
-        listOf(
-            WEEK_DAYS to ButtonGroupDefaults.connectedLeadingButtonShapes(),
-            MONTH_DAYS to ButtonGroupDefaults.connectedTrailingButtonShapes(),
-        ).forEach { (days, shapes) ->
-            val isSelected = days == selected
-            ToggleButton(
-                checked = isSelected,
-                onCheckedChange = { onSelect(days) },
-                shapes = shapes,
-                modifier = Modifier.weight(1f).semantics { role = Role.RadioButton },
-            ) {
-                val label = stringResource(R.string.share_days, days)
-                if (isSelected) IconLabel(R.drawable.ic_check, label) else Text(label)
-            }
-        }
-    }
-}
-
 /** Cel jest tygodniowy, więc dłuższy okres porównujemy średnią. */
 @Composable
 private fun Status(item: TrainedGroup, days: Int) {
@@ -137,7 +117,7 @@ private fun SkippedCard(groups: List<TrainedGroup>) {
     AwareCard {
         groups.forEach { item ->
             Box(Modifier.semantics(mergeDescendants = true) {}) {
-                NameValueRow(name = { Text(item.group.name, it, style = MaterialTheme.typography.bodyLarge) }) {
+                NameValueRow(name = { GroupNamesText(listOf(item.group.name), it) }) {
                     Text(
                         item.lastAt?.let { stringResource(R.string.share_last, formatDate(it)) }
                             ?: stringResource(R.string.share_never),

@@ -23,10 +23,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import pl.hedrzak.awarefit.R
+import pl.hedrzak.awarefit.domain.calc.VolumePeriod
 import pl.hedrzak.awarefit.domain.model.PersonalRecord
 import pl.hedrzak.awarefit.domain.model.TrainedBalance
+import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.EmptyState
+import pl.hedrzak.awarefit.ui.component.IconLabel
 import pl.hedrzak.awarefit.ui.component.RecordRow
 import pl.hedrzak.awarefit.ui.component.ShareRow
 import pl.hedrzak.awarefit.ui.component.recordGainText
@@ -38,11 +41,14 @@ import pl.hedrzak.awarefit.ui.format.formatLongDate
 /** Tyle pominiętych partii wymieniamy z nazwy. */
 private const val NAMED_SKIPPED = 3
 
-/** Zakładka Progres: ostatnie rekordy (J5) i balans partii (J6). Wykres i kalendarz dojdą w etapie 9. */
+/** Zakładka Progres: objętość (J1, J9, J10), kalendarz i passa (J3, J4), rekordy (J5) i balans partii (J6). */
 @Composable
 fun ProgressScreen(
     onRecordsClick: () -> Unit,
     onBalanceClick: () -> Unit,
+    /** Przejście do zakładki Trening, gdy nie ma jeszcze żadnego treningu (J11). */
+    onStartClick: () -> Unit,
+    onHistoryClick: (workoutId: Long) -> Unit,
     viewModel: ProgressViewModel = viewModel(factory = ProgressViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -52,26 +58,47 @@ fun ProgressScreen(
             icon = R.drawable.ic_nav_progress,
             title = stringResource(R.string.progress_empty_title),
             body = stringResource(R.string.progress_empty_body),
+            action = {
+                AwareButton(onStartClick) { IconLabel(R.drawable.ic_play, stringResource(R.string.history_empty_start)) }
+            },
         )
         return
     }
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        state.volume?.let {
+            // Przyciski mają po 8 dp pola dotyku nad i pod sobą, więc widać zwykłe 16 i 12 dp.
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                PeriodToggle(VolumePeriod.entries, it.period, viewModel::onPeriodSelected)
+                VolumeCard(it)
+            }
+        }
+        state.calendar?.let { CalendarCard(it, viewModel::onMonthSelected, viewModel::onDaySelected) }
         RecordsCard(state.recentRecords, onRecordsClick)
         BalanceCard(state.weekBalance, onBalanceClick)
+    }
+    if (state.dayWorkouts.isNotEmpty()) {
+        DaySheet(
+            workouts = state.dayWorkouts,
+            onOpenHistory = {
+                viewModel.onDayDismiss()
+                onHistoryClick(it)
+            },
+            onDismiss = viewModel::onDayDismiss,
+        )
     }
 }
 
 @Composable
-private fun CardHeader(title: String, action: @Composable () -> Unit) {
+private fun CardHeader(title: String, modifier: Modifier = Modifier, action: @Composable () -> Unit) {
     FlowRow(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+        Text(title, style = MaterialTheme.typography.titleMedium, modifier = modifier.semantics { heading() })
         action()
     }
 }
@@ -83,12 +110,16 @@ internal fun MutedText(text: String) {
 
 @Composable
 private fun RecordsCard(records: List<PersonalRecord>, onAllClick: () -> Unit) {
-    AwareCard {
-        CardHeader(stringResource(R.string.progress_records)) {
+    val title = @Composable {
+        CardHeader(stringResource(R.string.progress_records), if (records.isEmpty()) Modifier else Modifier.padding(vertical = 8.dp)) {
             if (records.isNotEmpty()) {
                 TextButton(onAllClick) { Text(stringResource(R.string.progress_all_records)) }
             }
         }
+    }
+    // Bez przycisku nagłówek to sam tytuł, więc karta ma zwykły margines.
+    AwareCard(header = title.takeIf { records.isNotEmpty() }) {
+        if (records.isEmpty()) title()
         if (records.isEmpty()) MutedText(stringResource(R.string.records_empty_body))
         records.forEachIndexed { index, record ->
             if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

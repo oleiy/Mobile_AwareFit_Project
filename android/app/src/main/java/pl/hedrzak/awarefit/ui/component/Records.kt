@@ -1,5 +1,6 @@
 package pl.hedrzak.awarefit.ui.component
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,6 +41,18 @@ fun recordName(type: RecordType, logType: LogType): String = stringResource(
         RecordType.DISTANCE -> R.string.record_distance
     },
 )
+
+/** „1RM”, „Ciężar”: nazwa na filtrze i przełączniku. */
+@get:StringRes
+val RecordType.shortName: Int
+    get() = when (this) {
+        RecordType.WEIGHT -> R.string.record_filter_weight
+        RecordType.ONE_REP_MAX -> R.string.record_filter_one_rep_max
+        RecordType.VOLUME -> R.string.record_filter_volume
+        RecordType.REPS -> R.string.record_filter_reps
+        RecordType.TIME -> R.string.record_filter_time
+        RecordType.DISTANCE -> R.string.record_filter_distance
+    }
 
 /** „102,5 kg”, „12 powt.”, „1:15”, „5,5 km”. */
 @Composable

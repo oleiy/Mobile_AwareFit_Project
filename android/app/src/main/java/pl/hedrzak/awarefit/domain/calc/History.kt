@@ -23,6 +23,10 @@ data class HistoryMonth(val month: YearMonth, val workouts: List<HistoryWorkout>
     val volumeKg: Double get() = workouts.sumOf { it.volumeKg }
 }
 
+/** Tylko treningi z wybranych dni; puste, gdy w miesiącu nic nie zostaje. */
+fun HistoryMonth.filteredBy(filter: PeriodFilter, zone: ZoneId = ZoneId.systemDefault()): HistoryMonth? =
+    workouts.filter { filter.contains(it.workout.startedAt, zone) }.takeIf { it.isNotEmpty() }?.let { copy(workouts = it) }
+
 /** Jedno wystąpienie ćwiczenia w zapisanym treningu. */
 data class ExercisePerformance(
     val workoutId: Long,
@@ -97,3 +101,11 @@ fun bestSet(logType: LogType, sets: List<SetValues>): SetValues? {
 }
 
 private fun Long.toMonth(zone: ZoneId): YearMonth = YearMonth.from(Instant.ofEpochMilli(this).atZone(zone))
+
+/** Objętość każdego treningu z jego dniem; z tego liczą wykresy na Starcie i w Progresie. */
+fun datedVolumes(workouts: List<Workout>, zone: ZoneId = ZoneId.systemDefault()): List<DatedVolume> = workouts.map {
+    DatedVolume(
+        date = Instant.ofEpochMilli(it.startedAt).atZone(zone).toLocalDate(),
+        volumeKg = workoutVolumeKg(it.exercises, it.bodyWeightKg),
+    )
+}

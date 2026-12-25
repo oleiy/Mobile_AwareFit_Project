@@ -8,11 +8,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -36,19 +33,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.model.ExerciseDetails
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.RecordRow
 import pl.hedrzak.awarefit.ui.component.SheetHeader
-import pl.hedrzak.awarefit.ui.component.assetUri
 import pl.hedrzak.awarefit.ui.component.recordName
 import pl.hedrzak.awarefit.ui.component.recordValueText
 import pl.hedrzak.awarefit.ui.format.formatDate
 
-/** Informacje o ćwiczeniu i jego poprzednie wykonania. Wykres dojdzie w etapie 14. */
+/** Informacje o ćwiczeniu i jego poprzednie wykonania. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExerciseDetailsSheet(
@@ -106,6 +101,7 @@ private fun Info(details: ExerciseDetails, results: ExerciseResults?, modifier: 
     ) {
         Drawings(details)
         Bests(details, results)
+        if (!results?.progress.isNullOrEmpty()) ExerciseProgressCard(results.progress, details.logType)
         Muscles(details)
         SheetCard(stringResource(R.string.details_instruction)) {
             if (details.instructionSteps.isEmpty()) Missing()
@@ -126,16 +122,7 @@ private fun Drawings(details: ExerciseDetails) {
         SheetCard(stringResource(R.string.details_drawing)) { Missing() }
         return
     }
-    // Duże rysunki przewijane w bok; kawałek następnego pokazuje, że jest ich więcej.
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        itemsIndexed(details.imagePaths) { index, path ->
-            AsyncImage(
-                assetUri(path),
-                contentDescription = stringResource(R.string.details_drawing_frame, index + 1, details.name),
-                modifier = Modifier.fillParentMaxWidth(0.75f).aspectRatio(1f),
-            )
-        }
-    }
+    ExerciseDrawings(details.name, details.imagePaths)
 }
 
 /** Najlepsze wyniki z datą, także z pierwszego treningu. */
@@ -203,7 +190,7 @@ private fun MuscleList(title: String, muscles: List<String>, isPrimary: Boolean)
 }
 
 @Composable
-private fun SheetCard(title: String, icon: Int? = null, content: @Composable ColumnScope.() -> Unit) {
+fun SheetCard(title: String, icon: Int? = null, content: @Composable ColumnScope.() -> Unit) {
     AwareCard(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (icon != null) {

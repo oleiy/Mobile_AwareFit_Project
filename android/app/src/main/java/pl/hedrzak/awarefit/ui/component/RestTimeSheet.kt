@@ -76,7 +76,7 @@ fun RestTimeSheet(subtitle: String, initialSeconds: Int, onSave: (Int) -> Unit, 
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.semantics { heading() },
             )
-            TimePartRow(
+            FieldRow(
                 fields = listOf(
                     { TimePartField(minutes, { minutes = it }, stringResource(R.string.time_minutes), isError, false, it) },
                     { TimePartField(seconds, { seconds = it }, stringResource(R.string.time_seconds), isError, true, it) },

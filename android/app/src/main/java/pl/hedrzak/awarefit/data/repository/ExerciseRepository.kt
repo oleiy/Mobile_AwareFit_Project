@@ -88,7 +88,7 @@ class ExerciseRepository(database: AppDatabase, private val users: UserRepositor
             secondaryMuscles = secondary.map { it.label },
             instructionSteps = text.instruction.orEmpty().lines().map { it.trim() }.filter { it.isNotEmpty() },
             tip = text.tip?.takeIf { it.isNotBlank() },
-            imagePaths = dao.getImagePaths(id),
+            imagePaths = dao.getImagePaths(id).let { listOfNotNull(it.firstOrNull(), it.lastOrNull()).distinct() },
         )
     }
 

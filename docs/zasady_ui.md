@@ -25,7 +25,6 @@ W kodzie ekranu nie ma wartości hex. Kolor pochodzi z `MaterialTheme.colorSchem
 | Główny przycisk (`AwareButton`), zatwierdzona seria, wskaźnik zakładki | `primaryContainer` / `onPrimaryContainer` | `#3939BD` / `#FFFFFF` | 8,42; do karty ok. 2:1, rozpoznawany po napisie |
 | Link, nazwa partii, zaznaczenie partii, „Dodaj serię”, wybrana zakładka (napis), bieżący słupek | `primary` / `onPrimary` | `#4D8BFF` / `#00163F` | 5,87 na karcie; ten sam kolor mają mięśnie na sylwetkach (`baza/miesnie.py`) |
 | Przycisk tonalny, wybrany chip, tło zatwierdzonej serii | `secondaryContainer` / `onSecondaryContainer` | `#1C2033` / `#E4E5FF` | |
-| Pozostałe słupki wykresu | `tertiary` | `#6C6FE0` | 4,54 na karcie |
 | Tekst główny | `onSurface` | `#F3F3F8` | |
 | Tekst pomocniczy, **podpowiedzi w polach**, osie | `onSurfaceVariant` | `#A6A8BC` | |
 | Granice kontrolek: pola, chipy, puste kółko serii | `outline` | `#74778F` | |
@@ -43,11 +42,11 @@ Kolory z plansz, których **nie przenosimy**:
 |---|---|---|
 | `#5F6A9A`: podpowiedzi w seriach i polach (D14–F7) | 2,64–3,70:1, za mało dla tekstu | `onSurfaceVariant` |
 | `#3A4575`: puste kółko zatwierdzania serii | 1,91:1 na karcie, za mało dla kontrolki | `outline` |
-| `#7138EB` w słupkach i pod tekstem | 3,07:1 z ciemną liczbą | jednolite `tertiary` i `primary` |
+| `#7138EB` pod tekstem | 3,07:1 z ciemną liczbą | `primary`; w słupkach wykresu wolno, bo liczba stoi nad słupkiem |
 | Gradient na przyciskach, paskach postępu, pierścieniach i dniach passy | decyzja: gradient tylko jako ozdoba | jednolite `primary` |
 | `#1B2A5C`, `#2B3A70`, `#17204A` i inne odcienie granatu | niepotrzebne warianty | najbliższa rola z tabeli wyżej |
 
-Gradient zostaje w dwóch miejscach: logo (także „Fit” w nazwie i poświata na ekranie powitalnym) i avatar. Pod górnym paskiem jest linia `outlineVariant`, tak jak nad dolnym menu (decyzja z 24.12.2026).
+Gradient zostaje w czterech miejscach: słupki wykresu objętości (2.6), logo (także „Fit” w nazwie i poświata na ekranie powitalnym), avatar i delikatne tło karty planu na dziś na Starcie (`AwareColors.planGradient`, z koloru karty w ciemny fiolet; decyzja z 25.12.2026). Pod górnym paskiem jest linia `outlineVariant`, tak jak nad dolnym menu (decyzja z 24.12.2026).
 
 **Jeden ciemny motyw.** Aplikacja jest ciemna także przy jasnym systemie, bez kolorów dynamicznych. Wynika z tego:
 
@@ -130,9 +129,10 @@ Znaków ✓, ↑ i ↓ nie ma w czcionce: to zawsze ikony, nie litery w tekście
 | Mało ważna, w dialogu | `TextButton` | |
 | Mały przycisk w karcie („Przerwa 02:00”, „Notatka”, „Funkcje 2/3”) | `OutlinedButton` albo `FilledTonalButton` w rozmiarze XS (`ButtonDefaults.ExtraSmallContainerHeight`, 32 dp) | To akcje, nie chipy: `AssistChip` jest odradzany na rzecz przycisku XS ([chipy](https://m3.material.io/components/chips/specs)) |
 | Ikona | `IconButton` | Domyślny rozmiar, bez `Modifier.size(40.dp)`; cel 48 dp ([ikony](https://m3.material.io/components/icon-buttons/accessibility)) |
-| Przełącznik 2–4 widoków (1RM / Ciężar / Objętość, 7 / 30 dni) | `ButtonGroup` z `ToggleButton` i kształtami `connected…ButtonShapes` | Zastępuje segmented button ([grupy](https://m3.material.io/components/button-groups/guidelines)); na całą szerokość |
-| Filtr, okres („4 tyg.”, „8 tyg.”) | `FilterChip` z ikoną ✓ po zaznaczeniu | Do 20 znaków, odstęp 8 dp ([chipy](https://m3.material.io/components/chips/guidelines)) |
+| Przełącznik 2–4 widoków i okresu (1RM / Ciężar / Objętość, 7 / 30 dni, 4 / 8 / 12 tyg. / Rok) | wspólny `ViewToggle`: `ToggleButton` w najmniejszym rozmiarze (32 dp, cel dotyku 48 dp), stały kształt `shapes.small`, wybrany różni się kolorem | Równe przyciski co 8 dp na całą szerokość (decyzja autora z 25.12.2026) |
+| Filtr listy (rodzaj rekordu) | `FilterChip` z ikoną ✓ po zaznaczeniu | Do 20 znaków, odstęp 8 dp ([chipy](https://m3.material.io/components/chips/guidelines)) |
 | Dni tygodnia planu | wspólny `WeekdayPicker`: siedem kółek z obrysem `outline`, wybrane wypełnione `primary` | Wygląd jak dni w kalendarzu Material 3; od tekstu 130% dwa rzędy (decyzja z 24.12.2026) |
+| Liczby z podpisem (czas, objętość, serie, passa) | wspólny `Stats`: kafelki jak karta z obrysem Material 3: tło `surfaceContainer`, obrys 1 dp `outlineVariant`, liczba `titleMedium` w `secondary`, podpis `bodySmall` | Jeden wzór w całej aplikacji (decyzja autora z 25.12.2026). Nazwy partii wszędzie w `primary` |
 | Etykieta bez akcji („Dziś”, „Czwartek”, „Pusty trening”) | tekst na `Surface` z `secondaryContainer` | Bez obrysu, żeby nie wyglądała na chip |
 
 Jedna wypełniona akcja w trwającym treningu **[zalecenie]**: „Zakończ” wypełniony jasnym `primary` (zwykły `Button`, nie `AwareButton`), „Dodaj ćwiczenie” tonalny (24.12.2026). W pustym treningu bez ćwiczeń odwrotnie. Dopóki jest co robić, główny przycisk prowadzi dalej.
@@ -147,7 +147,7 @@ Jedna wypełniona akcja w trwającym treningu **[zalecenie]**: „Zakończ” wy
 | Tabela serii | własny komponent, rozdział 3 | |
 | Kalendarz passy | własny komponent | Dzień to jeden przycisk 48 dp z pełnym opisem („12 listopada, trening, rekord”) |
 | Wykres | `Canvas` | Rozdział 2.6 |
-| Obraz ćwiczenia | `AsyncImage`, miniatura: wspólny `ExerciseThumbnail` | Opis „Rysunek: nazwa”; miniatura obok nazwy ma opis `null`. W sesji miniatura (64 dp) jest tylko na otwartej karcie, zwinięta pokazuje sam znak ukończenia; pod nazwą na otwartej karcie jest partia główna w `primary` (decyzje autora, 24.12.2026) |
+| Obraz ćwiczenia | `AsyncImage`, miniatura: wspólny `ExerciseThumbnail`; w informacjach `ExerciseDrawings` (`HorizontalPager`) | W informacjach dwa rysunki, pierwszy i ostatni z bazy, po jednym na stronie, ze strzałką i kropkami; środkowy ma grubszą kreskę i go nie pokazujemy (25.12.2026). Opis „Rysunek: nazwa”; miniatura obok nazwy ma opis `null`. W sesji miniatura (64 dp) jest tylko na otwartej karcie, zwinięta pokazuje sam znak ukończenia; pod nazwą na otwartej karcie jest partia główna w `primary` (decyzje autora, 24.12.2026) |
 
 ### 2.4 Wprowadzanie danych
 
@@ -159,6 +159,8 @@ Jedna wypełniona akcja w trwającym treningu **[zalecenie]**: „Zakończ” wy
 | Filtr listy (partia, funkcja) | Dwa przyciski obok siebie (`weight(1f)`): `OutlinedButton`, po wyborze `FilledTonalButton`, ikona rozwijania; otwierają `ModalBottomSheet` | Zamiast pól rozwijanych i chipów (decyzja z 23.12.2026). Zawsze oba, tej samej szerokości; niedostępny wyłączony. Długa nazwa kończy się wielokropkiem, kilka wartości to „Partie: 3”. Pełne zaokrąglenie jak w wyszukiwarce. Wyszukiwarka i przyciski są przypięte nad listą |
 | Ćwiczenia domowe | `FilledTonalIconToggleButton` z domkiem po prawej od przycisków filtrów, domyślnie włączony (przekreślony domek), podpowiedź „Ukryj domowe” | Decyzja z 24.12.2026. Gdy pasują tylko domowe, pusty stan daje „Pokaż domowe (n)” |
 | Data | `DatePickerDialog` | |
+| Filtr miesiąca i dat nad listą | wspólny `PeriodFilterBar`: dwa równe przyciski jak w słowniku i ✕ po wybraniu | Historia i Rekordy (25.12.2026); wybór jednego zastępuje drugi |
+| Data wpisywana z klawiatury | wspólny `DateField` (`AwareTextField`), kropki wstawiają się same | Zamiast pól wbudowanych w kalendarz (25.12.2026) |
 | Zakres dat | `DateRangePicker` na pełnym ekranie | Kropek z treningami (H7) nie robimy: standardowe okno ich nie ma, a decyzja mówi o standardowym |
 | Godzina rozpoczęcia | `TimePickerDialog`, tryb 24 h | |
 | Czas trwania, własna przerwa | pola liczbowe godz. / min / s | To nie godzina: MD3 odradza tarczę do wartości stopera ([time pickers](https://m3.material.io/components/time-pickers/guidelines)) |
@@ -183,11 +185,12 @@ Jeśli zawartość arkusza nie mieści się na pełnej wysokości albo prowadzi 
 
 MD3 nie opisuje wykresów, więc to **[zalecenie]** oparte na kontraście i zasadzie „kolor nigdy sam”.
 
-- Jeden kolor serii: słupki `tertiary`, wybrany lub bieżący `primary` **z podpisaną wartością**; linia `primary`.
+- Jeden wygląd serii: wszystkie słupki mają ten sam gradient od fioletu u podstawy do `primary` na szczycie (`AwareColors.barGradient`, decyzja autora z 25.12.2026) i **wpisaną wartość**; linia `primary`.
+- Postęp w ćwiczeniu: wspólny `ProgressChart`, najlepszy wynik z każdego z 8 ostatnich treningów, wartość nad każdym punktem; przełącznik pokazuje tylko te wyniki, które ćwiczenie ma.
 - Siatka `outlineVariant`, podpisy osi `bodySmall` w `onSurfaceVariant`. Najwyżej 4 linie poziome.
 - Oś objętości zaczyna się od zera. Oś 1RM i ciężaru może nie, ale skala jest podpisana.
 - Podpisy nie wychodzą poza kartę: ostatni jest wyrównany do prawej. Na planszy B1 „12,4” i „16.11” są ucięte.
-- Dotknięcie słupka pokazuje wartość; cel sięga całej wysokości wykresu.
+- Gdy wartości nie mieszczą się nad słupkami, tracą miejsce po przecinku, a przy dużym tekście wartość ma tylko bieżący albo dotknięty słupek; cel dotyku sięga całej wysokości wykresu.
 - Dla TalkBacka cały wykres ma jeden opis z sensem, np. „Objętość tygodniowa, 8 tygodni. Ostatni tydzień 12,4 tony, najwyższy 12,6 tony”.
 - Mniej niż 2 punkty: tekst zamiast wykresu (J10).
 

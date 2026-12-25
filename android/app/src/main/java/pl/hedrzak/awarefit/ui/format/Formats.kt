@@ -21,6 +21,8 @@ private val dayYearFormat = DateTimeFormatter.ofPattern("d MMM yyyy", polish)
 private val dayMonthFormat = DateTimeFormatter.ofPattern("d MMM", polish)
 // LLLL to mianownik: „listopad”, a nie „listopada”.
 private val monthFormat = DateTimeFormatter.ofPattern("LLLL yyyy", polish)
+private val shortMonthFormat = DateTimeFormatter.ofPattern("LLL yyyy", polish)
+private val chartDateFormat = DateTimeFormatter.ofPattern("dd.MM", polish)
 private val timeFormat = DateTimeFormatter.ofPattern("HH:mm", polish)
 
 /** „8 606”, „32,5”: przecinek, twarda spacja w tysiącach, bez zbędnych zer. */
@@ -76,8 +78,27 @@ fun formatDate(time: Long, zone: ZoneId = ZoneId.systemDefault()): String =
 fun formatDayMonth(time: Long, zone: ZoneId = ZoneId.systemDefault()): String =
     dayMonthFormat.format(Instant.ofEpochMilli(time).atZone(zone))
 
+/** „12–19 lis”, „28 lis – 3 gru”; rok tylko wtedy, gdy nie jest to bieżący. */
+fun formatDateRange(from: LocalDate, to: LocalDate, today: LocalDate = LocalDate.now()): String {
+    val hasYear = from.year != today.year || to.year != today.year
+    val end = (if (hasYear) dayYearFormat else dayMonthFormat).format(to)
+    return when {
+        from == to -> end
+        YearMonth.from(from) == YearMonth.from(to) -> "${from.dayOfMonth}–$end"
+        from.year == to.year -> "${dayMonthFormat.format(from)} – $end"
+        else -> "${dayYearFormat.format(from)} – $end"
+    }
+}
+
 /** „Listopad 2026”. */
 fun formatMonth(month: YearMonth): String = monthFormat.format(month).capitalized()
+
+/** „Lis 2026”. */
+fun formatShortMonth(month: YearMonth): String = shortMonthFormat.format(month).capitalized()
+
+/** „26.09” pod wykresem. */
+fun formatChartDate(time: Long, zone: ZoneId = ZoneId.systemDefault()): String =
+    chartDateFormat.format(Instant.ofEpochMilli(time).atZone(zone))
 
 /** Dni kalendarzowe, które minęły od podanej chwili; 0 = dziś. */
 fun daysSince(time: Long, today: LocalDate, zone: ZoneId = ZoneId.systemDefault()): Int =

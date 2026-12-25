@@ -227,8 +227,8 @@ private fun GroupRow(
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (item.sets > 0) {
             Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                NameValueRow(name = { Text(item.group.name, it, style = MaterialTheme.typography.titleMedium) }) {
-                    Text(balanceSetsText(item.sets), style = MaterialTheme.typography.titleMedium)
+                NameValueRow(name = { Text(item.group.name, it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary) }) {
+                    Text(balanceSetsText(item.sets), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.secondary)
                 }
                 val end = target.last * BAR_MARGIN
                 BalanceBar((item.sets / end).toFloat(), item.status.color, target = target.first / end..target.last / end)
@@ -237,7 +237,7 @@ private fun GroupRow(
                 FunctionsButton(item, isOpen, onToggle)
             }
         } else {
-            NameValueRow(name = { Text(item.group.name, it, style = MaterialTheme.typography.titleMedium) }) {
+            NameValueRow(name = { Text(item.group.name, it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary) }) {
                 FunctionsButton(item, isOpen, onToggle)
             }
         }

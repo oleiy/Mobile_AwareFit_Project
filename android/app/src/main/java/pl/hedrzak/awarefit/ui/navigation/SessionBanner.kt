@@ -51,7 +51,8 @@ fun SessionBanner(session: SessionBannerUi, viewModel: SessionBannerViewModel, o
         border = BorderStroke(1.dp, colors.outlineVariant),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
+            // Odstęp u góry oddziela pasek od przewijanej treści.
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)
             .semantics { onClick(openLabel, null) },
     ) {
         Row(

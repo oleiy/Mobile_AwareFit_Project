@@ -4,12 +4,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,7 +16,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -32,23 +29,20 @@ import pl.hedrzak.awarefit.domain.model.PersonalRecord
 import pl.hedrzak.awarefit.domain.model.Workout
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.ConfirmDialog
-import pl.hedrzak.awarefit.ui.component.ExerciseThumbnail
-import pl.hedrzak.awarefit.ui.component.GroupLabel
 import pl.hedrzak.awarefit.ui.component.MenuOption
 import pl.hedrzak.awarefit.ui.component.NoteText
 import pl.hedrzak.awarefit.ui.component.OptionsMenu
 import pl.hedrzak.awarefit.ui.component.RecordCount
+import pl.hedrzak.awarefit.ui.component.SavedExerciseHeader
 import pl.hedrzak.awarefit.ui.component.SetTable
-import pl.hedrzak.awarefit.ui.component.Stat
+import pl.hedrzak.awarefit.ui.component.Stats
 import pl.hedrzak.awarefit.ui.component.SystemNameText
-import pl.hedrzak.awarefit.ui.component.setsAndTotalText
+import pl.hedrzak.awarefit.ui.component.WorkoutGroupsText
 import pl.hedrzak.awarefit.ui.format.formatDuration
 import pl.hedrzak.awarefit.ui.format.formatFullDate
 import pl.hedrzak.awarefit.ui.format.formatLongDate
 import pl.hedrzak.awarefit.ui.format.formatNumber
 import pl.hedrzak.awarefit.ui.plan.Tag
-
-private val THUMBNAIL_SIZE = 56.dp
 
 /** Zapisany trening. Dotknięcie nagłówka pokazuje serie. */
 @Composable
@@ -67,7 +61,7 @@ fun WorkoutCard(item: HistoryWorkout, onDelete: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Summary(item, isExpanded, Modifier.weight(1f))
+                WorkoutSummary(item, formatFullDate(workout.startedAt), Modifier.weight(1f), hasResult = !isExpanded)
                 Icon(
                     painterResource(if (isExpanded) R.drawable.ic_chevron_up else R.drawable.ic_chevron_down),
                     contentDescription = null,
@@ -77,19 +71,26 @@ fun WorkoutCard(item: HistoryWorkout, onDelete: () -> Unit) {
             if (isExpanded) WorkoutMenu(workout, onDelete)
         }
         if (isExpanded) {
-            Stats(item)
+            WorkoutStats(item)
             workout.note?.let { NoteText(it) }
             item.exercises.forEach { ExerciseSets(it, item.records) }
         }
     }
 }
 
+/** Opis zapisanego treningu, ten sam w Historii i w arkuszu dnia. */
 @Composable
-private fun Summary(item: HistoryWorkout, isExpanded: Boolean, modifier: Modifier) {
+fun WorkoutSummary(
+    item: HistoryWorkout,
+    date: String,
+    modifier: Modifier = Modifier,
+    /** Czas i objętość; zbędne, gdy te same liczby są w kafelkach. */
+    hasResult: Boolean = true,
+) {
     val workout = item.workout
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(formatFullDate(workout.startedAt), style = MaterialTheme.typography.bodySmall, color = muted)
+        Text(date, style = MaterialTheme.typography.bodySmall, color = muted)
         Text(
             workout.title,
             style = MaterialTheme.typography.titleMedium,
@@ -100,20 +101,11 @@ private fun Summary(item: HistoryWorkout, isExpanded: Boolean, modifier: Modifie
         } else {
             workout.systemName?.let { SystemNameText(it) }
         }
-        val cardio = stringResource(R.string.exercises_cardio)
-        val groups = workout.exercises.flatMap { if (it.isCardio) listOf(cardio) else it.groupNames }.distinct()
-        if (groups.isNotEmpty()) {
-            Text(
-                groups.joinToString(),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-            )
-        }
+        WorkoutGroupsText(workout.exercises)
         if (item.records.isNotEmpty()) {
             RecordCount(pluralStringResource(R.plurals.record_count, item.records.size, item.records.size))
         }
-        // Po rozwinięciu te same liczby są w kafelkach.
-        if (isExpanded) return@Column
+        if (!hasResult) return@Column
         val result = if (item.volumeKg > 0) {
             volumeText(item.volumeKg)
         } else {
@@ -131,59 +123,20 @@ private fun Summary(item: HistoryWorkout, isExpanded: Boolean, modifier: Modifie
 private fun volumeText(volumeKg: Double) = stringResource(R.string.value_kg, formatNumber(volumeKg, maxDecimals = 0))
 
 @Composable
-private fun Stats(item: HistoryWorkout) {
+private fun WorkoutStats(item: HistoryWorkout) {
     val stats = listOfNotNull(
         formatDuration(item.workout.durationSeconds) to stringResource(R.string.history_time),
         // Trening bez kilogramów (np. same deski) nie ma objętości do pokazania.
         if (item.volumeKg > 0) volumeText(item.volumeKg) to stringResource(R.string.session_volume) else null,
         formatNumber(item.workout.setCount) to stringResource(R.string.summary_sets),
     )
-    // Przy dużym tekście podpisy nie mieszczą się obok siebie.
-    if (LocalDensity.current.fontScale >= 1.3f) {
-        stats.forEach { (value, label) -> StatTile(value, label, Modifier.fillMaxWidth()) }
-        return
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        stats.forEach { (value, label) -> StatTile(value, label, Modifier.weight(1f)) }
-    }
-}
-
-@Composable
-private fun StatTile(value: String, label: String, modifier: Modifier) {
-    Surface(modifier, shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-        Stat(
-            value,
-            label,
-            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            valueColor = MaterialTheme.colorScheme.secondary,
-        )
-    }
+    Stats(*stats.toTypedArray())
 }
 
 @Composable
 private fun ExerciseSets(item: HistoryExercise, records: List<PersonalRecord>) {
     val exercise = item.exercise
-    Row(
-        Modifier.padding(top = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        ExerciseThumbnail(exercise.imagePath, THUMBNAIL_SIZE)
-        Column(Modifier.weight(1f)) {
-            Text(
-                exercise.name,
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.semantics { heading() },
-            )
-            GroupLabel(exercise.isCardio, exercise.groupNames)
-            Text(
-                setsAndTotalText(exercise.sets.size, item.total, exercise.logType),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
+    SavedExerciseHeader(exercise, item.total, Modifier.padding(top = 8.dp))
     exercise.note?.let { NoteText(it) }
     SetTable(exercise, records = records)
 }

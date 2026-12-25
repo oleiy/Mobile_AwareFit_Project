@@ -61,6 +61,12 @@ object AwareColors {
         return Brush.radialGradient(*stops, center = center, radius = radius)
     }
 
+    /** Karta planu na dziś: z koloru karty w ciemny fiolet; tekst zachowuje na nim kontrast ponad 6:1. */
+    val planGradient = Brush.linearGradient(0.25f to Card, 1f to lerp(Card, Violet, 0.32f))
+
+    /** Słupek wykresu: od fioletu u podstawy do `primary` na szczycie. Oba końce mają na karcie kontrast ponad 3:1. */
+    fun barGradient(top: Float, bottom: Float): Brush = Brush.verticalGradient(listOf(Accent, Violet), top, bottom)
+
     /** Tylko ozdoba: logo i avatar. */
     val brandGradient = Brush.horizontalGradient(0f to Cyan, 0.55f to Blue, 1f to Violet)
 }

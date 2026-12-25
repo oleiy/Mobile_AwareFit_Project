@@ -18,7 +18,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -210,6 +213,7 @@ private fun MainTabs(
     onShareClick: () -> Unit,
 ) {
     val snackbar = remember { SnackbarHostState() }
+    var focusedWorkoutId by rememberSaveable { mutableStateOf<Long?>(null) }
     val savedMessage = stringResource(R.string.workout_saved)
     LaunchedEffect(isWorkoutSaved) {
         if (isWorkoutSaved) {
@@ -244,13 +248,31 @@ private fun MainTabs(
             startDestination = StartRoute,
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
         ) {
-            composable<StartRoute> { StartScreen(onExercisesClick, onPlanClick, onOpenSession, snackbar) }
+            composable<StartRoute> {
+                val onProgressClick = { tabController.switchTo(MainTab.PROGRESS) }
+                StartScreen(onExercisesClick, onPlanClick, onOpenSession, onProgressClick, snackbar)
+            }
             composable<TrainingRoute> {
                 TrainingScreen(onOpenSession, onSystemClick, onNewSystemClick, onPlanClick, onNewPlanClick, snackbar)
             }
-            composable<ProgressRoute> { ProgressScreen(onRecordsClick, onShareClick) }
+            composable<ProgressRoute> {
+                ProgressScreen(
+                    onRecordsClick = onRecordsClick,
+                    onBalanceClick = onShareClick,
+                    onStartClick = { tabController.switchTo(MainTab.TRAINING) },
+                    onHistoryClick = {
+                        focusedWorkoutId = it
+                        tabController.switchTo(MainTab.HISTORY)
+                    },
+                )
+            }
             composable<HistoryRoute> {
-                HistoryScreen(onStartClick = { tabController.switchTo(MainTab.TRAINING) }, snackbar)
+                HistoryScreen(
+                    onStartClick = { tabController.switchTo(MainTab.TRAINING) },
+                    snackbar = snackbar,
+                    focusedWorkoutId = focusedWorkoutId,
+                    onFocused = { focusedWorkoutId = null },
+                )
             }
         }
     }

@@ -28,9 +28,11 @@ import pl.hedrzak.awarefit.data.repository.WorkoutRepository
 import pl.hedrzak.awarefit.domain.calc.BestResult
 import pl.hedrzak.awarefit.domain.calc.ExerciseFilter
 import pl.hedrzak.awarefit.domain.calc.ExerciseHistoryMonth
+import pl.hedrzak.awarefit.domain.calc.ExerciseProgress
 import pl.hedrzak.awarefit.domain.calc.availableFunctions
 import pl.hedrzak.awarefit.domain.calc.currentBests
 import pl.hedrzak.awarefit.domain.calc.exerciseHistory
+import pl.hedrzak.awarefit.domain.calc.exerciseProgress
 import pl.hedrzak.awarefit.domain.calc.filterExercises
 import pl.hedrzak.awarefit.domain.calc.keptFunction
 import pl.hedrzak.awarefit.domain.model.Exercise
@@ -42,7 +44,12 @@ import pl.hedrzak.awarefit.ui.navigation.ExercisesRoute
 import pl.hedrzak.awarefit.ui.navigation.NEW_ID
 
 /** Wykonania i najlepsze wyniki otwartego ćwiczenia. */
-data class ExerciseResults(val months: List<ExerciseHistoryMonth>, val bests: Map<RecordType, BestResult>)
+data class ExerciseResults(
+    val months: List<ExerciseHistoryMonth>,
+    val bests: Map<RecordType, BestResult>,
+    /** Po jednym na rodzaj wyniku, który ćwiczenie ma. */
+    val progress: List<ExerciseProgress>,
+)
 
 data class ExercisesUiState(
     val isLoading: Boolean = true,
@@ -138,7 +145,10 @@ class ExercisesViewModel(
             } else {
                 // Puste na początku, żeby nie mignęła historia poprzednio otwartego ćwiczenia.
                 workouts.observeHistoryOf(id)
-                    .map<_, ExerciseResults?> { ExerciseResults(exerciseHistory(id, it), currentBests(id, it)) }
+                    .map<_, ExerciseResults?> { workouts ->
+                        val months = exerciseHistory(id, workouts)
+                        ExerciseResults(months, currentBests(id, workouts), exerciseProgress(months.flatMap { it.performances }))
+                    }
                     .flowOn(Dispatchers.Default)
                     .onStart { emit(null) }
             }

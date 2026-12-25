@@ -57,9 +57,9 @@ fun TimePartField(
     )
 }
 
-/** Pola czasu obok siebie, a przy dużym tekście jedno pod drugim. */
+/** Krótkie pola obok siebie, a przy dużym tekście jedno pod drugim. */
 @Composable
-fun TimePartRow(modifier: Modifier = Modifier, fields: List<@Composable (Modifier) -> Unit>) {
+fun FieldRow(modifier: Modifier = Modifier, fields: List<@Composable (Modifier) -> Unit>) {
     if (LocalDensity.current.fontScale >= 1.5f) {
         Column(modifier, verticalArrangement = Arrangement.spacedBy(20.dp)) {
             fields.forEach { it(Modifier.fillMaxWidth()) }

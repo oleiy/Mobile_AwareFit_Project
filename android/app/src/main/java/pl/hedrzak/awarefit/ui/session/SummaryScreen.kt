@@ -5,12 +5,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -28,7 +26,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,13 +52,14 @@ import pl.hedrzak.awarefit.ui.component.CountedTextField
 import pl.hedrzak.awarefit.ui.component.RecordCount
 import pl.hedrzak.awarefit.ui.component.RecordRow
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
+import pl.hedrzak.awarefit.ui.component.SavedExerciseHeader
 import pl.hedrzak.awarefit.ui.component.SetTable
-import pl.hedrzak.awarefit.ui.component.Stat
+import pl.hedrzak.awarefit.ui.component.Stats
 import pl.hedrzak.awarefit.ui.component.SystemNameText
+import pl.hedrzak.awarefit.ui.component.WorkoutGroupsText
 import pl.hedrzak.awarefit.ui.component.recordGainText
 import pl.hedrzak.awarefit.ui.component.recordName
 import pl.hedrzak.awarefit.ui.component.recordValueText
-import pl.hedrzak.awarefit.ui.component.setsAndTotalText
 import pl.hedrzak.awarefit.ui.format.formatDuration
 import pl.hedrzak.awarefit.ui.format.formatNumber
 import pl.hedrzak.awarefit.ui.format.formatWorkoutDate
@@ -118,7 +116,13 @@ fun SummaryScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             TitleCard(state, viewModel)
-            Stats(state)
+            Stats(
+                formatDuration(state.durationSeconds) to stringResource(R.string.summary_time),
+                stringResource(R.string.value_kg, formatNumber(state.volumeKg, maxDecimals = 0)) to
+                    stringResource(R.string.summary_volume),
+                formatNumber(state.setCount) to stringResource(R.string.summary_sets),
+                formatNumber(state.exercises.size) to stringResource(R.string.summary_exercises),
+            )
             if (state.records.isNotEmpty()) Records(state.records)
             Exercises(state.exercises, state.records)
         }
@@ -152,6 +156,7 @@ private fun TitleCard(state: SummaryUiState, viewModel: SummaryViewModel) {
                 if (state.systemName != null) SystemNameText(state.systemName)
             }
         }
+        WorkoutGroupsText(state.exercises.map { it.exercise })
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 painterResource(R.drawable.ic_calendar),
@@ -182,28 +187,6 @@ private fun TitleField(state: SummaryUiState, viewModel: SummaryViewModel) {
         onFocusHandled = viewModel::onTitleFocusHandled,
         onLeft = viewModel::onTitleLeft,
     )
-}
-
-@Composable
-private fun Stats(state: SummaryUiState) {
-    val divider = MaterialTheme.colorScheme.outlineVariant
-    AwareCard {
-        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Stat(formatDuration(state.durationSeconds), stringResource(R.string.summary_time), Modifier.weight(1f))
-            VerticalDivider(color = divider)
-            Stat(
-                stringResource(R.string.value_kg, formatNumber(state.volumeKg, maxDecimals = 0)),
-                stringResource(R.string.summary_volume),
-                Modifier.weight(1f),
-            )
-        }
-        HorizontalDivider(color = divider)
-        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Stat(formatNumber(state.setCount), stringResource(R.string.summary_sets), Modifier.weight(1f))
-            VerticalDivider(color = divider)
-            Stat(formatNumber(state.exercises.size), stringResource(R.string.summary_exercises), Modifier.weight(1f))
-        }
-    }
 }
 
 @Composable
@@ -259,14 +242,7 @@ private fun ExerciseRow(item: SummaryExerciseUi, records: List<PersonalRecord>) 
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(exercise.name, style = MaterialTheme.typography.titleMedium)
-            Text(
-                setsAndTotalText(exercise.sets.size, item.total, exercise.logType),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        SavedExerciseHeader(exercise, item.total, Modifier.weight(1f))
         Icon(
             painterResource(if (isExpanded) R.drawable.ic_chevron_up else R.drawable.ic_chevron_down),
             contentDescription = null,

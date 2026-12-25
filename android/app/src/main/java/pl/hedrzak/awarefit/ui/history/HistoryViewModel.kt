@@ -1,7 +1,9 @@
 package pl.hedrzak.awarefit.ui.history
 
 import android.database.SQLException
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -18,26 +20,51 @@ import kotlinx.coroutines.launch
 import pl.hedrzak.awarefit.appContainer
 import pl.hedrzak.awarefit.data.repository.WorkoutRepository
 import pl.hedrzak.awarefit.domain.calc.HistoryMonth
+import pl.hedrzak.awarefit.domain.calc.PeriodFilter
+import pl.hedrzak.awarefit.domain.calc.filteredBy
 import pl.hedrzak.awarefit.domain.calc.historyMonths
+import pl.hedrzak.awarefit.ui.component.MonthOption
 
 data class HistoryUiState(
     val isLoading: Boolean = true,
-    /** Od najnowszego. */
+    /** Od najnowszego, już po filtrze. */
     val months: List<HistoryMonth> = emptyList(),
+    /** Wszystkie miesiące z treningami; puste = historia jest pusta. */
+    val monthOptions: List<MonthOption> = emptyList(),
+    val filter: PeriodFilter? = null,
     val hasSaveError: Boolean = false,
 )
+
+private const val FILTER = "filter"
 
 class HistoryViewModel(
     private val workouts: WorkoutRepository,
     private val writeScope: CoroutineScope,
+    private val savedState: SavedStateHandle,
 ) : ViewModel() {
     /** Trening, którego nie udało się usunąć. */
     private val failedId = MutableStateFlow<Long?>(null)
 
     val uiState: StateFlow<HistoryUiState> =
-        combine(workouts.observeHistory().map { historyMonths(it) }.flowOn(Dispatchers.Default), failedId) { months, failed ->
-            HistoryUiState(isLoading = false, months = months, hasSaveError = failed != null)
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HistoryUiState())
+        combine(
+            workouts.observeHistory().map { historyMonths(it) },
+            savedState.getStateFlow<String?>(FILTER, null).map { PeriodFilter.decode(it) },
+            failedId,
+        ) { months, filter, failed ->
+            HistoryUiState(
+                isLoading = false,
+                months = if (filter == null) months else months.mapNotNull { it.filteredBy(filter) },
+                monthOptions = months.map { MonthOption(it.month, it.workouts.size) },
+                filter = filter,
+                hasSaveError = failed != null,
+            )
+        }.flowOn(Dispatchers.Default)
+            // Po przerwie nie oddajemy starej listy: przewinięcie do wybranego treningu trafiłoby w nią.
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, replayExpirationMillis = 0), HistoryUiState())
+
+    fun onFilterChange(filter: PeriodFilter?) {
+        savedState[FILTER] = filter?.encode()
+    }
 
     fun onDelete(workoutId: Long) {
         failedId.value = null
@@ -60,7 +87,7 @@ class HistoryViewModel(
 
     companion object {
         val Factory = viewModelFactory {
-            initializer { HistoryViewModel(appContainer.workoutRepository, appContainer.writeScope) }
+            initializer { HistoryViewModel(appContainer.workoutRepository, appContainer.writeScope, createSavedStateHandle()) }
         }
     }
 }

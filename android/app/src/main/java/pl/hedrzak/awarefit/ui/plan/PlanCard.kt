@@ -53,7 +53,7 @@ fun PlanCard(plan: PlanSummary, onEdit: () -> Unit, onDelete: () -> Unit) {
                 if (plan.groupNames.isNotEmpty()) {
                     Text(
                         plan.groupNames.joinToString(),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,

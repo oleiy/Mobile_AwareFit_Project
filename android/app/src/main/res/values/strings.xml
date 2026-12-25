@@ -16,7 +16,7 @@
 
     <string name="welcome_tagline">Trenuj świadomie. Zapisuj serie, śledź objętość i rekordy.</string>
     <string name="exercises_info">Informacje: %1$s</string>
-    <string name="exercises_title">Słownik ćwiczeń</string>
+    <string name="exercises_title">Ćwiczenia</string>
     <string name="exercises_search">Szukaj ćwiczenia</string>
     <string name="exercises_muscle_group">Partia mięśniowa</string>
     <string name="exercises_all_groups">Wszystkie partie</string>
@@ -61,6 +61,18 @@
 
     <string name="details_drawing">Rysunek</string>
     <string name="details_drawing_frame">Rysunek %1$d: %2$s</string>
+    <string name="details_drawing_previous">Poprzedni rysunek</string>
+    <string name="details_drawing_next">Następny rysunek</string>
+    <string name="details_drawing_page">Rysunek %1$d z %2$d</string>
+    <string name="details_progress">Progres</string>
+    <string name="details_progress_change">%1$s (%2$s%%) od %3$s</string>
+    <string name="details_progress_one">Wykres pojawi się po drugim treningu z tym ćwiczeniem.</string>
+    <plurals name="chart_exercise_description">
+        <item quantity="one">%1$s, %2$d trening. Ostatnio %3$s, najwięcej %4$s.</item>
+        <item quantity="few">%1$s, %2$d ostatnie treningi. Ostatnio %3$s, najwięcej %4$s.</item>
+        <item quantity="many">%1$s, %2$d ostatnich treningów. Ostatnio %3$s, najwięcej %4$s.</item>
+        <item quantity="other">%1$s, %2$d ostatniego treningu. Ostatnio %3$s, najwięcej %4$s.</item>
+    </plurals>
     <string name="details_muscles">Mięśnie</string>
     <string name="details_primary">Główne</string>
     <string name="details_secondary">Drugorzędne</string>
@@ -133,6 +145,7 @@
     <string name="start_today_plan">Plan na dziś</string>
     <string name="start_no_plan_title">Brak planu na dziś</string>
     <string name="start_no_plan_body">Zacznij pusty trening albo wybierz plan w zakładce Trening.</string>
+    <string name="start_measurement">Pomiar</string>
     <string name="start_conflict_title">Masz trwający trening</string>
     <string name="start_conflict_body">Możesz do niego wrócić albo zacząć nowy. Odrzucony trening zniknie razem z seriami i nie da się go odzyskać.</string>
     <string name="start_conflict_replace">Odrzuć i rozpocznij nowy</string>
@@ -447,7 +460,7 @@
     <string name="records_empty_body">Pierwszy trening z ćwiczeniem to punkt odniesienia. Rekord pojawi się, gdy przebijesz swój wynik.</string>
 
     <string name="progress_empty_title">Jeszcze nie ma czego pokazać</string>
-    <string name="progress_empty_body">Zapisz pierwszy trening, a tutaj pojawią się rekordy i balans partii.</string>
+    <string name="progress_empty_body">Zapisz pierwszy trening, a zobaczysz objętość tygodniową, kalendarz z passą, rekordy i balans partii.</string>
     <string name="progress_records">Ostatnie rekordy</string>
     <string name="progress_all_records">Wszystkie</string>
     <string name="progress_last_week">Ostatnie 7 dni</string>
@@ -509,4 +522,73 @@
         <item quantity="many">%1$d planów</item>
         <item quantity="other">%1$d planu</item>
     </plurals>
+
+    <!-- Progres i passa -->
+    <string name="value_tonnes">%1$s\u00A0t</string>
+    <string name="period_weeks">%1$d tyg.</string>
+    <string name="period_year">Rok</string>
+    <string name="volume_weekly">Objętość tygodniowa (t)</string>
+    <string name="volume_weekly_tonnes">Objętość tygodniowa (t)</string>
+    <string name="volume_monthly">Objętość miesięczna (t)</string>
+    <string name="volume_this_week">Ten tydzień (trwa)</string>
+    <string name="volume_this_month">Ten miesiąc (trwa)</string>
+    <string name="volume_last_week">Ostatni pełny tydzień</string>
+    <string name="volume_change">%1$s%%</string>
+    <string name="volume_change_label">Zmiana do poprzedniego</string>
+    <string name="volume_no_trend">Trend pojawi się, gdy w wybranym okresie będą dwa tygodnie z objętością.</string>
+    <string name="volume_no_trend_months">Trend pojawi się, gdy w wybranym okresie będą dwa miesiące z objętością.</string>
+    <string name="chart_weeks_description">Objętość tygodniowa, tygodni: %1$d. Ten tydzień %2$s, najwyższy %3$s.</string>
+    <string name="chart_months_description">Objętość miesięczna, miesięcy: %1$d. Ten miesiąc %2$s, najwyższy %3$s.</string>
+    <string name="calendar_title">Kalendarz i passa</string>
+    <string name="calendar_streak">Passa (tyg.)</string>
+    <string name="calendar_workouts">Treningi</string>
+    <string name="calendar_goal">Cel tygodnia</string>
+    <string name="calendar_goal_value">%1$d/%2$d</string>
+    <string name="calendar_previous">Poprzedni miesiąc</string>
+    <string name="calendar_next">Następny miesiąc</string>
+    <string name="calendar_today">dziś</string>
+    <string name="calendar_day_trained">trening</string>
+    <string name="calendar_day_record">rekord</string>
+    <string name="calendar_day_open">Pokaż trening</string>
+    <string name="calendar_legend_workout">Trening</string>
+    <string name="calendar_legend_record">Rekord</string>
+    <string name="calendar_legend_goal">Cel tygodniowy: %1$d</string>
+    <string name="calendar_open_history">Otwórz w Historii</string>
+    <string name="start_this_week">W tym tygodniu: %1$d</string>
+    <string name="start_open_progress">Otwórz Progres</string>
+    <string name="start_no_volume">Wykres pojawi się po pierwszym treningu.</string>
+    <string name="day_trained">trening zaliczony</string>
+    <string name="day_missed">bez treningu</string>
+    <string name="day_today">dziś</string>
+    <string name="day_upcoming">przed Tobą</string>
+    <plurals name="streak_weeks">
+        <item quantity="one">%1$d tydzień z rzędu</item>
+        <item quantity="few">%1$d tygodnie z rzędu</item>
+        <item quantity="many">%1$d tygodni z rzędu</item>
+        <item quantity="other">%1$d tygodnia z rzędu</item>
+    </plurals>
+    <string-array name="months_short">
+        <item>sty</item><item>lut</item><item>mar</item><item>kwi</item><item>maj</item><item>cze</item>
+        <item>lip</item><item>sie</item><item>wrz</item><item>paź</item><item>lis</item><item>gru</item>
+    </string-array>
+
+    <!-- Filtr miesiąca i zakresu dat -->
+    <string name="filter_month">Miesiąc</string>
+    <string name="filter_range">Zakres dat</string>
+    <string name="filter_clear">Wyczyść filtr dat</string>
+    <string name="filter_all_months">Wszystkie miesiące</string>
+    <string name="filter_apply">Zastosuj</string>
+    <string name="filter_range_hint">Wybierz pierwszy i ostatni dzień</string>
+    <string name="filter_range_type">Wpisz daty</string>
+    <string name="filter_range_pick">Wybierz daty w kalendarzu</string>
+    <string name="filter_range_from">Od</string>
+    <string name="filter_range_to">Do</string>
+    <string name="date_placeholder">dd.mm.rrrr</string>
+    <string name="date_error_invalid">Nie ma takiej daty</string>
+    <string name="date_error_future">Data jest w przyszłości</string>
+    <string name="date_error_early">Najwcześniejszy rok to %1$d</string>
+    <string name="date_error_order">Koniec jest przed początkiem</string>
+    <string name="filter_no_results_body">Zmień zakres dat albo miesiąc.</string>
+    <string name="history_no_results_title">Brak treningów w tym zakresie</string>
+    <string name="records_no_results_title">Brak rekordów w tym zakresie</string>
 </resources>

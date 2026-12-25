@@ -19,7 +19,7 @@ F-95–F-99 (motyw, statusy, cele dotykowe, stany puste, potwierdzenia) obowiąz
 | 6 | Historia i Start | zaakceptowany (24.12.2026) |
 | 7 | Sprawdzenie rdzenia | zaakceptowany (24.12.2026) |
 | 8 | Rekordy i balans | zaakceptowany (24.12.2026) |
-| 9 | Progres | |
+| 9 | Progres | zaakceptowany (25.12.2026) |
 | 10 | Konta i dane gościa | |
 | 11 | Edycja zapisanych treningów | |
 | 12 | Zamiana, pomijanie, notatki, kolejność | |
@@ -139,10 +139,11 @@ Stany: puste, **w trakcie**, **czeka na akceptację**, **zaakceptowany** (z dat�
 
 ### 9. Progres
 
-- **Funkcje:** F-10, F-11, F-78, F-79, F-80, F-81, F-86.
-- **Plansze:** J1, J2, J3, J4, J9, J10, J11; passa i wykres na B1 i B4.
+- **Funkcje:** F-10, F-11, F-78, F-79, F-80, F-81, F-86; z etapu 14 przeniesione F-70 i F-71 (brak wyników filtra), także dla listy rekordów, oraz wykres postępu z F-35 (25.12.2026).
+- **Plansze:** J1, J2, J3, J4, J9, J10, J11, H6, H7, H8, H12, wykres z D11 i J14 (w informacjach o ćwiczeniu); passa i wykres na B1 i B4.
 - **Korekty:**
   - passa liczona w tygodniach: wystarczy jeden trening; bieżący tydzień jej nie zeruje (W-11);
+  - kalendarz pokazuje tylko passę w tygodniach, bez passy dni (decyzja z 24.12.2026);
   - wykresy bez gradientu, z podpisaną wartością i opisem dla TalkBacka;
   - objętości na Starcie i w Progresie z tego samego obliczenia.
 - **Bez:** ćwiczenie w czasie (etap 14); zmiana celu tygodniowego (13), do tego czasu cel wynosi 3.
@@ -198,8 +199,8 @@ Stany: puste, **w trakcie**, **czeka na akceptację**, **zaakceptowany** (z dat�
 
 Tylko jeśli zostanie czas przed 7.01.
 
-- **Funkcje:** F-17, F-27 (duplikowanie), F-35 (wykres), F-70, F-71 (brak wyników filtra), F-84, F-85.
-- **Plansze:** H6, H7, H8, H12, J7, J8, J14, J15, J16, J17; wykres z D11, „Duplikuj system” z I5, dzwonek z B1.
+- **Funkcje:** F-17, F-27 (duplikowanie), F-84, F-85 (wykres już jest; zostają ocena trendu i tabela sesji).
+- **Plansze:** J7, J8, J14, J15, J16, J17; „Duplikuj system” z I5, dzwonek z B1.
 - **Korekty:** Z-3: regresja w kolorze pomocniczym ze strzałką ↓, nie na czerwono; kalendarz zakresu bez kropek z treningami.
 - **Przed startem:** autor ustala rodzaje powiadomień w aplikacji (F-17).
 

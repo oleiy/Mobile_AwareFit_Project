@@ -88,7 +88,7 @@ class ExerciseRepositoryTest {
         val details = repository.getDetails(1)!!
         assertEquals(listOf("Klatka piersiowa"), details.primaryMuscles)
         assertTrue("Bark przód" in details.secondaryMuscles)
-        assertEquals(3, details.imagePaths.size)
+        assertEquals(listOf("frame-1.svg", "frame-3.svg"), details.imagePaths.map { it.substringAfterLast('/') })
         assertEquals(4, details.instructionSteps.size)
         assertEquals(76, repository.getAttributions().size)
     }

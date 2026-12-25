@@ -1,16 +1,20 @@
 package pl.hedrzak.awarefit.ui.history
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -25,6 +29,8 @@ import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.EmptyState
 import pl.hedrzak.awarefit.ui.component.IconLabel
 import pl.hedrzak.awarefit.ui.component.MonthHeader
+import pl.hedrzak.awarefit.ui.component.NoFilterResults
+import pl.hedrzak.awarefit.ui.component.PeriodFilterBar
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.format.formatNumber
 
@@ -34,12 +40,19 @@ fun HistoryScreen(
     /** Przejście do zakładki Trening, gdzie wybiera się plan albo pusty trening. */
     onStartClick: () -> Unit,
     snackbar: SnackbarHostState,
+    /** Trening wskazany w kalendarzu Progresu; lista przewija się do niego raz. */
+    focusedWorkoutId: Long? = null,
+    onFocused: () -> Unit = {},
     viewModel: HistoryViewModel = viewModel(factory = HistoryViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     SaveErrorEffect(state.hasSaveError, snackbar, viewModel::onSaveRetry, viewModel::onSaveErrorDismiss)
+    // Przed wyjściem z funkcji, żeby pozycja listy przetrwała ponowne wczytanie.
+    val list = rememberLazyListState()
+    var seenId by rememberSaveable { mutableLongStateOf(Long.MAX_VALUE) }
+    var seenFilter by rememberSaveable { mutableStateOf<String?>(null) }
     if (state.isLoading) return
-    if (state.months.isEmpty()) {
+    if (state.monthOptions.isEmpty()) {
         EmptyState(
             icon = R.drawable.ic_nav_history,
             title = stringResource(R.string.history_empty_title),
@@ -48,26 +61,58 @@ fun HistoryScreen(
                 AwareButton(onStartClick) { IconLabel(R.drawable.ic_play, stringResource(R.string.history_empty_start)) }
             },
         )
+        // Pierwszy zapisany trening też ma być „nowy”.
+        SideEffect { seenId = 0 }
         return
     }
-    val list = rememberLazyListState()
-    // Lista trzyma się widocznego wiersza, więc nowy trening pojawiłby się nad ekranem.
-    val newestId = state.months.maxOf { month -> month.workouts.maxOf { it.workout.id } }
-    var seenId by rememberSaveable { mutableLongStateOf(newestId) }
-    LaunchedEffect(newestId) {
-        if (newestId > seenId) list.scrollToItem(0)
-        seenId = newestId
+    val newestId = state.months.maxOfOrNull { month -> month.workouts.maxOf { it.workout.id } } ?: 0
+    // Jeden efekt: wybrany w kalendarzu trening ma pierwszeństwo przed skokiem do najnowszego.
+    val filter = state.filter?.encode()
+    LaunchedEffect(newestId, focusedWorkoutId, filter) {
+        if (focusedWorkoutId != null) {
+            // Każdy miesiąc to nagłówek i po nim jego treningi.
+            val rows = state.months.flatMap { month -> listOf(null) + month.workouts.map { it.workout.id } }
+            val index = rows.indexOf(focusedWorkoutId)
+            if (index >= 0) {
+                list.scrollToItem(index)
+                seenId = newestId
+                seenFilter = filter
+                onFocused()
+            } else if (state.filter != null) {
+                // Filtr ukrywa trening wybrany w kalendarzu.
+                viewModel.onFilterChange(null)
+            }
+        } else {
+            // Lista trzyma się widocznego wiersza, więc nowy trening pojawiłby się nad ekranem.
+            // Po zmianie filtra to inna lista, więc też zaczyna się od góry.
+            if (newestId > seenId || filter != seenFilter) list.scrollToItem(0)
+            seenId = newestId
+            seenFilter = filter
+        }
     }
-    LazyColumn(
-        Modifier.fillMaxSize(),
-        state = list,
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        state.months.forEach { month ->
-            item(key = month.month.toString()) { MonthHeader(month.month, monthText(month)) }
-            items(month.workouts, key = { it.workout.id }) { item ->
-                WorkoutCard(item, onDelete = { viewModel.onDelete(item.workout.id) })
+    Column(Modifier.fillMaxSize()) {
+        PeriodFilterBar(
+            filter = state.filter,
+            months = state.monthOptions,
+            countText = { pluralStringResource(R.plurals.workout_count, it, it) },
+            onChange = viewModel::onFilterChange,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
+        )
+        if (state.months.isEmpty()) {
+            NoFilterResults(R.string.history_no_results_title) { viewModel.onFilterChange(null) }
+            return@Column
+        }
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            state = list,
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            state.months.forEach { month ->
+                item(key = month.month.toString()) { MonthHeader(month.month, monthText(month)) }
+                items(month.workouts, key = { it.workout.id }) { item ->
+                    WorkoutCard(item, onDelete = { viewModel.onDelete(item.workout.id) })
+                }
             }
         }
     }

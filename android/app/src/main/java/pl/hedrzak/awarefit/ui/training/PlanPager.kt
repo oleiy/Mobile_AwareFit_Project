@@ -1,8 +1,6 @@
 package pl.hedrzak.awarefit.ui.training
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -15,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,8 +28,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -43,6 +38,7 @@ import pl.hedrzak.awarefit.domain.model.PlanSummary
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.IconLabel
+import pl.hedrzak.awarefit.ui.component.PageIndicator
 import pl.hedrzak.awarefit.ui.plan.PlanOptionsMenu
 import pl.hedrzak.awarefit.ui.plan.Tag
 import pl.hedrzak.awarefit.ui.plan.WeekdayTag
@@ -102,30 +98,17 @@ fun PlanPager(
                 )
             }
         }
-        if (plans.size > 1) PageIndicator(pager, plans.size)
+        if (plans.size > 1) PlanIndicator(pager, plans.size)
     }
 }
 
 @Composable
-private fun PageIndicator(pager: PagerState, count: Int) {
-    val colors = MaterialTheme.colorScheme
+private fun PlanIndicator(pager: PagerState, count: Int) {
     val text = stringResource(R.string.training_page, pager.currentPage + 1, count)
     if (count > MAX_DOTS) {
-        Text(text, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-        return
-    }
-    Row(
-        Modifier.clearAndSetSemantics { contentDescription = text },
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        repeat(count) { page ->
-            val isCurrent = page == pager.currentPage
-            Box(
-                Modifier
-                    .size(width = if (isCurrent) 24.dp else 8.dp, height = 8.dp)
-                    .background(if (isCurrent) colors.primary else colors.outline, CircleShape),
-            )
-        }
+        Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    } else {
+        PageIndicator(pager.currentPage, count, text)
     }
 }
 
@@ -162,7 +145,7 @@ private fun TrainingPlanCard(
                         if (plan.groupNames.isNotEmpty()) {
                             Text(
                                 plan.groupNames.joinToString(),
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.primary,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,

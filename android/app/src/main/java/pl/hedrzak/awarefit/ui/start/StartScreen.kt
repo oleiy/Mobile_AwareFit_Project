@@ -1,17 +1,27 @@
 package pl.hedrzak.awarefit.ui.start
 
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -20,30 +30,42 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import pl.hedrzak.awarefit.R
+import pl.hedrzak.awarefit.domain.calc.DayState
+import pl.hedrzak.awarefit.domain.calc.VolumePeriod
+import pl.hedrzak.awarefit.domain.calc.VolumeSeries
+import pl.hedrzak.awarefit.domain.calc.WeekDay
 import pl.hedrzak.awarefit.domain.model.PlanSummary
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.IconLabel
+import pl.hedrzak.awarefit.ui.component.VolumeChart
+import pl.hedrzak.awarefit.ui.progress.PeriodToggle
 import pl.hedrzak.awarefit.ui.session.WorkoutStartViewModel
 import pl.hedrzak.awarefit.ui.session.WorkoutStarter
+import pl.hedrzak.awarefit.ui.theme.AwareColors
 
-/** Zakładka Start (B1, B4): słownik i plan na dziś. Passa, wykres i pomiary dojdą nad nimi. */
+/** Zakładka Start (B1, B4): passa, objętość, skróty i plan na dziś. */
 @Composable
 fun StartScreen(
     onExercisesClick: () -> Unit,
     onPlanClick: (planId: Long) -> Unit,
     onOpenSession: () -> Unit,
+    onProgressClick: () -> Unit,
     snackbar: SnackbarHostState,
     viewModel: StartViewModel = viewModel(factory = StartViewModel.Factory),
     starter: WorkoutStartViewModel = viewModel(factory = WorkoutStartViewModel.Factory),
@@ -55,7 +77,9 @@ fun StartScreen(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        ExercisesShortcut(onExercisesClick)
+        StreakCard(state.streakWeeks, state.thisWeek, state.week)
+        StartVolumeCard(state.volume, viewModel::onPeriodSelected, onProgressClick)
+        Shortcuts(onExercisesClick)
         val plan = state.plan
         if (plan == null) {
             NoPlanCard(starter::onEmptyWorkoutClick)
@@ -71,12 +95,140 @@ fun StartScreen(
     }
 }
 
+/** Tygodnie z rzędu i dni bieżącego tygodnia; stan dnia widać po kształcie i ikonie, nie samym kolorze. */
 @Composable
-private fun ExercisesShortcut(onClick: () -> Unit) {
-    AwareCard(Modifier.clip(CardDefaults.outlinedShape).clickable(role = Role.Button, onClick = onClick)) {
+private fun StreakCard(streakWeeks: Int, thisWeek: Int, week: List<WeekDay>) {
+    AwareCard {
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(R.drawable.ic_fire), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Text(
+                    pluralStringResource(R.plurals.streak_weeks, streakWeeks, streakWeeks),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.semantics { heading() },
+                )
+            }
+            SecondaryText(stringResource(R.string.start_this_week, thisWeek))
+        }
+        val names = stringArrayResource(R.array.weekdays_short)
+        val fullNames = stringArrayResource(R.array.weekdays)
+        Row(Modifier.fillMaxWidth()) {
+            week.forEachIndexed { index, day ->
+                DayDot(day, names[index], fullNames[index], Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun DayDot(day: WeekDay, name: String, fullName: String, modifier: Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val state = stringResource(
+        when (day.state) {
+            DayState.TRAINED -> R.string.day_trained
+            DayState.MISSED -> R.string.day_missed
+            DayState.TODAY -> R.string.day_today
+            DayState.UPCOMING -> R.string.day_upcoming
+        },
+    )
+    val description = listOfNotNull(
+        fullName,
+        day.date.dayOfMonth.toString(),
+        if (day.isToday && day.state == DayState.TRAINED) stringResource(R.string.day_today) else null,
+        state,
+    ).joinToString()
+    Column(
+        modifier.clearAndSetSemantics { contentDescription = description },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(name, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant, maxLines = 1)
+        val isTrained = day.state == DayState.TRAINED
+        val outline = if (day.isToday) colors.primary else if (day.state == DayState.MISSED) colors.outline else null
+        Box(
+            Modifier
+                .sizeIn(minWidth = 32.dp, minHeight = 32.dp)
+                .clip(CircleShape)
+                .background(if (isTrained) colors.primaryContainer else Color.Transparent)
+                .then(if (outline == null) Modifier else Modifier.border(if (day.isToday) 2.dp else 1.dp, outline, CircleShape)),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (isTrained) {
+                Icon(painterResource(R.drawable.ic_check), contentDescription = null, Modifier.size(20.dp), tint = colors.onPrimaryContainer)
+            } else {
+                Text(
+                    day.date.dayOfMonth.toString(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (day.state == DayState.UPCOMING) colors.onSurfaceVariant else colors.onSurface,
+                    maxLines = 1,
+                    modifier = Modifier.padding(4.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun StartVolumeCard(series: VolumeSeries?, onPeriodSelected: (VolumePeriod) -> Unit, onProgressClick: () -> Unit) {
+    AwareCard(
+        header = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.volume_weekly_tonnes),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f).padding(vertical = 8.dp).semantics { heading() },
+                )
+                // Sama ikona stoi 16 dp od krawędzi, a cel dotyku wchodzi na margines karty.
+                IconButton(onProgressClick, Modifier.offset(x = 12.dp)) {
+                    Icon(painterResource(R.drawable.ic_chevron_right), stringResource(R.string.start_open_progress))
+                }
+            }
+        },
+    ) {
+        if (series == null) {
+            SecondaryText(stringResource(R.string.start_no_volume))
+        } else {
+            PeriodToggle(VolumePeriod.entries - VolumePeriod.YEAR, series.period, onPeriodSelected)
+            if (series.hasTrend) VolumeChart(series) else SecondaryText(stringResource(R.string.volume_no_trend))
+        }
+    }
+}
+
+/** Dwa równe skróty; przy dużym tekście jeden pod drugim. */
+@Composable
+private fun Shortcuts(onExercisesClick: () -> Unit) {
+    val exercises = @Composable { width: Modifier ->
+        Shortcut(
+            R.drawable.ic_book,
+            stringResource(R.string.exercises_title),
+            width.clip(CardDefaults.outlinedShape).clickable(role = Role.Button, onClick = onExercisesClick),
+        )
+    }
+    // Dodawanie pomiaru powstanie razem z pomiarami ciała; do tego czasu skrót nic nie robi.
+    val measurement = @Composable { width: Modifier ->
+        Shortcut(R.drawable.ic_add, stringResource(R.string.start_measurement), width)
+    }
+    if (LocalDensity.current.fontScale >= 1.3f) {
+        exercises(Modifier.fillMaxWidth())
+        measurement(Modifier.fillMaxWidth())
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            exercises(Modifier.weight(1f))
+            measurement(Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun Shortcut(@DrawableRes icon: Int, label: String, modifier: Modifier) {
+    AwareCard(modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(R.drawable.ic_book), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Text(stringResource(R.string.exercises_title), style = MaterialTheme.typography.titleMedium)
+            Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Text(label, style = MaterialTheme.typography.titleMedium)
         }
     }
 }
@@ -89,7 +241,7 @@ private fun TodayPlanCard(
     onAddExercises: () -> Unit,
     onEmptyWorkoutClick: () -> Unit,
 ) {
-    AwareCard {
+    AwareCard(background = AwareColors.planGradient) {
         Column(Modifier.semantics(mergeDescendants = true) { heading() }) {
             SecondaryText(stringResource(R.string.start_today_plan))
             Text(plan.name, style = MaterialTheme.typography.titleLarge)
@@ -126,7 +278,7 @@ private fun TodayPlanCard(
 
 @Composable
 private fun NoPlanCard(onEmptyWorkoutClick: () -> Unit) {
-    AwareCard {
+    AwareCard(background = AwareColors.planGradient) {
         Text(
             stringResource(R.string.start_no_plan_title),
             style = MaterialTheme.typography.titleLarge,

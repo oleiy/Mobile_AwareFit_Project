@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,20 +17,17 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SearchBarDefaults
@@ -58,7 +54,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -71,6 +66,7 @@ import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.BackButton
 import pl.hedrzak.awarefit.ui.component.EmptyState
 import pl.hedrzak.awarefit.ui.component.ExerciseThumbnail
+import pl.hedrzak.awarefit.ui.component.FilterButton
 import pl.hedrzak.awarefit.ui.theme.AwareColors
 
 
@@ -397,31 +393,6 @@ private fun HomeToggle(hidesHome: Boolean, onToggle: () -> Unit) {
         FilledTonalIconToggleButton(checked = hidesHome, onCheckedChange = { onToggle() }) {
             Icon(painterResource(if (hidesHome) R.drawable.ic_home_off else R.drawable.ic_home_house), label)
         }
-    }
-}
-
-/** Wybrany filtr ma wypełnienie i nazwę wyboru; długa nazwa kończy się wielokropkiem. */
-@Composable
-private fun FilterButton(
-    text: String,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    isEnabled: Boolean = true,
-) {
-    val content: @Composable RowScope.() -> Unit = {
-        Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-        Icon(
-            painterResource(R.drawable.ic_expand),
-            contentDescription = null,
-            modifier = Modifier.padding(start = 4.dp).size(ButtonDefaults.IconSize),
-        )
-    }
-    val padding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
-    if (isSelected) {
-        FilledTonalButton(onClick, modifier, isEnabled, contentPadding = padding, content = content)
-    } else {
-        OutlinedButton(onClick, modifier, isEnabled, contentPadding = padding, content = content)
     }
 }
 

@@ -1,0 +1,63 @@
+package pl.hedrzak.awarefit.ui.component
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import pl.hedrzak.awarefit.R
+import pl.hedrzak.awarefit.domain.calc.ExerciseTotal
+import pl.hedrzak.awarefit.domain.model.WorkoutExercise
+
+private val THUMBNAIL_SIZE = 56.dp
+
+/** Nazwy partii; w całej aplikacji w `primary`. */
+@Composable
+fun GroupNamesText(names: List<String>, modifier: Modifier = Modifier) {
+    if (names.isEmpty()) return
+    Text(
+        names.joinToString(),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = modifier,
+    )
+}
+
+/** Partie główne wszystkich ćwiczeń treningu. */
+@Composable
+fun WorkoutGroupsText(exercises: List<WorkoutExercise>) {
+    val cardio = stringResource(R.string.exercises_cardio)
+    GroupNamesText(exercises.flatMap { if (it.isCardio) listOf(cardio) else it.groupNames }.distinct())
+}
+
+/** Nagłówek zapisanego ćwiczenia: rysunek, nazwa, partia oraz serie z sumą. */
+@Composable
+fun SavedExerciseHeader(exercise: WorkoutExercise, total: ExerciseTotal, modifier: Modifier = Modifier) {
+    Row(
+        modifier,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ExerciseThumbnail(exercise.imagePath, THUMBNAIL_SIZE)
+        Column(Modifier.weight(1f)) {
+            Text(
+                exercise.name,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
+            )
+            GroupLabel(exercise.isCardio, exercise.groupNames)
+            Text(
+                setsAndTotalText(exercise.sets.size, total, exercise.logType),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}

@@ -125,11 +125,11 @@ fun ShareRow(item: TrainedGroup, maxShare: Double, modifier: Modifier = Modifier
         modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        NameValueRow(name = { Text(item.group.name, it, style = MaterialTheme.typography.bodyLarge) }) {
+        NameValueRow(name = { GroupNamesText(listOf(item.group.name), it) }) {
             Text(
                 stringResource(R.string.balance_share, (item.share * 100).roundToInt(), balanceSetsText(item.sets)),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.secondary,
             )
         }
         BalanceBar((item.share / maxShare).toFloat(), MaterialTheme.colorScheme.primary)
