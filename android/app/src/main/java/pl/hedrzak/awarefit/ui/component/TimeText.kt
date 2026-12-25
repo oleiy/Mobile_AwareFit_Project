@@ -39,7 +39,12 @@ fun TimeText(
         fun widthOf(char: Char) = otherWidths[char] ?: digitWidth
         val fullWidth = text.sumOf(::widthOf)
         val scale = (constraints.maxWidth.toFloat() / fullWidth).coerceAtMost(1f)
-        val scaled = if (scale == 1f) style else style.copy(fontSize = style.fontSize * scale)
+        // Skalowanie w pikselach: przy dużej czcionce systemowej sp nie rosną liniowo.
+        val scaled = if (scale == 1f) {
+            style
+        } else {
+            with(density) { style.copy(fontSize = (style.fontSize.toPx() * scale).toSp()) }
+        }
         Row {
             text.forEach { char ->
                 val width = with(density) { (widthOf(char) * scale).toDp() }

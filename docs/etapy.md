@@ -22,7 +22,7 @@ F-95–F-99 (motyw, statusy, cele dotykowe, stany puste, potwierdzenia) obowiąz
 | 9 | Progres | zaakceptowany (25.12.2026) |
 | 10 | Konta i dane gościa | zaakceptowany (25.12.2026) |
 | 11 | Edycja zapisanych treningów | zaakceptowany (25.12.2026) |
-| 12 | Zamiana, pomijanie, notatki, kolejność | |
+| 12 | Zamiana, pomijanie, notatki, kolejność | zaakceptowany (25.12.2026) |
 | 13 | Własne ćwiczenia, pomiary, Ustawienia | |
 | 14 | Poziom 3 | |
 | 15 | Poprawki i testy | |
@@ -198,7 +198,11 @@ Stany: puste, **w trakcie**, **czeka na akceptację**, **zaakceptowany** (z dat�
   - Z-4: w pasku sesji tylko notatka i „Zakończ”; kolejność w menu ćwiczenia;
   - oprócz przeciągania są „Przesuń w górę” i „Przesuń w dół”;
   - do planu trafiają tylko zamienione i dodane ćwiczenia; pominięte zostają w planie;
-  - notatki do ćwiczeń można zmieniać także w „Edytuj trening”, a usuwa się je tak jak serie: przesunięcie w lewo odsłania kosz (prośba autora z 25.12.2026); to samo musi być dostępne bez gestu.
+  - notatki do ćwiczeń można zmieniać także w „Edytuj trening”, a usuwa się je tak jak serie: przesunięcie w lewo odsłania kosz (prośba autora z 25.12.2026); to samo musi być dostępne bez gestu: dotknięcie notatki otwiera menu „Edytuj” i „Usuń”;
+  - „podobne” to ćwiczenia z co najmniej jedną wspólną funkcją mięśnia, najpierw te z największą liczbą wspólnych; domowe są pod osobnym przyciskiem;
+  - „Zapisz zmiany w planie” wybiera się w oknie „Zakończ”, a wykonuje przy „Zapisz trening”; dotyczy ćwiczeń z co najmniej jedną zatwierdzoną serią, a dodane trafiają na koniec planu;
+  - przy zamianie zostaje przerwa ustawiona w planie, a bez niej obowiązuje domyślna nowego ćwiczenia;
+  - zamiana w historii i w podsumowaniu prowadzi od razu do wpisania serii nowego ćwiczenia, a bez „Zapisz” nic się nie zmienia.
 - **Gotowe, gdy:** zamiana z zaliczonymi seriami pyta; pominięcie zostawia zaliczone serie (W-9); historia się nie zmienia.
 
 ### 13. Własne ćwiczenia, pomiary, Ustawienia

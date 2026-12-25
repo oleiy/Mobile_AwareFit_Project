@@ -13,9 +13,12 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import pl.hedrzak.awarefit.data.db.AppDatabase
 import pl.hedrzak.awarefit.data.db.dao.ResultRow
+import pl.hedrzak.awarefit.data.db.dao.SessionDao
 import pl.hedrzak.awarefit.data.db.dao.SessionWithWorkout
 import pl.hedrzak.awarefit.data.db.entity.ActiveSessionEntity
 import pl.hedrzak.awarefit.data.db.entity.ExercisePreferenceEntity
+import pl.hedrzak.awarefit.data.db.entity.PlanExerciseEntity
+import pl.hedrzak.awarefit.data.db.entity.PlanSetEntity
 import pl.hedrzak.awarefit.data.db.entity.WorkoutEntity
 import pl.hedrzak.awarefit.data.db.entity.WorkoutExerciseEntity
 import pl.hedrzak.awarefit.data.db.entity.WorkoutSetEntity
@@ -28,6 +31,7 @@ import pl.hedrzak.awarefit.domain.calc.isExpired
 import pl.hedrzak.awarefit.domain.calc.isFinished
 import pl.hedrzak.awarefit.domain.calc.matchPrevious
 import pl.hedrzak.awarefit.domain.calc.paused
+import pl.hedrzak.awarefit.domain.calc.reordered
 import pl.hedrzak.awarefit.domain.calc.resumed
 import pl.hedrzak.awarefit.domain.calc.setHint
 import pl.hedrzak.awarefit.domain.calc.shifted
@@ -76,6 +80,13 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
         users.observeCurrentUser()
             .flatMapLatest { user -> if (user == null) flowOf(null) else dao.observeSessionRow(user.id) }
             .map { it?.rest }
+            .distinctUntilChanged()
+
+    /** Nazwa planu, w którym można zapisać zmiany z treningu (E6); puste = nie ma zmian albo planu już nie ma. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeChangedPlanName(): Flow<String?> =
+        users.observeCurrentUser()
+            .flatMapLatest { user -> if (user == null) flowOf(null) else dao.observeChangedPlanName(user.id) }
             .distinctUntilChanged()
 
     /** Serie z poprzedniego treningu według ćwiczeń, z podziałem na kolejne wystąpienia. */
@@ -198,12 +209,7 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
         dao.updateExercise(
             current.copy(
                 exerciseId = exerciseId,
-                // Przerwa z planu dotyczy miejsca w planie, więc zostaje.
-                restSeconds = if (current.planExerciseId != null) {
-                    current.restSeconds
-                } else {
-                    dao.getPreferredRestSeconds(userId, exerciseId) ?: DEFAULT_REST_SECONDS
-                },
+                restSeconds = dao.getRestAfterSwap(userId, current, exerciseId),
                 note = null,
                 isSkipped = false,
             ),
@@ -217,6 +223,39 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
             dao.insertSet(blank.copy(position = position))
         }
         true
+    }
+
+    /** Pomija ćwiczenie albo do niego wraca. Serie zostają, a zatwierdzone trafią do historii (W-9). */
+    suspend fun setSkipped(workoutExerciseId: Long, isSkipped: Boolean) = write { userId ->
+        val workoutId = dao.getActiveWorkoutId(userId)
+        if (workoutId != null && workoutExerciseId in dao.getExerciseIds(workoutId)) {
+            dao.setSkipped(workoutExerciseId, isSkipped)
+            // Po całym planie nie ma już na co odpoczywać.
+            if (dao.isPlanDone(workoutId)) updateRest(userId) { null }
+        }
+    }
+
+    /** Ustawia ćwiczenia w podanej kolejności. */
+    suspend fun reorderExercises(workoutExerciseIds: List<Long>) = write { userId ->
+        val workoutId = dao.getActiveWorkoutId(userId)
+        if (workoutId != null) {
+            reordered(dao.getExerciseIds(workoutId), workoutExerciseIds)
+                .forEachIndexed { position, id -> dao.setExercisePosition(id, position) }
+        }
+    }
+
+    /** Pusty tekst usuwa notatkę. */
+    suspend fun setExerciseNote(workoutExerciseId: Long, note: String) = write { userId ->
+        val workoutId = dao.getActiveWorkoutId(userId)
+        if (workoutId != null && workoutExerciseId in dao.getExerciseIds(workoutId)) {
+            dao.setExerciseNote(workoutExerciseId, note.trim().ifEmpty { null })
+        }
+    }
+
+    /** Notatka do całego treningu; pusty tekst ją usuwa. */
+    suspend fun setNote(note: String) = write { userId ->
+        dao.getActiveWorkoutId(userId)?.let { dao.setNote(it, note.trim().ifEmpty { null }) }
+        Unit
     }
 
     suspend fun addSet(workoutExerciseId: Long) = write { userId ->
@@ -374,11 +413,13 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
 
     /**
      * Zapis do historii (F-53): zostają tylko zatwierdzone serie i ćwiczenia, które je mają.
+     * Z [updatesPlan] zamienione i dodane ćwiczenia trafiają też do planu.
      * Zwraca false i nic nie zmienia, gdy nie ma czego zapisać.
      */
-    suspend fun save(title: String, durationSeconds: Long): Boolean = write { userId ->
+    suspend fun save(title: String, durationSeconds: Long, updatesPlan: Boolean = false): Boolean = write { userId ->
         val workoutId = dao.getActiveWorkoutId(userId) ?: return@write false
         if (dao.countDoneSets(workoutId) == 0) return@write false
+        if (updatesPlan) dao.getPlanId(workoutId)?.let { updatePlan(it, workoutId) }
         dao.deletePendingSets(workoutId)
         dao.deleteEmptyExercises(workoutId)
         // Po usunięciu luk numery serii znów idą po kolei, bo według nich działa „Poprzednio”.
@@ -389,6 +430,36 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
         dao.finishWorkout(workoutId, title.trim(), durationSeconds)
         dao.deleteSession(userId)
         true
+    }
+
+    /**
+     * Zamienione ćwiczenie wchodzi w planie na miejsce poprzedniego, a dodane na koniec. Notatki planu dotyczyły
+     * dawnego ćwiczenia, a te z treningu tylko tego dnia, więc nowe zaczyna bez notatki.
+     */
+    private suspend fun updatePlan(planId: Long, workoutId: Long) {
+        val planned = planDao.getExercises(planId).associateBy { it.id }
+        val sets = planDao.getSets(planId).groupBy { it.planExerciseId }
+        var nextPosition = (planned.values.maxOfOrNull { it.position } ?: -1) + 1
+        dao.getPlanChanges(workoutId).forEach { exercise ->
+            val replaced = planned[exercise.planExerciseId]
+            if (replaced != null) {
+                planDao.updateExercise(replaced.copy(exerciseId = exercise.exerciseId, note = null))
+                val keepsTargets =
+                    dao.getExerciseLogTypeId(replaced.exerciseId) == dao.getExerciseLogTypeId(exercise.exerciseId)
+                if (!keepsTargets) {
+                    sets[replaced.id].orEmpty().forEach {
+                        planDao.updateSet(PlanSetEntity(it.id, it.planExerciseId, it.position))
+                    }
+                }
+            } else {
+                val id = planDao.insertExercise(
+                    PlanExerciseEntity(planId = planId, exerciseId = exercise.exerciseId, position = nextPosition++),
+                )
+                repeat(dao.getSets(exercise.id).count { it.isDone }) { position ->
+                    planDao.insertSet(PlanSetEntity(planExerciseId = id, position = position))
+                }
+            }
+        }
     }
 
     private suspend fun <T> write(block: suspend (userId: Long) -> T): T = mutex.withLock {
@@ -460,8 +531,18 @@ private fun SessionWithWorkout.toModel(
             imagePath = row.images.minByOrNull { it.frameNo }?.path,
             restSeconds = row.workoutExercise.restSeconds,
             plannedSetCount = row.workoutExercise.plannedSetCount ?: 0,
+            note = row.workoutExercise.note?.ifBlank { null },
+            isSkipped = row.workoutExercise.isSkipped,
         )
     },
     bodyWeightKg = bodyWeightKg,
     rest = session.rest,
 )
+
+/** Przerwa ustawiona w planie dotyczy miejsca w planie, więc zostaje; domyślna należy do ćwiczenia. */
+internal suspend fun SessionDao.getRestAfterSwap(userId: Long, row: WorkoutExerciseEntity, exerciseId: Long): Int =
+    if (row.planExerciseId?.let { getPlanRestSeconds(it) } != null) {
+        row.restSeconds
+    } else {
+        getPreferredRestSeconds(userId, exerciseId) ?: DEFAULT_REST_SECONDS
+    }

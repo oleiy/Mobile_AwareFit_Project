@@ -10,6 +10,7 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.navigation.toRoute
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -33,6 +34,7 @@ import pl.hedrzak.awarefit.domain.model.PersonalRecord
 import pl.hedrzak.awarefit.domain.model.WorkoutExercise
 import pl.hedrzak.awarefit.domain.validation.WORKOUT_TITLE_MAX
 import pl.hedrzak.awarefit.domain.validation.isWorkoutTitleValid
+import pl.hedrzak.awarefit.ui.navigation.SummaryRoute
 
 /** Ćwiczenie z samymi zatwierdzonymi seriami. */
 data class SummaryExerciseUi(val exercise: WorkoutExercise, val total: ExerciseTotal)
@@ -82,6 +84,7 @@ class SummaryViewModel(
 
     private val extras = MutableStateFlow(Extras())
     private var isSaving = false
+    private val updatesPlan = savedState.toRoute<SummaryRoute>().updatesPlan
 
     /** Stan Compose, nie przepływ: pole tekstowe musi dostać wpisany znak od razu. */
     var title by mutableStateOf(savedState[TITLE] ?: "")
@@ -155,13 +158,20 @@ class SummaryViewModel(
     }
 
     /** Usuwa ćwiczenie z trwającego treningu razem z niezatwierdzonymi seriami. */
-    fun onDeleteExercise(workoutExerciseId: Long) {
+    fun onDeleteExercise(workoutExerciseId: Long) = write { sessions.deleteExercise(workoutExerciseId) }
+
+    fun onExerciseNoteChange(workoutExerciseId: Long, note: String) =
+        write { sessions.setExerciseNote(workoutExerciseId, note) }
+
+    fun onNoteChange(note: String) = write { sessions.setNote(note) }
+
+    private fun write(block: suspend () -> Unit) {
         onSaveErrorDismiss()
         writeScope.launch {
             try {
-                sessions.deleteExercise(workoutExerciseId)
+                block()
             } catch (_: SQLException) {
-                extras.update { it.copy(failedWrite = { onDeleteExercise(workoutExerciseId) }) }
+                extras.update { it.copy(failedWrite = { write(block) }) }
             }
         }
     }
@@ -187,7 +197,7 @@ class SummaryViewModel(
         writeScope.launch {
             try {
                 val session = sessions.observeSession().first()
-                val isSaved = session != null && sessions.save(title, session.elapsed())
+                val isSaved = session != null && sessions.save(title, session.elapsed(), updatesPlan)
                 extras.update { it.copy(isSaved = isSaved) }
                 if (!isSaved) isSaving = false
             } catch (_: SQLException) {

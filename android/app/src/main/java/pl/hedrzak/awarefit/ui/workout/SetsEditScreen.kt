@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -29,16 +30,18 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import pl.hedrzak.awarefit.R
+import pl.hedrzak.awarefit.domain.model.WorkoutExercise
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.AwareScaffold
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
+import pl.hedrzak.awarefit.ui.component.ConfirmDialog
 import pl.hedrzak.awarefit.ui.component.InfoCard
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.component.SetTableActions
 import pl.hedrzak.awarefit.ui.component.rememberSavingBack
 import pl.hedrzak.awarefit.ui.format.formatLongDate
 
-/** Serie jednego ćwiczenia z treningu (L4, L5), także ćwiczenia, które dopiero do niego trafi. */
+/** Serie jednego ćwiczenia z treningu (L4, L5), także dodawanego i takiego, które zastąpi inne. */
 @Composable
 fun SetsEditScreen(onClose: () -> Unit, viewModel: SetsEditViewModel = viewModel(factory = SetsEditViewModel.Factory)) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -51,7 +54,14 @@ fun SetsEditScreen(onClose: () -> Unit, viewModel: SetsEditViewModel = viewModel
     }
     val onGuardedBack = rememberSavingBack(
         hasChanges = viewModel.hasChanges && !state.isClosed,
-        body = stringResource(if (state.isNew) R.string.sets_edit_unsaved_new else R.string.sets_edit_unsaved, name),
+        body = stringResource(
+            when {
+                state.isNew -> R.string.sets_edit_unsaved_new
+                state.replaced != null -> R.string.sets_edit_unsaved_swap
+                else -> R.string.sets_edit_unsaved
+            },
+            name,
+        ),
         onSave = onSave,
         onBack = onClose,
     )
@@ -62,7 +72,13 @@ fun SetsEditScreen(onClose: () -> Unit, viewModel: SetsEditViewModel = viewModel
     AwareScaffold(
         topBar = {
             AwareTopBar(
-                title = stringResource(if (state.isNew) R.string.session_add_exercise else R.string.sets_edit),
+                title = stringResource(
+                    when {
+                        state.isNew -> R.string.session_add_exercise
+                        state.replaced != null -> R.string.session_swap_exercise
+                        else -> R.string.sets_edit
+                    },
+                ),
                 navigationIcon = {
                     IconButton(onClick = onGuardedBack) {
                         Icon(painterResource(R.drawable.ic_close), stringResource(R.string.action_close))
@@ -105,6 +121,13 @@ fun SetsEditScreen(onClose: () -> Unit, viewModel: SetsEditViewModel = viewModel
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    state.replaced?.let {
+                        Text(
+                            stringResource(R.string.sets_edit_swap_info, it.name, setCountText(it)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
                 val actions = remember(viewModel) {
                     SetTableActions(
@@ -121,7 +144,7 @@ fun SetsEditScreen(onClose: () -> Unit, viewModel: SetsEditViewModel = viewModel
                     invalid = state.invalid,
                     emptyError = when {
                         !state.isEmptyError -> null
-                        state.isNew -> stringResource(R.string.sets_edit_empty_new)
+                        state.isNew || state.replaced != null -> stringResource(R.string.sets_edit_empty_new)
                         else -> stringResource(R.string.sets_edit_empty)
                     },
                 )
@@ -129,4 +152,23 @@ fun SetsEditScreen(onClose: () -> Unit, viewModel: SetsEditViewModel = viewModel
             InfoCard(R.drawable.ic_info, stringResource(R.string.workout_edit_info))
         }
     }
+    state.replaced?.takeIf { state.isSwapPending }?.let { replaced ->
+        ConfirmDialog(
+            title = stringResource(R.string.session_swap_title),
+            body = stringResource(
+                if (replaced.note == null) R.string.sets_edit_swap_body else R.string.sets_edit_swap_body_note,
+                replaced.name,
+                setCountText(replaced),
+            ),
+            confirmLabel = stringResource(R.string.session_swap_confirm),
+            isDestructive = true,
+            icon = R.drawable.ic_swap,
+            onConfirm = viewModel::onSwapConfirmed,
+            onDismiss = viewModel::onSwapDismissed,
+        )
+    }
 }
+
+@Composable
+private fun setCountText(exercise: WorkoutExercise) =
+    pluralStringResource(R.plurals.set_count, exercise.sets.size, exercise.sets.size)

@@ -31,6 +31,7 @@ import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.calc.HistoryExercise
 import pl.hedrzak.awarefit.domain.calc.HistoryWorkout
 import pl.hedrzak.awarefit.domain.model.Workout
+import pl.hedrzak.awarefit.domain.model.WorkoutExercise
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.ConfirmDialog
 import pl.hedrzak.awarefit.ui.component.MenuOption
@@ -55,6 +56,7 @@ class WorkoutCardActions(
     val onAddExercise: () -> Unit,
     val onDelete: () -> Unit,
     val onEditSets: (workoutExerciseId: Long) -> Unit,
+    val onSwap: (exercise: WorkoutExercise, isSimilar: Boolean) -> Unit,
     val onDeleteExercise: (workoutExerciseId: Long) -> Unit,
 )
 
@@ -170,6 +172,7 @@ private fun ExerciseSets(item: HistoryExercise, workoutItem: HistoryWorkout, act
             WorkoutExerciseMenu(
                 exercise = exercise,
                 onEditSets = { actions.onEditSets(exercise.id) },
+                onSwap = { actions.onSwap(exercise, it) },
                 onDelete = { actions.onDeleteExercise(exercise.id) },
                 deleteTitle = stringResource(if (isOnly) R.string.history_delete_title else R.string.session_delete_title),
                 deleteBody = { name, sets ->

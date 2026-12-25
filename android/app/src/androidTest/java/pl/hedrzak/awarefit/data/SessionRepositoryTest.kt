@@ -553,6 +553,161 @@ class SessionRepositoryTest {
         assertEquals(emptyList<Any>(), session().records)
     }
 
+    private suspend fun confirmFirst(exercise: Int, values: SetValues = SetValues(weightKg = 60.0, reps = 6)) {
+        val set = session().exercises[exercise].sets.first { !it.isDone }
+        sessions.updateSet(set.id) { values }
+        assertNull(sessions.confirmSet(set.id))
+    }
+
+    @Test
+    fun pominiecie_zostawia_zatwierdzone_serie_i_mozna_je_cofnac() = runBlocking {
+        sessions.startPlan(createPlan())
+        val (first, second, third) = session().exercises
+        confirmFirst(0)
+        sessions.setSkipped(first.id, isSkipped = true)
+        assertEquals(listOf(true, false, false), session().exercises.map { it.isSkipped })
+        assertEquals(1, session().doneSetCount)
+        // Przerwa po serii trwa dalej, bo zostały następne ćwiczenia.
+        assertNotNull(session().rest)
+        sessions.setSkipped(first.id, isSkipped = false)
+        assertFalse(session().exercises[0].isSkipped)
+
+        sessions.setSkipped(first.id, isSkipped = true)
+        sessions.setSkipped(second.id, isSkipped = true)
+        sessions.setSkipped(third.id, isSkipped = true)
+        assertNull(session().rest)
+
+        assertTrue(sessions.save("Push A", 60))
+        assertEquals(1, count("SELECT COUNT(*) FROM workout_exercise"))
+        assertEquals(1, count("SELECT COUNT(*) FROM workout_set WHERE is_done = 1 AND weight_kg = 60"))
+    }
+
+    @Test
+    fun po_ostatniej_serii_poza_pominietymi_nie_ma_przerwy() = runBlocking {
+        sessions.startPlan(createPlan())
+        sessions.setSkipped(session().exercises[0].id, isSkipped = true)
+        sessions.setSkipped(session().exercises[1].id, isSkipped = true)
+        val last = session().exercises[2]
+        last.sets.forEach { set ->
+            sessions.updateSet(set.id) { SetValues(weightKg = 10.0, reps = 5, durationSeconds = 30, distanceM = 100) }
+            assertNull(sessions.confirmSet(set.id))
+        }
+        assertNull(session().rest)
+    }
+
+    @Test
+    fun kolejnosc_i_notatki_zapisuja_sie_w_treningu() = runBlocking {
+        sessions.startEmpty()
+        sessions.addExercises(listOf(1, 2, 3))
+        val (first, second, third) = session().exercises.map { it.id }
+        sessions.reorderExercises(listOf(third, first))
+        assertEquals(listOf(third, first, second), session().exercises.map { it.id })
+
+        sessions.setExerciseNote(first, "  Wąski chwyt ")
+        sessions.setNote(" Dobra energia ")
+        assertEquals("Wąski chwyt", session().exercises[1].note)
+        assertEquals("Dobra energia", session().note)
+        sessions.setExerciseNote(first, " ")
+        sessions.setNote("")
+        assertNull(session().exercises[1].note)
+        assertNull(session().note)
+    }
+
+    @Test
+    fun do_planu_trafiaja_tylko_wykonane_zamiany_i_dodane_cwiczenia() = runBlocking {
+        save(1L to listOf(SetValues(weightKg = 100.0, reps = 5)))
+        val planId = createPlan()
+        val before = plans.getPlan(planId)!!
+        sessions.startPlan(planId)
+        assertNull(sessions.observeChangedPlanName().first())
+        val (first, second, third) = session().exercises
+
+        // Zamienione i wykonane, zamienione bez żadnej serii, dodane i wykonane, dodane bez serii.
+        sessions.replaceExercise(first.id, 5)
+        sessions.setSkipped(second.id, isSkipped = true)
+        sessions.replaceExercise(third.id, 6)
+        sessions.addExercises(listOf(7, 4))
+        assertNull(sessions.observeChangedPlanName().first())
+        confirmFirst(0)
+        assertEquals("Push A", sessions.observeChangedPlanName().first())
+        sessions.setRestSeconds(first.id, 45)
+        sessions.setExerciseNote(first.id, "Tylko dzisiaj")
+        sessions.addSet(session().exercises[3].id)
+        confirmFirst(3)
+        confirmFirst(3)
+        assertTrue(sessions.save("Push A", 60, updatesPlan = true))
+
+        val after = plans.getPlan(planId)!!
+        assertEquals(before.exercises.map { it.id }, after.exercises.take(3).map { it.id })
+        assertEquals(listOf(5L, before.exercises[1].exerciseId, before.exercises[2].exerciseId, 7L), after.exercises.map { it.exerciseId })
+        // Miejsce w planie zachowuje cele i przerwę, a notatka dotyczyła dawnego ćwiczenia.
+        assertEquals(before.exercises[0].sets, after.exercises[0].sets)
+        assertEquals(before.exercises[0].restSeconds, after.exercises[0].restSeconds)
+        assertNull(after.exercises[0].note)
+        assertEquals(2, after.exercises[3].sets.size)
+        assertEquals(before.exercises.drop(1), after.exercises.subList(1, 3))
+        // Wcześniejszy trening zostaje, jaki był.
+        assertEquals(1, count("SELECT COUNT(*) FROM workout_exercise WHERE exercise_id = 1"))
+    }
+
+    @Test
+    fun po_zamianie_zostaje_tylko_przerwa_ustawiona_w_planie() = runBlocking {
+        sessions.startEmpty()
+        sessions.addExercises(listOf(2, 5))
+        sessions.setRestSeconds(session().exercises[0].id, 240)
+        sessions.setRestSeconds(session().exercises[1].id, 60)
+
+        sessions.startPlan(createPlan(), replaceActive = true)
+        val (first, second) = session().exercises
+        assertEquals(listOf(120, 240), listOf(first.restSeconds, second.restSeconds))
+        sessions.replaceExercise(first.id, 5)
+        sessions.replaceExercise(second.id, 5)
+        assertEquals(listOf(120, 60), session().exercises.take(2).map { it.restSeconds })
+    }
+
+    @Test
+    fun zamiana_na_inny_tryb_czysci_cele_w_planie() = runBlocking {
+        val planId = createPlan()
+        sessions.startPlan(planId)
+        sessions.replaceExercise(session().exercises[0].id, PLANK_ID)
+        confirmFirst(0, SetValues(durationSeconds = 60))
+        assertTrue(sessions.save("Push A", 60, updatesPlan = true))
+        val changed = plans.getPlan(planId)!!.exercises[0]
+        assertEquals(PLANK_ID, changed.exerciseId)
+        assertEquals(listOf(PlanSet(), PlanSet()), changed.sets.map { it.copy(id = 0) })
+    }
+
+    @Test
+    fun bez_zgody_albo_bez_planu_nic_sie_w_nim_nie_zmienia() = runBlocking {
+        val planId = createPlan()
+        val before = plans.getPlan(planId)
+        sessions.startPlan(planId)
+        sessions.replaceExercise(session().exercises[0].id, 5)
+        confirmFirst(0)
+        assertTrue(sessions.save("Push A", 60))
+        assertEquals(before, plans.getPlan(planId))
+
+        sessions.startPlan(planId)
+        sessions.replaceExercise(session().exercises[0].id, 5)
+        confirmFirst(0)
+        plans.deletePlan(planId)
+        assertNull(sessions.observeChangedPlanName().first())
+        assertTrue(sessions.save("Push A", 60, updatesPlan = true))
+        assertEquals(0, count("SELECT COUNT(*) FROM plan_exercise"))
+    }
+
+    @Test
+    fun cwiczenie_usuniete_z_planu_w_trakcie_nie_wraca_jako_dodane() = runBlocking {
+        val planId = createPlan()
+        sessions.startPlan(planId)
+        confirmFirst(0)
+        val plan = plans.getPlan(planId)!!
+        plans.savePlan(plan.copy(exercises = plan.exercises.drop(1)))
+        assertNull(sessions.observeChangedPlanName().first())
+        assertTrue(sessions.save("Push A", 60, updatesPlan = true))
+        assertEquals(2, plans.getPlan(planId)!!.exercises.size)
+    }
+
     private suspend fun session(): ActiveSession = sessions.observeSession().first().also { assertNotNull(it) }!!
 
     private fun execute(sql: String) = database.openHelper.writableDatabase.execSQL(sql)

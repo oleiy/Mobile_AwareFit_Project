@@ -31,6 +31,10 @@ data class SetsEditUiState(
     /** Dane ćwiczenia bez serii; puste = wczytuje się. */
     val exercise: WorkoutExercise? = null,
     val isNew: Boolean = false,
+    /** Dotychczasowe ćwiczenie, gdy wpisywane serie należą do jego zamiennika. */
+    val replaced: WorkoutExercise? = null,
+    /** Zapis usunie dotychczasowe serie i czeka na zgodę. */
+    val isSwapPending: Boolean = false,
     val workoutTitle: String = "",
     val startedAt: Long = 0,
     /** Pierwsze niewypełnione pole po próbie zapisu. */
@@ -60,6 +64,7 @@ class SetsEditViewModel(
     private val state = MutableStateFlow(SetsEditUiState(isNew = route.workoutExerciseId == NEW_ID))
     val uiState: StateFlow<SetsEditUiState> = state.asStateFlow()
     private var isSaving = false
+    private val isSwap = route.workoutExerciseId != NEW_ID && route.exerciseId != NEW_ID
 
     /** Stan Compose, nie przepływ: pola tekstowe muszą dostać wpisany znak od razu. */
     var sets by mutableStateOf<List<WorkoutSet>>(savedState.get<ArrayList<WorkoutSet>>(SETS).orEmpty())
@@ -71,7 +76,13 @@ class SetsEditViewModel(
     init {
         viewModelScope.launch {
             val workout = workouts.getWorkout(route.workoutId)
-            val exercise = if (state.value.isNew) getNewExercise() else workout?.exercises?.find { it.id == route.workoutExerciseId }
+            val saved = workout?.exercises?.find { it.id == route.workoutExerciseId }
+            val exercise = when {
+                state.value.isNew -> getNewExercise(setCount = 1)
+                // Zamiennik zaczyna od tylu pustych serii, ile miało zamieniane ćwiczenie.
+                isSwap -> saved?.let { getNewExercise(it.sets.size) }
+                else -> saved
+            }
             if (workout == null || exercise == null) {
                 state.update { it.copy(isClosed = true) }
                 return@launch
@@ -84,6 +95,7 @@ class SetsEditViewModel(
             state.update {
                 it.copy(
                     exercise = exercise.copy(sets = emptyList()),
+                    replaced = saved.takeIf { isSwap },
                     workoutTitle = workout.title,
                     startedAt = workout.startedAt,
                 )
@@ -91,20 +103,9 @@ class SetsEditViewModel(
         }
     }
 
-    /** Dodawane ćwiczenie zaczyna od jednej pustej serii. */
-    private suspend fun getNewExercise(): WorkoutExercise? =
-        plans.getNewExercises(listOf(route.exerciseId)).firstOrNull()?.let {
-            WorkoutExercise(
-                id = NEW_ID,
-                exerciseId = it.exerciseId,
-                name = it.name,
-                logType = it.logType,
-                sets = emptyList<WorkoutSet>().withAdded(nextTempId()),
-                isCardio = it.isCardio,
-                groupNames = it.groupNames,
-                imagePath = it.imagePath,
-            )
-        }
+    private suspend fun getNewExercise(setCount: Int): WorkoutExercise? =
+        plans.getNewExercises(listOf(route.exerciseId)).firstOrNull()
+            ?.toWorkoutExercise(route.workoutExerciseId, setCount, ::nextTempId)
 
     private fun change(value: List<WorkoutSet>) {
         sets = value
@@ -162,14 +163,26 @@ class SetsEditViewModel(
             state.update { it.copy(invalid = invalid, focus = invalid) }
             return
         }
+        if (isSwap) state.update { it.copy(isSwapPending = true) } else save()
+    }
+
+    fun onSwapDismissed() = state.update { it.copy(isSwapPending = false) }
+
+    fun onSwapConfirmed() {
+        onSwapDismissed()
+        save()
+    }
+
+    private fun save() {
+        if (isSaving) return
         isSaving = true
         state.update { it.copy(hasSaveError = false) }
         writeScope.launch {
             try {
-                if (state.value.isNew) {
-                    workouts.addExercise(route.workoutId, route.exerciseId, sets)
-                } else {
-                    workouts.saveSets(route.workoutExerciseId, sets)
+                when {
+                    state.value.isNew -> workouts.addExercise(route.workoutId, route.exerciseId, sets)
+                    isSwap -> workouts.replaceExercise(route.workoutExerciseId, route.exerciseId, sets)
+                    else -> workouts.saveSets(route.workoutExerciseId, sets)
                 }
                 state.update { it.copy(isClosed = true) }
             } catch (_: SQLException) {

@@ -60,6 +60,7 @@ import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.calc.ExerciseFilter
 import pl.hedrzak.awarefit.domain.calc.shownFunction
 import pl.hedrzak.awarefit.domain.model.Exercise
+import pl.hedrzak.awarefit.domain.model.MuscleGroup
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareScaffold
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
@@ -170,7 +171,7 @@ fun ExercisesScreen(
                     }
                     ExerciseRow(
                         exercise = exercise,
-                        group = groupLabel(state, exercise),
+                        group = groupLabel(state.groups, exercise),
                         function = shownFunction(exercise, filter, state.functions)
                             ?.name?.replaceFirstChar { it.uppercase() },
                         index = index,
@@ -277,7 +278,7 @@ fun ExercisesScreen(
 
 /** Pasek zatwierdzenia wyboru; pojawia się po pierwszym zaznaczeniu. */
 @Composable
-private fun SelectionBar(label: String, onClear: () -> Unit, onAdd: () -> Unit) {
+internal fun SelectionBar(label: String, onClear: () -> Unit, onAdd: () -> Unit) {
     Surface(color = AwareColors.surfaceBar) {
         Row(
             Modifier
@@ -470,7 +471,7 @@ private fun NoResults(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun ExerciseRow(
+internal fun ExerciseRow(
     exercise: Exercise,
     group: String,
     function: String?,
@@ -555,8 +556,8 @@ private fun selectionLabel(state: ExercisesUiState, filter: ExerciseFilter): Str
 
 /** Partia główna nad nazwą; cardio nie ma partii ani funkcji. */
 @Composable
-private fun groupLabel(state: ExercisesUiState, exercise: Exercise): String {
+internal fun groupLabel(allGroups: List<MuscleGroup>, exercise: Exercise): String {
     if (exercise.isCardio) return stringResource(R.string.exercises_cardio)
-    val groups = state.groups.filter { it.id in exercise.primaryGroupIds }.joinToString { it.name }
+    val groups = allGroups.filter { it.id in exercise.primaryGroupIds }.joinToString { it.name }
     return groups.ifEmpty { stringResource(R.string.value_missing) }
 }

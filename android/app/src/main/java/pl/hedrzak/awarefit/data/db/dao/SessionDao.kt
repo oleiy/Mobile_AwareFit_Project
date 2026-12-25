@@ -68,6 +68,16 @@ data class ResultRow(
     val distanceM: Int?,
 )
 
+/**
+ * Wykonane ćwiczenie jest dodane, gdy nie ma liczby serii z planu, a zamienione, gdy w jego miejscu planu stoi inne.
+ * Samo puste `plan_exercise_id` nie wystarcza: tak wygląda też ćwiczenie usunięte z planu w trakcie treningu.
+ */
+private const val PLAN_CHANGES = """
+    FROM workout_exercise we LEFT JOIN plan_exercise pe ON pe.id = we.plan_exercise_id
+    WHERE (we.planned_set_count IS NULL OR pe.exercise_id != we.exercise_id)
+        AND EXISTS (SELECT 1 FROM workout_set s WHERE s.workout_exercise_id = we.id AND s.is_done = 1)
+"""
+
 /** Zapytania trwającego treningu. */
 @Dao
 interface SessionDao {
@@ -153,16 +163,32 @@ interface SessionDao {
     @Query("SELECT id FROM movement_pattern WHERE code = 'cardio'")
     suspend fun getCardioPatternId(): Long?
 
-    /** Trening z planu, w którym nie ma już niezatwierdzonych serii. */
+    /** Trening z planu, w którym poza pominiętymi ćwiczeniami nie ma już niezatwierdzonych serii. */
     @Query(
         """
         SELECT w.plan_name IS NOT NULL AND NOT EXISTS (
             SELECT 1 FROM workout_set s JOIN workout_exercise we ON we.id = s.workout_exercise_id
-            WHERE we.workout_id = w.id AND s.is_done = 0
+            WHERE we.workout_id = w.id AND we.is_skipped = 0 AND s.is_done = 0
         ) FROM workout w WHERE w.id = :workoutId
         """,
     )
     suspend fun isPlanDone(workoutId: Long): Boolean
+
+    /** Nazwa planu, w którym można zapisać zamienione i dodane ćwiczenia; puste = nie ma czego albo gdzie zapisać. */
+    @Query(
+        """
+        SELECT p.name FROM active_session a JOIN workout w ON w.id = a.workout_id JOIN plan p ON p.id = w.plan_id
+        WHERE a.user_id = :userId AND EXISTS (SELECT 1 $PLAN_CHANGES AND we.workout_id = w.id)
+        """,
+    )
+    fun observeChangedPlanName(userId: Long): Flow<String?>
+
+    /** Ćwiczenia zamienione i dodane w treningu względem planu, tylko te z zatwierdzoną serią. */
+    @Query("SELECT we.* $PLAN_CHANGES AND we.workout_id = :workoutId ORDER BY we.position")
+    suspend fun getPlanChanges(workoutId: Long): List<WorkoutExerciseEntity>
+
+    @Query("SELECT plan_id FROM workout WHERE id = :workoutId")
+    suspend fun getPlanId(workoutId: Long): Long?
 
     @Query("SELECT workout_id FROM active_session WHERE user_id = :userId")
     suspend fun getActiveWorkoutId(userId: Long): Long?
@@ -175,6 +201,9 @@ interface SessionDao {
         """,
     )
     suspend fun getBodyWeightKg(userId: Long, before: Long): Double?
+
+    @Query("SELECT rest_seconds FROM plan_exercise WHERE id = :planExerciseId")
+    suspend fun getPlanRestSeconds(planExerciseId: Long): Int?
 
     @Query("SELECT rest_seconds FROM exercise_preference WHERE user_id = :userId AND exercise_id = :exerciseId")
     suspend fun getPreferredRestSeconds(userId: Long, exerciseId: Long): Int?
@@ -252,6 +281,15 @@ interface SessionDao {
 
     @Query("UPDATE workout_exercise SET position = :position WHERE id = :workoutExerciseId")
     suspend fun setExercisePosition(workoutExerciseId: Long, position: Int)
+
+    @Query("UPDATE workout_exercise SET note = :note WHERE id = :workoutExerciseId")
+    suspend fun setExerciseNote(workoutExerciseId: Long, note: String?)
+
+    @Query("UPDATE workout_exercise SET is_skipped = :isSkipped WHERE id = :workoutExerciseId")
+    suspend fun setSkipped(workoutExerciseId: Long, isSkipped: Boolean)
+
+    @Query("UPDATE workout SET note = :note WHERE id = :workoutId")
+    suspend fun setNote(workoutId: Long, note: String?)
 
     @Query("UPDATE workout SET title = :title WHERE id = :workoutId")
     suspend fun setTitle(workoutId: Long, title: String?)

@@ -32,11 +32,24 @@ data class ExercisesRoute(
     val target: ExerciseTarget = ExerciseTarget.DICTIONARY,
     /** Nazwa zamienianego ćwiczenia, tylko przy [ExerciseTarget.SWAP]. */
     val replacedName: String? = null,
+    /** Zamieniane ćwiczenie, którego nie ma na liście. */
+    val replacedId: Long = NEW_ID,
     /** Filtr ustawiony na początku; [NEW_ID] = bez filtra. */
     val groupId: Long = NEW_ID,
     val functionId: Long = NEW_ID,
-    /** Trening, do którego trafi ćwiczenie, tylko przy [ExerciseTarget.WORKOUT]. */
+    /** Trening, do którego od razu trafi ćwiczenie; [NEW_ID] = wybór wraca na poprzedni ekran. */
     val workoutId: Long = NEW_ID,
+    /** Zamieniane ćwiczenie tego treningu, tylko przy [ExerciseTarget.SWAP]. */
+    val workoutExerciseId: Long = NEW_ID,
+)
+
+/** Podobne ćwiczenia do zamiany (N2). Numery treningu znaczą to samo, co w [ExercisesRoute]. */
+@Serializable
+data class SimilarRoute(
+    val exerciseId: Long,
+    val replacedName: String,
+    val workoutId: Long = NEW_ID,
+    val workoutExerciseId: Long = NEW_ID,
 )
 
 /** Edycja treningu z historii albo z podsumowania trwającego (L6). */
@@ -54,10 +67,17 @@ data class SetsEditRoute(
     val workoutId: Long,
     /** [NEW_ID] = ćwiczenia jeszcze nie ma w treningu, a [exerciseId] mówi, które dodać. */
     val workoutExerciseId: Long = NEW_ID,
+    /** Razem z [workoutExerciseId] = na to ćwiczenie zostanie zamienione. */
     val exerciseId: Long = NEW_ID,
 )
 @Serializable data object SessionRoute
-@Serializable data object SummaryRoute
+
+@Serializable
+data class SummaryRoute(
+    /** Zamienione i dodane ćwiczenia mają trafić też do planu (E6). */
+    val updatesPlan: Boolean = false,
+)
+
 @Serializable data object AboutRoute
 @Serializable data object PrivacyRoute
 @Serializable data object SourcesRoute

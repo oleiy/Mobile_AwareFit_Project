@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.model.LogType
+import pl.hedrzak.awarefit.domain.model.PlanExercise
 import pl.hedrzak.awarefit.domain.model.SetValues
 import pl.hedrzak.awarefit.domain.model.WorkoutExercise
 import pl.hedrzak.awarefit.domain.model.WorkoutSet
@@ -37,6 +38,18 @@ internal fun List<WorkoutSet>.withRestored(deleted: DeletedWorkoutSet) =
 
 internal fun List<WorkoutSet>.firstInvalid(logType: LogType): SetFocus? =
     firstNotNullOfOrNull { set -> firstMissingField(logType, set.values)?.let { SetFocus(set.id, it) } }
+
+/** Ćwiczenie ze słownika z podaną liczbą pustych serii. */
+internal fun PlanExercise.toWorkoutExercise(id: Long, setCount: Int = 1, nextTempId: () -> Long) = WorkoutExercise(
+    id = id,
+    exerciseId = exerciseId,
+    name = name,
+    logType = logType,
+    sets = List(setCount) { WorkoutSet(nextTempId(), isDone = true, SetValues()) },
+    isCardio = isCardio,
+    groupNames = groupNames,
+    imagePath = imagePath,
+)
 
 /** Tabela serii z polami i „Dodaj serię”. */
 @Composable

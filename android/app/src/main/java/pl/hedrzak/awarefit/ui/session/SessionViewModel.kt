@@ -48,6 +48,8 @@ data class SessionUiState(
     /** Puste = pusty trening. */
     val planName: String? = null,
     val systemName: String? = null,
+    /** Notatka do całego treningu (F4). */
+    val note: String? = null,
     val exercises: List<SessionExerciseUi> = emptyList(),
     val completedCount: Int = 0,
     val volumeKg: Double = 0.0,
@@ -63,9 +65,11 @@ data class SessionUiState(
     /** Właśnie zatwierdzona seria z rekordem, o której trzeba powiedzieć. */
     val newRecordSetId: Long? = null,
 ) {
-    /** Cały plan wykonany (F-46). */
+    val skippedCount: Int get() = exercises.count { it.exercise.isSkipped }
+
+    /** Cały plan wykonany (F-46); pominięte ćwiczenia już nie czekają. */
     val isPlanCompleted: Boolean
-        get() = planName != null && exercises.isNotEmpty() && completedCount == exercises.size
+        get() = planName != null && doneSetCount > 0 && exercises.none { it.exercise.isWaiting }
 }
 
 private const val ACTIVE = "active"
@@ -104,6 +108,10 @@ class SessionViewModel(
             .drop(1)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SessionUiState())
 
+    /** Plan, w którym można zapisać zmiany z treningu (E6); puste = nie ma czego albo gdzie zapisać. */
+    val changedPlanName: StateFlow<String?> = sessions.observeChangedPlanName()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     /** Osobno od [uiState], żeby co sekundę odświeżał się tylko licznik. */
     val elapsed: StateFlow<Long> = session.filterNotNull()
         .map { it.session }
@@ -120,17 +128,21 @@ class SessionViewModel(
         // Wybrane ćwiczenie mogło zniknąć w podsumowaniu, a ten ekran cały czas czekał pod spodem.
         val isChosen = activeId == NONE || exercises.any { it.id == activeId }
         val active = if (!isChosen) {
-            (exercises.find { !it.isCompleted } ?: exercises.lastOrNull().takeIf { !isFromPlan })?.id
+            (exercises.find { it.isWaiting } ?: exercises.lastOrNull().takeIf { !isFromPlan })?.id
         } else {
             activeId
         }
         // Plan prowadzi po jednym ćwiczeniu, więc następne czekają zwinięte.
-        val expandedIds = exercises.filter { it.id == active || !isFromPlan && !it.isCompleted }.map { it.id }
+        // Pominięte zwija się zawsze, bo nic się w nim nie wpisuje.
+        val expandedIds = exercises
+            .filter { !it.isSkipped && (it.id == active || !isFromPlan && it.isWaiting) }
+            .map { it.id }
         val restId = rest?.workoutExerciseId
         return SessionUiState(
             isLoading = false,
             planName = planName,
             systemName = systemName,
+            note = note,
             completedCount = completedExerciseCount,
             volumeKg = workoutVolumeKg(exercises.map { it.copy(sets = it.doneSets) }, bodyWeightKg),
             // Przerwa po ostatniej serii ćwiczenia przechodzi na kartę następnego (E3).
@@ -207,6 +219,25 @@ class SessionViewModel(
         savedState[ACTIVE] = exerciseId
         write { sessions.deleteSet(setId) }
     }
+
+    /** Po pominięciu plan prowadzi do następnego ćwiczenia, a po cofnięciu z powrotem do tego. */
+    fun onSkippedChange(exerciseId: Long, isSkipped: Boolean) {
+        if (!isSkipped) savedState[ACTIVE] = exerciseId
+        write {
+            sessions.setSkipped(exerciseId, isSkipped)
+            val session = sessions.observeSession().first()
+            // W międzyczasie użytkownik mógł otworzyć inne ćwiczenie.
+            if (isSkipped && session != null && savedState.get<Long>(ACTIVE) in listOf(null, NOT_CHOSEN, exerciseId)) {
+                savedState[ACTIVE] = session.nextUnfinishedExercise(exerciseId)?.id ?: NONE
+            }
+        }
+    }
+
+    fun onReorder(exerciseIds: List<Long>) = write { sessions.reorderExercises(exerciseIds) }
+
+    fun onExerciseNoteChange(exerciseId: Long, note: String) = write { sessions.setExerciseNote(exerciseId, note) }
+
+    fun onNoteChange(note: String) = write { sessions.setNote(note) }
 
     fun onExerciseDeleted(exerciseId: Long) {
         if (savedState.get<Long>(ACTIVE) == exerciseId) savedState[ACTIVE] = NOT_CHOSEN

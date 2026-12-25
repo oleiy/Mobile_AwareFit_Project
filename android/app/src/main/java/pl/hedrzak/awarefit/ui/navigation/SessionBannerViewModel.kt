@@ -58,7 +58,7 @@ class SessionBannerViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private fun ActiveSession.toBanner(): SessionBannerUi {
-        val restSets = exercises.find { it.id == rest?.workoutExerciseId }?.sets.orEmpty()
+        val restSets = exercises.find { it.id == rest?.workoutExerciseId && !it.isSkipped }?.sets.orEmpty()
         return SessionBannerUi(
             title = title,
             isPaused = runningSince == null,

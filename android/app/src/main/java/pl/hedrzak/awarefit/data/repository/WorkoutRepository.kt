@@ -47,9 +47,9 @@ class WorkoutRepository(private val database: AppDatabase, private val users: Us
     }
 
     /**
-     * Zapisuje cały edytowany trening naraz (F-75–F-77); planu nie rusza. Bez [durationSeconds] czas zostaje,
+     * Zapisuje cały edytowany trening naraz (F-75–F-77), razem z notatkami ćwiczeń; planu nie rusza. Bez [durationSeconds] czas zostaje,
      * a stoper trwającego treningu liczy dalej. [exercises] to komplet ćwiczeń z seriami: te z numerem z bazy są
-     * zmieniane, pozostałe dodawane na końcu, a brakujące usuwane. Ćwiczenia trwającego treningu bez zatwierdzonej
+     * zmieniane (także na inne ćwiczenie), pozostałe dodawane na końcu, a brakujące usuwane. Ćwiczenia trwającego treningu bez zatwierdzonej
      * serii zostają, bo edycja ich nie pokazuje. Zwraca false i nic nie zmienia, gdy treningu już nie ma.
      */
     suspend fun updateWorkout(
@@ -78,7 +78,14 @@ class WorkoutRepository(private val database: AppDatabase, private val users: Us
             .forEach { sessionDao.deleteExercise(it) }
         sessionDao.getExerciseIds(id).forEachIndexed { position, left -> sessionDao.setExercisePosition(left, position) }
         exercises.forEach {
-            if (it.id in savedIds) replaceSets(it.id, it.sets) else insertExercise(userId, id, it.exerciseId, it.sets)
+            if (it.id !in savedIds) {
+                insertExercise(userId, id, it.exerciseId, it.sets, it.note)
+                return@forEach
+            }
+            val row = sessionDao.getExercise(it.id)
+            if (row != null && row.exerciseId != it.exerciseId) changeExercise(userId, row, it.exerciseId)
+            replaceSets(it.id, it.sets)
+            sessionDao.setExerciseNote(it.id, it.note?.trim()?.ifEmpty { null })
         }
         true
     }
@@ -92,6 +99,31 @@ class WorkoutRepository(private val database: AppDatabase, private val users: Us
         dao.getExercise(workoutExerciseId, userId) ?: return@write false
         replaceSets(workoutExerciseId, sets)
         true
+    }
+
+    /**
+     * Zamienia ćwiczenie na inne w tym samym miejscu, od razu z nowymi seriami (F-67). Dawne serie i notatka znikają.
+     * Zwraca false, gdy ćwiczenia już nie ma.
+     */
+    suspend fun replaceExercise(workoutExerciseId: Long, exerciseId: Long, sets: List<WorkoutSet>): Boolean =
+        write { userId ->
+            val row = dao.getExercise(workoutExerciseId, userId) ?: return@write false
+            changeExercise(userId, row, exerciseId)
+            replaceSets(workoutExerciseId, sets)
+            true
+        }
+
+    /** Usuwa też niezatwierdzone serie trwającego treningu, bo ich cele dotyczyły poprzedniego ćwiczenia. */
+    private suspend fun changeExercise(userId: Long, row: WorkoutExerciseEntity, exerciseId: Long) {
+        sessionDao.updateExercise(
+            row.copy(
+                exerciseId = exerciseId,
+                restSeconds = sessionDao.getRestAfterSwap(userId, row, exerciseId),
+                note = null,
+                isSkipped = false,
+            ),
+        )
+        sessionDao.getSets(row.id).forEach { sessionDao.deleteSet(it.id) }
     }
 
     private suspend fun replaceSets(workoutExerciseId: Long, sets: List<WorkoutSet>) {
@@ -115,7 +147,13 @@ class WorkoutRepository(private val database: AppDatabase, private val users: Us
         true
     }
 
-    private suspend fun insertExercise(userId: Long, workoutId: Long, exerciseId: Long, sets: List<WorkoutSet>) {
+    private suspend fun insertExercise(
+        userId: Long,
+        workoutId: Long,
+        exerciseId: Long,
+        sets: List<WorkoutSet>,
+        note: String? = null,
+    ) {
         require(sets.isNotEmpty()) { "Ćwiczenie w treningu musi mieć serię." }
         val id = sessionDao.insertExercise(
             WorkoutExerciseEntity(
@@ -123,6 +161,7 @@ class WorkoutRepository(private val database: AppDatabase, private val users: Us
                 exerciseId = exerciseId,
                 position = sessionDao.getNextExercisePosition(workoutId),
                 restSeconds = sessionDao.getPreferredRestSeconds(userId, exerciseId) ?: DEFAULT_REST_SECONDS,
+                note = note?.trim()?.ifEmpty { null },
             ),
         )
         insertSets(id, sets, firstPosition = 0)

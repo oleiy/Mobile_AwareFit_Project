@@ -69,12 +69,12 @@ fun SystemNameText(name: String, modifier: Modifier = Modifier) = Text(
 
 /** Notatka zapisana przy treningu albo ćwiczeniu. */
 @Composable
-fun NoteText(text: String) {
+fun NoteText(text: String, modifier: Modifier = Modifier) {
     Surface(
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         shape = MaterialTheme.shapes.small,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
     ) {
         Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(painterResource(R.drawable.ic_note), stringResource(R.string.plan_note), Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)

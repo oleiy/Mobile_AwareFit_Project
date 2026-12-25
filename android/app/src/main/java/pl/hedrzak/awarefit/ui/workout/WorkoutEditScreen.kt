@@ -17,8 +17,10 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -42,16 +45,19 @@ import pl.hedrzak.awarefit.domain.calc.exerciseTotal
 import pl.hedrzak.awarefit.domain.model.WorkoutExercise
 import pl.hedrzak.awarefit.domain.validation.NOTE_MAX
 import pl.hedrzak.awarefit.domain.validation.WORKOUT_TITLE_MAX
+import pl.hedrzak.awarefit.ui.component.AddNoteButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.AwareScaffold
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
+import pl.hedrzak.awarefit.ui.component.ConfirmDialog
 import pl.hedrzak.awarefit.ui.component.CountedTextField
 import pl.hedrzak.awarefit.ui.component.DurationDialog
+import pl.hedrzak.awarefit.ui.component.EditableNote
 import pl.hedrzak.awarefit.ui.component.ErrorText
 import pl.hedrzak.awarefit.ui.component.FieldRow
 import pl.hedrzak.awarefit.ui.component.IconLabel
 import pl.hedrzak.awarefit.ui.component.InfoCard
-import pl.hedrzak.awarefit.ui.component.NoteText
+import pl.hedrzak.awarefit.ui.component.NoteDialog
 import pl.hedrzak.awarefit.ui.component.PastDateDialog
 import pl.hedrzak.awarefit.ui.component.PickerField
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
@@ -73,6 +79,7 @@ fun WorkoutEditScreen(
     onBack: () -> Unit,
     onSaved: (title: String) -> Unit,
     onAddExerciseClick: () -> Unit,
+    onSwapExerciseClick: (exercise: WorkoutExercise, isSimilar: Boolean) -> Unit,
     viewModel: WorkoutEditViewModel = viewModel(factory = WorkoutEditViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -81,6 +88,7 @@ fun WorkoutEditScreen(
     val focusManager = LocalFocusManager.current
     val listState = rememberLazyListState()
     var picker by rememberSaveable { mutableStateOf<Picker?>(null) }
+    var noteId by rememberSaveable { mutableStateOf<Long?>(null) }
     val onSave = {
         focusManager.clearFocus()
         viewModel.onSave()
@@ -111,6 +119,7 @@ fun WorkoutEditScreen(
         viewModel.onScrolled()
     }
     DeletedSetEffect(state.deletedSet, snackbar, viewModel::onSetRestore, viewModel::onDeletedSetShown)
+    DeletedNoteEffect(state.deletedNote, snackbar, viewModel)
     SaveErrorEffect(state.hasSaveError, snackbar, viewModel::onSave, viewModel::onSaveErrorDismiss)
 
     AwareScaffold(
@@ -153,13 +162,27 @@ fun WorkoutEditScreen(
                     if (state.hasNoExercisesError) ErrorText(stringResource(R.string.workout_edit_no_exercises))
                 }
             }
-            items(form.exercises, key = { it.id }) { ExerciseCard(it, state, viewModel) }
+            items(form.exercises, key = { it.id }) { exercise ->
+                ExerciseCard(
+                    exercise = exercise,
+                    state = state,
+                    viewModel = viewModel,
+                    onSwap = { isSimilar ->
+                        focusManager.clearFocus()
+                        viewModel.onSwapStarted(exercise.id)
+                        onSwapExerciseClick(exercise, isSimilar)
+                    },
+                    onNoteClick = {
+                        focusManager.clearFocus()
+                        noteId = exercise.id
+                    },
+                )
+            }
             item(key = "add") {
                 FilledTonalButton(
                     onClick = {
                         focusManager.clearFocus()
-                        // Po powrocie z wyboru ćwiczeń „Cofnij” dotyczyłoby dawnej czynności.
-                        state.deletedSet?.let(viewModel::onDeletedSetShown)
+                        viewModel.onPickerOpened()
                         onAddExerciseClick()
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -174,6 +197,33 @@ fun WorkoutEditScreen(
                     state.systemName?.let { stringResource(R.string.workout_edit_info_system, it, info) } ?: info,
                 )
             }
+        }
+        form.exercises.find { it.id == noteId }?.let { exercise ->
+            NoteDialog(
+                name = exercise.name,
+                initialNote = exercise.note.orEmpty(),
+                onSave = {
+                    noteId = null
+                    viewModel.onExerciseNoteChange(exercise.id, it)
+                },
+                onDismiss = { noteId = null },
+            )
+        }
+        state.pendingReplacement?.let { replacement ->
+            val exercise = form.exercises.find { it.id == replacement.workoutExerciseId } ?: return@let
+            ConfirmDialog(
+                title = stringResource(R.string.session_swap_title),
+                body = stringResource(
+                    if (exercise.note == null) R.string.workout_edit_swap_body else R.string.workout_edit_swap_body_note,
+                    exercise.name,
+                    pluralStringResource(R.plurals.set_count, exercise.sets.size, exercise.sets.size),
+                ),
+                confirmLabel = stringResource(R.string.session_swap_confirm),
+                isDestructive = true,
+                icon = R.drawable.ic_swap,
+                onConfirm = { viewModel.onReplacementConfirmed(replacement) },
+                onDismiss = viewModel::onReplacementDismissed,
+            )
         }
         when (picker) {
             Picker.DATE -> PastDateDialog(
@@ -262,8 +312,29 @@ private fun Form(form: WorkoutForm, state: WorkoutEditUiState, viewModel: Workou
     }
 }
 
+/** „Usunięto notatkę” z przyciskiem „Cofnij”, tak jak przy serii. */
 @Composable
-private fun ExerciseCard(exercise: WorkoutExercise, state: WorkoutEditUiState, viewModel: WorkoutEditViewModel) {
+private fun DeletedNoteEffect(deleted: DeletedNote?, snackbar: SnackbarHostState, viewModel: WorkoutEditViewModel) {
+    val message = stringResource(R.string.note_deleted)
+    val undo = stringResource(R.string.action_undo)
+    LaunchedEffect(deleted) {
+        if (deleted != null) {
+            when (snackbar.showSnackbar(message, undo, duration = SnackbarDuration.Long)) {
+                SnackbarResult.ActionPerformed -> viewModel.onNoteRestore(deleted)
+                SnackbarResult.Dismissed -> viewModel.onDeletedNoteShown(deleted)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExerciseCard(
+    exercise: WorkoutExercise,
+    state: WorkoutEditUiState,
+    viewModel: WorkoutEditViewModel,
+    onSwap: (isSimilar: Boolean) -> Unit,
+    onNoteClick: () -> Unit,
+) {
     val id = exercise.id
     AwareCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -271,12 +342,19 @@ private fun ExerciseCard(exercise: WorkoutExercise, state: WorkoutEditUiState, v
             WorkoutExerciseMenu(
                 exercise = exercise,
                 onEditSets = null,
+                onSwap = onSwap,
+                onNote = onNoteClick,
                 onDelete = { viewModel.onExerciseDelete(id) },
                 deleteTitle = stringResource(R.string.session_delete_title),
                 deleteBody = { name, sets -> stringResource(R.string.workout_edit_delete_exercise, name, sets) },
             )
         }
-        exercise.note?.let { NoteText(it) }
+        val note = exercise.note
+        if (note == null) {
+            AddNoteButton(onNoteClick)
+        } else {
+            EditableNote(note, onEdit = onNoteClick, onDelete = { viewModel.onNoteDelete(id) })
+        }
         val actions = remember(viewModel, id) {
             SetTableActions(
                 onValuesChange = { setId, _, change -> viewModel.onValuesChange(id, setId, change) },

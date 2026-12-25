@@ -72,8 +72,11 @@ import pl.hedrzak.awarefit.ui.component.GroupLabel
 import pl.hedrzak.awarefit.ui.component.IconLabel
 import pl.hedrzak.awarefit.ui.component.LocalExerciseInfo
 import pl.hedrzak.awarefit.ui.component.MenuOption
+import pl.hedrzak.awarefit.ui.component.NoteDialog
 import pl.hedrzak.awarefit.ui.component.NumberedExerciseRow
 import pl.hedrzak.awarefit.ui.component.OptionsMenu
+import pl.hedrzak.awarefit.ui.component.ReorderItem
+import pl.hedrzak.awarefit.ui.component.ReorderScreen
 import pl.hedrzak.awarefit.ui.component.RestTimeSheet
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.component.WeekdayPicker
@@ -100,6 +103,7 @@ fun PlanEditScreen(
     var noteId by rememberSaveable { mutableStateOf<Long?>(null) }
     var deletedId by rememberSaveable { mutableStateOf<Long?>(null) }
     var isBalanceOpen by rememberSaveable { mutableStateOf(false) }
+    var isReordering by rememberSaveable { mutableStateOf(false) }
     val onAdd = { missing: MuscleFunction? ->
         // Po powrocie z wyboru ćwiczeń „Cofnij” dotyczyłoby dawnej czynności.
         state.deletedSet?.let(viewModel::onDeletedSetShown)
@@ -117,6 +121,15 @@ fun PlanEditScreen(
     }
     SaveErrorEffect(state.hasSaveError, snackbar, viewModel::onSave, viewModel::onSaveErrorDismiss)
     DeletedSetEffect(state.deletedSet, viewModel, snackbar)
+
+    if (isReordering && !state.isLoading) {
+        ReorderScreen(
+            items = plan.exercises.map { ReorderItem(it.id, it.name, planTargetText(it)) },
+            onDone = viewModel::onReorder,
+            onClose = { isReordering = false },
+        )
+        return
+    }
 
     AwareScaffold(
         topBar = {
@@ -173,7 +186,15 @@ fun PlanEditScreen(
                     )
                 }
             } else {
-                item(key = "header") { ExercisesHeader(plan) }
+                item(key = "header") {
+                    ExercisesHeader(
+                        plan = plan,
+                        onReorderClick = {
+                            focusManager.clearFocus()
+                            isReordering = true
+                        },
+                    )
+                }
                 itemsIndexed(plan.exercises, key = { _, it -> it.id }) { index, exercise ->
                     if (exercise.id == state.expandedId) {
                         ExpandedCard(
@@ -310,30 +331,36 @@ private fun Weekdays(selected: Set<Int>, onToggle: (Int) -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ExercisesHeader(plan: Plan) {
+private fun ExercisesHeader(plan: Plan, onReorderClick: () -> Unit) {
     val setCount = plan.exercises.sumOf { it.sets.size }
     val groupCount = plan.exercises.flatMap { it.groupNames }.distinct().size
     val sets = pluralStringResource(R.plurals.set_count, setCount, setCount)
-    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(
-            stringResource(R.string.plan_exercises, plan.exercises.size),
-            style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier.semantics { heading() },
-        )
-        Text(
-            // Samo cardio nie ma partii.
-            if (groupCount == 0) {
-                sets
-            } else {
-                stringResource(
-                    R.string.plan_joined,
-                    sets,
-                    pluralStringResource(R.plurals.group_count, groupCount, groupCount),
-                )
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(
+                stringResource(R.string.plan_exercises, plan.exercises.size),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(
+                // Samo cardio nie ma partii.
+                if (groupCount == 0) {
+                    sets
+                } else {
+                    stringResource(
+                        R.string.plan_joined,
+                        sets,
+                        pluralStringResource(R.plurals.group_count, groupCount, groupCount),
+                    )
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        // Jednego ćwiczenia nie ma z czym przestawić.
+        IconButton(onClick = onReorderClick, enabled = plan.exercises.size > 1) {
+            Icon(painterResource(R.drawable.ic_reorder), stringResource(R.string.reorder_open))
+        }
     }
 }
 

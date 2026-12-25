@@ -261,6 +261,51 @@ class WorkoutRepositoryTest {
         assertFalse(left[1].sets.single().isDone)
     }
 
+    @Test
+    fun zamiana_w_zapisanym_treningu_zostaje_na_miejscu_z_nowymi_seriami() = runBlocking {
+        val id = save("Push", 1, 2)
+        val other = save("Push", 1)
+        val first = exercisesOf(id).first()
+        execute("UPDATE workout_exercise SET note = 'Dawna' WHERE id = ${first.id}")
+        assertTrue(workouts.replaceExercise(first.id, 3, listOf(set(-1, 20.0), set(-2, 22.5))))
+
+        val after = exercisesOf(id)
+        assertEquals(listOf(3L, 2L), after.map { it.exerciseId })
+        assertEquals(listOf(20.0, 22.5), after[0].sets.map { it.values.weightKg })
+        assertNull(after[0].note)
+        assertEquals(listOf(1L), exercisesOf(other).map { it.exerciseId })
+        assertFalse(workouts.replaceExercise(999, 3, listOf(set(-1, 20.0))))
+    }
+
+    @Test
+    fun zamiana_w_podsumowaniu_usuwa_tez_niezatwierdzone_serie() = runBlocking {
+        start(1)
+        confirm(0, SetValues(weightKg = 50.0, reps = 5))
+        val exerciseId = sessions.observeSession().first()!!.exercises[0].id
+        sessions.addSet(exerciseId)
+        assertTrue(workouts.replaceExercise(exerciseId, 3, listOf(set(-1, 20.0))))
+        val exercise = sessions.observeSession().first()!!.exercises.single()
+        assertEquals(3L, exercise.exerciseId)
+        assertEquals(listOf(true), exercise.sets.map { it.isDone })
+    }
+
+    @Test
+    fun edycja_calego_treningu_zapisuje_notatki_i_zamiane() = runBlocking {
+        val id = save("Push", 1, 2)
+        val (first, second) = exercisesOf(id)
+        val replaced = first.copy(exerciseId = 3, note = null, sets = listOf(set(-1, 30.0)))
+        val noted = second.copy(note = " Wąski chwyt ")
+        val added = second.copy(id = -2, exerciseId = 4, note = "Nowe", sets = listOf(set(-3, 20.0)))
+        assertTrue(workouts.updateWorkout(id, "Push", "", 1000, null, listOf(replaced, noted, added)))
+
+        val after = exercisesOf(id)
+        assertEquals(listOf(3L, 2L, 4L), after.map { it.exerciseId })
+        assertEquals(listOf(null, "Wąski chwyt", "Nowe"), after.map { it.note })
+        assertEquals(listOf(30.0), after[0].sets.map { it.values.weightKg })
+        workouts.updateWorkout(id, "Push", "", 1000, null, after.map { it.copy(note = null) })
+        assertEquals(listOf(null, null, null), exercisesOf(id).map { it.note })
+    }
+
     private suspend fun exercisesOf(workoutId: Long) = workouts.getWorkout(workoutId)!!.exercises
 
     private fun set(id: Long, weightKg: Double) = WorkoutSet(id, isDone = true, SetValues(weightKg = weightKg, reps = 5))

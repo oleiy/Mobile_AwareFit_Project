@@ -39,6 +39,7 @@ import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
+import androidx.navigation.NavOptionsBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -46,6 +47,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.model.User
+import pl.hedrzak.awarefit.domain.model.WorkoutExercise
 import pl.hedrzak.awarefit.ui.account.AccountActions
 import pl.hedrzak.awarefit.ui.account.AccountSheet
 import pl.hedrzak.awarefit.ui.account.AccountViewModel
@@ -64,6 +66,7 @@ import pl.hedrzak.awarefit.ui.component.UserAvatar
 import pl.hedrzak.awarefit.ui.component.userName
 import pl.hedrzak.awarefit.ui.exercise.ExerciseInfoHost
 import pl.hedrzak.awarefit.ui.exercise.ExercisesScreen
+import pl.hedrzak.awarefit.ui.exercise.SimilarExercisesScreen
 import pl.hedrzak.awarefit.ui.history.HistoryScreen
 import pl.hedrzak.awarefit.ui.plan.PlanEditScreen
 import pl.hedrzak.awarefit.ui.plan.PlanEditViewModel
@@ -117,6 +120,46 @@ private fun NavController.openAddExercise(workoutId: Long) =
 
 private fun NavController.openSets(workoutId: Long, workoutExerciseId: Long) =
     navigate(SetsEditRoute(workoutId, workoutExerciseId)) { launchSingleTop = true }
+
+/** Bez [workoutId] wybrany zamiennik wraca na poprzedni ekran, a z nim prowadzi do wpisania serii. */
+private fun NavController.openSwap(exercise: WorkoutExercise, isSimilar: Boolean, workoutId: Long = NEW_ID) {
+    val workoutExerciseId = if (workoutId == NEW_ID) NEW_ID else exercise.id
+    if (isSimilar) {
+        navigate(SimilarRoute(exercise.exerciseId, exercise.name, workoutId, workoutExerciseId)) { launchSingleTop = true }
+    } else {
+        openAllReplacements(exercise.exerciseId, exercise.name, workoutId, workoutExerciseId)
+    }
+}
+
+private fun NavController.openAllReplacements(
+    exerciseId: Long,
+    name: String,
+    workoutId: Long,
+    workoutExerciseId: Long,
+    options: NavOptionsBuilder.() -> Unit = {},
+) = navigate(
+    ExercisesRoute(ExerciseTarget.SWAP, name, exerciseId, workoutId = workoutId, workoutExerciseId = workoutExerciseId),
+) {
+    launchSingleTop = true
+    options()
+}
+
+/** Zamyka ekran wyboru [T] i oddaje zamiennik tam, gdzie go potrzeba. */
+private inline fun <reified T : Any> NavController.onReplacementPicked(
+    exerciseId: Long,
+    workoutId: Long,
+    workoutExerciseId: Long,
+) {
+    if (workoutId == NEW_ID) {
+        previousBackStackEntry?.savedStateHandle?.set(PICKED_REPLACEMENT, exerciseId)
+        popBackStack<T>(inclusive = true)
+    } else {
+        navigate(SetsEditRoute(workoutId, workoutExerciseId, exerciseId)) {
+            popUpTo<T> { inclusive = true }
+            launchSingleTop = true
+        }
+    }
+}
 
 /** Po wylogowaniu i po usunięciu konta. */
 private fun NavController.onAccountLeft() = startOver(WelcomeRoute)
@@ -215,6 +258,7 @@ private fun Screens(navController: NavHostController, startsInApp: Boolean) {
                     onEdit = { navController.navigate(WorkoutEditRoute(it)) { launchSingleTop = true } },
                     onAddExercise = navController::openAddExercise,
                     onEditSets = navController::openSets,
+                    onSwap = { workoutId, exercise, isSimilar -> navController.openSwap(exercise, isSimilar, workoutId) },
                 ),
             )
         }
@@ -240,10 +284,8 @@ private fun Screens(navController: NavHostController, startsInApp: Boolean) {
                 onAddExerciseClick = {
                     navController.navigate(ExercisesRoute(ExerciseTarget.SESSION)) { launchSingleTop = true }
                 },
-                onSwapExerciseClick = { name ->
-                    navController.navigate(ExercisesRoute(ExerciseTarget.SWAP, name)) { launchSingleTop = true }
-                },
-                onFinish = { navController.navigate(SummaryRoute) { launchSingleTop = true } },
+                onSwapExerciseClick = navController::openSwap,
+                onFinish = { navController.navigate(SummaryRoute(it)) { launchSingleTop = true } },
                 viewModel = viewModel,
             )
         }
@@ -265,6 +307,7 @@ private fun Screens(navController: NavHostController, startsInApp: Boolean) {
                 },
                 onAddExerciseClick = navController::openAddExercise,
                 onEditSetsClick = navController::openSets,
+                onSwapClick = { workoutId, exercise, isSimilar -> navController.openSwap(exercise, isSimilar, workoutId) },
                 viewModel = viewModel,
             )
         }
@@ -275,6 +318,14 @@ private fun Screens(navController: NavHostController, startsInApp: Boolean) {
                 if (picked.isNotEmpty()) {
                     entry.savedStateHandle[PICKED_EXERCISES] = LongArray(0)
                     viewModel.onExercisesPicked(picked.toList())
+                }
+            }
+            val replacement by entry.savedStateHandle.getStateFlow<Long?>(PICKED_REPLACEMENT, null)
+                .collectAsStateWithLifecycle()
+            LaunchedEffect(replacement) {
+                replacement?.let {
+                    entry.savedStateHandle[PICKED_REPLACEMENT] = null
+                    viewModel.onReplacementPicked(it)
                 }
             }
             WorkoutEditScreen(
@@ -289,11 +340,34 @@ private fun Screens(navController: NavHostController, startsInApp: Boolean) {
                 onAddExerciseClick = {
                     navController.navigate(ExercisesRoute(ExerciseTarget.SESSION)) { launchSingleTop = true }
                 },
+                onSwapExerciseClick = navController::openSwap,
                 viewModel = viewModel,
             )
         }
         composable<SetsEditRoute> {
             SetsEditScreen(onClose = { navController.popBackStack<SetsEditRoute>(inclusive = true) })
+        }
+        composable<SimilarRoute> { entry ->
+            val route = entry.toRoute<SimilarRoute>()
+            SimilarExercisesScreen(
+                exerciseId = route.exerciseId,
+                replacedName = route.replacedName,
+                onBack = { navController.popBackStack<SimilarRoute>(inclusive = true) },
+                onPicked = {
+                    navController.onReplacementPicked<SimilarRoute>(it, route.workoutId, route.workoutExerciseId)
+                },
+                // Pełna lista zastępuje podobne, więc wybór z niej trafia w to samo miejsce.
+                onShowAllClick = {
+                    navController.openAllReplacements(
+                        route.exerciseId,
+                        route.replacedName,
+                        route.workoutId,
+                        route.workoutExerciseId,
+                    ) {
+                        popUpTo<SimilarRoute> { inclusive = true }
+                    }
+                },
+            )
         }
         composable<ExercisesRoute> { entry ->
             val route = entry.toRoute<ExercisesRoute>()
@@ -307,10 +381,12 @@ private fun Screens(navController: NavHostController, startsInApp: Boolean) {
                             launchSingleTop = true
                         }
                     }
+                    ExerciseTarget.SWAP -> { ids ->
+                        navController.onReplacementPicked<ExercisesRoute>(ids.first(), route.workoutId, route.workoutExerciseId)
+                    }
                     else -> { ids ->
                         navController.previousBackStackEntry?.savedStateHandle?.let {
                             when (route.target) {
-                                ExerciseTarget.SWAP -> it[PICKED_REPLACEMENT] = ids.first()
                                 ExerciseTarget.PROGRESS -> it[PICKED_FOR_CHART] = ids.first()
                                 else -> it[PICKED_EXERCISES] = ids.toLongArray()
                             }

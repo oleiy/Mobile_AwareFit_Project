@@ -135,6 +135,7 @@ fun HistoryScreen(
                             onAddExercise = { editActions.onAddExercise(id) },
                             onDelete = { viewModel.onDelete(id) },
                             onEditSets = { editActions.onEditSets(id, it) },
+                            onSwap = { exercise, isSimilar -> editActions.onSwap(id, exercise, isSimilar) },
                             onDeleteExercise = viewModel::onDeleteExercise,
                         ),
                     )

@@ -22,6 +22,7 @@ import pl.hedrzak.awarefit.appContainer
 import pl.hedrzak.awarefit.data.repository.ExerciseRepository
 import pl.hedrzak.awarefit.data.repository.PlanRepository
 import pl.hedrzak.awarefit.domain.calc.hasRepsError
+import pl.hedrzak.awarefit.domain.calc.reordered
 import pl.hedrzak.awarefit.domain.model.MuscleProfile
 import pl.hedrzak.awarefit.domain.model.Plan
 import pl.hedrzak.awarefit.domain.model.PlanExercise
@@ -154,6 +155,11 @@ class PlanEditViewModel(
         change { it.copy(exercises = it.exercises.filter { exercise -> exercise.id != id }) }
         // Nie ma już dokąd przywrócić serii.
         state.update { if (it.deletedSet?.exerciseId == id) it.copy(deletedSet = null) else it }
+    }
+
+    fun onReorder(exerciseIds: List<Long>) = change { plan ->
+        val byId = plan.exercises.associateBy { it.id }
+        plan.copy(exercises = reordered(plan.exercises.map { it.id }, exerciseIds).mapNotNull { byId[it] })
     }
 
     fun onRestSecondsChange(id: Long, seconds: Int) = changeExercise(id) { it.copy(restSeconds = seconds) }

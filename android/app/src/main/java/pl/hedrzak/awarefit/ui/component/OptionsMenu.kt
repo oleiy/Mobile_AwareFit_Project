@@ -20,10 +20,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import pl.hedrzak.awarefit.R
 
-class MenuOption(@param:DrawableRes val icon: Int, val text: String, val onClick: () -> Unit)
+class MenuOption(
+    @param:DrawableRes val icon: Int,
+    val text: String,
+    /** Chwilowo niedostępna akcja jest wyłączona, nie ukryta. */
+    val isEnabled: Boolean,
+    val onClick: () -> Unit,
+) {
+    constructor(@DrawableRes icon: Int, text: String, onClick: () -> Unit) : this(icon, text, isEnabled = true, onClick)
+}
 
 /** ⋮ z krótką listą akcji. Usuwanie, jeśli jest, stoi na końcu, w osobnej grupie i w kolorze błędu. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun OptionsMenu(
     description: String,
@@ -32,28 +39,35 @@ fun OptionsMenu(
     options: List<MenuOption> = emptyList(),
 ) {
     var isOpen by remember { mutableStateOf(false) }
-    val colors = MaterialTheme.colorScheme
     Box(modifier) {
         IconButton(onClick = { isOpen = true }) {
-            Icon(painterResource(R.drawable.ic_more), description, tint = colors.onSurfaceVariant)
+            Icon(painterResource(R.drawable.ic_more), description, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        DropdownMenuPopup(expanded = isOpen, onDismissRequest = { isOpen = false }) {
-            val hasTwoGroups = options.isNotEmpty() && delete != null
-            if (options.isNotEmpty()) {
-                DropdownMenuGroup(
-                    if (hasTwoGroups) MenuDefaults.groupShape(0, 2) else MenuDefaults.groupShapes(),
-                    containerColor = colors.surfaceContainerHigh,
-                ) {
-                    options.forEach { Item(it, isDestructive = false) { isOpen = false } }
-                }
+        OptionsPopup(isOpen, onDismiss = { isOpen = false }, options, delete)
+    }
+}
+
+/** Samo menu, gdy otwiera je coś innego niż ⋮. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun OptionsPopup(isOpen: Boolean, onDismiss: () -> Unit, options: List<MenuOption>, delete: MenuOption?) {
+    val containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    DropdownMenuPopup(expanded = isOpen, onDismissRequest = onDismiss) {
+        val hasTwoGroups = options.isNotEmpty() && delete != null
+        if (options.isNotEmpty()) {
+            DropdownMenuGroup(
+                if (hasTwoGroups) MenuDefaults.groupShape(0, 2) else MenuDefaults.groupShapes(),
+                containerColor = containerColor,
+            ) {
+                options.forEach { Item(it, isDestructive = false, onDismiss) }
             }
-            if (delete != null) {
-                DropdownMenuGroup(
-                    if (hasTwoGroups) MenuDefaults.groupShape(1, 2) else MenuDefaults.groupShapes(),
-                    containerColor = colors.surfaceContainerHigh,
-                ) {
-                    Item(delete, isDestructive = true) { isOpen = false }
-                }
+        }
+        if (delete != null) {
+            DropdownMenuGroup(
+                if (hasTwoGroups) MenuDefaults.groupShape(1, 2) else MenuDefaults.groupShapes(),
+                containerColor = containerColor,
+            ) {
+                Item(delete, isDestructive = true, onDismiss)
             }
         }
     }
@@ -66,6 +80,7 @@ private fun Item(option: MenuOption, isDestructive: Boolean, onClose: () -> Unit
     DropdownMenuItem(
         text = { Text(option.text) },
         leadingIcon = { Icon(painterResource(option.icon), contentDescription = null) },
+        enabled = option.isEnabled,
         colors = if (isDestructive) {
             MenuDefaults.itemColors(textColor = error, leadingIconColor = error)
         } else {

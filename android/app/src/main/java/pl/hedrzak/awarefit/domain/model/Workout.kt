@@ -65,13 +65,18 @@ data class WorkoutExercise(
     /** Liczba serii w planie, niezależna od serii usuniętych i dodanych w treningu; 0 = ćwiczenie spoza planu. */
     val plannedSetCount: Int = 0,
     val note: String? = null,
+    /** Pominięte w trwającym treningu; zatwierdzone serie zostają (W-9). */
+    val isSkipped: Boolean = false,
 ) : Serializable {
     /** Kolumny tabeli serii. Przy cardio nie pytamy o powtórzenia w zapasie. */
     val setFields: List<SetField> get() = if (isCardio) logType.fields else logType.fields + SetField.RIR
 
     val doneSets: List<WorkoutSet> get() = sets.filter { it.isDone }
     val targets: List<PlanSet> get() = sets.mapNotNull { it.target }
-    val isCompleted: Boolean get() = sets.isNotEmpty() && sets.all { it.isDone }
+    val isCompleted: Boolean get() = !isSkipped && sets.isNotEmpty() && sets.all { it.isDone }
+
+    /** Czeka na wykonanie: ani ukończone, ani pominięte. */
+    val isWaiting: Boolean get() = !isSkipped && !isCompleted
 }
 
 /** Zapisany trening; ma tylko zatwierdzone serie. */
@@ -122,17 +127,17 @@ data class ActiveSession(
     /** Rekordy pobite dotąd w tym treningu. */
     val records: List<PersonalRecord> = emptyList(),
 ) {
-    /** Numer pierwszego nieukończonego ćwiczenia, a gdy wszystkie są gotowe, ostatniego; 0 = brak ćwiczeń. */
+    /** Numer pierwszego ćwiczenia do zrobienia, a gdy takiego nie ma, ostatniego; 0 = brak ćwiczeń. */
     val currentExerciseNumber: Int
-        get() = exercises.indexOfFirst { !it.isCompleted }.let { if (it < 0) exercises.size else it + 1 }
+        get() = exercises.indexOfFirst { it.isWaiting }.let { if (it < 0) exercises.size else it + 1 }
 
     val isFromPlan: Boolean get() = planName != null
     val completedExerciseCount: Int get() = exercises.count { it.isCompleted }
 
-    /** Następne nieukończone ćwiczenie po podanym, a gdy dalej takiego nie ma, pierwsze pominięte wcześniej. */
+    /** Następne ćwiczenie do zrobienia po podanym, a gdy dalej takiego nie ma, pierwsze ominięte wcześniej. */
     fun nextUnfinishedExercise(afterId: Long): WorkoutExercise? {
         val index = exercises.indexOfFirst { it.id == afterId }
-        return exercises.drop(index + 1).find { !it.isCompleted } ?: exercises.find { !it.isCompleted }
+        return exercises.drop(index + 1).find { it.isWaiting } ?: exercises.find { it.isWaiting }
     }
 
     val doneSetCount: Int get() = exercises.sumOf { it.doneSets.size }

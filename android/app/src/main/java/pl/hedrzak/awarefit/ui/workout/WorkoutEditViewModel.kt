@@ -46,6 +46,12 @@ data class WorkoutForm(
     private fun trimmed() = copy(title = title.trim(), note = note.trim())
 }
 
+/** Usunięta notatka ćwiczenia, którą można jeszcze przywrócić. */
+data class DeletedNote(val workoutExerciseId: Long, val text: String)
+
+/** Wybrana zamiana, która usunie wpisane serie i czeka na zgodę. */
+data class PendingReplacement(val workoutExerciseId: Long, val newExerciseId: Long)
+
 data class WorkoutEditUiState(
     val bodyWeightKg: Double? = null,
     val systemName: String? = null,
@@ -66,6 +72,8 @@ data class WorkoutEditUiState(
     /** Ćwiczenie, do którego ma się przewinąć ekran. */
     val scrollToId: Long? = null,
     val deletedSet: DeletedWorkoutSet? = null,
+    val deletedNote: DeletedNote? = null,
+    val pendingReplacement: PendingReplacement? = null,
     val isSaved: Boolean = false,
     /** Treningu już nie ma. */
     val isMissing: Boolean = false,
@@ -75,6 +83,7 @@ data class WorkoutEditUiState(
 private const val FORM = "form"
 private const val INITIAL = "initial"
 private const val LAST_TEMP_ID = "lastTempId"
+private const val SWAPPED = "swapped"
 
 /**
  * Edycja całego treningu, zapisanego albo trwającego, w jego podsumowaniu (F-75–F-77): dane, ćwiczenia i serie.
@@ -173,9 +182,12 @@ class WorkoutEditViewModel(
         return id
     }
 
-    private fun changeSets(exerciseId: Long, block: (List<WorkoutSet>) -> List<WorkoutSet>) = change { form ->
-        form.copy(exercises = form.exercises.map { if (it.id == exerciseId) it.copy(sets = block(it.sets)) else it })
+    private fun changeExercise(exerciseId: Long, block: (WorkoutExercise) -> WorkoutExercise) = change { form ->
+        form.copy(exercises = form.exercises.map { if (it.id == exerciseId) block(it) else it })
     }
+
+    private fun changeSets(exerciseId: Long, block: (List<WorkoutSet>) -> List<WorkoutSet>) =
+        changeExercise(exerciseId) { it.copy(sets = block(it.sets)) }
 
     fun onValuesChange(exerciseId: Long, setId: Long, block: (SetValues) -> SetValues) {
         changeSets(exerciseId) { it.withValues(setId, block) }
@@ -209,8 +221,74 @@ class WorkoutEditViewModel(
 
     fun onExerciseDelete(exerciseId: Long) {
         change { form -> form.copy(exercises = form.exercises.filter { it.id != exerciseId }) }
-        // Nie ma już dokąd przywrócić serii.
-        state.update { if (it.deletedSet?.workoutExerciseId == exerciseId) it.copy(deletedSet = null) else it }
+        forgetDeleted(exerciseId)
+    }
+
+    /** Po usunięciu albo zamianie ćwiczenia nie ma już dokąd przywrócić serii ani notatki. */
+    private fun forgetDeleted(exerciseId: Long) = state.update {
+        it.copy(
+            deletedSet = it.deletedSet?.takeIf { deleted -> deleted.workoutExerciseId != exerciseId },
+            deletedNote = it.deletedNote?.takeIf { deleted -> deleted.workoutExerciseId != exerciseId },
+        )
+    }
+
+    fun onExerciseNoteChange(exerciseId: Long, note: String) {
+        changeExercise(exerciseId) { it.copy(note = note.trim().ifEmpty { null }) }
+        // „Cofnij” nadpisałoby nową notatkę dawną.
+        state.update { it.copy(deletedNote = it.deletedNote?.takeIf { deleted -> deleted.workoutExerciseId != exerciseId }) }
+    }
+
+    fun onNoteDelete(exerciseId: Long) {
+        val note = form?.exercises?.find { it.id == exerciseId }?.note ?: return
+        onExerciseNoteChange(exerciseId, "")
+        state.update { it.copy(deletedNote = DeletedNote(exerciseId, note)) }
+    }
+
+    fun onNoteRestore(deleted: DeletedNote) = onExerciseNoteChange(deleted.workoutExerciseId, deleted.text)
+
+    fun onDeletedNoteShown(deleted: DeletedNote) =
+        state.update { if (it.deletedNote === deleted) it.copy(deletedNote = null) else it }
+
+    /** Zapamiętuje zamieniane ćwiczenie na czas wyboru na innym ekranie. */
+    fun onSwapStarted(exerciseId: Long) {
+        savedState[SWAPPED] = exerciseId
+        onPickerOpened()
+    }
+
+    /** Po powrocie z wyboru ćwiczeń „Cofnij” dotyczyłoby dawnej czynności. */
+    fun onPickerOpened() = state.update { it.copy(deletedSet = null, deletedNote = null) }
+
+    fun onReplacementPicked(newExerciseId: Long) {
+        val exerciseId = savedState.remove<Long>(SWAPPED) ?: return
+        viewModelScope.launch {
+            // Po odtworzeniu ekranu trening mógł się jeszcze nie wczytać.
+            loading.join()
+            val exercise = form?.exercises?.find { it.id == exerciseId } ?: return@launch
+            val replacement = PendingReplacement(exerciseId, newExerciseId)
+            // Świeżo dodane ćwiczenie bez wpisanych wartości nie ma czego stracić.
+            if (exercise.note == null && exercise.sets.all { it.values == SetValues() }) {
+                replace(replacement)
+            } else {
+                state.update { it.copy(pendingReplacement = replacement) }
+            }
+        }
+    }
+
+    fun onReplacementDismissed() = state.update { it.copy(pendingReplacement = null) }
+
+    fun onReplacementConfirmed(replacement: PendingReplacement) {
+        onReplacementDismissed()
+        viewModelScope.launch { replace(replacement) }
+    }
+
+    /** Zamiennik stoi w tym samym miejscu i zaczyna od tylu samo pustych serii. */
+    private suspend fun replace(replacement: PendingReplacement) {
+        val new = plans.getNewExercises(listOf(replacement.newExerciseId)).firstOrNull() ?: return
+        val id = replacement.workoutExerciseId
+        changeExercise(id) { new.toWorkoutExercise(id, maxOf(it.sets.size, 1), ::nextTempId) }
+        forgetDeleted(id)
+        clearEmptyError(id)
+        state.update { it.copy(scrollToId = id) }
     }
 
     /** Dodane ćwiczenie zaczyna od jednej pustej serii. */
@@ -218,18 +296,8 @@ class WorkoutEditViewModel(
         viewModelScope.launch {
             // Po odtworzeniu ekranu trening mógł się jeszcze nie wczytać.
             loading.join()
-            val added = plans.getNewExercises(exerciseIds).map {
-                WorkoutExercise(
-                    id = nextTempId(),
-                    exerciseId = it.exerciseId,
-                    name = it.name,
-                    logType = it.logType,
-                    sets = emptyList<WorkoutSet>().withAdded(nextTempId()),
-                    isCardio = it.isCardio,
-                    groupNames = it.groupNames,
-                    imagePath = it.imagePath,
-                )
-            }
+            val added = plans.getNewExercises(exerciseIds)
+                .map { it.toWorkoutExercise(nextTempId(), nextTempId = ::nextTempId) }
             change { it.copy(exercises = it.exercises + added) }
             state.update { it.copy(hasNoExercisesError = false, scrollToId = added.firstOrNull()?.id) }
         }

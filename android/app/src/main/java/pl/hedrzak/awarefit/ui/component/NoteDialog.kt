@@ -1,4 +1,4 @@
-package pl.hedrzak.awarefit.ui.plan
+package pl.hedrzak.awarefit.ui.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,17 +18,23 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.validation.NOTE_MAX
-import pl.hedrzak.awarefit.ui.component.CountedTextField
 
-/** Notatka do ćwiczenia (I11). Zmienioną zamyka tylko przycisk, żeby tekst nie przepadł. */
+/** Notatka do ćwiczenia (I11, D16) albo do treningu (F4). Zmienioną zamyka tylko przycisk, żeby tekst nie przepadł. */
 @Composable
-fun NoteDialog(name: String, initialNote: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {
+fun NoteDialog(
+    /** Czego dotyczy: nazwa ćwiczenia albo treningu. */
+    name: String,
+    initialNote: String,
+    onSave: (String) -> Unit,
+    onDismiss: () -> Unit,
+    title: String = stringResource(R.string.plan_note),
+) {
     var note by rememberSaveable { mutableStateOf(initialNote) }
     val hasChanges = note.trim() != initialNote
     AlertDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(dismissOnBackPress = !hasChanges, dismissOnClickOutside = !hasChanges),
-        title = { Text(stringResource(R.string.plan_note)) },
+        title = { Text(title) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(12.dp)) {
                 Text(name)

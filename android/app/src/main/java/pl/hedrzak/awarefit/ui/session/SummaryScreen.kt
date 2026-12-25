@@ -44,13 +44,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.model.PersonalRecord
+import pl.hedrzak.awarefit.domain.model.WorkoutExercise
 import pl.hedrzak.awarefit.domain.validation.WORKOUT_TITLE_MAX
+import pl.hedrzak.awarefit.ui.component.AddNoteButton
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.AwareScaffold
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.CountedTextField
-import pl.hedrzak.awarefit.ui.component.NoteText
+import pl.hedrzak.awarefit.ui.component.EditableNote
+import pl.hedrzak.awarefit.ui.component.NoteDialog
 import pl.hedrzak.awarefit.ui.component.RecordCount
 import pl.hedrzak.awarefit.ui.component.RecordRow
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
@@ -78,10 +81,13 @@ fun SummaryScreen(
     onEditClick: (workoutId: Long, durationSeconds: Long) -> Unit,
     onAddExerciseClick: (workoutId: Long) -> Unit,
     onEditSetsClick: (workoutId: Long, workoutExerciseId: Long) -> Unit,
+    onSwapClick: (workoutId: Long, exercise: WorkoutExercise, isSimilar: Boolean) -> Unit,
     viewModel: SummaryViewModel = viewModel(factory = SummaryViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
+    var noteId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var isWorkoutNoteOpen by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(state.isSaved, state.isClosed) {
         if (state.isSaved) onSaved() else if (state.isClosed) onBack()
@@ -137,9 +143,47 @@ fun SummaryScreen(
                 formatNumber(state.exercises.size) to stringResource(R.string.summary_exercises),
             )
             if (state.records.isNotEmpty()) Records(state.records)
-            state.note?.let { NoteText(it) }
-            Exercises(state, viewModel, onEditSets = { onEditSetsClick(state.workoutId, it) })
+            state.note.let { note ->
+                val openNote = { isWorkoutNoteOpen = true }
+                if (note == null) {
+                    AddNoteButton(openNote, stringResource(R.string.session_note))
+                } else {
+                    EditableNote(note, onEdit = openNote, onDelete = { viewModel.onNoteChange("") })
+                }
+            }
+            Exercises(
+                state = state,
+                viewModel = viewModel,
+                onEditSets = { onEditSetsClick(state.workoutId, it) },
+                onSwap = { exercise, isSimilar -> onSwapClick(state.workoutId, exercise, isSimilar) },
+                onNote = { noteId = it },
+            )
         }
+    }
+
+    if (isWorkoutNoteOpen && !state.isLoading) {
+        NoteDialog(
+            title = stringResource(R.string.session_note),
+            name = listOfNotNull(state.planName ?: stringResource(R.string.start_empty_workout), state.systemName)
+                .joinToString(" · "),
+            initialNote = state.note.orEmpty(),
+            onSave = {
+                isWorkoutNoteOpen = false
+                viewModel.onNoteChange(it)
+            },
+            onDismiss = { isWorkoutNoteOpen = false },
+        )
+    }
+    state.exercises.find { it.exercise.id == noteId }?.let { (exercise) ->
+        NoteDialog(
+            name = exercise.name,
+            initialNote = exercise.note.orEmpty(),
+            onSave = {
+                noteId = null
+                viewModel.onExerciseNoteChange(exercise.id, it)
+            },
+            onDismiss = { noteId = null },
+        )
     }
 }
 
@@ -233,7 +277,13 @@ private fun Records(records: List<PersonalRecord>) {
 }
 
 @Composable
-private fun Exercises(state: SummaryUiState, viewModel: SummaryViewModel, onEditSets: (workoutExerciseId: Long) -> Unit) {
+private fun Exercises(
+    state: SummaryUiState,
+    viewModel: SummaryViewModel,
+    onEditSets: (workoutExerciseId: Long) -> Unit,
+    onSwap: (exercise: WorkoutExercise, isSimilar: Boolean) -> Unit,
+    onNote: (workoutExerciseId: Long) -> Unit,
+) {
     Text(
         stringResource(R.string.summary_exercises),
         style = MaterialTheme.typography.titleSmall,
@@ -249,6 +299,9 @@ private fun Exercises(state: SummaryUiState, viewModel: SummaryViewModel, onEdit
                     records = state.records,
                     isOnly = state.exercises.size == 1,
                     onEditSets = { onEditSets(id) },
+                    onSwap = { onSwap(item.exercise, it) },
+                    onNote = { onNote(id) },
+                    onNoteDelete = { viewModel.onExerciseNoteChange(id, "") },
                     onDelete = { viewModel.onDeleteExercise(id) },
                 )
             }
@@ -263,6 +316,9 @@ private fun ExerciseRow(
     records: List<PersonalRecord>,
     isOnly: Boolean,
     onEditSets: () -> Unit,
+    onSwap: (isSimilar: Boolean) -> Unit,
+    onNote: () -> Unit,
+    onNoteDelete: () -> Unit,
     onDelete: () -> Unit,
 ) {
     val exercise = item.exercise
@@ -288,6 +344,8 @@ private fun ExerciseRow(
         WorkoutExerciseMenu(
             exercise = exercise,
             onEditSets = onEditSets,
+            onSwap = onSwap,
+            onNote = onNote,
             onDelete = onDelete,
             deleteTitle = stringResource(R.string.session_delete_title),
             deleteBody = { name, sets ->
@@ -299,5 +357,6 @@ private fun ExerciseRow(
             },
         )
     }
+    exercise.note?.let { EditableNote(it, onEdit = onNote, onDelete = onNoteDelete) }
     if (isExpanded) SetTable(exercise, records = records)
 }

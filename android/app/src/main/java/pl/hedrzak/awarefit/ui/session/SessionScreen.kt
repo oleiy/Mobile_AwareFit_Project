@@ -6,11 +6,10 @@ import android.os.Build
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -25,10 +24,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -66,36 +68,46 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.calc.REST_STEP_SECONDS
+import pl.hedrzak.awarefit.domain.calc.reorderable
 import pl.hedrzak.awarefit.domain.model.PersonalRecord
 import pl.hedrzak.awarefit.domain.model.WorkoutExercise
+import pl.hedrzak.awarefit.ui.component.AddNoteButton
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.AwareScaffold
+import pl.hedrzak.awarefit.ui.component.CheckBadge
 import pl.hedrzak.awarefit.ui.component.ConfirmDialog
 import pl.hedrzak.awarefit.ui.component.DurationDialog
+import pl.hedrzak.awarefit.ui.component.EditableNote
 import pl.hedrzak.awarefit.ui.component.EmptyState
 import pl.hedrzak.awarefit.ui.component.ExerciseThumbnail
 import pl.hedrzak.awarefit.ui.component.GroupLabel
 import pl.hedrzak.awarefit.ui.component.IconLabel
 import pl.hedrzak.awarefit.ui.component.LocalExerciseInfo
+import pl.hedrzak.awarefit.ui.component.NoteDialog
 import pl.hedrzak.awarefit.ui.component.NumberedExerciseRow
+import pl.hedrzak.awarefit.ui.component.ReorderItem
+import pl.hedrzak.awarefit.ui.component.ReorderScreen
 import pl.hedrzak.awarefit.ui.component.RestTimeSheet
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.component.SessionSetActions
 import pl.hedrzak.awarefit.ui.component.SetFocus
 import pl.hedrzak.awarefit.ui.component.SetTable
 import pl.hedrzak.awarefit.ui.component.SetTableActions
+import pl.hedrzak.awarefit.ui.component.SkipBadge
 import pl.hedrzak.awarefit.ui.component.Stats
 import pl.hedrzak.awarefit.ui.component.SystemNameText
 import pl.hedrzak.awarefit.ui.component.TimeText
 import pl.hedrzak.awarefit.ui.component.recordValueText
 import pl.hedrzak.awarefit.ui.component.setsAndTotalText
+import pl.hedrzak.awarefit.ui.exercise.SwapSheet
 import pl.hedrzak.awarefit.ui.format.formatCountdown
 import pl.hedrzak.awarefit.ui.format.formatDuration
 import pl.hedrzak.awarefit.ui.format.formatNumber
@@ -112,14 +124,18 @@ private enum class SessionDialog { DISCARD, FINISH, NOTHING_TO_SAVE }
 fun SessionScreen(
     onClose: () -> Unit,
     onAddExerciseClick: () -> Unit,
-    onSwapExerciseClick: (name: String) -> Unit,
-    onFinish: () -> Unit,
+    onSwapExerciseClick: (exercise: WorkoutExercise, isSimilar: Boolean) -> Unit,
+    onFinish: (updatesPlan: Boolean) -> Unit,
     viewModel: SessionViewModel = viewModel(factory = SessionViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var dialog by rememberSaveable { mutableStateOf<SessionDialog?>(null) }
     var optionsId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var swappedId by rememberSaveable { mutableStateOf<Long?>(null) }
     var deletedId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var noteId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var isWorkoutNoteOpen by rememberSaveable { mutableStateOf(false) }
+    var isReordering by rememberSaveable { mutableStateOf(false) }
     var sheet by rememberSaveable { mutableStateOf<SessionSheet?>(null) }
     var restTimeId by rememberSaveable { mutableStateOf<Long?>(null) }
     var recordSetId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -127,14 +143,15 @@ fun SessionScreen(
     val focusManager = LocalFocusManager.current
     val snackbar = remember { SnackbarHostState() }
     val listState = rememberLazyListState()
+    val openInfo = LocalExerciseInfo.current
 
     LaunchedEffect(state.isClosed) { if (state.isClosed) onClose() }
     SaveErrorEffect(state.hasSaveError, snackbar, viewModel::onSaveRetry, viewModel::onSaveErrorDismiss)
     NotificationPermissionEffect(viewModel)
     // Komunikat o wykonanym planie jest na górze, a ostatnie ćwiczenie na dole listy.
     LaunchedEffect(state.isPlanCompleted) { if (state.isPlanCompleted) listState.animateScrollToItem(0) }
-    val isCovered = sheet != null || dialog != null || state.pendingSwap != null ||
-        listOf(optionsId, deletedId, restTimeId, editedDuration, recordSetId).any { it != null }
+    val isCovered = sheet != null || dialog != null || state.pendingSwap != null || isWorkoutNoteOpen || isReordering ||
+        listOf(optionsId, swappedId, deletedId, noteId, restTimeId, editedDuration, recordSetId).any { it != null }
     // Przed końcem przerwy: rekord dotyczy serii, która właśnie się skończyła.
     NewRecordEffect(state, viewModel, isCovered, snackbar, onDetailsClick = { recordSetId = it })
     RestEndEffect(viewModel, isCovered = isCovered, snackbar)
@@ -142,6 +159,27 @@ fun SessionScreen(
     val onFinishClick = {
         focusManager.clearFocus()
         dialog = if (state.doneSetCount == 0) SessionDialog.NOTHING_TO_SAVE else SessionDialog.FINISH
+    }
+
+    if (isReordering && !state.isLoading) {
+        ReorderScreen(
+            items = reorderable(state.exercises.map { it.exercise }).map { exercise ->
+                val total = state.exercises.first { it.exercise.id == exercise.id }.total
+                ReorderItem(
+                    id = exercise.id,
+                    name = exercise.name,
+                    text = when {
+                        exercise.isCompleted -> setsAndTotalText(exercise.sets.size, total, exercise.logType)
+                        exercise.isSkipped -> skippedText(exercise)
+                        else -> waitingText(exercise)
+                    },
+                    isLocked = exercise.isCompleted,
+                )
+            },
+            onDone = viewModel::onReorder,
+            onClose = { isReordering = false },
+        )
+        return
     }
 
     AwareScaffold(
@@ -152,6 +190,11 @@ fun SessionScreen(
                 onTimerClick = {
                     focusManager.clearFocus()
                     sheet = SessionSheet.TIMER
+                },
+                hasNote = state.note != null,
+                onNoteClick = {
+                    focusManager.clearFocus()
+                    isWorkoutNoteOpen = true
                 },
                 // Pusty trening prowadzi do „Dodaj ćwiczenie”, a wykonany plan do „Zakończ trening”.
                 isFinishPrimary = state.exercises.isNotEmpty() && !state.isPlanCompleted,
@@ -198,6 +241,10 @@ fun SessionScreen(
                             focusManager.clearFocus()
                             optionsId = item.exercise.id
                         },
+                        onNoteClick = {
+                            focusManager.clearFocus()
+                            noteId = item.exercise.id
+                        },
                         onRestClick = { isRunning ->
                             focusManager.clearFocus()
                             if (isRunning) sheet = SessionSheet.REST else restTimeId = item.exercise.id
@@ -220,22 +267,70 @@ fun SessionScreen(
 
     find(optionsId)?.let { exercise ->
         ExerciseOptionsSheet(
-            name = exercise.name,
-            restSeconds = exercise.restSeconds,
-            onRestTimeClick = {
-                optionsId = null
-                restTimeId = exercise.id
-            },
-            onSwap = {
-                optionsId = null
-                viewModel.onSwapStarted(exercise.id)
-                onSwapExerciseClick(exercise.name)
-            },
-            onDelete = {
-                optionsId = null
-                deletedId = exercise.id
-            },
+            exercise = exercise,
+            canReorder = state.exercises.count { !it.exercise.isCompleted } > 1,
+            actions = ExerciseOptionActions(
+                onSwap = {
+                    optionsId = null
+                    swappedId = exercise.id
+                },
+                onSkip = {
+                    optionsId = null
+                    viewModel.onSkippedChange(exercise.id, it)
+                },
+                onReorder = {
+                    optionsId = null
+                    isReordering = true
+                },
+                onRestTime = {
+                    optionsId = null
+                    restTimeId = exercise.id
+                },
+                onDetails = {
+                    optionsId = null
+                    openInfo(exercise.exerciseId)
+                },
+                onDelete = {
+                    optionsId = null
+                    deletedId = exercise.id
+                },
+            ),
             onDismiss = { optionsId = null },
+        )
+    }
+    find(swappedId)?.let { exercise ->
+        SwapSheet(
+            exercise = exercise,
+            onPick = { isSimilar ->
+                swappedId = null
+                viewModel.onSwapStarted(exercise.id)
+                onSwapExerciseClick(exercise, isSimilar)
+            },
+            onDismiss = { swappedId = null },
+        )
+    }
+    find(noteId)?.let { exercise ->
+        NoteDialog(
+            name = exercise.name,
+            initialNote = exercise.note.orEmpty(),
+            onSave = {
+                noteId = null
+                viewModel.onExerciseNoteChange(exercise.id, it)
+            },
+            onDismiss = { noteId = null },
+        )
+    }
+    if (isWorkoutNoteOpen && !state.isLoading) {
+        NoteDialog(
+            title = stringResource(R.string.session_note),
+            name = listOfNotNull(state.planName ?: stringResource(R.string.start_empty_workout), state.systemName)
+                .joinToString(" · "),
+            initialNote = state.note.orEmpty(),
+            onSave = {
+                isWorkoutNoteOpen = false
+                viewModel.onNoteChange(it)
+            },
+            onDismiss = { isWorkoutNoteOpen = false },
         )
     }
     recordSetId?.let { setId ->
@@ -304,7 +399,12 @@ fun SessionScreen(
         val exercise = find(swap.workoutExerciseId) ?: return@let
         ConfirmDialog(
             title = stringResource(R.string.session_swap_title),
-            body = stringResource(R.string.session_swap_body, exercise.name, exercise.doneSets.size),
+            body = stringResource(
+                if (exercise.note == null) R.string.session_swap_body else R.string.session_swap_body_note,
+                exercise.name,
+                exercise.doneSets.size,
+                exercise.sets.size,
+            ),
             confirmLabel = stringResource(R.string.session_swap_confirm),
             isDestructive = true,
             icon = R.drawable.ic_swap,
@@ -347,11 +447,11 @@ fun SessionScreen(
         SessionDialog.FINISH -> FinishDialog(
             viewModel = viewModel,
             state = state,
-            onConfirm = {
+            onConfirm = { updatesPlan ->
                 dialog = null
                 // Po treningu nie ma na co odpoczywać, więc sygnał by tylko przeszkadzał.
                 viewModel.onRestEnd()
-                onFinish()
+                onFinish(updatesPlan)
             },
             onDismiss = { dialog = null },
         )
@@ -363,9 +463,11 @@ fun SessionScreen(
 private fun FinishDialog(
     viewModel: SessionViewModel,
     state: SessionUiState,
-    onConfirm: () -> Unit,
+    onConfirm: (updatesPlan: Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val changedPlanName by viewModel.changedPlanName.collectAsStateWithLifecycle()
+    var updatesPlan by rememberSaveable { mutableStateOf(true) }
     val elapsed by viewModel.elapsed.collectAsStateWithLifecycle()
     val time = stringResource(R.string.session_finish_time, formatDuration(elapsed))
     val pendingSetCount = state.pendingSetCount
@@ -393,8 +495,23 @@ private fun FinishDialog(
         ).joinToString(" "),
         confirmLabel = stringResource(R.string.session_finish),
         dismissLabel = stringResource(R.string.session_return),
-        onConfirm = onConfirm,
+        onConfirm = { onConfirm(changedPlanName != null && updatesPlan) },
         onDismiss = onDismiss,
+        extra = changedPlanName?.let { name ->
+            {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .toggleable(updatesPlan, role = Role.Checkbox, onValueChange = { updatesPlan = it })
+                        .heightIn(min = 48.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(checked = updatesPlan, onCheckedChange = null)
+                    Text(stringResource(R.string.session_save_to_plan, name))
+                }
+            }
+        },
     )
 }
 
@@ -404,6 +521,8 @@ private fun SessionTopBar(
     viewModel: SessionViewModel,
     isPaused: Boolean,
     onTimerClick: () -> Unit,
+    hasNote: Boolean,
+    onNoteClick: () -> Unit,
     isFinishPrimary: Boolean,
     onMinimize: () -> Unit,
     onFinishClick: () -> Unit,
@@ -425,7 +544,8 @@ private fun SessionTopBar(
                         .heightIn(min = 48.dp),
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    val label = MaterialTheme.typography.labelMedium
+                    // Odstęp liter w em maleje razem z tekstem, gdy brakuje miejsca.
+                    val label = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.04.em)
                     val muted = MaterialTheme.colorScheme.onSurfaceVariant
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (isPaused) Icon(painterResource(R.drawable.ic_pause), null, Modifier.size(14.dp), tint = muted)
@@ -434,7 +554,8 @@ private fun SessionTopBar(
                             style = label,
                             color = muted,
                             maxLines = 1,
-                            autoSize = TextAutoSize.StepBased(minFontSize = label.fontSize * 0.5f, maxFontSize = label.fontSize),
+                            softWrap = false,
+                            autoSize = TextAutoSize.StepBased(minFontSize = label.fontSize * 0.35f, maxFontSize = label.fontSize),
                         )
                     }
                     val time = formatStopwatch(elapsed)
@@ -453,6 +574,14 @@ private fun SessionTopBar(
                 }
             },
             actions = {
+                IconButton(onClick = onNoteClick) {
+                    BadgedBox(badge = { if (hasNote) Badge(containerColor = MaterialTheme.colorScheme.primary) }) {
+                        Icon(
+                            painterResource(R.drawable.ic_note),
+                            stringResource(if (hasNote) R.string.session_note_added else R.string.session_note),
+                        )
+                    }
+                }
                 // W treningu bez ćwiczeń głównym przyciskiem jest „Dodaj ćwiczenie”.
                 val modifier = Modifier.padding(horizontal = 8.dp)
                 val label = @Composable { Text(stringResource(R.string.session_finish), maxLines = 1) }
@@ -507,6 +636,16 @@ private fun waitingText(exercise: WorkoutExercise): String {
     return listOfNotNull(target, sets).joinToString(" · ")
 }
 
+/** „Pominięte · 2 z 4 serii”; bez zatwierdzonych serii samo „Pominięte”. */
+@Composable
+private fun skippedText(exercise: WorkoutExercise): String {
+    val doneCount = exercise.doneSets.size
+    return listOfNotNull(
+        stringResource(R.string.session_skipped),
+        if (doneCount == 0) null else stringResource(R.string.session_sets_done, doneCount, exercise.sets.size),
+    ).joinToString(" · ")
+}
+
 @Composable
 private fun SecondaryText(text: String, modifier: Modifier = Modifier) {
     Text(
@@ -548,7 +687,11 @@ private fun PlanCompletedCard(state: SessionUiState, viewModel: SessionViewModel
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             CheckBadge(contentDescription = null)
             Text(
-                stringResource(R.string.session_plan_completed),
+                if (state.skippedCount == 0) {
+                    stringResource(R.string.session_plan_completed)
+                } else {
+                    stringResource(R.string.session_plan_completed_skipped, state.completedCount, state.skippedCount)
+                },
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.semantics { heading() },
             )
@@ -561,19 +704,6 @@ private fun PlanCompletedCard(state: SessionUiState, viewModel: SessionViewModel
                 stringResource(R.string.session_volume),
         )
         AwareButton(onFinishClick, Modifier.fillMaxWidth()) { Text(stringResource(R.string.session_finish_workout)) }
-    }
-}
-
-@Composable
-private fun CheckBadge(contentDescription: String?) {
-    val colors = MaterialTheme.colorScheme
-    Box(Modifier.size(32.dp).background(colors.primaryContainer, CircleShape), contentAlignment = Alignment.Center) {
-        Icon(
-            painterResource(R.drawable.ic_check),
-            contentDescription,
-            tint = colors.onPrimaryContainer,
-            modifier = Modifier.size(20.dp),
-        )
     }
 }
 
@@ -602,11 +732,27 @@ private fun ExerciseCard(
     viewModel: SessionViewModel,
     onRecordClick: (setId: Long) -> Unit,
     onOptionsClick: () -> Unit,
+    onNoteClick: () -> Unit,
     onRestClick: (isRunning: Boolean) -> Unit,
 ) {
     val exercise = item.exercise
     AwareCard {
-        if (exercise.isCompleted) {
+        if (exercise.isSkipped) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                SkipBadge()
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        exercise.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    SecondaryText(skippedText(exercise))
+                }
+                OptionsButton(exercise.name, onOptionsClick, isAtTop = false)
+            }
+            RestoreButton { viewModel.onSkippedChange(exercise.id, isSkipped = false) }
+        } else if (exercise.isCompleted) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CompletedHeader(
                     item = item,
@@ -635,7 +781,20 @@ private fun ExerciseCard(
                 OptionsButton(exercise.name, onOptionsClick, isAtTop = true)
             }
         }
-        RestButton(exercise, item.isExpanded, isRestHost, viewModel, onRestClick)
+        if (item.isExpanded) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                RestButton(exercise, isExpanded = true, isRestHost, viewModel, onRestClick)
+                if (exercise.note == null) AddNoteButton(onNoteClick)
+            }
+            exercise.note?.let {
+                EditableNote(it, onEdit = onNoteClick, onDelete = { viewModel.onExerciseNoteChange(exercise.id, "") })
+            }
+        } else {
+            RestButton(exercise, isExpanded = false, isRestHost, viewModel, onRestClick)
+        }
         if (item.isExpanded) {
             val actions = remember(viewModel, exercise.id) {
                 SetTableActions(
@@ -661,6 +820,15 @@ private fun ExerciseCard(
                 IconLabel(R.drawable.ic_add, stringResource(R.string.session_add_set))
             }
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun RestoreButton(onClick: () -> Unit) {
+    val height = ButtonDefaults.ExtraSmallContainerHeight
+    OutlinedButton(onClick, Modifier.heightIn(min = height), contentPadding = ButtonDefaults.contentPaddingFor(height)) {
+        IconLabel(R.drawable.ic_undo, stringResource(R.string.session_restore_exercise))
     }
 }
 

@@ -72,9 +72,10 @@ class ExercisesViewModel(
         ExerciseFilter(query, groups.toSet(), cardio, function.takeIf { it != NO_FUNCTION }, hidesHome)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, ExerciseFilter(hidesHome = true))
 
+    private val route = savedState.toRoute<ExercisesRoute>()
+
     init {
         // Balans otwiera wybór od razu z partią i funkcją, której brakuje.
-        val route = savedState.toRoute<ExercisesRoute>()
         if (route.functionId != NEW_ID && !savedState.contains(IS_PRESET_USED)) {
             savedState[IS_PRESET_USED] = true
             savedState[GROUPS] = longArrayOf(route.groupId)
@@ -84,7 +85,9 @@ class ExercisesViewModel(
 
     val uiState: StateFlow<ExercisesUiState> =
         combine(repository.observeCatalog(), filter, repository.observeRecentIds(RECENT_LIMIT)) { catalog, filter, recentIds ->
-            val exercises = filterExercises(catalog.exercises, filter)
+            // Zamiana na to samo ćwiczenie tylko skasowałaby jego serie.
+            val available = catalog.exercises.filter { it.id != route.replacedId }
+            val exercises = filterExercises(available, filter)
             ExercisesUiState(
                 isLoading = false,
                 exercises = exercises,
@@ -93,13 +96,13 @@ class ExercisesViewModel(
                 functions = catalog.functions.associateBy { it.id },
                 allExercises = catalog.exercises,
                 recentExercises = if (filter.query.isBlank() && !filter.hasSelection) {
-                    val byId = catalog.exercises.associateBy { it.id }
+                    val byId = available.associateBy { it.id }
                     recentIds.mapNotNull { byId[it] }
                 } else {
                     emptyList()
                 },
                 hiddenHomeCount = if (exercises.isEmpty() && filter.hidesHome) {
-                    filterExercises(catalog.exercises, filter.copy(hidesHome = false)).size
+                    filterExercises(available, filter.copy(hidesHome = false)).size
                 } else {
                     0
                 },
