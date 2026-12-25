@@ -143,6 +143,7 @@ CREATE TABLE user (
     last_name TEXT,
     gender TEXT,                               -- male / female / puste
     created_at INTEGER NOT NULL,
+    birth_date TEXT,                           -- rrrr-mm-dd / puste
     CHECK (is_guest = 1 OR (username IS NOT NULL AND password_hash IS NOT NULL))
 );
 CREATE UNIQUE INDEX idx_user_username ON user(username);

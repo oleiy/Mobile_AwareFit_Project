@@ -1,5 +1,7 @@
 package pl.hedrzak.awarefit.domain.model
 
+import java.time.LocalDate
+
 /** Gość nie ma żadnej z danych opcjonalnych; konto ma zawsze [username]. */
 data class User(
     val id: Long,
@@ -9,6 +11,7 @@ data class User(
     val firstName: String? = null,
     val lastName: String? = null,
     val gender: Gender? = null,
+    val birthDate: LocalDate? = null,
     /** Plik zdjęcia profilowego; wypełnia go tylko `observeCurrentUserWithPhoto`. */
     val photoPath: String? = null,
 ) {

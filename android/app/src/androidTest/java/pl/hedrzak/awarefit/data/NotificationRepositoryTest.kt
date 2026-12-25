@@ -116,7 +116,7 @@ class NotificationRepositoryTest {
         users.setWeeklyGoal(5)
         saveWorkout("Push")
         database.close()
-        // Dwie zmienione tabele w dawnej postaci i z danymi.
+        // Zmienione tabele w dawnej postaci i z danymi.
         SQLiteDatabase.openDatabase(context.getDatabasePath(FILE).path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
             listOf(
                 "CREATE TABLE old_state (id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1), " +
@@ -134,6 +134,8 @@ class NotificationRepositoryTest {
                     "is_notifications_enabled FROM user_settings",
                 "DROP TABLE user_settings",
                 "ALTER TABLE old_settings RENAME TO user_settings",
+                // Kolumna z wersji 3.
+                "ALTER TABLE user DROP COLUMN birth_date",
             ).forEach(db::execSQL)
             db.version = 1
         }

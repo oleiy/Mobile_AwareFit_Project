@@ -785,6 +785,8 @@
     <string name="profile_email">E-mail</string>
     <string name="profile_first_name">Imię</string>
     <string name="profile_last_name">Nazwisko</string>
+    <string name="profile_birth_date">Data urodzenia</string>
+    <string name="date_clear">Usuń datę</string>
     <string name="profile_gender">Płeć</string>
     <string name="profile_gender_male">Mężczyzna</string>
     <string name="profile_gender_female">Kobieta</string>

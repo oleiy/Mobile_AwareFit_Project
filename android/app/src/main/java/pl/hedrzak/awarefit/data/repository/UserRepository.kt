@@ -1,6 +1,7 @@
 package pl.hedrzak.awarefit.data.repository
 
 import androidx.room.withTransaction
+import java.time.LocalDate
 import java.time.LocalTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -133,6 +134,7 @@ class UserRepository(
                     firstName = profile.firstName.trimToNull(),
                     lastName = profile.lastName.trimToNull(),
                     gender = profile.gender?.code,
+                    birthDate = profile.birthDate?.toString(),
                 ),
             )
         }
@@ -202,4 +204,5 @@ private fun UserEntity.toModel() = User(
     firstName = firstName,
     lastName = lastName,
     gender = Gender.entries.find { it.code == gender },
+    birthDate = birthDate?.let(LocalDate::parse),
 )

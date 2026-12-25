@@ -160,7 +160,7 @@ Układ aplikacji: dolna nawigacja ma cztery pozycje: **Start, Trening, Progres, 
 
 | ID | Funkcja | Ekrany | FR |
 |----|---------|--------|----|
-| F-87 | **Profil**: avatar, imię i nazwisko, nazwa użytkownika, e-mail, płeć. Wariant dla gościa z przejściem do logowania lub rejestracji. | K1, K4 | FR-11, FR-12, FR-13 |
+| F-87 | **Profil**: avatar, imię i nazwisko, nazwa użytkownika, e-mail, płeć, data urodzenia (nieobowiązkowa). Wariant dla gościa z przejściem do logowania lub rejestracji. | K1, K4 | FR-11, FR-12, FR-13 |
 | F-88 | **Edycja profilu** z walidacją (np. zajęty e-mail) i pytaniem „Odrzucić zmiany?". | K6–K8 | FR-14 |
 | F-89 | **Wylogowanie** z potwierdzeniem. | K9 | FR-08 |
 | F-90 | **Usunięcie konta** z potwierdzeniem hasłem. | K10 | FR-15 |

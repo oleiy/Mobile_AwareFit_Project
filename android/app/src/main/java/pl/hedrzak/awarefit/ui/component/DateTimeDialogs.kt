@@ -1,5 +1,6 @@
 package pl.hedrzak.awarefit.ui.component
 
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DatePicker
@@ -36,11 +37,21 @@ private const val FIRST_YEAR = 2000
 /** Standardowe okno daty Material 3; dni po dzisiejszym są wyłączone. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PastDateDialog(initial: LocalDate, onSave: (LocalDate) -> Unit, onDismiss: () -> Unit) {
+fun PastDateDialog(
+    initial: LocalDate?,
+    onSave: (LocalDate) -> Unit,
+    onDismiss: () -> Unit,
+    firstYear: Int = FIRST_YEAR,
+    /** Miesiąc pokazany, gdy nic nie jest jeszcze wybrane. */
+    startMonth: LocalDate = initial ?: LocalDate.now(),
+    /** Dla dat nieobowiązkowych: usuwa wybraną. */
+    onClear: (() -> Unit)? = null,
+) {
     val today = remember { LocalDate.now() }
     val state = rememberDatePickerState(
-        initialSelectedDateMillis = initial.toPickerMillis(),
-        yearRange = minOf(FIRST_YEAR, initial.year)..maxOf(today.year, initial.year),
+        initialSelectedDateMillis = initial?.toPickerMillis(),
+        initialDisplayedMonthMillis = startMonth.toPickerMillis(),
+        yearRange = minOf(firstYear, startMonth.year)..maxOf(today.year, startMonth.year),
         selectableDates = remember(today) {
             object : SelectableDates {
                 override fun isSelectableDate(utcTimeMillis: Long) = !utcTimeMillis.toPickerDate().isAfter(today)
@@ -56,7 +67,13 @@ fun PastDateDialog(initial: LocalDate, onSave: (LocalDate) -> Unit, onDismiss: (
                 enabled = state.selectedDateMillis != null,
             ) { Text(stringResource(R.string.action_ok)) }
         },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = {
+            // Bez wiersza oba przyciski rysowałyby się jeden na drugim.
+            Row {
+                if (onClear != null) TextButton(onClear) { Text(stringResource(R.string.date_clear)) }
+                TextButton(onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            }
+        },
         colors = colors,
     ) {
         DatePicker(state, Modifier.verticalScroll(rememberScrollState()), colors = colors, showModeToggle = false)

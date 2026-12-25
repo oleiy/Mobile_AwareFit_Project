@@ -27,6 +27,8 @@ data class UserEntity(
     @ColumnInfo(name = "last_name") val lastName: String? = null,
     val gender: String? = null,
     @ColumnInfo(name = "created_at") val createdAt: Long,
+    /** Sam dzień „rrrr-mm-dd”, bez strefy czasowej. */
+    @ColumnInfo(name = "birth_date") val birthDate: String? = null,
 ) {
     companion object {
         const val GUEST_ID = 1L

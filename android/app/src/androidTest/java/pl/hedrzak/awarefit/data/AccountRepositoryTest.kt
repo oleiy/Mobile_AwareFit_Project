@@ -3,6 +3,7 @@ package pl.hedrzak.awarefit.data
 import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -132,9 +133,9 @@ class AccountRepositoryTest {
         users.register("Ola_1", PASSWORD)
         assertEquals(UsernameError.TAKEN, users.register(" OLA_1 ", PASSWORD))
         val ola = user()!!
-        val full = ola.copy(email = " ola@example.com ", firstName = " Ola ", lastName = " ", gender = Gender.FEMALE)
+        val full = ola.copy(email = " ola@example.com ", firstName = " Ola ", lastName = " ", gender = Gender.FEMALE, birthDate = LocalDate.of(2001, 3, 9))
         assertTrue(users.saveProfile(full).isSaved)
-        assertEquals(ola.copy(email = "ola@example.com", firstName = "Ola", gender = Gender.FEMALE), user())
+        assertEquals(ola.copy(email = "ola@example.com", firstName = "Ola", gender = Gender.FEMALE, birthDate = LocalDate.of(2001, 3, 9)), user())
         // Własny e-mail i nazwa to nie powtórka.
         assertTrue(users.saveProfile(user()!!.copy(username = "OLA_1")).isSaved)
 

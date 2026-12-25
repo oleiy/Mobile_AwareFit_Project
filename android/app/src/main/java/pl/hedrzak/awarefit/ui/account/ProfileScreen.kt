@@ -55,6 +55,7 @@ import pl.hedrzak.awarefit.ui.component.SavedMessageEffect
 import pl.hedrzak.awarefit.ui.component.UserAvatar
 import pl.hedrzak.awarefit.ui.component.userDescription
 import pl.hedrzak.awarefit.ui.component.userName
+import pl.hedrzak.awarefit.ui.format.formatLongDate
 import pl.hedrzak.awarefit.ui.measurement.MeasurementsCard
 import pl.hedrzak.awarefit.ui.measurement.MeasurementsViewModel
 
@@ -151,6 +152,8 @@ private fun AccountCard(user: User, viewModel: AccountViewModel) {
         ProfileRow(R.string.profile_email, user.email)
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         ProfileRow(R.string.profile_gender, user.gender?.let { stringResource(it.label) })
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        ProfileRow(R.string.profile_birth_date, user.birthDate?.let(::formatLongDate))
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         ProfileRow(R.string.profile_account, stringResource(R.string.profile_account_local))
     }

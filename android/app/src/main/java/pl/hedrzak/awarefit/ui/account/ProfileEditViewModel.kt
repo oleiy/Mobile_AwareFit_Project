@@ -10,6 +10,7 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,11 +32,17 @@ data class ProfileForm(
     val firstName: String = "",
     val lastName: String = "",
     val gender: Gender? = null,
+    val birthDate: LocalDate? = null,
 ) {
     /** Spacje na końcach nie są zmianą, bo zapis i tak je usuwa. */
     fun isSameAs(other: ProfileForm) = trimmed() == other.trimmed()
 
-    private fun trimmed() = ProfileForm(username.trim(), email.trim(), firstName.trim(), lastName.trim(), gender)
+    private fun trimmed() = copy(
+        username = username.trim(),
+        email = email.trim(),
+        firstName = firstName.trim(),
+        lastName = lastName.trim(),
+    )
 }
 
 enum class ProfileField { USERNAME, EMAIL }
@@ -81,6 +88,7 @@ class ProfileEditViewModel(
                     firstName = user.firstName.orEmpty(),
                     lastName = user.lastName.orEmpty(),
                     gender = user.gender,
+                    birthDate = user.birthDate,
                 )
                 savedState[INITIAL] = initial.toArray()
                 change(initial)
@@ -110,6 +118,8 @@ class ProfileEditViewModel(
 
     fun onGenderChange(value: Gender?) = change(form.copy(gender = value))
 
+    fun onBirthDateChange(value: LocalDate?) = change(form.copy(birthDate = value))
+
     fun onUsernameLeft() {
         viewModelScope.launch {
             val error = users.getUsernameError(form.username, userId)
@@ -137,7 +147,10 @@ class ProfileEditViewModel(
         writeScope.launch {
             try {
                 val result = users.saveProfile(
-                    User(id, isGuest = false, form.username, form.email, form.firstName, form.lastName, form.gender),
+                    User(
+                        id, isGuest = false, form.username, form.email,
+                        form.firstName, form.lastName, form.gender, form.birthDate,
+                    ),
                 )
                 state.update {
                     it.copy(
@@ -168,6 +181,14 @@ class ProfileEditViewModel(
     }
 }
 
-private fun ProfileForm.toArray() = arrayOf(username, email, firstName, lastName, gender?.name.orEmpty())
+private fun ProfileForm.toArray() =
+    arrayOf(username, email, firstName, lastName, gender?.name.orEmpty(), birthDate?.toString().orEmpty())
 
-private fun Array<String>.toForm() = ProfileForm(this[0], this[1], this[2], this[3], Gender.entries.find { it.name == this[4] })
+private fun Array<String>.toForm() = ProfileForm(
+    username = this[0],
+    email = this[1],
+    firstName = this[2],
+    lastName = this[3],
+    gender = Gender.entries.find { it.name == this[4] },
+    birthDate = this[5].ifEmpty { null }?.let(LocalDate::parse),
+)
