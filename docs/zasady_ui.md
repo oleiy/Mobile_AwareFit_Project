@@ -1,6 +1,6 @@
 # AwareFit – zasady wdrażania widoków
 
-Stan na 23.12.2026. Z tego pliku korzystamy przy budowaniu każdego ekranu w Compose. Co ekran robi, mówi `../AwareFit_funkcjonalnosci.md`; jak wygląda, mówi plansza w `ekrany/`; **jak go zbudować, mówi ten plik**.
+Stan na 23.12.2026. Z tego pliku korzystamy przy budowaniu każdego ekranu w Compose. Co ekran robi, mówi `AwareFit_funkcjonalnosci.md`; jak wygląda, mówi plansza w `ekrany/`; **jak go zbudować, mówi ten plik**.
 
 **Gdy plansza i zasada się różnią, wygrywa zasada**, bo ścisły Material 3 jest ważniejszy niż zgodność z planszą (decyzja z 19.12.2026). Gdy różni się *działanie* ekranu, pytamy autora.
 
@@ -287,7 +287,7 @@ Najważniejszy i najczęściej używany element, ten sam w sesji, planie, podsum
 ## 6. Lista kontrolna ekranu
 
 **Przed kodem**
-1. Przeczytane numery F-xx i reguły z `CLAUDE.md` dla tego ekranu.
+1. Przeczytane numery F-xx i reguły działania dla tego ekranu.
 2. Plansza obejrzana pod kątem błędów: ucięte teksty, niespójne dane, brakujące stany. Wątpliwości do autora.
 3. Wypisane stany: pusty, brak wyników, błąd, długie nazwy, z sesją i bez.
 4. Wybrane komponenty z rozdziału 2; każdy własny komponent ma powód.
@@ -360,7 +360,7 @@ Wybrana zakładka ma wskaźnik w `primaryContainer`, białą ikonę i napis w `p
 
 ## 8. Do decyzji autora
 
-Do czasu odpowiedzi stosujemy rekomendację; jest już wpisana przy etapach w `etapy.md`.
+Do czasu odpowiedzi stosujemy rekomendację.
 
 | Nr | Sprawa | Rekomendacja | Potrzebne |
 |---|---|---|---|
@@ -368,10 +368,9 @@ Do czasu odpowiedzi stosujemy rekomendację; jest już wpisana przy etapach w `e
 | Z-2 | „Nowy rekord!” (G1) to snackbar z pucharem, złotem i 3 wierszami, a MD3 odradza ikony i ozdobny tekst w snackbarze | Zwykły snackbar „Nowy rekord: 102,5 kg” z akcją „Szczegóły”; złoto i puchar w wierszu serii | poziom 2 |
 | Z-3 | F-95: czerwień tylko dla akcji destrukcyjnych, ale J16 pokazuje regresję na czerwono, a plansze i `tokens.json` także błędy pól | Czerwień dla usuwania i błędów; regresja w `onSurfaceVariant` ze strzałką ↓ i tekstem | poziom 2 |
 | Z-4 | Pasek sesji (D15) ma trzy akcje: notatkę, kolejność i „Zakończ” | Notatka i „Zakończ”; kolejność w menu ćwiczenia | poziom 2 |
-| P-1–P-6 | Pytania z `audyt_md3/raport.md` (listy, „Usuń dane”, gradient, rejestracja, błąd logowania, „Pozostań zalogowany”) | Jak w raporcie; P-1 i P-3 są już wpisane w zasady | poziom 2 |
+| P-1–P-6 | Pytania z przeglądu projektu ekranów (listy, „Usuń dane”, gradient, rejestracja, błąd logowania, „Pozostań zalogowany”) | Jak w przeglądzie; P-1 i P-3 są już wpisane w zasady | poziom 2 |
 
 ## Czego nie sprawdzono
 
 - Obejrzałem ok. 60 ze 143 plansz, co najmniej dwie z każdej grupy. Wszystkie 143 przeszły przez skrypt (kontrast, rozmiary celów, czcionki, zaokrąglenia, przepełnienia).
 - Zasad nie wypróbowano jeszcze na emulatorze. Nazwy komponentów sprawdzono w bibliotece `material3` 1.5.0; próbą będzie pierwszy ekran nowej aplikacji.
-- Dokładniejsze ustalenia ze źródeł: `audyt_md3/notatki_md3.md`.

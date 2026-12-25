@@ -17,7 +17,7 @@
 
 Po przeniesieniu pracuj na jednej kopii bazy, żeby CSV się nie rozjechały. Pracę inżynierską można później rozszerzyć z tej kopii.
 
-## Informacje dla projektu (np. do jego `CLAUDE.md`)
+## Informacje dla projektu
 
 - Android, Kotlin, Android Studio, SQLite.
 - SVG wyświetla Coil z dodatkiem `coil-svg`. Do bazy pasuje Room z `createFromAsset("database/awarefit.db")`; klasy muszą dokładnie odpowiadać tabelom.

@@ -6,6 +6,18 @@ Projekt zaliczeniowy z przedmiotu *Programowanie Urządzeń Mobilnych* (Uniwersy
 
 Aplikacja działa bez internetu i bez serwera. Wszystkie dane są w bazie na telefonie. Interfejs jest po polsku.
 
+## Zrzuty ekranu
+
+Dane na zrzutach są przykładowe.
+
+<p>
+  <img src="docs/zrzuty/start.png" width="19%" alt="Ekran Start: plan na dziś, passa tygodni, waga i objętość">
+  <img src="docs/zrzuty/plany.png" width="19%" alt="Zakładka Trening: system treningowy i plan dnia">
+  <img src="docs/zrzuty/trening.png" width="19%" alt="Trwający trening: serie i minutnik przerwy">
+  <img src="docs/zrzuty/progres.png" width="19%" alt="Progres: objętość tygodniowa i kalendarz">
+  <img src="docs/zrzuty/historia.png" width="19%" alt="Historia treningów">
+</p>
+
 ## Co potrafi
 
 - **Trening:** pusty albo z planu. Zapis serii, stoper, minutnik przerwy z sygnałem także przy zablokowanym telefonie, wyniki z poprzedniego razu, zamiana, pomijanie i zmiana kolejności ćwiczeń, notatki.
@@ -106,9 +118,8 @@ Kontrola kodu:
 |---|---|
 | `android/` | aplikacja |
 | `baza/` | źródło słownika ćwiczeń i skrypty, które budują z niego bazę |
-| `docs/` | plan, projekt bazy, zasady wyglądu, etapy pracy |
+| `docs/` | [lista funkcji](docs/AwareFit_funkcjonalnosci.md), [wymagania](docs/wymagania/AwareFit_wymagania.md), [projekt bazy](docs/projekt_bazy.md), [zasady wyglądu](docs/zasady_ui.md), plansze ekranów i opisy projektu |
 | `assets/logo/` | logo |
-| `_archiwum/` | starsze wersje, nieużywane |
 
 ## Źródła i licencje
 

@@ -1,6 +1,6 @@
 # Indeks ekranów AwareFit
 
-Źródło: canvas „AwareFit – projekt ekranów” (https://claude.ai/artifact/2dq2qziSvYyyYvYttiqkVr). Każda plansza to osobny plik HTML w `plansze/` (390 × 844 px), tytuł z canvasu poniżej.
+Źródło: canvas „AwareFit – projekt ekranów”. Każda plansza to osobny plik HTML w `plansze/` (390 × 844 px), tytuł z canvasu poniżej.
 
 | Plik | Tytuł planszy |
 |---|---|

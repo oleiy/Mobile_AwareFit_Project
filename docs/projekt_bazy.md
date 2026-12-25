@@ -1,6 +1,6 @@
 # AwareFit – projekt bazy danych
 
-**Zaakceptowany 23.12.2026.** Obejmuje całą aplikację: F-01–F-100, własne ćwiczenia, Ustawienia, źródła i licencje. Dokładne pola, typy i ograniczenia są w [projekt_bazy.sql](projekt_bazy.sql). Zastępuje model bazy z rozdziału 4 w `plan_wdrozenia.md`; tam zostały tylko operacje.
+**Zaakceptowany 23.12.2026.** Obejmuje całą aplikację: F-01–F-100, własne ćwiczenia, Ustawienia, źródła i licencje. Dokładne pola, typy i ograniczenia są w [projekt_bazy.sql](projekt_bazy.sql).
 
 Jedna baza SQLite, 28 tabel: 13 to słownik ćwiczeń, 15 to dane użytkownika.
 
