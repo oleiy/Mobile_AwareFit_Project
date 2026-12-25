@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,6 +24,7 @@ import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.calc.WEEK_TARGET
 import pl.hedrzak.awarefit.domain.model.TrainedGroup
 import pl.hedrzak.awarefit.ui.component.AwareCard
+import pl.hedrzak.awarefit.ui.component.AwareScaffold
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.BackButton
 import pl.hedrzak.awarefit.ui.component.BalanceStatusText
@@ -44,12 +44,12 @@ private const val MONTH_DAYS = 30
 fun ShareScreen(onBack: () -> Unit, viewModel: ShareViewModel = viewModel(factory = ShareViewModel.Factory)) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val balance = state.balance
-    Scaffold(
+    AwareScaffold(
         topBar = {
             AwareTopBar(stringResource(R.string.share_title), navigationIcon = { BackButton(onBack) })
         },
     ) { padding ->
-        if (state.isLoading) return@Scaffold
+        if (state.isLoading) return@AwareScaffold
         LazyColumn(
             Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
@@ -83,7 +83,7 @@ fun ShareScreen(onBack: () -> Unit, viewModel: ShareViewModel = viewModel(factor
                 }
                 items(balance.trained, key = { it.group.id }) { item ->
                     AwareCard {
-                        ShareRow(item, balance.trained.first().share) { Status(item, state.days) }
+                        ShareRow(item) { Status(item, state.days) }
                     }
                 }
                 item(key = "note") { MutedText(stringResource(R.string.balance_helpers)) }

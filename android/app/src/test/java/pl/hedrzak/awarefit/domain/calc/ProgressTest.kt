@@ -81,15 +81,17 @@ class ProgressTest {
     }
 
     @Test
-    fun `bieżący tydzień ma cztery stany dni`() {
-        val week = currentWeek(listOf(day("2027-01-04")), today)
+    fun `dni wokół dzisiejszego mają cztery stany`() {
+        val days = daysAround(listOf(day("2027-01-04")), today, before = 3, after = 3)
         assertEquals(
             listOf(
                 DayState.TRAINED, DayState.MISSED, DayState.MISSED, DayState.TODAY,
                 DayState.UPCOMING, DayState.UPCOMING, DayState.UPCOMING,
             ),
-            week.map { it.state },
+            days.map { it.state },
         )
+        assertEquals(today, days.single { it.isToday }.date)
+        assertEquals(today, days[3].date)
         assertEquals(1, workoutsInWeek(listOf(day("2027-01-04"), day("2026-12-31")), today))
     }
 

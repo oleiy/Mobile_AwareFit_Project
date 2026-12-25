@@ -50,9 +50,9 @@ class AppDatabaseTest {
         val users = UserRepository(database)
         assertNull(users.observeCurrentUser().first())
 
-        users.ensureSignedIn()
+        users.enterAsGuest()
         val guest = users.observeCurrentUser().first()
-        users.ensureSignedIn()
+        users.enterAsGuest()
 
         assertTrue(guest!!.isGuest)
         assertEquals(guest, users.observeCurrentUser().first())
@@ -63,11 +63,11 @@ class AppDatabaseTest {
     @Test
     fun po_wylogowaniu_wraca_ten_sam_gosc() = runBlocking {
         val users = UserRepository(database)
-        users.ensureSignedIn()
+        users.enterAsGuest()
         val guest = users.observeCurrentUser().first()
         execute("UPDATE app_state SET current_user_id = NULL")
 
-        users.ensureSignedIn()
+        users.enterAsGuest()
 
         assertEquals(guest, users.observeCurrentUser().first())
         assertEquals(1, count("SELECT COUNT(*) FROM user"))

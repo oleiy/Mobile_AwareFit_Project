@@ -2,7 +2,6 @@ package pl.hedrzak.awarefit.ui.plan
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
@@ -12,8 +11,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -32,9 +29,10 @@ import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.validation.NameError
 import pl.hedrzak.awarefit.domain.validation.SYSTEM_DESCRIPTION_MAX
 import pl.hedrzak.awarefit.domain.validation.SYSTEM_NAME_MAX
-import pl.hedrzak.awarefit.ui.component.AwareCard
+import pl.hedrzak.awarefit.ui.component.AwareScaffold
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.CountedTextField
+import pl.hedrzak.awarefit.ui.component.InfoCard
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.component.rememberGuardedBack
 
@@ -52,7 +50,7 @@ fun SystemEditScreen(
     LaunchedEffect(state.savedId) { state.savedId?.let { onSaved(it, viewModel.isNew) } }
     SaveErrorEffect(state.hasSaveError, snackbar, viewModel::onSave, viewModel::onSaveErrorDismiss)
 
-    Scaffold(
+    AwareScaffold(
         topBar = {
             AwareTopBar(
                 title = stringResource(if (viewModel.isNew) R.string.system_new else R.string.system_edit),
@@ -70,7 +68,7 @@ fun SystemEditScreen(
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        if (state.isLoading) return@Scaffold
+        if (state.isLoading) return@AwareScaffold
         Column(
             Modifier
                 .fillMaxSize()
@@ -106,16 +104,7 @@ fun SystemEditScreen(
                 isSingleLine = false,
             )
             if (viewModel.isNew) {
-                AwareCard {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Icon(
-                            painterResource(R.drawable.ic_folder),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(stringResource(R.string.system_info), style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
+                InfoCard(R.drawable.ic_folder, stringResource(R.string.system_info))
             }
         }
     }

@@ -6,6 +6,15 @@ import androidx.annotation.StringRes
 import kotlinx.serialization.Serializable
 import pl.hedrzak.awarefit.R
 
+/** Powitanie z wyborem konta albo trybu gościa; pierwszy ekran, gdy nikt nie jest zalogowany. */
+@Serializable data object WelcomeRoute
+
+@Serializable data object LoginRoute
+@Serializable data object RegisterRoute
+@Serializable data object GuestDataRoute
+@Serializable data object ProfileRoute
+@Serializable data object ProfileEditRoute
+
 /** Cztery zakładki z dolnym paskiem. Pozostałe ekrany otwierają się nad nimi. */
 @Serializable data object MainRoute
 

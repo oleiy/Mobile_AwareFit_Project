@@ -33,7 +33,7 @@ class WorkoutRepositoryTest {
         val users = UserRepository(database)
         sessions = SessionRepository(database, users)
         workouts = WorkoutRepository(database, users)
-        users.ensureSignedIn()
+        users.enterAsGuest()
     }
 
     @After

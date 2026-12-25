@@ -26,7 +26,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -62,6 +61,7 @@ import pl.hedrzak.awarefit.ui.balance.dayBalance
 import pl.hedrzak.awarefit.ui.balance.systemBalance
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
+import pl.hedrzak.awarefit.ui.component.AwareScaffold
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.BackButton
 import pl.hedrzak.awarefit.ui.component.ConfirmDialog
@@ -118,7 +118,7 @@ fun PlanEditScreen(
     SaveErrorEffect(state.hasSaveError, snackbar, viewModel::onSave, viewModel::onSaveErrorDismiss)
     DeletedSetEffect(state.deletedSet, viewModel, snackbar)
 
-    Scaffold(
+    AwareScaffold(
         topBar = {
             AwareTopBar(
                 title = state.savedName.ifEmpty { stringResource(R.string.plan_new) },
@@ -150,7 +150,7 @@ fun PlanEditScreen(
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        if (state.isLoading) return@Scaffold
+        if (state.isLoading) return@AwareScaffold
         LazyColumn(
             Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding(),
             state = listState,

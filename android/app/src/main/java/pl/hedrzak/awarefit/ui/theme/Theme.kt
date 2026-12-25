@@ -32,6 +32,16 @@ private val TextMuted = Color(0xFFA6A8BC)
 private const val GLOW_STOPS = 24
 private const val GLOW_FALLOFF = 4f
 
+/** Jeden kolor, a przezroczystość spada po krzywej Gaussa, żeby nie było widać pierścieni. */
+private fun glow(color: Color, alpha: Float, center: Offset, radius: Float): Brush {
+    val edge = exp(-GLOW_FALLOFF)
+    val stops = Array(GLOW_STOPS + 1) {
+        val t = it / GLOW_STOPS.toFloat()
+        t to color.copy(alpha = alpha * (exp(-GLOW_FALLOFF * t * t) - edge) / (1f - edge))
+    }
+    return Brush.radialGradient(*stops, center = center, radius = radius)
+}
+
 /** Kolory, dla których Material 3 nie ma roli. */
 object AwareColors {
     val surfaceBar = Color(0xFF0D0F19)
@@ -47,19 +57,13 @@ object AwareColors {
     /** Tło zapisanej serii; przezroczyste, bo karta bywa w dwóch odcieniach. */
     val savedSet = Accent.copy(alpha = 0.10f)
 
-    /**
-     * Poświata na ekranie powitalnym. Jeden kolor, a przezroczystość spada po krzywej Gaussa,
-     * żeby nie było widać pierścieni.
-     */
-    fun welcomeGlow(center: Offset, radius: Float): Brush {
-        val color = lerp(Blue, Violet, 0.3f)
-        val edge = exp(-GLOW_FALLOFF)
-        val stops = Array(GLOW_STOPS + 1) {
-            val t = it / GLOW_STOPS.toFloat()
-            t to color.copy(alpha = 0.26f * (exp(-GLOW_FALLOFF * t * t) - edge) / (1f - edge))
-        }
-        return Brush.radialGradient(*stops, center = center, radius = radius)
-    }
+    /** Poświata na ekranie powitalnym. */
+    fun welcomeGlow(center: Offset, radius: Float): Brush = glow(lerp(Blue, Violet, 0.3f), 0.16f, center, radius)
+
+    // Tło ekranów. Poświaty zostają ciemniejsze od kart, więc karty nadal się od niego odcinają.
+    val backgroundBase = Background
+    fun backgroundTop(center: Offset, radius: Float): Brush = glow(Blue, 0.06f, center, radius)
+    fun backgroundBottom(center: Offset, radius: Float): Brush = glow(Violet, 0.06f, center, radius)
 
     /** Karta planu na dziś: z koloru karty w ciemny fiolet; tekst zachowuje na nim kontrast ponad 6:1. */
     val planGradient = Brush.linearGradient(0.25f to Card, 1f to lerp(Card, Violet, 0.32f))
@@ -69,6 +73,9 @@ object AwareColors {
 
     /** Tylko ozdoba: logo i avatar. */
     val brandGradient = Brush.horizontalGradient(0f to Cyan, 0.55f to Blue, 1f to Violet)
+
+    /** Litera na środku avatara, czyli na niebieskiej części gradientu; kontrast ponad 5:1. */
+    val onBrandGradient = Background
 }
 
 private val colors = darkColorScheme(

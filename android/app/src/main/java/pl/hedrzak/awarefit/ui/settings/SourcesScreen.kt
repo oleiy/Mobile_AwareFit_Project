@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -30,6 +29,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.ui.component.AwareCard
+import pl.hedrzak.awarefit.ui.component.AwareScaffold
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.BackButton
 
@@ -44,7 +44,7 @@ fun SourcesScreen(onBack: () -> Unit, viewModel: SourcesViewModel = viewModel(fa
     val openLink: (String) -> Unit = { url ->
         runCatching { uriHandler.openUri(url) }.onFailure { scope.launch { snackbar.showSnackbar(linkError) } }
     }
-    Scaffold(
+    AwareScaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             AwareTopBar(title = stringResource(R.string.sources_title), navigationIcon = { BackButton(onBack) })

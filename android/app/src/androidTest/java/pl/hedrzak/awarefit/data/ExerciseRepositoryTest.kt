@@ -28,7 +28,7 @@ class ExerciseRepositoryTest {
         context.deleteDatabase(TEST_FILE)
         database = AppDatabase.create(context, TEST_FILE)
         val users = UserRepository(database)
-        users.ensureSignedIn()
+        users.enterAsGuest()
         repository = ExerciseRepository(database, users)
     }
 

@@ -3,34 +3,24 @@ package pl.hedrzak.awarefit
 import android.Manifest
 import android.os.Build
 import androidx.annotation.StringRes
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
-import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Before
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 private const val PLAN = "Test klatki"
 private const val EXERCISE = "Wyciskanie sztangi na skosie dodatnim"
-private const val TIMEOUT = 10_000L
 
 /** Główna ścieżka rdzenia przez prawdziwe ekrany: plan → trening → zapis → historia. */
 @RunWith(AndroidJUnit4::class)
-class MainPathTest {
-    @get:Rule
-    val rule = createAndroidComposeRule<MainActivity>()
-
+class MainPathTest : ScreenTest() {
     // Bez zgody pytanie systemu o powiadomienia zasłoniłoby trening po pierwszej serii.
     @Before
     fun allowNotifications() {
@@ -45,6 +35,7 @@ class MainPathTest {
 
     @Test
     fun plan_trening_zapis_historia() {
+        enterAsGuest()
         click(button(R.string.tab_training))
 
         click(button(R.string.training_create_plan))
@@ -59,7 +50,7 @@ class MainPathTest {
         click(hasContentDescription(string(R.string.balance_title)))
         waitFor(hasText(string(R.string.balance_day_subtitle).format(PLAN)))
         click(hasContentDescription(string(R.string.action_close)))
-        rule.waitUntil(TIMEOUT) { rule.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
+        waitUntil("panel się nie zamknął") { !exists(isDialog()) }
         click(button(R.string.action_save))
 
         click(button(R.string.training_start))
@@ -95,35 +86,8 @@ class MainPathTest {
         waitFor(hasText(string(R.string.record_one_rep_max)))
     }
 
-    private fun recreate() = rule.activityRule.scenario.recreate()
-
-    private fun string(@StringRes id: Int) = rule.activity.getString(id)
-
-    private fun button(@StringRes id: Int) = hasText(string(id)) and hasClickAction()
-
-    private fun field(@StringRes id: Int) = hasText(string(id)) and hasSetTextAction()
-
     private fun setField(@StringRes name: Int) = hasSetTextAction() and hasContentDescription(
         rule.activity.getString(R.string.set_field_description, 1, string(name)),
         substring = true,
     )
-
-    private fun waitFor(matcher: SemanticsMatcher) {
-        rule.waitUntil("nie pojawiło się: ${matcher.description}", TIMEOUT) {
-            rule.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()
-        }
-    }
-
-    private fun click(matcher: SemanticsMatcher) {
-        waitFor(matcher)
-        val node = rule.onNode(matcher)
-        // Nie wszystko leży w przewijanej treści (paski, menu).
-        runCatching { node.performScrollTo() }
-        node.performClick()
-    }
-
-    private fun type(matcher: SemanticsMatcher, text: String) {
-        waitFor(matcher)
-        rule.onNode(matcher).performTextInput(text)
-    }
 }

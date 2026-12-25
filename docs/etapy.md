@@ -20,7 +20,7 @@ F-95–F-99 (motyw, statusy, cele dotykowe, stany puste, potwierdzenia) obowiąz
 | 7 | Sprawdzenie rdzenia | zaakceptowany (24.12.2026) |
 | 8 | Rekordy i balans | zaakceptowany (24.12.2026) |
 | 9 | Progres | zaakceptowany (25.12.2026) |
-| 10 | Konta i dane gościa | |
+| 10 | Konta i dane gościa | zaakceptowany (25.12.2026) |
 | 11 | Edycja zapisanych treningów | |
 | 12 | Zamiana, pomijanie, notatki, kolejność | |
 | 13 | Własne ćwiczenia, pomiary, Ustawienia | |
@@ -114,7 +114,7 @@ Stany: puste, **w trakcie**, **czeka na akceptację**, **zaakceptowany** (z dat�
   - gdy nie ma planu na dziś, karta „Brak planu na dziś” z przyciskiem pustego treningu;
   - w menu ⋮ na razie tylko „Usuń trening”;
   - karta treningu (uwagi autora, 24.12.2026): partie w kolorze, kafelki czasu, objętości i serii z wyśrodkowanym tekstem, rysunek i partia przy ćwiczeniu, serie na delikatnym niebieskim tle;
-  - ekran powitalny: logo w tym samym miejscu i rozmiarze co na ekranie startowym systemu, szersza, pulsująca poświata.
+  - ekran powitalny: logo w tym samym miejscu i rozmiarze co na ekranie startowym systemu, pulsująca poświata (zwężona i przyciemniona 25.12.2026, bo rozjaśniała cały ekran).
 - **Bez:** rekordy (etap 8), passa i wykres na Starcie (9), avatar z panelem „Konto” (10), „Dodaj pomiar” (13), filtry dat, dzwonek i wykres objętości z D13 (14).
 - **Gotowe, gdy:** zapisany trening od razu widać w historii; usunięcie pyta; Start pokazuje plan na dziś albo jego brak.
 
@@ -158,7 +158,10 @@ Stany: puste, **w trakcie**, **czeka na akceptację**, **zaakceptowany** (z dat�
   - P-2: bez „Usuń dane” na A9; P-5: treść błędu z A3; P-6: „Pozostań zalogowany” działa;
   - P-4: rejestracja jak na A4, resztę danych uzupełnia się w edycji profilu;
   - hasło zapisywane tylko jako skrót z solą;
-  - A1 jest już w aplikacji bez przycisków (etap 2): tu dochodzą przyciski i dopisek o gościu.
+  - A1 jest już w aplikacji bez przycisków (etap 2): tu dochodzą przyciski i dopisek o gościu;
+  - A6 i A7 mają też wiersz „Systemy treningowe”; gdy konto i gość mają trwający trening, nic się nie przenosi, a pytanie wraca przy następnym logowaniu; powtórzona nazwa systemu dostaje „(2)”;
+  - po wylogowaniu wraca tryb gościa, po usunięciu konta ekran powitalny.
+- **Dodatkowo (prośby autora z 25.12.2026):** na Starcie dziś jest zawsze na środku paska dni, pasek przewija się 4 tygodnie wstecz i 2 naprzód, a strzałka otwiera kalendarz w Progresie; tło aplikacji z ciemną poświatą.
 - **Bez:** pomiary w profilu i w panelu, pozycja Ustawienia (etap 13).
 - **Gotowe, gdy:** testy przenoszenia i usuwania konta przechodzą, także gdy obie strony mają trwający trening; jedno konto nie widzi danych drugiego.
 

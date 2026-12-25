@@ -1,14 +1,16 @@
 package pl.hedrzak.awarefit.ui.navigation
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ShortNavigationBar
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.ShortNavigationBarItemDefaults
@@ -22,9 +24,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -40,8 +45,24 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import pl.hedrzak.awarefit.R
+import pl.hedrzak.awarefit.domain.model.User
+import pl.hedrzak.awarefit.ui.account.AccountActions
+import pl.hedrzak.awarefit.ui.account.AccountExit
+import pl.hedrzak.awarefit.ui.account.AccountSheet
+import pl.hedrzak.awarefit.ui.account.AccountViewModel
+import pl.hedrzak.awarefit.ui.account.GuestDataScreen
+import pl.hedrzak.awarefit.ui.account.LogOutDialog
+import pl.hedrzak.awarefit.ui.account.LoginScreen
+import pl.hedrzak.awarefit.ui.account.ProfileEditScreen
+import pl.hedrzak.awarefit.ui.account.ProfileScreen
+import pl.hedrzak.awarefit.ui.account.RegisterScreen
+import pl.hedrzak.awarefit.ui.account.SignedIn
+import pl.hedrzak.awarefit.ui.account.rememberGuestEntry
+import pl.hedrzak.awarefit.ui.component.AwareScaffold
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
+import pl.hedrzak.awarefit.ui.component.UserAvatar
+import pl.hedrzak.awarefit.ui.component.userName
 import pl.hedrzak.awarefit.ui.exercise.ExerciseInfoHost
 import pl.hedrzak.awarefit.ui.exercise.ExercisesScreen
 import pl.hedrzak.awarefit.ui.history.HistoryScreen
@@ -57,6 +78,8 @@ import pl.hedrzak.awarefit.ui.session.SessionViewModel
 import pl.hedrzak.awarefit.ui.session.SummaryScreen
 import pl.hedrzak.awarefit.ui.settings.SourcesScreen
 import pl.hedrzak.awarefit.ui.start.StartScreen
+import pl.hedrzak.awarefit.ui.start.WelcomeActions
+import pl.hedrzak.awarefit.ui.start.WelcomeScreen
 import pl.hedrzak.awarefit.ui.theme.AwareColors
 import pl.hedrzak.awarefit.ui.training.TrainingScreen
 
@@ -66,15 +89,89 @@ private const val PICKED_REPLACEMENT = "pickedReplacement"
 private const val PICKED_FOR_CHART = "pickedForChart"
 private const val WORKOUT_SAVED = "workoutSaved"
 
+/** [isSignedIn] liczy się tylko przy starcie; potem o ekranie decyduje nawigacja. */
 @Composable
-fun AwareFitNavHost() {
+fun AwareFitNavHost(isSignedIn: Boolean) {
+    val startsInApp = rememberSaveable { isSignedIn }
     val navController = rememberNavController()
-    ExerciseInfoHost { Screens(navController) }
+    ExerciseInfoHost { Screens(navController, startsInApp) }
 }
 
+/** Po zmianie użytkownika zamyka wszystkie ekrany, żeby nie został na nich stan poprzedniego. */
+private fun NavController.startOver(route: Any) = navigate(route) {
+    popUpTo(graph.id) { inclusive = true }
+    launchSingleTop = true
+}
+
+private fun NavController.onSignedIn(result: SignedIn) = startOver(if (result.hasGuestData) GuestDataRoute else MainRoute)
+
+private fun NavController.onAccountExit(exit: AccountExit) = startOver(
+    when (exit) {
+        AccountExit.LOGGED_OUT -> MainRoute
+        AccountExit.DELETED -> WelcomeRoute
+    },
+)
+
 @Composable
-private fun Screens(navController: NavHostController) {
-    NavHost(navController, startDestination = MainRoute) {
+private fun Screens(navController: NavHostController, startsInApp: Boolean) {
+    NavHost(navController, startDestination = if (startsInApp) MainRoute else WelcomeRoute) {
+        composable<WelcomeRoute> {
+            val snackbar = remember { SnackbarHostState() }
+            val onGuestClick = rememberGuestEntry(snackbar) { navController.startOver(MainRoute) }
+            Box {
+                WelcomeScreen(
+                    WelcomeActions(
+                        onLoginClick = { navController.navigate(LoginRoute) { launchSingleTop = true } },
+                        onRegisterClick = { navController.navigate(RegisterRoute) { launchSingleTop = true } },
+                        onGuestClick = onGuestClick,
+                    ),
+                )
+                SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
+            }
+        }
+        composable<LoginRoute> {
+            val snackbar = remember { SnackbarHostState() }
+            LoginScreen(
+                onBack = { navController.popBackStack<LoginRoute>(inclusive = true) },
+                onSignedIn = navController::onSignedIn,
+                // Logowanie i rejestracja zastępują się nawzajem, więc „wstecz” z obu prowadzi w to samo miejsce.
+                onRegisterClick = {
+                    navController.navigate(RegisterRoute) {
+                        popUpTo<LoginRoute> { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+                onGuestClick = rememberGuestEntry(snackbar) { navController.startOver(MainRoute) },
+                snackbar = snackbar,
+            )
+        }
+        composable<RegisterRoute> {
+            RegisterScreen(
+                onBack = { navController.popBackStack<RegisterRoute>(inclusive = true) },
+                onSignedIn = navController::onSignedIn,
+                onLoginClick = {
+                    navController.navigate(LoginRoute) {
+                        popUpTo<RegisterRoute> { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
+        composable<GuestDataRoute> {
+            GuestDataScreen(onDone = { navController.startOver(MainRoute) })
+        }
+        composable<ProfileRoute> {
+            ProfileScreen(
+                onBack = { navController.popBackStack<ProfileRoute>(inclusive = true) },
+                onEditClick = { navController.navigate(ProfileEditRoute) { launchSingleTop = true } },
+                onLoginClick = { navController.navigate(LoginRoute) { launchSingleTop = true } },
+                onRegisterClick = { navController.navigate(RegisterRoute) { launchSingleTop = true } },
+                onExit = navController::onAccountExit,
+            )
+        }
+        composable<ProfileEditRoute> {
+            ProfileEditScreen(onBack = { navController.popBackStack<ProfileEditRoute>(inclusive = true) })
+        }
         composable<MainRoute> { entry ->
             val isWorkoutSaved by entry.savedStateHandle.getStateFlow(WORKOUT_SAVED, false).collectAsStateWithLifecycle()
             val pickedForChart by entry.savedStateHandle.getStateFlow<Long?>(PICKED_FOR_CHART, null)
@@ -97,6 +194,13 @@ private fun Screens(navController: NavHostController) {
                 },
                 onRecordsClick = { navController.navigate(RecordsRoute) { launchSingleTop = true } },
                 onShareClick = { navController.navigate(ShareRoute) { launchSingleTop = true } },
+                accountActions = AccountActions(
+                    onProfileClick = { navController.navigate(ProfileRoute) { launchSingleTop = true } },
+                    onProfileEditClick = { navController.navigate(ProfileEditRoute) { launchSingleTop = true } },
+                    onLoginClick = { navController.navigate(LoginRoute) { launchSingleTop = true } },
+                    onRegisterClick = { navController.navigate(RegisterRoute) { launchSingleTop = true } },
+                ),
+                onAccountExit = navController::onAccountExit,
             )
         }
         composable<SessionRoute> { entry ->
@@ -229,9 +333,12 @@ private fun MainTabs(
     onNewPlanClick: (systemId: Long?) -> Unit,
     onRecordsClick: () -> Unit,
     onShareClick: () -> Unit,
+    accountActions: AccountActions,
+    onAccountExit: (AccountExit) -> Unit,
 ) {
     val snackbar = remember { SnackbarHostState() }
     var focusedWorkoutId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var isCalendarRequested by rememberSaveable { mutableStateOf(false) }
     val savedMessage = stringResource(R.string.workout_saved)
     LaunchedEffect(isWorkoutSaved) {
         if (isWorkoutSaved) {
@@ -246,11 +353,32 @@ private fun MainTabs(
     val bannerState by banner.uiState.collectAsStateWithLifecycle()
     SaveErrorEffect(bannerState.hasSaveError, snackbar, banner::onSaveRetry, banner::onSaveErrorDismiss)
 
-    Scaffold(
+    val account: AccountViewModel = viewModel(factory = AccountViewModel.Factory)
+    val accountState by account.uiState.collectAsStateWithLifecycle()
+    var isAccountOpen by rememberSaveable { mutableStateOf(false) }
+    var isLogOutOpen by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(accountState.exit) { accountState.exit?.let(onAccountExit) }
+    SaveErrorEffect(accountState.hasSaveError, snackbar, account::onLogOut, account::onSaveErrorDismiss)
+    accountState.user?.takeIf { isAccountOpen }?.let {
+        AccountSheet(it, accountActions, onExercisesClick, { isLogOutOpen = true }) { isAccountOpen = false }
+    }
+    if (isLogOutOpen) {
+        LogOutDialog(
+            accountState.hasActiveSession,
+            onConfirm = {
+                isLogOutOpen = false
+                account.onLogOut()
+            },
+            onDismiss = { isLogOutOpen = false },
+        )
+    }
+
+    AwareScaffold(
         topBar = {
             AwareTopBar(
                 title = stringResource(if (current == MainTab.START) R.string.app_name else current.label),
                 showLogo = true,
+                actions = { accountState.user?.let { AccountButton(it) { isAccountOpen = true } } },
             )
         },
         bottomBar = {
@@ -268,7 +396,11 @@ private fun MainTabs(
         ) {
             composable<StartRoute> {
                 val onProgressClick = { tabController.switchTo(MainTab.PROGRESS) }
-                StartScreen(onExercisesClick, onPlanClick, onOpenSession, onProgressClick, snackbar)
+                val onCalendarClick = {
+                    isCalendarRequested = true
+                    onProgressClick()
+                }
+                StartScreen(onExercisesClick, onPlanClick, onOpenSession, onProgressClick, onCalendarClick, snackbar)
             }
             composable<TrainingRoute> {
                 TrainingScreen(onOpenSession, onSystemClick, onNewSystemClick, onPlanClick, onNewPlanClick, snackbar)
@@ -285,6 +417,8 @@ private fun MainTabs(
                     onPickExerciseClick = onPickForChartClick,
                     pickedExerciseId = pickedForChart,
                     onPickedExerciseShown = onPickedForChartShown,
+                    shouldShowCalendar = isCalendarRequested,
+                    onCalendarShown = { isCalendarRequested = false },
                 )
             }
             composable<HistoryRoute> {
@@ -296,6 +430,15 @@ private fun MainTabs(
                 )
             }
         }
+    }
+}
+
+/** Avatar w pasku; bez obrazka nie byłoby widać, na czyim koncie zapisują się dane. */
+@Composable
+private fun AccountButton(user: User, onClick: () -> Unit) {
+    val description = stringResource(R.string.account_open, userName(user))
+    IconButton(onClick, Modifier.padding(end = 4.dp).semantics { contentDescription = description }) {
+        UserAvatar(user, 36.dp, MaterialTheme.typography.titleMedium)
     }
 }
 

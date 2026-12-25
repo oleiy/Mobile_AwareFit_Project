@@ -41,7 +41,7 @@ class SessionRepositoryTest {
     fun open() = runBlocking {
         context.deleteDatabase(TEST_FILE)
         connect()
-        users.ensureSignedIn()
+        users.enterAsGuest()
     }
 
     @After

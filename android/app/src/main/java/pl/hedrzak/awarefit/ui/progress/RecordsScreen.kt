@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,6 +27,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.ui.component.AwareFilterChip
+import pl.hedrzak.awarefit.ui.component.AwareScaffold
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.BackButton
 import pl.hedrzak.awarefit.ui.component.EmptyState
@@ -42,12 +42,12 @@ import pl.hedrzak.awarefit.ui.format.formatDayMonth
 @Composable
 fun RecordsScreen(onBack: () -> Unit, viewModel: RecordsViewModel = viewModel(factory = RecordsViewModel.Factory)) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    Scaffold(
+    AwareScaffold(
         topBar = {
             AwareTopBar(stringResource(R.string.records_title), navigationIcon = { BackButton(onBack) })
         },
     ) { padding ->
-        if (state.isLoading) return@Scaffold
+        if (state.isLoading) return@AwareScaffold
         if (state.monthOptions.isEmpty()) {
             EmptyState(
                 icon = R.drawable.ic_trophy,
@@ -55,7 +55,7 @@ fun RecordsScreen(onBack: () -> Unit, viewModel: RecordsViewModel = viewModel(fa
                 body = stringResource(R.string.records_empty_body),
                 modifier = Modifier.padding(padding),
             )
-            return@Scaffold
+            return@AwareScaffold
         }
         Column(Modifier.fillMaxSize().padding(padding)) {
             PeriodFilterBar(

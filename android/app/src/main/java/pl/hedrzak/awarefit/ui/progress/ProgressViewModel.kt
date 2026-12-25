@@ -144,6 +144,9 @@ class ProgressViewModel(
         savedState[PERIOD] = period.name
     }
 
+    /** Pasek dni na Starcie pokazuje dziś, więc strzałka z niego też prowadzi do bieżącego miesiąca. */
+    fun onCurrentMonthRequested() = onMonthSelected(YearMonth.now())
+
     fun onMonthSelected(month: YearMonth) {
         savedState[MONTH] = month.toString()
     }

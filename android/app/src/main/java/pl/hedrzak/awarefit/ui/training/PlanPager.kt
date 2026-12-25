@@ -206,6 +206,7 @@ private fun Exercises(plan: PlanSummary, isExpanded: Boolean, onExpandToggle: ()
             Row(
                 Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     exercise.name,

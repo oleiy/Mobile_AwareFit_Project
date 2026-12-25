@@ -22,7 +22,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -231,7 +231,7 @@ private fun RangeDialog(filter: PeriodFilter?, firstYear: Int, onSave: (LocalDat
     }
 
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Scaffold(
+        AwareScaffold(
             topBar = {
                 AwareTopBar(
                     title = stringResource(R.string.filter_range),
@@ -258,7 +258,7 @@ private fun RangeDialog(filter: PeriodFilter?, firstYear: Int, onSave: (LocalDat
                         headline = null,
                         showModeToggle = false,
                         // Na pełnym ekranie tło ekranu, nie okna; na nim widać też pasek zakresu.
-                        colors = DatePickerDefaults.colors(containerColor = MaterialTheme.colorScheme.background),
+                        colors = DatePickerDefaults.colors(containerColor = Color.Transparent),
                     )
                 }
             }

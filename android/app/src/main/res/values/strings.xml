@@ -561,6 +561,7 @@
     <string name="calendar_open_history">Otwórz w Historii</string>
     <string name="start_this_week">W tym tygodniu: %1$d</string>
     <string name="start_open_progress">Otwórz Progres</string>
+    <string name="start_open_calendar">Otwórz kalendarz w Progresie</string>
     <string name="start_no_volume">Wykres pojawi się po pierwszym treningu.</string>
     <string name="day_trained">trening zaliczony</string>
     <string name="day_missed">bez treningu</string>
@@ -596,4 +597,110 @@
     <string name="filter_no_results_body">Zmień zakres dat albo miesiąc.</string>
     <string name="history_no_results_title">Brak treningów w tym zakresie</string>
     <string name="records_no_results_title">Brak rekordów w tym zakresie</string>
+
+    <!-- Konto -->
+    <string name="welcome_guest_note">Jako gość dane zapisują się tylko na tym urządzeniu.</string>
+    <string name="account_title">Konto</string>
+    <string name="account_open">Konto: %1$s</string>
+    <string name="account_open_profile">Otwórz profil</string>
+    <string name="account_guest">Gość</string>
+    <string name="account_guest_description">Dane tylko na tym urządzeniu</string>
+    <string name="account_description">Konto na tym urządzeniu</string>
+    <string name="account_username">\@%1$s</string>
+    <string name="account_username_label">Nazwa użytkownika</string>
+    <string name="account_password">Hasło</string>
+    <string name="account_continue_as_guest">Kontynuuj jako gość</string>
+    <string name="password_show">Pokaż hasło</string>
+    <string name="password_hide">Ukryj hasło</string>
+
+    <string name="login_title">Zaloguj się</string>
+    <string name="login_intro">Wpisz nazwę użytkownika i hasło, aby wrócić do treningów.</string>
+    <string name="login_username_missing">Wpisz nazwę użytkownika</string>
+    <string name="login_password_missing">Wpisz hasło</string>
+    <string name="login_wrong">Nieprawidłowa nazwa użytkownika lub hasło</string>
+    <string name="login_remember">Pozostań zalogowany na tym urządzeniu</string>
+    <string name="login_no_account">Nie masz konta?</string>
+
+    <string name="register_title">Utwórz konto</string>
+    <string name="register_intro">Konto pozwala zachować treningi i wrócić do nich na tym urządzeniu. Wszystkie pola są wymagane. Zapamiętaj hasło, bo nie da się go odzyskać.</string>
+    <string name="register_repeat">Powtórz hasło</string>
+    <string name="register_repeat_wrong">Hasła nie są takie same</string>
+    <string name="register_has_account">Masz już konto?</string>
+    <string name="username_format">Od 3 do 20 znaków: litery, cyfry i podkreślnik</string>
+    <string name="username_taken">Ta nazwa jest już zajęta</string>
+    <string name="email_format">Wpisz adres w postaci nazwa\@domena.pl</string>
+    <string name="email_taken">Ten e-mail jest już używany przez inne konto</string>
+    <string name="password_hint">Co najmniej 8 znaków, w tym mała i wielka litera, cyfra i znak specjalny</string>
+    <string name="password_missing">Hasło musi mieć: %1$s</string>
+    <string name="password_rule_length">co najmniej 8 znaków</string>
+    <string name="password_rule_lowercase">małą literę</string>
+    <string name="password_rule_uppercase">wielką literę</string>
+    <string name="password_rule_digit">cyfrę</string>
+    <string name="password_rule_special">znak specjalny</string>
+
+    <string name="guest_data_title">Mamy dane gościa</string>
+    <string name="guest_data_body">Powstały bez konta. Przenieś je na swoje konto, żeby mieć wszystko w jednym miejscu.</string>
+    <string name="guest_data_note">Po przeniesieniu dane znikną z trybu gościa. Zostaną tylko na tym urządzeniu.</string>
+    <string name="guest_data_workouts">Treningi</string>
+    <string name="guest_data_systems">Systemy treningowe</string>
+    <string name="guest_data_plans">Plany dni</string>
+    <string name="guest_data_exercises">Własne ćwiczenia</string>
+    <string name="guest_data_measurements">Pomiary ciała</string>
+    <string name="guest_data_move">Przenieś na moje konto</string>
+    <string name="guest_data_later">Nie teraz</string>
+    <string name="guest_data_later_title">Zostawić dane gościa?</string>
+    <string name="guest_data_later_body">Dane zostaną w trybie gościa, a pytanie wróci przy następnym logowaniu.</string>
+    <string name="guest_data_later_confirm">Zostaw dane</string>
+    <string name="guest_data_conflict_title">Trwają dwa treningi</string>
+    <string name="guest_data_conflict_body">Jeden na koncie, drugi w trybie gościa, a konto może mieć tylko jeden. Nic nie zostało przeniesione. Zakończ jeden z nich, a przy następnym logowaniu zapytamy ponownie.</string>
+    <string name="guest_data_moving">Przenoszę dane</string>
+    <string name="guest_data_moving_body">To potrwa chwilę.</string>
+    <string name="guest_data_kind_done">gotowe</string>
+    <string name="guest_data_kind_waiting">czeka</string>
+    <string name="guest_data_done_title">Dane są na Twoim koncie</string>
+    <string name="guest_data_done_body">Przeniesiono: %1$s. Tryb gościa jest teraz pusty.</string>
+    <string name="guest_data_enter">Przejdź do aplikacji</string>
+    <string name="list_and">%1$s i %2$s</string>
+    <plurals name="system_count">
+        <item quantity="one">%1$d system</item>
+        <item quantity="few">%1$d systemy</item>
+        <item quantity="many">%1$d systemów</item>
+        <item quantity="other">%1$d systemu</item>
+    </plurals>
+    <plurals name="own_exercise_count">
+        <item quantity="one">%1$d własne ćwiczenie</item>
+        <item quantity="few">%1$d własne ćwiczenia</item>
+        <item quantity="many">%1$d własnych ćwiczeń</item>
+        <item quantity="other">%1$d własnego ćwiczenia</item>
+    </plurals>
+    <plurals name="measurement_count">
+        <item quantity="one">%1$d pomiar</item>
+        <item quantity="few">%1$d pomiary</item>
+        <item quantity="many">%1$d pomiarów</item>
+        <item quantity="other">%1$d pomiaru</item>
+    </plurals>
+
+    <string name="profile_title">Profil</string>
+    <string name="profile_edit">Edytuj profil</string>
+    <string name="profile_username_required">Nazwa użytkownika (wymagana)</string>
+    <string name="profile_email">E-mail</string>
+    <string name="profile_first_name">Imię</string>
+    <string name="profile_last_name">Nazwisko</string>
+    <string name="profile_gender">Płeć</string>
+    <string name="profile_gender_male">Mężczyzna</string>
+    <string name="profile_gender_female">Kobieta</string>
+    <string name="profile_not_given">Nie podano</string>
+    <string name="profile_account">Konto</string>
+    <string name="profile_account_local">Lokalne · na tym urządzeniu</string>
+    <string name="profile_account_none">Brak</string>
+    <string name="profile_guest_info">Dane gościa są zapisane tylko na tym urządzeniu. Po założeniu konta zaproponujemy ich przeniesienie.</string>
+
+    <string name="logout">Wyloguj się</string>
+    <string name="logout_title">Wylogować się?</string>
+    <string name="logout_body">Wrócisz do trybu gościa. Dane konta zostają na tym urządzeniu i będą dostępne po ponownym zalogowaniu.</string>
+    <string name="logout_body_session">Wrócisz do trybu gościa. Dane konta, także trwający trening, zostają na tym urządzeniu i będą dostępne po ponownym zalogowaniu.</string>
+    <string name="account_delete">Usuń konto</string>
+    <string name="account_delete_title">Usunąć konto?</string>
+    <string name="account_delete_body">Konto „%1$s” i wszystkie jego dane (treningi, plany, systemy, pomiary) zostaną trwale usunięte z tego urządzenia. Tej operacji nie można cofnąć.</string>
+    <string name="account_delete_wrong">Nieprawidłowe hasło</string>
 </resources>

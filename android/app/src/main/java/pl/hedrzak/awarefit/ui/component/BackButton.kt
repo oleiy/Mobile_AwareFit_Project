@@ -8,8 +8,8 @@ import androidx.compose.ui.res.stringResource
 import pl.hedrzak.awarefit.R
 
 @Composable
-fun BackButton(onClick: () -> Unit) {
-    IconButton(onClick = onClick) {
+fun BackButton(onClick: () -> Unit, isEnabled: Boolean = true) {
+    IconButton(onClick = onClick, enabled = isEnabled) {
         Icon(painterResource(R.drawable.ic_back), stringResource(R.string.action_back))
     }
 }

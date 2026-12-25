@@ -1,6 +1,7 @@
 package pl.hedrzak.awarefit.ui.progress
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -16,14 +17,23 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.model.PersonalRecord
 import pl.hedrzak.awarefit.domain.model.TrainedBalance
@@ -58,6 +68,9 @@ fun ProgressScreen(
     /** Ćwiczenie wybrane w słowniku; puste = nic nowego. */
     pickedExerciseId: Long?,
     onPickedExerciseShown: () -> Unit,
+    /** Wejście ze Startu prosto do kalendarza. */
+    shouldShowCalendar: Boolean,
+    onCalendarShown: () -> Unit,
     viewModel: ProgressViewModel = viewModel(factory = ProgressViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -65,6 +78,16 @@ fun ProgressScreen(
         if (pickedExerciseId != null) {
             viewModel.onExerciseSelected(pickedExerciseId)
             onPickedExerciseShown()
+        }
+    }
+    val scrollState = rememberScrollState()
+    var calendarTop by remember { mutableStateOf<Int?>(null) }
+    if (shouldShowCalendar && !state.isLoading) {
+        LaunchedEffect(Unit) {
+            viewModel.onCurrentMonthRequested()
+            // Bez treningów kalendarza nie ma i nie ma do czego przewijać.
+            if (state.hasWorkouts) scrollState.scrollTo(snapshotFlow { calendarTop }.filterNotNull().first())
+            onCalendarShown()
         }
     }
     if (state.isLoading) return
@@ -80,11 +103,16 @@ fun ProgressScreen(
         return
     }
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
+        Modifier.fillMaxSize().verticalScroll(scrollState).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         state.volume?.let { VolumeCard(it, viewModel::onPeriodSelected) }
-        state.calendar?.let { CalendarCard(it, viewModel::onMonthSelected, viewModel::onDaySelected) }
+        state.calendar?.let {
+            // Kolumna ma już 16 dp marginesu, więc karta zatrzymuje się 16 dp pod górnym paskiem.
+            Box(Modifier.onPlaced { box -> calendarTop = box.positionInParent().y.roundToInt() }) {
+                CalendarCard(it, viewModel::onMonthSelected, viewModel::onDaySelected)
+            }
+        }
         state.exercise?.let { ExerciseCard(it, onPickExerciseClick) }
         RecordsCard(state.recentRecords, onRecordsClick)
         BalanceCard(state.weekBalance, onBalanceClick)
@@ -189,7 +217,7 @@ private fun BalanceCard(balance: TrainedBalance, onAllClick: () -> Unit) {
             MutedText(stringResource(R.string.share_empty_week))
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                balance.trained.forEach { ShareRow(it, balance.trained.first().share) }
+                balance.trained.forEach { ShareRow(it) }
             }
             SkippedText(balance)
         }

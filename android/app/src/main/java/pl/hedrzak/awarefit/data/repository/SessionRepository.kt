@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -53,10 +54,11 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
     // Zmiany idą po kolei: ✓ musi zobaczyć wartość wpisaną chwilę wcześniej.
     private val mutex = Mutex()
 
-    /** Puste = żaden trening nie trwa. */
+    /** Puste = żaden trening nie trwa albo nikt nie jest zalogowany. */
     @OptIn(ExperimentalCoroutinesApi::class)
     fun observeSession(): Flow<ActiveSession?> =
-        users.observeCurrentUser().filterNotNull().flatMapLatest { user ->
+        users.observeCurrentUser().flatMapLatest { user ->
+            if (user == null) return@flatMapLatest flowOf(null)
             dao.observeSession(user.id).map { row ->
                 row?.toModel(
                     bodyWeightKg = dao.getBodyWeightKg(user.id, row.workout.workout.startedAt),
@@ -71,8 +73,8 @@ class SessionRepository(private val database: AppDatabase, private val users: Us
     /** Sama przerwa, bez reszty treningu; puste = nie ma przerwy. */
     @OptIn(ExperimentalCoroutinesApi::class)
     fun observeRest(): Flow<Rest?> =
-        users.observeCurrentUser().filterNotNull()
-            .flatMapLatest { dao.observeSessionRow(it.id) }
+        users.observeCurrentUser()
+            .flatMapLatest { user -> if (user == null) flowOf(null) else dao.observeSessionRow(user.id) }
             .map { it?.rest }
             .distinctUntilChanged()
 

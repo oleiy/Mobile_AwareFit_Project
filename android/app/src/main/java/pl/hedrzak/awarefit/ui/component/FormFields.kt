@@ -4,8 +4,11 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -14,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -22,6 +26,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import pl.hedrzak.awarefit.R
 
@@ -39,22 +46,18 @@ fun CountedTextField(
     hint: String? = null,
     placeholder: String? = null,
     error: String? = null,
+    /** Pole jest błędne razem z innym, a komunikat stoi tylko przy jednym z nich. */
+    isError: Boolean = error != null,
+    hasCounter: Boolean = true,
     isSingleLine: Boolean = true,
     imeAction: ImeAction = if (isSingleLine) ImeAction.Done else ImeAction.Default,
+    keyboard: KeyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
     shouldFocus: Boolean = false,
     onFocusHandled: () -> Unit = {},
     onLeft: () -> Unit = {},
 ) {
-    val requester = remember { FocusRequester() }
-    var wasFocused by remember { mutableStateOf(false) }
-    LaunchedEffect(shouldFocus) {
-        if (shouldFocus) {
-            requester.requestFocus()
-            onFocusHandled()
-        }
-    }
     val message = error ?: hint
-    val isCounterShown = value.length >= maxLength * COUNTER_FROM
+    val isCounterShown = hasCounter && value.length >= maxLength * COUNTER_FROM
     AwareTextField(
         value = value,
         onValueChange = { text -> onValueChange((if (isSingleLine) text.replace("\n", " ") else text).take(maxLength)) },
@@ -68,24 +71,90 @@ fun CountedTextField(
                 }
             }
         },
-        isError = error != null,
-        trailingIcon = if (error != null) {
+        isError = isError,
+        trailingIcon = if (isError) {
             { Icon(painterResource(R.drawable.ic_error), contentDescription = null) }
         } else {
             null
         },
         singleLine = isSingleLine,
         minLines = if (isSingleLine) 1 else 3,
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = imeAction),
-        modifier = modifier
-            .fillMaxWidth()
-            .focusRequester(requester)
-            // Błąd dopiero po opuszczeniu pola, nie przy pierwszym wpisywaniu.
-            .onFocusChanged {
-                if (wasFocused && !it.isFocused) onLeft()
-                wasFocused = it.isFocused
-            },
+        keyboardOptions = keyboard.copy(imeAction = imeAction),
+        modifier = modifier.fillMaxWidth().formFocus(shouldFocus, onFocusHandled, onLeft),
     )
+}
+
+/** Hasło: kropki, a przycisk z okiem pokazuje wpisany tekst. */
+@Composable
+fun PasswordField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    hint: String? = null,
+    error: String? = null,
+    isError: Boolean = error != null,
+    /** Puste = klawiatura przechodzi do następnego pola. */
+    onDone: (() -> Unit)? = null,
+    shouldFocus: Boolean = false,
+    onFocusHandled: () -> Unit = {},
+    onLeft: () -> Unit = {},
+) {
+    var isVisible by rememberSaveable { mutableStateOf(false) }
+    val message = error ?: hint
+    AwareTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = label,
+        supportingText = message?.let { { Text(it) } },
+        isError = isError,
+        trailingIcon = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (isError) Icon(painterResource(R.drawable.ic_error), contentDescription = null)
+                IconButton(onClick = { isVisible = !isVisible }) {
+                    Icon(
+                        painterResource(if (isVisible) R.drawable.ic_visibility_off else R.drawable.ic_visibility),
+                        stringResource(if (isVisible) R.string.password_hide else R.string.password_show),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        },
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Password,
+            imeAction = if (onDone == null) ImeAction.Next else ImeAction.Done,
+        ),
+        keyboardActions = if (onDone == null) {
+            KeyboardActions.Default
+        } else {
+            KeyboardActions(
+                onDone = {
+                    defaultKeyboardAction(ImeAction.Done)
+                    onDone()
+                },
+            )
+        },
+        visualTransformation = if (isVisible) VisualTransformation.None else PasswordVisualTransformation(),
+        modifier = modifier.fillMaxWidth().formFocus(shouldFocus, onFocusHandled, onLeft),
+    )
+}
+
+/** Przenosi do pola po nieudanym zapisie i mówi, że użytkownik je opuścił. */
+@Composable
+private fun Modifier.formFocus(shouldFocus: Boolean, onFocusHandled: () -> Unit, onLeft: () -> Unit): Modifier {
+    val requester = remember { FocusRequester() }
+    var wasFocused by remember { mutableStateOf(false) }
+    LaunchedEffect(shouldFocus) {
+        if (shouldFocus) {
+            requester.requestFocus()
+            onFocusHandled()
+        }
+    }
+    // Błąd dopiero po opuszczeniu pola, nie przy pierwszym wpisywaniu.
+    return focusRequester(requester).onFocusChanged {
+        if (wasFocused && !it.isFocused) onLeft()
+        wasFocused = it.isFocused
+    }
 }
 
 /** „Wstecz” przy niezapisanych zmianach pyta; bez zmian od razu wychodzi. Zwraca akcję dla przycisku w pasku. */

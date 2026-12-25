@@ -59,10 +59,11 @@ class MainActivity : ComponentActivity() {
                         delay(WELCOME_MILLIS)
                         isWelcomeDone = true
                     }
-                    if (!isWelcomeDone) {
+                    val isSignedIn = uiState.isSignedIn
+                    if (!isWelcomeDone || isSignedIn == null) {
                         WelcomeScreen()
-                    } else if (uiState.isReady) {
-                        AwareFitNavHost()
+                    } else {
+                        AwareFitNavHost(isSignedIn)
                     }
                 }
             }

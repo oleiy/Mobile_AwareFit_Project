@@ -29,7 +29,6 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.PlainTooltip
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Surface
@@ -62,6 +61,7 @@ import pl.hedrzak.awarefit.domain.calc.ExerciseFilter
 import pl.hedrzak.awarefit.domain.calc.shownFunction
 import pl.hedrzak.awarefit.domain.model.Exercise
 import pl.hedrzak.awarefit.ui.component.AwareButton
+import pl.hedrzak.awarefit.ui.component.AwareScaffold
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.BackButton
 import pl.hedrzak.awarefit.ui.component.EmptyState
@@ -104,7 +104,7 @@ fun ExercisesScreen(
         }
     }
 
-    Scaffold(
+    AwareScaffold(
         topBar = {
             AwareTopBar(
                 title = stringResource(

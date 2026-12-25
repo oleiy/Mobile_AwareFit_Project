@@ -118,9 +118,9 @@ fun NameValueRow(name: @Composable (Modifier) -> Unit, value: @Composable () -> 
     }
 }
 
-/** Udział partii w seriach z ostatnich dni; najdłuższy pasek ma partia z największym udziałem. */
+/** Udział partii w seriach z ostatnich dni; cały pasek to 100%, więc jego długość zgadza się z procentem obok. */
 @Composable
-fun ShareRow(item: TrainedGroup, maxShare: Double, modifier: Modifier = Modifier, extra: (@Composable () -> Unit)? = null) {
+fun ShareRow(item: TrainedGroup, modifier: Modifier = Modifier, extra: (@Composable () -> Unit)? = null) {
     Column(
         modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -132,7 +132,7 @@ fun ShareRow(item: TrainedGroup, maxShare: Double, modifier: Modifier = Modifier
                 color = MaterialTheme.colorScheme.secondary,
             )
         }
-        BalanceBar((item.share / maxShare).toFloat(), MaterialTheme.colorScheme.primary)
+        BalanceBar(item.share.toFloat(), MaterialTheme.colorScheme.primary)
         extra?.invoke()
     }
 }

@@ -16,11 +16,11 @@ import kotlinx.coroutines.flow.stateIn
 import pl.hedrzak.awarefit.appContainer
 import pl.hedrzak.awarefit.data.repository.PlanRepository
 import pl.hedrzak.awarefit.data.repository.WorkoutRepository
+import pl.hedrzak.awarefit.domain.calc.CalendarDay
 import pl.hedrzak.awarefit.domain.calc.VolumePeriod
 import pl.hedrzak.awarefit.domain.calc.VolumeSeries
-import pl.hedrzak.awarefit.domain.calc.WeekDay
-import pl.hedrzak.awarefit.domain.calc.currentWeek
 import pl.hedrzak.awarefit.domain.calc.datedVolumes
+import pl.hedrzak.awarefit.domain.calc.daysAround
 import pl.hedrzak.awarefit.domain.calc.volumeSeries
 import pl.hedrzak.awarefit.domain.calc.weeklyStreak
 import pl.hedrzak.awarefit.domain.calc.workoutsInWeek
@@ -35,12 +35,17 @@ data class StartUiState(
     val systemName: String? = null,
     val streakWeeks: Int = 0,
     val thisWeek: Int = 0,
-    val week: List<WeekDay> = emptyList(),
+    /** Dni do przewijania, z dzisiejszym w środku listy. */
+    val days: List<CalendarDay> = emptyList(),
     /** Puste = nie ma jeszcze żadnego treningu. */
     val volume: VolumeSeries? = null,
 )
 
 private const val PERIOD = "period"
+
+/** Cztery tygodnie wstecz i dwa naprzód; starsze dni pokazuje kalendarz w Progresie. */
+private const val DAYS_BEFORE = 28
+private const val DAYS_AFTER = 14
 
 class StartViewModel(
     plans: PlanRepository,
@@ -61,7 +66,7 @@ class StartViewModel(
             systemName = overview.systems.find { it.id == plan?.systemId }?.name,
             streakWeeks = weeklyStreak(dates, today),
             thisWeek = workoutsInWeek(dates, today),
-            week = currentWeek(dates, today),
+            days = daysAround(dates, today, DAYS_BEFORE, DAYS_AFTER),
             volume = if (volumes.isEmpty()) null else volumeSeries(volumes, VolumePeriod.valueOf(period), today),
         )
     }.flowOn(Dispatchers.Default)

@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -40,6 +39,7 @@ import pl.hedrzak.awarefit.domain.model.TrainingSystem
 import pl.hedrzak.awarefit.ui.balance.BalanceCard
 import pl.hedrzak.awarefit.ui.balance.BalanceSheet
 import pl.hedrzak.awarefit.ui.component.AwareButton
+import pl.hedrzak.awarefit.ui.component.AwareScaffold
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.BackButton
 import pl.hedrzak.awarefit.ui.component.ConfirmDialog
@@ -69,7 +69,7 @@ fun SystemScreen(
     LaunchedEffect(state.isClosed) { if (state.isClosed) onBack() }
     SaveErrorEffect(state.hasSaveError, snackbar, viewModel::onSaveRetry, viewModel::onSaveErrorDismiss)
 
-    Scaffold(
+    AwareScaffold(
         topBar = {
             AwareTopBar(
                 title = system?.name.orEmpty(),

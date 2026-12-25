@@ -18,7 +18,7 @@ W kodzie ekranu nie ma wartości hex. Kolor pochodzi z `MaterialTheme.colorSchem
 
 | Do czego | Rola | Wartość | Kontrast |
 |---|---|---|---|
-| Tło ekranu | `surface` | `#04050A` | |
+| Tło ekranu | `surface` | `#04050A` | na nim delikatna poświata, rozdział 7 |
 | Karty, menu | `surfaceContainer` | `#0D0F19` | czerń z nutą granatu; karta ma obrys |
 | Dialogi, karty w arkuszu, pola, menu na karcie | `surfaceContainerHigh` | `#161A29` | |
 | Paski: górny i dolny | `AwareColors.surfaceBar` | `#0D0F19` | ten sam kolor co karty (decyzja autora z 24.12.2026); od treści oddziela je linia `outlineVariant` |
@@ -46,7 +46,7 @@ Kolory z plansz, których **nie przenosimy**:
 | Gradient na przyciskach, paskach postępu, pierścieniach i dniach passy | decyzja: gradient tylko jako ozdoba | jednolite `primary` |
 | `#1B2A5C`, `#2B3A70`, `#17204A` i inne odcienie granatu | niepotrzebne warianty | najbliższa rola z tabeli wyżej |
 
-Gradient zostaje w czterech miejscach: słupki wykresu objętości (2.6), logo (także „Fit” w nazwie i poświata na ekranie powitalnym), avatar i delikatne tło karty planu na dziś na Starcie (`AwareColors.planGradient`, z koloru karty w ciemny fiolet; decyzja z 25.12.2026). Pod górnym paskiem jest linia `outlineVariant`, tak jak nad dolnym menu (decyzja z 24.12.2026).
+Gradient zostaje w pięciu miejscach: tło aplikacji (`Modifier.appBackground()`, rozdział 7; decyzja z 25.12.2026), słupki wykresu objętości (2.6), logo (także „Fit” w nazwie i poświata na ekranie powitalnym), avatar i delikatne tło karty planu na dziś na Starcie (`AwareColors.planGradient`, z koloru karty w ciemny fiolet; decyzja z 25.12.2026). Pod górnym paskiem jest linia `outlineVariant`, tak jak nad dolnym menu (decyzja z 24.12.2026).
 
 **Jeden ciemny motyw.** Aplikacja jest ciemna także przy jasnym systemie, bez kolorów dynamicznych. Wynika z tego:
 
@@ -113,7 +113,8 @@ Znaków ✓, ↑ i ↓ nie ma w czcionce: to zawsze ikony, nie litery w tekście
 
 | Element | Czym zbudować | Zasady |
 |---|---|---|
-| Ekran | `Scaffold` | `innerPadding` zawsze użyty; treść przewijana |
+| Ekran | wspólny `AwareScaffold` (`Scaffold` z tłem aplikacji) | `innerPadding` zawsze użyty; treść przewijana |
+| Ekran z akcjami przy dolnej krawędzi | wspólny `FooterScreen` | Gdy brakuje miejsca, całość się przewija; między przyciskami widać 12 dp (`buttonSpacing()`) |
 | Górny pasek | `AwareTopBar` (`TopAppBar`) | Na 4 ekranach głównych logo po lewej od tytułu (`showLogo = true`). Pod paskiem linia `outlineVariant`. Tytuł jednowierszowy, najwyżej 2 akcje ([app bar](https://m3.material.io/components/app-bars/guidelines)). Strzałka = cofnij, ✕ = porzuć edycję |
 | Dolny pasek | `ShortNavigationBar` + `ShortNavigationBarItem` | Zastępuje `NavigationBar`, który jest „no longer recommended” ([specs](https://m3.material.io/components/navigation-bar/specs)). Aktywna ikona wypełniona, pozostałe konturowe; etykieta zawsze, bez zawijania. **Napis wybranej zakładki** to `onSurface` w wadze 500, pozostałych `onSurfaceVariant` w wadze 400 (decyzja z 23.12.2026, zamiast domyślnego koloru akcentu). Jedyne miejsce, gdzie ustawiamy `fontWeight` ręcznie. Pasek tylko na 4 ekranach głównych |
 | Baner sesji | karta nad dolnym paskiem, w `bottomBar` | Dzięki temu nie zasłania końca listy |
@@ -321,6 +322,8 @@ Przyjęta 24.12.2026 (wybór autora, „czerń granatowa”): tło i karty w odc
 | `AwareColors.record` / `onRecord` (tylko rekordy) | `#F5C451` / `#3A2A00` |
 | `AwareColors.brandGradient` (tylko ozdoba) | `#00B9F0` 0%, `#087BFA` 55%, `#7138EB` 100%, poziomo |
 
+**Tło aplikacji (25.12.2026, prośba autora):** na `#04050A` leżą dwie szerokie, bardzo słabe poświaty: niebieska u góry po prawej i fioletowa na dole po lewej (`ui/theme/Background.kt`), z drobnym ziarnem, żeby na ekranie nie było widać pierścieni. Karty, paski i arkusze zostają jednolite.
+
 Wybrana zakładka ma wskaźnik w `primaryContainer`, białą ikonę i napis w `primary`. Przycisk rozpoznaje się po etykiecie, nie po kontraście tła. Liczby o rozróżnianiu kolorów w rozdziale 1.2 dotyczą dawnej palety i nie były przeliczane.
 
 ## 8. Do decyzji autora
@@ -329,7 +332,7 @@ Do czasu odpowiedzi stosujemy rekomendację; jest już wpisana przy etapach w `e
 
 | Nr | Sprawa | Rekomendacja | Potrzebne |
 |---|---|---|---|
-| Z-1 | Panel „Konto” (B2) i panel balansu (I13–I18) wysuwają się z boku. MD3 dopuszcza boczny arkusz na telefonie ([side sheets](https://m3.material.io/components/side-sheets/guidelines)), ale `material3` 1.5.0 nie ma takiego komponentu | **Rozstrzygnięte dla balansu (24.12.2026):** boczny arkusz `SideSheet` własnej roboty według opisu MD3. „Konto” jako `ModalBottomSheet` | konta: poziom 2 |
+| Z-1 | Panel „Konto” (B2) i panel balansu (I13–I18) wysuwają się z boku. MD3 dopuszcza boczny arkusz na telefonie ([side sheets](https://m3.material.io/components/side-sheets/guidelines)), ale `material3` 1.5.0 nie ma takiego komponentu | **Rozstrzygnięte dla balansu (24.12.2026):** boczny arkusz `SideSheet` własnej roboty według opisu MD3. „Konto” jako `ModalBottomSheet` (`AccountSheet`, etap 10) | zrobione |
 | Z-2 | „Nowy rekord!” (G1) to snackbar z pucharem, złotem i 3 wierszami, a MD3 odradza ikony i ozdobny tekst w snackbarze | Zwykły snackbar „Nowy rekord: 102,5 kg” z akcją „Szczegóły”; złoto i puchar w wierszu serii | poziom 2 |
 | Z-3 | F-95: czerwień tylko dla akcji destrukcyjnych, ale J16 pokazuje regresję na czerwono, a plansze i `tokens.json` także błędy pól | Czerwień dla usuwania i błędów; regresja w `onSurfaceVariant` ze strzałką ↓ i tekstem | poziom 2 |
 | Z-4 | Pasek sesji (D15) ma trzy akcje: notatkę, kolejność i „Zakończ” | Notatka i „Zakończ”; kolejność w menu ćwiczenia | poziom 2 |

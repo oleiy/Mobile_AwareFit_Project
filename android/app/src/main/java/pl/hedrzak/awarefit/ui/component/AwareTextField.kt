@@ -3,6 +3,7 @@ package pl.hedrzak.awarefit.ui.component
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalTextStyle
@@ -44,6 +45,8 @@ fun AwareTextField(
     singleLine: Boolean = true,
     minLines: Int = 1,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -62,6 +65,8 @@ fun AwareTextField(
         textStyle = LocalTextStyle.current.merge(MaterialTheme.typography.bodyLarge).copy(color = scheme.onSurface),
         cursorBrush = SolidColor(if (isError) scheme.error else scheme.primary),
         keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
+        visualTransformation = visualTransformation,
         interactionSource = interactionSource,
         modifier = modifier
             .semantics { if (isError) error(errorText) }
@@ -72,7 +77,7 @@ fun AwareTextField(
                 innerTextField = field,
                 enabled = true,
                 singleLine = singleLine,
-                visualTransformation = VisualTransformation.None,
+                visualTransformation = visualTransformation,
                 interactionSource = interactionSource,
                 isError = isError,
                 label = { Text(label) },
@@ -109,6 +114,8 @@ fun AwareTextField(
     singleLine: Boolean = true,
     minLines: Int = 1,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
 ) {
     // Pole tylko do wyboru pokazuje długi tekst od początku, a do pisania ma kursor na końcu.
     val cursor = if (readOnly) TextRange.Zero else TextRange(value.length)
@@ -131,5 +138,7 @@ fun AwareTextField(
         singleLine = singleLine,
         minLines = minLines,
         keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
+        visualTransformation = visualTransformation,
     )
 }

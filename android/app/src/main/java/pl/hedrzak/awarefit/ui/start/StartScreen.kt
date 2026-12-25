@@ -4,17 +4,25 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.snapping.SnapPosition
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -27,6 +35,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,19 +54,25 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import pl.hedrzak.awarefit.R
+import pl.hedrzak.awarefit.domain.calc.CalendarDay
 import pl.hedrzak.awarefit.domain.calc.DayState
 import pl.hedrzak.awarefit.domain.calc.VolumePeriod
 import pl.hedrzak.awarefit.domain.calc.VolumeSeries
-import pl.hedrzak.awarefit.domain.calc.WeekDay
 import pl.hedrzak.awarefit.domain.model.PlanSummary
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.IconLabel
 import pl.hedrzak.awarefit.ui.component.VolumeChart
+import pl.hedrzak.awarefit.ui.format.formatLongDate
 import pl.hedrzak.awarefit.ui.progress.PeriodToggle
 import pl.hedrzak.awarefit.ui.session.WorkoutStartViewModel
 import pl.hedrzak.awarefit.ui.session.WorkoutStarter
 import pl.hedrzak.awarefit.ui.theme.AwareColors
+
+private const val DAYS_VISIBLE = 7
+
+/** Margines treści w [AwareCard]. */
+private val CARD_PADDING = 16.dp
 
 /** Zakładka Start (B1, B4): passa, objętość, skróty i plan na dziś. */
 @Composable
@@ -66,6 +81,8 @@ fun StartScreen(
     onPlanClick: (planId: Long) -> Unit,
     onOpenSession: () -> Unit,
     onProgressClick: () -> Unit,
+    /** Kalendarz w zakładce Progres. */
+    onCalendarClick: () -> Unit,
     snackbar: SnackbarHostState,
     viewModel: StartViewModel = viewModel(factory = StartViewModel.Factory),
     starter: WorkoutStartViewModel = viewModel(factory = WorkoutStartViewModel.Factory),
@@ -77,7 +94,7 @@ fun StartScreen(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        StreakCard(state.streakWeeks, state.thisWeek, state.week)
+        StreakCard(state.streakWeeks, state.thisWeek, state.days, onCalendarClick)
         StartVolumeCard(state.volume, viewModel::onPeriodSelected, onProgressClick)
         Shortcuts(onExercisesClick)
         val plan = state.plan
@@ -95,37 +112,54 @@ fun StartScreen(
     }
 }
 
-/** Tygodnie z rzędu i dni bieżącego tygodnia; stan dnia widać po kształcie i ikonie, nie samym kolorze. */
+/** Tygodnie z rzędu i ostatnie dni; stan dnia widać po kształcie i ikonie, nie samym kolorze. */
 @Composable
-private fun StreakCard(streakWeeks: Int, thisWeek: Int, week: List<WeekDay>) {
-    AwareCard {
-        FlowRow(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun StreakCard(streakWeeks: Int, thisWeek: Int, days: List<CalendarDay>, onCalendarClick: () -> Unit) {
+    AwareCard(
+        header = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(painterResource(R.drawable.ic_fire), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Text(
-                    pluralStringResource(R.plurals.streak_weeks, streakWeeks, streakWeeks),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.semantics { heading() },
-                )
+                Column(Modifier.weight(1f).padding(start = 12.dp, top = 8.dp, bottom = 12.dp)) {
+                    Text(
+                        pluralStringResource(R.plurals.streak_weeks, streakWeeks, streakWeeks),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    SecondaryText(stringResource(R.string.start_this_week, thisWeek))
+                }
+                CardArrow(stringResource(R.string.start_open_calendar), onCalendarClick)
             }
-            SecondaryText(stringResource(R.string.start_this_week, thisWeek))
-        }
-        val names = stringArrayResource(R.array.weekdays_short)
-        val fullNames = stringArrayResource(R.array.weekdays)
-        Row(Modifier.fillMaxWidth()) {
-            week.forEachIndexed { index, day ->
-                DayDot(day, names[index], fullNames[index], Modifier.weight(1f))
+        },
+    ) { DayStrip(days) }
+}
+
+/** Siedem dni z dzisiejszym na środku; przewija się w obie strony i zatrzymuje na całych dniach. */
+@Composable
+private fun DayStrip(days: List<CalendarDay>) {
+    val names = stringArrayResource(R.array.weekdays_short)
+    val fullNames = stringArrayResource(R.array.weekdays)
+    val today = days.first { it.isToday }.date
+    // Celowo bez zapamiętywania: po powrocie na Start na środku znowu jest dzisiejszy dzień.
+    val listState = remember(today) { LazyListState(days.indexOfFirst { it.isToday } - DAYS_VISIBLE / 2) }
+    BoxWithConstraints {
+        val dayWidth = maxWidth / DAYS_VISIBLE
+        // Do krawędzi karty, więc widać brzeg następnego dnia i to, że pasek się przewija.
+        LazyRow(
+            Modifier.requiredWidth(maxWidth + CARD_PADDING * 2),
+            state = listState,
+            contentPadding = PaddingValues(horizontal = CARD_PADDING),
+            flingBehavior = rememberSnapFlingBehavior(listState, SnapPosition.Start),
+        ) {
+            items(days, key = { it.date.toEpochDay() }) { day ->
+                val weekday = day.date.dayOfWeek.value - 1
+                DayDot(day, names[weekday], fullNames[weekday], Modifier.width(dayWidth))
             }
         }
     }
 }
 
 @Composable
-private fun DayDot(day: WeekDay, name: String, fullName: String, modifier: Modifier) {
+private fun DayDot(day: CalendarDay, name: String, fullName: String, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val state = stringResource(
         when (day.state) {
@@ -137,7 +171,8 @@ private fun DayDot(day: WeekDay, name: String, fullName: String, modifier: Modif
     )
     val description = listOfNotNull(
         fullName,
-        day.date.dayOfMonth.toString(),
+        // Pasek sięga sąsiedniego miesiąca, więc sam numer dnia nie wystarcza.
+        formatLongDate(day.date),
         if (day.isToday && day.state == DayState.TRAINED) stringResource(R.string.day_today) else null,
         state,
     ).joinToString()
@@ -182,10 +217,7 @@ private fun StartVolumeCard(series: VolumeSeries?, onPeriodSelected: (VolumePeri
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f).padding(vertical = 8.dp).semantics { heading() },
                 )
-                // Sama ikona stoi 16 dp od krawędzi, a cel dotyku wchodzi na margines karty.
-                IconButton(onProgressClick, Modifier.offset(x = 12.dp)) {
-                    Icon(painterResource(R.drawable.ic_chevron_right), stringResource(R.string.start_open_progress))
-                }
+                CardArrow(stringResource(R.string.start_open_progress), onProgressClick)
             }
         },
     ) {
@@ -196,6 +228,12 @@ private fun StartVolumeCard(series: VolumeSeries?, onPeriodSelected: (VolumePeri
             if (series.hasTrend) VolumeChart(series) else SecondaryText(stringResource(R.string.volume_no_trend))
         }
     }
+}
+
+/** Strzałka w nagłówku karty. Ikona stoi 16 dp od krawędzi, a cel dotyku wchodzi na margines. */
+@Composable
+private fun CardArrow(description: String, onClick: () -> Unit) {
+    IconButton(onClick, Modifier.offset(x = 12.dp)) { Icon(painterResource(R.drawable.ic_chevron_right), description) }
 }
 
 /** Dwa równe skróty; przy dużym tekście jeden pod drugim. */

@@ -66,6 +66,8 @@ fun formatFullDate(time: Long, zone: ZoneId = ZoneId.systemDefault()): String {
 fun formatLongDate(time: Long, zone: ZoneId = ZoneId.systemDefault()): String =
     longDateFormat.format(Instant.ofEpochMilli(time).atZone(zone))
 
+fun formatLongDate(date: LocalDate): String = longDateFormat.format(date)
+
 /** „Czw., 19 lis”; rok stoi w nagłówku miesiąca. */
 fun formatShortDate(time: Long, zone: ZoneId = ZoneId.systemDefault()): String =
     shortDateFormat.format(Instant.ofEpochMilli(time).atZone(zone)).capitalized()

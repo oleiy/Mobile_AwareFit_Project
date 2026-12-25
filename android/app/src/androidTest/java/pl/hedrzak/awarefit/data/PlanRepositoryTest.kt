@@ -32,7 +32,7 @@ class PlanRepositoryTest {
         database = AppDatabase.create(context, TEST_FILE)
         val users = UserRepository(database)
         plans = PlanRepository(database, users)
-        users.ensureSignedIn()
+        users.enterAsGuest()
     }
 
     @After

@@ -37,7 +37,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.ZoneId
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.calc.CalendarMonth
 import pl.hedrzak.awarefit.domain.calc.WEEKLY_GOAL
@@ -111,7 +110,7 @@ private fun Day(date: LocalDate, data: CalendarMonth, onClick: (LocalDate) -> Un
     val isRecord = date in data.records
     val colors = MaterialTheme.colorScheme
     val description = listOfNotNull(
-        formatLongDate(date.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()),
+        formatLongDate(date),
         if (date == data.today) stringResource(R.string.calendar_today) else null,
         if (isTrained) stringResource(R.string.calendar_day_trained) else null,
         if (isRecord) stringResource(R.string.calendar_day_record) else null,

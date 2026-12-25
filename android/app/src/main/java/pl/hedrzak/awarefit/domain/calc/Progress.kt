@@ -82,21 +82,20 @@ fun workoutsInWeek(dates: Collection<LocalDate>, today: LocalDate): Int =
 
 enum class DayState { TRAINED, MISSED, TODAY, UPCOMING }
 
-data class WeekDay(val date: LocalDate, val state: DayState, val isToday: Boolean)
+data class CalendarDay(val date: LocalDate, val state: DayState, val isToday: Boolean)
 
-/** Siedem dni bieżącego tygodnia, od poniedziałku. */
-fun currentWeek(dates: Collection<LocalDate>, today: LocalDate): List<WeekDay> {
+/** Kolejne dni wokół dzisiejszego: [before] wcześniejszych i [after] późniejszych. */
+fun daysAround(dates: Collection<LocalDate>, today: LocalDate, before: Int, after: Int): List<CalendarDay> {
     val trained = dates.toSet()
-    val monday = weekStart(today)
-    return (0L..6L).map { offset ->
-        val day = monday.plusDays(offset)
+    return (-before..after).map { offset ->
+        val day = today.plusDays(offset.toLong())
         val state = when {
             day in trained -> DayState.TRAINED
             day == today -> DayState.TODAY
             day.isAfter(today) -> DayState.UPCOMING
             else -> DayState.MISSED
         }
-        WeekDay(day, state, isToday = day == today)
+        CalendarDay(day, state, isToday = day == today)
     }
 }
 
