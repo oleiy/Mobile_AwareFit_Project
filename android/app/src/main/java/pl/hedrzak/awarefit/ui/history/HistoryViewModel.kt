@@ -42,14 +42,14 @@ class HistoryViewModel(
     private val writeScope: CoroutineScope,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
-    /** Trening, którego nie udało się usunąć. */
-    private val failedId = MutableStateFlow<Long?>(null)
+    /** Usuwanie, które się nie udało; „Ponów” próbuje jeszcze raz. */
+    private val failedDelete = MutableStateFlow<(suspend () -> Unit)?>(null)
 
     val uiState: StateFlow<HistoryUiState> =
         combine(
             workouts.observeHistory().map { historyMonths(it) },
             savedState.getStateFlow<String?>(FILTER, null).map { PeriodFilter.decode(it) },
-            failedId,
+            failedDelete,
         ) { months, filter, failed ->
             HistoryUiState(
                 isLoading = false,
@@ -66,23 +66,27 @@ class HistoryViewModel(
         savedState[FILTER] = filter?.encode()
     }
 
-    fun onDelete(workoutId: Long) {
-        failedId.value = null
+    fun onDelete(workoutId: Long) = delete { workouts.deleteWorkout(workoutId) }
+
+    fun onDeleteExercise(workoutExerciseId: Long) = delete { workouts.deleteExercise(workoutExerciseId) }
+
+    private fun delete(block: suspend () -> Unit) {
+        failedDelete.value = null
         writeScope.launch {
             try {
-                workouts.deleteWorkout(workoutId)
+                block()
             } catch (_: SQLException) {
-                failedId.value = workoutId
+                failedDelete.value = block
             }
         }
     }
 
     fun onSaveRetry() {
-        failedId.value?.let(::onDelete)
+        failedDelete.value?.let(::delete)
     }
 
     fun onSaveErrorDismiss() {
-        failedId.value = null
+        failedDelete.value = null
     }
 
     companion object {

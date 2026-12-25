@@ -116,7 +116,8 @@ interface SessionDao {
     suspend fun getPreviousSets(userId: Long, workoutId: Long): List<PreviousSetRow>
 
     /**
-     * Różne wyniki ćwiczeń z treningu we wszystkich zapisanych treningach, do wykrywania rekordów.
+     * Różne wyniki ćwiczeń z treningu we wszystkich wcześniejszych treningach, do wykrywania rekordów.
+     * Decyduje data, bo można ją zmienić, a historia też liczy rekordy według dat.
      * Bez powtórek, bo zapytanie idzie po każdej zmianie w sesji.
      */
     @Query(
@@ -126,7 +127,9 @@ interface SessionDao {
         FROM workout_exercise we
         JOIN workout w ON w.id = we.workout_id
         JOIN workout_set s ON s.workout_exercise_id = we.id AND s.is_done = 1
-        WHERE w.owner_user_id = :userId AND w.id != :workoutId
+        JOIN workout self ON self.id = :workoutId
+        WHERE w.owner_user_id = :userId
+            AND (w.started_at < self.started_at OR w.started_at = self.started_at AND w.id < self.id)
             AND we.exercise_id IN (SELECT exercise_id FROM workout_exercise WHERE workout_id = :workoutId)
         """,
     )

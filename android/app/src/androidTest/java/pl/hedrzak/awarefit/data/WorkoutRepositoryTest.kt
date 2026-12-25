@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -19,6 +20,7 @@ import pl.hedrzak.awarefit.data.repository.SessionRepository
 import pl.hedrzak.awarefit.data.repository.UserRepository
 import pl.hedrzak.awarefit.data.repository.WorkoutRepository
 import pl.hedrzak.awarefit.domain.model.SetValues
+import pl.hedrzak.awarefit.domain.model.WorkoutSet
 
 @RunWith(AndroidJUnit4::class)
 class WorkoutRepositoryTest {
@@ -101,6 +103,168 @@ class WorkoutRepositoryTest {
         assertEquals(1, count("SELECT COUNT(*) FROM workout_set"))
     }
 
+    @Test
+    fun zmiana_danych_treningu_przestawia_go_w_historii() = runBlocking {
+        val first = save("Pierwszy", 1)
+        val second = save("Drugi", 1)
+        assertEquals(listOf(second, first), workouts.observeHistory().first().map { it.id })
+
+        val startedAt = workouts.getWorkout(second)!!.startedAt - DAY
+        assertTrue(workouts.updateWorkout(second, " Push B ", " Lekko ", startedAt, durationSeconds = 3500, exercisesOf(second)))
+        val changed = workouts.observeHistory().first().last()
+        assertEquals(
+            listOf(second, "Push B", "Lekko", startedAt, 3500L),
+            listOf(changed.id, changed.title, changed.note, changed.startedAt, changed.durationSeconds),
+        )
+        // Bez podanego czasu zostaje poprzedni, a pusta notatka znika.
+        workouts.updateWorkout(second, "Push B", " ", startedAt, durationSeconds = null, exercisesOf(second))
+        val again = workouts.getWorkout(second)!!
+        assertEquals(listOf(null, 3500L), listOf(again.note, again.durationSeconds))
+        assertFalse(workouts.updateWorkout(99, "Nie ma", "", startedAt, null, exercisesOf(second)))
+    }
+
+    @Test
+    fun edycja_serii_zmienia_dodaje_i_usuwa_bez_ruszania_celow() = runBlocking {
+        val id = save("Push", 1)
+        val exercise = workouts.getWorkout(id)!!.exercises.single()
+        workouts.saveSets(exercise.id, exercise.sets + set(-1, 60.0) + set(-2, 70.0))
+        execute("UPDATE workout_set SET target_reps_min = 8")
+        val saved = workouts.getWorkout(id)!!.exercises.single().sets
+        assertEquals(listOf(50.0, 60.0, 70.0), saved.map { it.values.weightKg })
+
+        assertTrue(workouts.saveSets(exercise.id, listOf(saved[0], saved[2].copy(values = SetValues(75.0, reps = 6, rir = 1)))))
+        val after = workouts.observeHistory().first().single().exercises.single().sets
+        assertEquals(listOf(saved[0].id, saved[2].id), after.map { it.id })
+        assertEquals(SetValues(75.0, reps = 6, rir = 1), after[1].values)
+        assertTrue(after.all { it.isDone })
+        assertEquals(2, count("SELECT COUNT(*) FROM workout_set WHERE target_reps_min = 8"))
+        assertEquals(1, count("SELECT MAX(position) FROM workout_set"))
+    }
+
+    @Test
+    fun dodane_cwiczenie_stoi_na_koncu_a_usuniecie_ostatniego_usuwa_trening() = runBlocking {
+        val id = save("Push", 1, 2)
+        assertTrue(workouts.addExercise(id, 3, listOf(set(-1, 40.0))))
+        val exercises = workouts.getWorkout(id)!!.exercises
+        assertEquals(listOf(1L, 2L, 3L), exercises.map { it.exerciseId })
+        assertEquals(40.0, exercises.last().sets.single().values.weightKg)
+
+        workouts.deleteExercise(exercises[0].id)
+        assertEquals(listOf(2L, 3L), workouts.observeHistory().first().single().exercises.map { it.exerciseId })
+        assertEquals(0, count("SELECT MIN(position) FROM workout_exercise"))
+        workouts.deleteExercise(exercises[1].id)
+        workouts.deleteExercise(exercises[2].id)
+        assertTrue(workouts.observeHistory().first().isEmpty())
+        assertEquals(0, count("SELECT COUNT(*) FROM workout"))
+    }
+
+    @Test
+    fun edycja_trwajacego_treningu_zostawia_niezatwierdzone_serie_i_stoper() = runBlocking {
+        start(1, 2)
+        confirm(0, SetValues(weightKg = 50.0, reps = 5))
+        val exerciseId = sessions.observeSession().first()!!.exercises[0].id
+        sessions.addSet(exerciseId)
+        val id = sessions.observeSession().first()!!.workoutId
+        // W edycji są tylko zatwierdzone serie, tak jak w podsumowaniu.
+        val exercise = workouts.getWorkout(id)!!.exercises.single()
+        workouts.saveSets(exercise.id, listOf(set(-1, 55.0), set(-2, 60.0)))
+        workouts.updateWorkout(id, "Push", "Notatka", 1000, durationSeconds = 1800, exercisesOf(id))
+        // Ćwiczenie z trwającego treningu usuwa repozytorium sesji.
+        workouts.deleteExercise(exercise.id)
+
+        val session = sessions.observeSession().first()!!
+        assertEquals(listOf(false, true, true), session.exercises[0].sets.map { it.isDone })
+        assertEquals(listOf("Push", "Notatka", 1000L, 1800L), listOf(session.title, session.note, session.startedAt, session.durationSeconds))
+        assertTrue(session.runningSince!! > 1000)
+        assertTrue(sessions.save("Push", 1800))
+        assertEquals(listOf(55.0, 60.0), workouts.observeHistory().first().single().exercises.single().sets.map { it.values.weightKg })
+    }
+
+    @Test
+    fun rekordy_trwajacego_treningu_licza_sie_wzgledem_wczesniejszych_dat() = runBlocking {
+        val earlier = save("Wczesny", 1)
+        val later = save("Późny", 1)
+        execute("UPDATE workout SET started_at = 1000 WHERE id = $earlier")
+        execute("UPDATE workout SET started_at = 9000 WHERE id = $later")
+        execute("UPDATE workout_set SET weight_kg = 90 WHERE workout_exercise_id = (SELECT id FROM workout_exercise WHERE workout_id = $later)")
+        start(1)
+        confirm(0, SetValues(weightKg = 60.0, reps = 5))
+        assertTrue(sessions.observeSession().first()!!.records.isEmpty())
+        val active = sessions.observeSession().first()!!.workoutId
+        workouts.updateWorkout(active, "Dawny", "", 5000, null, exercisesOf(active))
+        assertTrue(sessions.observeSession().first()!!.records.isNotEmpty())
+    }
+
+    @Test
+    fun cudzego_treningu_nie_da_sie_zmienic() = runBlocking {
+        val id = save("Cudzy", 1)
+        val exercise = workouts.getWorkout(id)!!.exercises.single()
+        execute("INSERT INTO user (id, is_guest, username, password_hash, created_at) VALUES (2, 0, 'inny', 'x', 0)")
+        execute("UPDATE workout SET owner_user_id = 2")
+
+        assertNull(workouts.getWorkout(id))
+        assertFalse(workouts.updateWorkout(id, "Mój", "", 0, 1, listOf(exercise)))
+        assertFalse(workouts.saveSets(exercise.id, listOf(set(-1, 1.0))))
+        assertFalse(workouts.addExercise(id, 2, listOf(set(-1, 1.0))))
+        workouts.deleteExercise(exercise.id)
+        assertEquals(1, count("SELECT COUNT(*) FROM workout_set WHERE weight_kg = 50"))
+        assertEquals(1, count("SELECT COUNT(*) FROM workout WHERE title = 'Cudzy' AND duration_seconds = 60"))
+    }
+
+    @Test
+    fun edycja_zapisuje_asyste_dystans_i_czas() = runBlocking {
+        val id = save("Pull", 1)
+        val values = listOf(
+            SetValues(assistKg = 20.0, reps = 8),
+            SetValues(distanceM = 5000, durationSeconds = 1500),
+        )
+        assertTrue(workouts.addExercise(id, 2, values.mapIndexed { i, it -> WorkoutSet(-1L - i, isDone = true, it) }))
+        val added = workouts.getWorkout(id)!!.exercises[1]
+        assertEquals(values, added.sets.map { it.values })
+
+        // Zmiana asysty na ciężar nie może zostawić obu.
+        val changed = SetValues(weightKg = 5.0, reps = 8)
+        assertTrue(workouts.saveSets(added.id, listOf(added.sets[0].copy(values = changed))))
+        assertEquals(listOf(changed), workouts.getWorkout(id)!!.exercises[1].sets.map { it.values })
+    }
+
+    @Test
+    fun edycja_calego_treningu_zmienia_usuwa_i_dodaje_cwiczenia_naraz() = runBlocking {
+        val id = save("Push", 1, 2, 3)
+        val (first, second, third) = exercisesOf(id)
+        val changed = first.copy(sets = listOf(first.sets[0].copy(values = SetValues(80.0, reps = 3)), set(-1, 85.0)))
+        val added = third.copy(id = -2, exerciseId = 4, sets = listOf(set(-3, 20.0)))
+        val saved = workouts.getWorkout(id)!!
+        assertTrue(workouts.updateWorkout(id, "Push", "", saved.startedAt, null, listOf(changed, third, added)))
+
+        val after = exercisesOf(id)
+        assertEquals(listOf(1L, 3L, 4L), after.map { it.exerciseId })
+        assertEquals(listOf(first.id, third.id), after.take(2).map { it.id })
+        assertEquals(listOf(80.0, 85.0), after[0].sets.map { it.values.weightKg })
+        assertEquals(third.sets, after[1].sets)
+        assertEquals(0, count("SELECT COUNT(*) FROM workout_set WHERE workout_exercise_id = ${second.id}"))
+        assertEquals(3, count("SELECT COUNT(DISTINCT position) FROM workout_exercise WHERE workout_id = $id"))
+    }
+
+    @Test
+    fun edycja_trwajacego_treningu_zostawia_cwiczenie_bez_zatwierdzonej_serii() = runBlocking {
+        start(1, 2, 3)
+        confirm(0, SetValues(weightKg = 50.0, reps = 5))
+        confirm(1, SetValues(weightKg = 60.0, reps = 5))
+        val id = sessions.observeSession().first()!!.workoutId
+        val shown = exercisesOf(id)
+        assertEquals(listOf(1L, 2L), shown.map { it.exerciseId })
+
+        assertTrue(workouts.updateWorkout(id, "", "", 1000, null, shown.drop(1)))
+        val left = sessions.observeSession().first()!!.exercises
+        assertEquals(listOf(2L, 3L), left.map { it.exerciseId })
+        assertFalse(left[1].sets.single().isDone)
+    }
+
+    private suspend fun exercisesOf(workoutId: Long) = workouts.getWorkout(workoutId)!!.exercises
+
+    private fun set(id: Long, weightKg: Double) = WorkoutSet(id, isDone = true, SetValues(weightKg = weightKg, reps = 5))
+
     private suspend fun start(vararg exerciseIds: Long) {
         sessions.startEmpty()
         sessions.addExercises(exerciseIds.toList())
@@ -129,5 +293,6 @@ class WorkoutRepositoryTest {
 
     private companion object {
         const val TEST_FILE = "workout-test.db"
+        const val DAY = 86_400_000L
     }
 }

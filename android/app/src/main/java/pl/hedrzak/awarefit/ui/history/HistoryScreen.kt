@@ -33,6 +33,7 @@ import pl.hedrzak.awarefit.ui.component.NoFilterResults
 import pl.hedrzak.awarefit.ui.component.PeriodFilterBar
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.format.formatNumber
+import pl.hedrzak.awarefit.ui.workout.WorkoutEditActions
 
 /** Zakładka Historia: zapisane treningi od najnowszego, pogrupowane miesiącami (H1–H5, H9–H11). */
 @Composable
@@ -40,6 +41,7 @@ fun HistoryScreen(
     /** Przejście do zakładki Trening, gdzie wybiera się plan albo pusty trening. */
     onStartClick: () -> Unit,
     snackbar: SnackbarHostState,
+    editActions: WorkoutEditActions,
     /** Trening wskazany w kalendarzu Progresu; lista przewija się do niego raz i go rozwija. */
     focusedWorkoutId: Long? = null,
     onFocused: () -> Unit = {},
@@ -128,7 +130,13 @@ fun HistoryScreen(
                                 expandedIds += id
                             }
                         },
-                        onDelete = { viewModel.onDelete(id) },
+                        actions = WorkoutCardActions(
+                            onEdit = { editActions.onEdit(id) },
+                            onAddExercise = { editActions.onAddExercise(id) },
+                            onDelete = { viewModel.onDelete(id) },
+                            onEditSets = { editActions.onEditSets(id, it) },
+                            onDeleteExercise = viewModel::onDeleteExercise,
+                        ),
                     )
                 }
             }

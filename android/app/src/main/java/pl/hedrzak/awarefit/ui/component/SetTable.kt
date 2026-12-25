@@ -104,13 +104,19 @@ private val SetField.weight: Float
 /** Pole, do którego ma przejść kursor. */
 data class SetFocus(val setId: Long, val field: SetField)
 
-/** Akcje tabeli w trwającym treningu. */
+/** Akcje tabeli, w której można pisać. */
 class SetTableActions(
     val onValuesChange: (setId: Long, field: SetField, change: (SetValues) -> SetValues) -> Unit,
-    val onConfirm: (setId: Long) -> Unit,
-    val onReopen: (setId: Long) -> Unit,
     val onDelete: (setId: Long) -> Unit,
     val onFocusHandled: () -> Unit,
+    /** Puste = edycja zapisanego ćwiczenia (L4): każda seria ma pola, bez „Poprzednio” i ✓. */
+    val session: SessionSetActions? = null,
+)
+
+/** Akcje, które ma tylko trwający trening. */
+class SessionSetActions(
+    val onConfirm: (setId: Long) -> Unit,
+    val onReopen: (setId: Long) -> Unit,
     val onRecordClick: (setId: Long) -> Unit,
 )
 
@@ -126,14 +132,17 @@ fun SetTable(
     focus: SetFocus? = null,
     /** Rekordy z tego treningu; ich serie mają puchar zamiast numeru. */
     records: List<PersonalRecord> = emptyList(),
+    /** Niewypełnione pole, przez które nie udał się zapis. */
+    invalid: SetFocus? = null,
 ) {
+    val session = actions?.session
     val logType = exercise.logType
     val sets = exercise.sets
     val fields = exercise.setFields
     val screenWidth = LocalWindowInfo.current.containerDpSize.width
     val isStacked = LocalDensity.current.fontScale >= 1.3f
     // „Poprzednio” schodzi pod serię tylko przy dużym tekście i na bardzo wąskim ekranie.
-    val hasPreviousColumn = actions != null && !isStacked && run {
+    val hasPreviousColumn = session != null && !isStacked && run {
         val gaps = CELL_GAP * (fields.size + 2)
         val weights = NARROW_NUMBER_WEIGHT + PREVIOUS_WEIGHT + fields.sumOf { it.weight.toDouble() }.toFloat()
         (screenWidth - TABLE_MARGIN - BUTTON_WIDTH - gaps) / weights >= MIN_COLUMN_UNIT
@@ -144,7 +153,7 @@ fun SetTable(
     // Kosz odsłania najwyżej jedna seria naraz.
     var openSetId by remember { mutableStateOf<Long?>(null) }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(CELL_GAP)) {
-        Header(logType, fields, isStacked, hasPreviousColumn, numberWeight, hasButtons = actions != null)
+        Header(logType, fields, isStacked, hasPreviousColumn, numberWeight, hasButtons = session != null)
         sets.forEachIndexed { index, set ->
             key(set.id) {
                 val recordFields = records.filter { it.setId == set.id }.flatMap { it.fields }
@@ -156,13 +165,13 @@ fun SetTable(
                     .then(
                         when {
                             actions == null -> Modifier.background(AwareColors.savedSet, shape)
-                            set.isDone -> Modifier.background(MaterialTheme.colorScheme.secondaryContainer, shape)
+                            session != null && set.isDone -> Modifier.background(MaterialTheme.colorScheme.secondaryContainer, shape)
                             else -> Modifier
                         },
                     )
                 val cells: @Composable RowScope.() -> Unit = {
                     fields.forEach { field ->
-                        if (actions != null && !set.isDone) {
+                        if (actions != null && (session == null || !set.isDone)) {
                             EditableCell(
                                 logType = logType,
                                 field = field,
@@ -171,6 +180,7 @@ fun SetTable(
                                 // Nowa seria z asystą zaczyna od znaku poprzedniej.
                                 isAssistByDefault = sets.take(index).lastOrNull()?.values?.assistKg != null,
                                 hasFocus = focus == SetFocus(set.id, field),
+                                isError = invalid == SetFocus(set.id, field),
                                 isLast = field == fields.last(),
                                 actions = actions,
                             )
@@ -179,8 +189,8 @@ fun SetTable(
                         }
                     }
                 }
-                val check: @Composable () -> Unit = {
-                    if (actions != null) CheckButton(set, index + 1, actions)
+                val button: @Composable () -> Unit = {
+                    if (session != null) CheckButton(set, index + 1, session)
                 }
                 val number: @Composable (String, Alignment, Modifier) -> Unit = { text, alignment, numberModifier ->
                     SetNumber(
@@ -190,13 +200,13 @@ fun SetTable(
                         // W osobnym wierszu puchar i numer mieszczą się razem.
                         showsBoth = isStacked,
                         onDelete = actions?.let { { it.onDelete(set.id) } },
-                        onRecordClick = actions?.let { { it.onRecordClick(set.id) } },
+                        onRecordClick = session?.let { { it.onRecordClick(set.id) } },
                         alignment = alignment,
                         modifier = numberModifier,
                     )
                 }
                 val previousLine: @Composable () -> Unit = {
-                    if (actions != null && !hasPreviousColumn) {
+                    if (session != null && !hasPreviousColumn) {
                         PreviousText(
                             stringResource(R.string.set_previous, previousText(logType, set.previous)),
                             Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -212,7 +222,7 @@ fun SetTable(
                                     Alignment.CenterStart,
                                     Modifier.weight(1f).padding(start = if (actions == null) 8.dp else 0.dp),
                                 )
-                                check()
+                                button()
                             }
                             CellRow(minHeight = rowHeight, content = cells)
                             previousLine()
@@ -225,7 +235,7 @@ fun SetTable(
                                     PreviousCell(previousText(logType, set.previous), Modifier.weight(PREVIOUS_WEIGHT))
                                 }
                                 cells()
-                                check()
+                                button()
                             }
                             previousLine()
                         }
@@ -245,13 +255,17 @@ fun SetTable(
                         buttonAlignment = if (isStacked) Alignment.Center else Alignment.TopEnd,
                         content = row,
                     )
+                    val field = invalid?.takeIf { it.setId == set.id }?.field
+                    if (field != null) {
+                        ErrorText(stringResource(R.string.sets_edit_missing, index + 1, fieldName(logType, field, isAssist = false)))
+                    }
                 }
             }
         }
     }
 }
 
-/** Numer serii. W trwającym treningu otwiera menu z usuwaniem, dla osób, które nie przesuną wiersza palcem. */
+/** Numer serii. Tam, gdzie można pisać, otwiera menu z usuwaniem, dla osób, które nie przesuną wiersza palcem. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SetNumber(
@@ -471,6 +485,7 @@ private fun RowScope.EditableCell(
     number: Int,
     isAssistByDefault: Boolean,
     hasFocus: Boolean,
+    isError: Boolean,
     isLast: Boolean,
     actions: SetTableActions,
 ) {
@@ -548,6 +563,7 @@ private fun RowScope.EditableCell(
             hasFocus = hasFocus,
             onFocusHandled = actions.onFocusHandled,
             startPadding = if (field == SetField.LOAD) SIGN_WIDTH else 4.dp,
+            isError = isError,
             modifier = Modifier.fillMaxWidth(),
         )
         if (field == SetField.LOAD) {
@@ -679,7 +695,7 @@ internal fun SetValueField(
 }
 
 @Composable
-private fun CheckButton(set: WorkoutSet, number: Int, actions: SetTableActions) {
+private fun CheckButton(set: WorkoutSet, number: Int, actions: SessionSetActions) {
     val colors = MaterialTheme.colorScheme
     val description = stringResource(R.string.set_confirm, number)
     OutlinedIconToggleButton(

@@ -85,7 +85,7 @@ pl.hedrzak.awarefit
    ├─ component     AwareCard, SetTable, EmptyState, ConfirmDialog…
    ├─ format        liczby, daty i czas po polsku
    ├─ navigation    trasy, dolny pasek, baner sesji
-   └─ start, training, plan, session, exercise, history, progress, account, settings
+   └─ start, training, plan, session, workout (edycja treningu i serii), exercise, history, progress, account, settings
 ```
 
 Każdy pakiet w `ui` ma ten sam układ: `XxxScreen.kt`, `XxxViewModel.kt`, `XxxUiState.kt`. Element trafia do `ui/component` dopiero wtedy, gdy używają go dwa ekrany; wyjątkiem jest `SetTable`, bo od początku wiadomo, że użyją go cztery.
@@ -94,7 +94,7 @@ Każdy pakiet w `ui` ma ten sam układ: `XxxScreen.kt`, `XxxViewModel.kt`, `XxxU
 
 - Cztery zakładki (Start, Trening, Progres, Historia) w jednym `Scaffold` z dolnym paskiem i banerem sesji.
 - Pozostałe widoki to ekrany nad zakładkami, bez dolnego paska.
-- **Wybór ćwiczenia to jeden ekran z parametrem celu:** słownik, dodanie do sesji, do planu, zamiana. Zwraca numer ćwiczenia przez `SavedStateHandle` poprzedniego ekranu.
+- **Wybór ćwiczenia to jeden ekran z parametrem celu:** słownik, dodanie do sesji, do planu, do edytowanego treningu, zamiana. Zwraca numer ćwiczenia przez `SavedStateHandle` poprzedniego ekranu.
 - Argumentem trasy jest zawsze numer (`Long`) albo cel (`enum`), nigdy cały obiekt.
 
 ### 2.6 Liczniki i koniec przerwy

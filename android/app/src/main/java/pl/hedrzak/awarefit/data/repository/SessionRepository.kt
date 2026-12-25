@@ -412,7 +412,7 @@ private val WorkoutSetEntity.target: PlanSet?
         distanceM = targetDistanceM,
     ).takeIf { it != PlanSet() }
 
-private fun WorkoutSetEntity.withValues(values: SetValues) = copy(
+internal fun WorkoutSetEntity.withValues(values: SetValues) = copy(
     weightKg = values.weightKg,
     assistKg = values.assistKg,
     reps = values.reps,
@@ -440,6 +440,7 @@ private fun SessionWithWorkout.toModel(
     title = workout.workout.title,
     planName = workout.workout.planName,
     systemName = workout.workout.systemName,
+    note = workout.workout.note?.ifBlank { null },
     startedAt = workout.workout.startedAt,
     durationSeconds = workout.workout.durationSeconds,
     runningSince = session.runningSince,

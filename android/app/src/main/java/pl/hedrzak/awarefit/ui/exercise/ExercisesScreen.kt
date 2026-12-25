@@ -80,7 +80,7 @@ fun ExercisesScreen(
     onPicked: ((List<Long>) -> Unit)? = null,
     /** Podane = zamiana tego ćwiczenia: można zaznaczyć tylko jedno. */
     replacedName: String? = null,
-    /** Skąd otwarto wybór. Do wykresu wybiera samo dotknięcie ćwiczenia, bez zaznaczania. */
+    /** Skąd otwarto wybór. Do wykresu i do edytowanego treningu wybiera samo dotknięcie, bez zaznaczania. */
     target: ExerciseTarget = ExerciseTarget.DICTIONARY,
     viewModel: ExercisesViewModel = viewModel(factory = ExercisesViewModel.Factory),
 ) {
@@ -94,6 +94,7 @@ fun ExercisesScreen(
     val listState = rememberLazyListState()
     val focusManager = LocalFocusManager.current
     val isForChart = target == ExerciseTarget.PROGRESS
+    val isInstant = isForChart || target == ExerciseTarget.WORKOUT
 
     // Po zmianie filtra lista zaczyna się od góry.
     var shownFilter by rememberSaveable { mutableStateOf(filter.toString()) }
@@ -174,11 +175,11 @@ fun ExercisesScreen(
                             ?.name?.replaceFirstChar { it.uppercase() },
                         index = index,
                         count = exercises.size,
-                        isSelected = if (onPicked == null || isForChart) null else exercise.id in selectedIds,
+                        isSelected = if (onPicked == null || isInstant) null else exercise.id in selectedIds,
                         onClick = {
                             if (onPicked == null) {
                                 openDetails()
-                            } else if (isForChart) {
+                            } else if (isInstant) {
                                 onPicked(listOf(exercise.id))
                             } else {
                                 viewModel.onSelectionToggle(exercise.id, isSingle = replacedName != null)

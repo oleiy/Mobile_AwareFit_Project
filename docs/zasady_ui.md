@@ -222,6 +222,7 @@ Najważniejszy i najczęściej używany element, ten sam w sesji, planie, podsum
 - Seria z rekordem: puchar zamiast numeru, wartość w `record`, w opisie słowo „rekord”.
 - **Usuwanie serii** w sesji (24.12.2026): przesunięcie wiersza w lewo odsłania kosz (`errorContainer`), dopiero jego dotknięcie usuwa serię. To samo jest w menu po dotknięciu numeru serii, bo gest nie może być jedyną drogą; bez strzałki przy numerze (decyzja autora) ([listy](https://m3.material.io/components/lists/accessibility)).
 - **TalkBack:** pole czyta „Seria 2, ciężar w kilogramach, 32,5”, przycisk „Zatwierdź serię 2”. Nagłówki kolumn nie wystarczą.
+- **Edycja serii w zapisanym treningu** (L4, etap 11): wszystkie serie mają pola, bez „Poprzednio” i ✓. Usuwanie działa jak w sesji (przesunięcie w lewo albo menu numeru serii), bez pytania, ale ze snackbarem „Cofnij”, bo zmiany i tak czekają na „Zapisz”. Niewypełnione pole ma czerwony obrys i komunikat pod wierszem.
 - **Wąski ekran:** „Poprzednio” jest kolumną także na 360 dp, w jednym wierszu („72,5kg × 7”); pod serię schodzi dopiero poniżej ok. 350 dp (25.12.2026, po próbie na telefonie autora).
 - **Duży tekst:** od skali ok. 1,5 „Poprzednio” schodzi do drugiego wiersza pod serią. Tabeli nie przewijamy w poziomie.
 

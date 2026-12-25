@@ -75,6 +75,7 @@ import pl.hedrzak.awarefit.ui.progress.ShareScreen
 import pl.hedrzak.awarefit.ui.session.SessionScreen
 import pl.hedrzak.awarefit.ui.session.SessionViewModel
 import pl.hedrzak.awarefit.ui.session.SummaryScreen
+import pl.hedrzak.awarefit.ui.session.SummaryViewModel
 import pl.hedrzak.awarefit.ui.settings.AboutScreen
 import pl.hedrzak.awarefit.ui.settings.PrivacyScreen
 import pl.hedrzak.awarefit.ui.settings.SourcesScreen
@@ -83,12 +84,17 @@ import pl.hedrzak.awarefit.ui.start.WelcomeActions
 import pl.hedrzak.awarefit.ui.start.WelcomeScreen
 import pl.hedrzak.awarefit.ui.theme.AwareColors
 import pl.hedrzak.awarefit.ui.training.TrainingScreen
+import pl.hedrzak.awarefit.ui.workout.SetsEditScreen
+import pl.hedrzak.awarefit.ui.workout.WorkoutEditActions
+import pl.hedrzak.awarefit.ui.workout.WorkoutEditScreen
+import pl.hedrzak.awarefit.ui.workout.WorkoutEditViewModel
 
 // Wyniki przekazywane do poprzedniego ekranu.
 private const val PICKED_EXERCISES = "pickedExercises"
 private const val PICKED_REPLACEMENT = "pickedReplacement"
 private const val PICKED_FOR_CHART = "pickedForChart"
 private const val WORKOUT_SAVED = "workoutSaved"
+private const val EDITED_TITLE = "editedTitle"
 
 /** [isSignedIn] liczy się tylko przy starcie; potem o ekranie decyduje nawigacja. */
 @Composable
@@ -105,6 +111,12 @@ private fun NavController.startOver(route: Any) = navigate(route) {
 }
 
 private fun NavController.onSignedIn(result: SignedIn) = startOver(if (result.hasGuestData) GuestDataRoute else MainRoute)
+
+private fun NavController.openAddExercise(workoutId: Long) =
+    navigate(ExercisesRoute(ExerciseTarget.WORKOUT, workoutId = workoutId)) { launchSingleTop = true }
+
+private fun NavController.openSets(workoutId: Long, workoutExerciseId: Long) =
+    navigate(SetsEditRoute(workoutId, workoutExerciseId)) { launchSingleTop = true }
 
 /** Po wylogowaniu i po usunięciu konta. */
 private fun NavController.onAccountLeft() = startOver(WelcomeRoute)
@@ -199,6 +211,11 @@ private fun Screens(navController: NavHostController, startsInApp: Boolean) {
                     onAboutClick = { navController.navigate(AboutRoute) { launchSingleTop = true } },
                 ),
                 onAccountLeft = navController::onAccountLeft,
+                workoutEditActions = WorkoutEditActions(
+                    onEdit = { navController.navigate(WorkoutEditRoute(it)) { launchSingleTop = true } },
+                    onAddExercise = navController::openAddExercise,
+                    onEditSets = navController::openSets,
+                ),
             )
         }
         composable<SessionRoute> { entry ->
@@ -230,22 +247,67 @@ private fun Screens(navController: NavHostController, startsInApp: Boolean) {
                 viewModel = viewModel,
             )
         }
-        composable<SummaryRoute> {
+        composable<SummaryRoute> { entry ->
+            val viewModel: SummaryViewModel = viewModel(factory = SummaryViewModel.Factory)
+            val editedTitle by entry.savedStateHandle.getStateFlow<String?>(EDITED_TITLE, null).collectAsStateWithLifecycle()
+            LaunchedEffect(editedTitle) {
+                editedTitle?.let(viewModel::onTitleEdited)
+                entry.savedStateHandle[EDITED_TITLE] = null
+            }
             SummaryScreen(
                 onBack = { navController.popBackStack<SummaryRoute>(inclusive = true) },
                 onSaved = {
                     navController.getBackStackEntry<MainRoute>().savedStateHandle[WORKOUT_SAVED] = true
                     navController.popBackStack<MainRoute>(inclusive = false)
                 },
+                onEditClick = { workoutId, durationSeconds ->
+                    navController.navigate(WorkoutEditRoute(workoutId, durationSeconds)) { launchSingleTop = true }
+                },
+                onAddExerciseClick = navController::openAddExercise,
+                onEditSetsClick = navController::openSets,
+                viewModel = viewModel,
             )
+        }
+        composable<WorkoutEditRoute> { entry ->
+            val viewModel: WorkoutEditViewModel = viewModel(factory = WorkoutEditViewModel.Factory)
+            val picked by entry.savedStateHandle.getStateFlow(PICKED_EXERCISES, LongArray(0)).collectAsStateWithLifecycle()
+            LaunchedEffect(picked) {
+                if (picked.isNotEmpty()) {
+                    entry.savedStateHandle[PICKED_EXERCISES] = LongArray(0)
+                    viewModel.onExercisesPicked(picked.toList())
+                }
+            }
+            WorkoutEditScreen(
+                onBack = { navController.popBackStack<WorkoutEditRoute>(inclusive = true) },
+                onSaved = { title ->
+                    // Historia czyta nazwę z bazy, a podsumowanie trzyma własną.
+                    val previous = navController.previousBackStackEntry
+                    if (previous?.destination?.hasRoute<SummaryRoute>() == true) previous.savedStateHandle[EDITED_TITLE] = title
+                    navController.popBackStack<WorkoutEditRoute>(inclusive = true)
+                },
+                // Jak w trwającym treningu: wybór kilku ćwiczeń naraz wraca na ten ekran.
+                onAddExerciseClick = {
+                    navController.navigate(ExercisesRoute(ExerciseTarget.SESSION)) { launchSingleTop = true }
+                },
+                viewModel = viewModel,
+            )
+        }
+        composable<SetsEditRoute> {
+            SetsEditScreen(onClose = { navController.popBackStack<SetsEditRoute>(inclusive = true) })
         }
         composable<ExercisesRoute> { entry ->
             val route = entry.toRoute<ExercisesRoute>()
             ExercisesScreen(
-                onPicked = if (route.target == ExerciseTarget.DICTIONARY) {
-                    null
-                } else {
-                    { ids ->
+                onPicked = when (route.target) {
+                    ExerciseTarget.DICTIONARY -> null
+                    // Ćwiczenie trafi do treningu dopiero razem z wpisanymi seriami.
+                    ExerciseTarget.WORKOUT -> { ids ->
+                        navController.navigate(SetsEditRoute(route.workoutId, exerciseId = ids.first())) {
+                            popUpTo<ExercisesRoute> { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    }
+                    else -> { ids ->
                         navController.previousBackStackEntry?.savedStateHandle?.let {
                             when (route.target) {
                                 ExerciseTarget.SWAP -> it[PICKED_REPLACEMENT] = ids.first()
@@ -343,6 +405,7 @@ private fun MainTabs(
     onShareClick: () -> Unit,
     accountActions: AccountActions,
     onAccountLeft: () -> Unit,
+    workoutEditActions: WorkoutEditActions,
 ) {
     val snackbar = remember { SnackbarHostState() }
     var focusedWorkoutId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -433,6 +496,7 @@ private fun MainTabs(
                 HistoryScreen(
                     onStartClick = { tabController.switchTo(MainTab.TRAINING) },
                     snackbar = snackbar,
+                    editActions = workoutEditActions,
                     focusedWorkoutId = focusedWorkoutId,
                     onFocused = { focusedWorkoutId = null },
                 )

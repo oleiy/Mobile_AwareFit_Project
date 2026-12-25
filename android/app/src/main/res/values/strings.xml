@@ -218,6 +218,7 @@
     <string name="time_hours">godz.</string>
     <string name="time_minutes">min</string>
     <string name="time_seconds">s</string>
+    <string name="action_ok">OK</string>
     <string name="action_save">Zapisz</string>
 
     <string name="rest_title">Przerwa</string>
@@ -301,6 +302,7 @@
     <string name="set_minus">−</string>
 
     <string name="summary_title">Podsumowanie</string>
+    <string name="summary_options">Opcje treningu</string>
     <string name="summary_done">Trening ukończony</string>
     <string name="summary_name">Nazwa treningu *</string>
     <string name="summary_name_example">np. Klatka i triceps</string>
@@ -347,6 +349,31 @@
     <string name="changes_discard_body">Niezapisane zmiany przepadną.</string>
     <string name="changes_discard_confirm">Porzuć</string>
     <string name="changes_keep">Wróć do edycji</string>
+    <string name="changes_save_title">Zapisać zmiany?</string>
+    <string name="changes_drop">Odrzuć</string>
+
+    <string name="workout_edit">Edytuj trening</string>
+    <string name="workout_edit_date">Data</string>
+    <string name="workout_edit_time">Początek</string>
+    <string name="workout_edit_note">Notatka do treningu</string>
+    <string name="workout_edit_future">Trening nie może zaczynać się w przyszłości</string>
+    <string name="workout_edit_duration_body">Podaj, ile trwał trening</string>
+    <string name="workout_edit_info">Po zapisaniu objętość i rekordy przeliczą się od nowa.</string>
+    <string name="workout_edit_info_system">System: %1$s. %2$s</string>
+    <string name="workout_edit_no_exercises">Dodaj co najmniej jedno ćwiczenie, żeby zapisać trening</string>
+    <string name="workout_edit_delete_exercise">%1$s (%2$s) zniknie z treningu, gdy zapiszesz zmiany.</string>
+    <string name="workout_edit_unsaved">Zmieniono trening. Niezapisane zmiany zostaną utracone.</string>
+    <string name="sets_edit">Edytuj serie</string>
+    <string name="sets_edit_missing">Seria %1$d, %2$s: uzupełnij wartość</string>
+    <string name="sets_edit_empty">Dodaj co najmniej jedną serię. Całe ćwiczenie usuniesz w jego menu (⋮).</string>
+    <string name="sets_edit_empty_new">Dodaj co najmniej jedną serię</string>
+    <string name="sets_edit_unsaved">Zmieniono serie w ćwiczeniu %1$s. Niezapisane zmiany zostaną utracone.</string>
+    <string name="sets_edit_unsaved_new">Ćwiczenie %1$s nie trafiło jeszcze do treningu. Bez zapisania serie zostaną utracone.</string>
+    <string name="workout_delete_exercise">Usuń ćwiczenie</string>
+    <string name="workout_delete_exercise_body">%1$s (%2$s) zniknie z treningu „%3$s”. Objętość i rekordy przeliczą się od nowa. Tej operacji nie można cofnąć.</string>
+    <string name="workout_delete_only_exercise">%1$s (%2$s) to jedyne ćwiczenie w treningu „%3$s”, więc z historii zniknie cały trening. Tej operacji nie można cofnąć.</string>
+    <string name="summary_delete_exercise_body">%1$s (%2$s) zniknie z tego treningu. Objętość i rekordy przeliczą się od nowa. Tej operacji nie można cofnąć.</string>
+    <string name="summary_delete_only_exercise">%1$s (%2$s) zniknie z tego treningu. Nie będzie już czego zapisać, więc wrócisz do treningu.</string>
 
     <string name="plan_new">Nowy plan</string>
     <string name="plan_new_day">Nowy plan dnia</string>

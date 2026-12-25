@@ -78,6 +78,7 @@ import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.AwareScaffold
 import pl.hedrzak.awarefit.ui.component.ConfirmDialog
+import pl.hedrzak.awarefit.ui.component.DurationDialog
 import pl.hedrzak.awarefit.ui.component.EmptyState
 import pl.hedrzak.awarefit.ui.component.ExerciseThumbnail
 import pl.hedrzak.awarefit.ui.component.GroupLabel
@@ -86,6 +87,7 @@ import pl.hedrzak.awarefit.ui.component.LocalExerciseInfo
 import pl.hedrzak.awarefit.ui.component.NumberedExerciseRow
 import pl.hedrzak.awarefit.ui.component.RestTimeSheet
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
+import pl.hedrzak.awarefit.ui.component.SessionSetActions
 import pl.hedrzak.awarefit.ui.component.SetFocus
 import pl.hedrzak.awarefit.ui.component.SetTable
 import pl.hedrzak.awarefit.ui.component.SetTableActions
@@ -268,7 +270,9 @@ fun SessionScreen(
         null -> Unit
     }
     editedDuration?.let { initial ->
-        TimerEditDialog(
+        DurationDialog(
+            title = stringResource(R.string.timer_edit),
+            body = stringResource(R.string.timer_edit_body),
             initialSeconds = initial,
             onSave = {
                 editedDuration = null
@@ -638,11 +642,13 @@ private fun ExerciseCard(
                     onValuesChange = { setId, field, change ->
                         viewModel.onValuesChange(exercise.id, setId, field, change)
                     },
-                    onConfirm = { viewModel.onSetConfirmed(exercise.id, it) },
-                    onReopen = { viewModel.onSetReopened(exercise.id, it) },
                     onDelete = { viewModel.onSetDeleted(exercise.id, it) },
                     onFocusHandled = viewModel::onFocusHandled,
-                    onRecordClick = onRecordClick,
+                    session = SessionSetActions(
+                        onConfirm = { viewModel.onSetConfirmed(exercise.id, it) },
+                        onReopen = { viewModel.onSetReopened(exercise.id, it) },
+                        onRecordClick = onRecordClick,
+                    ),
                 )
             }
             // Po usunięciu ostatniej serii same nagłówki nic by nie mówiły.

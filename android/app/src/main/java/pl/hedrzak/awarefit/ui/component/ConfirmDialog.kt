@@ -24,9 +24,12 @@ fun ConfirmDialog(
     /** Gdy przycisk po lewej robi coś innego niż samo zamknięcie okna. */
     onDismissClick: () -> Unit = onDismiss,
     isDestructive: Boolean = false,
+    /** Przycisk po lewej porzuca zmiany. */
+    isDismissDestructive: Boolean = false,
     @DrawableRes icon: Int? = null,
 ) {
     val errorColor = MaterialTheme.colorScheme.error
+    val destructive = ButtonDefaults.textButtonColors(contentColor = errorColor)
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = icon?.let { { Icon(painterResource(it), contentDescription = null) } },
@@ -36,13 +39,14 @@ fun ConfirmDialog(
         confirmButton = {
             TextButton(
                 onClick = onConfirm,
-                colors = if (isDestructive) {
-                    ButtonDefaults.textButtonColors(contentColor = errorColor)
-                } else {
-                    ButtonDefaults.textButtonColors()
-                },
+                colors = if (isDestructive) destructive else ButtonDefaults.textButtonColors(),
             ) { Text(confirmLabel) }
         },
-        dismissButton = { TextButton(onClick = onDismissClick) { Text(dismissLabel) } },
+        dismissButton = {
+            TextButton(
+                onClick = onDismissClick,
+                colors = if (isDismissDestructive) destructive else ButtonDefaults.textButtonColors(),
+            ) { Text(dismissLabel) }
+        },
     )
 }

@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -49,6 +50,7 @@ import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.AwareScaffold
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.CountedTextField
+import pl.hedrzak.awarefit.ui.component.NoteText
 import pl.hedrzak.awarefit.ui.component.RecordCount
 import pl.hedrzak.awarefit.ui.component.RecordRow
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
@@ -61,15 +63,21 @@ import pl.hedrzak.awarefit.ui.component.recordGainText
 import pl.hedrzak.awarefit.ui.component.recordName
 import pl.hedrzak.awarefit.ui.component.recordValueText
 import pl.hedrzak.awarefit.ui.format.formatDuration
+import pl.hedrzak.awarefit.ui.format.formatFullDate
 import pl.hedrzak.awarefit.ui.format.formatNumber
-import pl.hedrzak.awarefit.ui.format.formatWorkoutDate
 import pl.hedrzak.awarefit.ui.theme.AwareColors
+import pl.hedrzak.awarefit.ui.workout.WorkoutExerciseMenu
+import pl.hedrzak.awarefit.ui.workout.WorkoutMenu
 
 /** Podsumowanie przed zapisem (plansze F7 i F8). ✕ i „wstecz” wracają do treningu. */
 @Composable
 fun SummaryScreen(
     onBack: () -> Unit,
     onSaved: () -> Unit,
+    /** Czas w edycji to ten z podsumowania, bo stoper trwającego treningu liczy dalej. */
+    onEditClick: (workoutId: Long, durationSeconds: Long) -> Unit,
+    onAddExerciseClick: (workoutId: Long) -> Unit,
+    onEditSetsClick: (workoutId: Long, workoutExerciseId: Long) -> Unit,
     viewModel: SummaryViewModel = viewModel(factory = SummaryViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -78,7 +86,7 @@ fun SummaryScreen(
     LaunchedEffect(state.isSaved, state.isClosed) {
         if (state.isSaved) onSaved() else if (state.isClosed) onBack()
     }
-    SaveErrorEffect(state.hasSaveError, snackbar, viewModel::onSave, viewModel::onSaveErrorDismiss)
+    SaveErrorEffect(state.hasSaveError, snackbar, viewModel::onSaveRetry, viewModel::onSaveErrorDismiss)
 
     AwareScaffold(
         topBar = {
@@ -115,7 +123,12 @@ fun SummaryScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            TitleCard(state, viewModel)
+            TitleCard(
+                state = state,
+                viewModel = viewModel,
+                onEditClick = { onEditClick(state.workoutId, state.durationSeconds) },
+                onAddExerciseClick = { onAddExerciseClick(state.workoutId) },
+            )
             Stats(
                 formatDuration(state.durationSeconds) to stringResource(R.string.summary_time),
                 stringResource(R.string.value_kg, formatNumber(state.volumeKg, maxDecimals = 0)) to
@@ -124,13 +137,19 @@ fun SummaryScreen(
                 formatNumber(state.exercises.size) to stringResource(R.string.summary_exercises),
             )
             if (state.records.isNotEmpty()) Records(state.records)
-            Exercises(state.exercises, state.records)
+            state.note?.let { NoteText(it) }
+            Exercises(state, viewModel, onEditSets = { onEditSetsClick(state.workoutId, it) })
         }
     }
 }
 
 @Composable
-private fun TitleCard(state: SummaryUiState, viewModel: SummaryViewModel) {
+private fun TitleCard(
+    state: SummaryUiState,
+    viewModel: SummaryViewModel,
+    onEditClick: () -> Unit,
+    onAddExerciseClick: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     AwareCard {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -145,8 +164,9 @@ private fun TitleCard(state: SummaryUiState, viewModel: SummaryViewModel) {
             Text(
                 stringResource(R.string.summary_done),
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.semantics { heading() },
+                modifier = Modifier.weight(1f).semantics { heading() },
             )
+            WorkoutMenu(stringResource(R.string.summary_options), onEditClick, onAddExerciseClick)
         }
         if (state.planName == null) {
             TitleField(state, viewModel)
@@ -165,7 +185,7 @@ private fun TitleCard(state: SummaryUiState, viewModel: SummaryViewModel) {
                 modifier = Modifier.size(16.dp),
             )
             Text(
-                formatWorkoutDate(state.startedAt, state.finishedAt),
+                formatFullDate(state.startedAt),
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
             )
@@ -213,40 +233,70 @@ private fun Records(records: List<PersonalRecord>) {
 }
 
 @Composable
-private fun Exercises(exercises: List<SummaryExerciseUi>, records: List<PersonalRecord>) {
+private fun Exercises(state: SummaryUiState, viewModel: SummaryViewModel, onEditSets: (workoutExerciseId: Long) -> Unit) {
     Text(
         stringResource(R.string.summary_exercises),
         style = MaterialTheme.typography.titleSmall,
         modifier = Modifier.padding(top = 4.dp).semantics { heading() },
     )
     AwareCard {
-        exercises.forEachIndexed { index, item ->
+        state.exercises.forEachIndexed { index, item ->
+            val id = item.exercise.id
             if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            ExerciseRow(item, records)
+            key(id) {
+                ExerciseRow(
+                    item = item,
+                    records = state.records,
+                    isOnly = state.exercises.size == 1,
+                    onEditSets = { onEditSets(id) },
+                    onDelete = { viewModel.onDeleteExercise(id) },
+                )
+            }
         }
     }
 }
 
 /** Dotknięcie pokazuje serie ćwiczenia. */
 @Composable
-private fun ExerciseRow(item: SummaryExerciseUi, records: List<PersonalRecord>) {
+private fun ExerciseRow(
+    item: SummaryExerciseUi,
+    records: List<PersonalRecord>,
+    isOnly: Boolean,
+    onEditSets: () -> Unit,
+    onDelete: () -> Unit,
+) {
     val exercise = item.exercise
-    var isExpanded by rememberSaveable(exercise.id) { mutableStateOf(false) }
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clickable(
-                onClickLabel = stringResource(if (isExpanded) R.string.action_collapse else R.string.action_expand),
-            ) { isExpanded = !isExpanded }
-            .heightIn(min = 48.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        SavedExerciseHeader(exercise, item.total, Modifier.weight(1f))
-        Icon(
-            painterResource(if (isExpanded) R.drawable.ic_chevron_up else R.drawable.ic_chevron_down),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+    var isExpanded by rememberSaveable { mutableStateOf(false) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier
+                .weight(1f)
+                .clickable(
+                    onClickLabel = stringResource(if (isExpanded) R.string.action_collapse else R.string.action_expand),
+                ) { isExpanded = !isExpanded }
+                .heightIn(min = 48.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SavedExerciseHeader(exercise, item.total, Modifier.weight(1f))
+            Icon(
+                painterResource(if (isExpanded) R.drawable.ic_chevron_up else R.drawable.ic_chevron_down),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        WorkoutExerciseMenu(
+            exercise = exercise,
+            onEditSets = onEditSets,
+            onDelete = onDelete,
+            deleteTitle = stringResource(R.string.session_delete_title),
+            deleteBody = { name, sets ->
+                stringResource(
+                    if (isOnly) R.string.summary_delete_only_exercise else R.string.summary_delete_exercise_body,
+                    name,
+                    sets,
+                )
+            },
         )
     }
     if (isExpanded) SetTable(exercise, records = records)

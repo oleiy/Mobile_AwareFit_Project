@@ -25,7 +25,7 @@ import pl.hedrzak.awarefit.R
 
 /** Do czego służy wybrane ćwiczenie. */
 @Keep
-enum class ExerciseTarget { DICTIONARY, SESSION, SWAP, PLAN, PROGRESS }
+enum class ExerciseTarget { DICTIONARY, SESSION, SWAP, PLAN, PROGRESS, WORKOUT }
 
 @Serializable
 data class ExercisesRoute(
@@ -35,6 +35,26 @@ data class ExercisesRoute(
     /** Filtr ustawiony na początku; [NEW_ID] = bez filtra. */
     val groupId: Long = NEW_ID,
     val functionId: Long = NEW_ID,
+    /** Trening, do którego trafi ćwiczenie, tylko przy [ExerciseTarget.WORKOUT]. */
+    val workoutId: Long = NEW_ID,
+)
+
+/** Edycja treningu z historii albo z podsumowania trwającego (L6). */
+@Serializable
+data class WorkoutEditRoute(
+    val workoutId: Long,
+    /** Czas, na którym stanął stoper w podsumowaniu; [SAVED_DURATION] = taki, jak w bazie. */
+    val durationSeconds: Long = SAVED_DURATION,
+)
+const val SAVED_DURATION = -1L
+
+/** Serie jednego ćwiczenia (L4). */
+@Serializable
+data class SetsEditRoute(
+    val workoutId: Long,
+    /** [NEW_ID] = ćwiczenia jeszcze nie ma w treningu, a [exerciseId] mówi, które dodać. */
+    val workoutExerciseId: Long = NEW_ID,
+    val exerciseId: Long = NEW_ID,
 )
 @Serializable data object SessionRoute
 @Serializable data object SummaryRoute

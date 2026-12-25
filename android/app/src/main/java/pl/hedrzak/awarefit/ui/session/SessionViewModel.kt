@@ -117,7 +117,9 @@ class SessionViewModel(
 
     private fun ActiveSession.toUiState(activeId: Long, extras: Extras): SessionUiState {
         // Bez wyboru aktywne jest pierwsze nieukończone ćwiczenie, a gdy takiego nie ma, w pustym treningu ostatnie.
-        val active = if (activeId == NOT_CHOSEN) {
+        // Wybrane ćwiczenie mogło zniknąć w podsumowaniu, a ten ekran cały czas czekał pod spodem.
+        val isChosen = activeId == NONE || exercises.any { it.id == activeId }
+        val active = if (!isChosen) {
             (exercises.find { !it.isCompleted } ?: exercises.lastOrNull().takeIf { !isFromPlan })?.id
         } else {
             activeId

@@ -21,7 +21,7 @@ F-95–F-99 (motyw, statusy, cele dotykowe, stany puste, potwierdzenia) obowiąz
 | 8 | Rekordy i balans | zaakceptowany (24.12.2026) |
 | 9 | Progres | zaakceptowany (25.12.2026) |
 | 10 | Konta i dane gościa | zaakceptowany (25.12.2026) |
-| 11 | Edycja zapisanych treningów | |
+| 11 | Edycja zapisanych treningów | zaakceptowany (25.12.2026) |
 | 12 | Zamiana, pomijanie, notatki, kolejność | |
 | 13 | Własne ćwiczenia, pomiary, Ustawienia | |
 | 14 | Poziom 3 | |
@@ -179,7 +179,13 @@ Stany: puste, **w trakcie**, **czeka na akceptację**, **zaakceptowany** (z dat�
 - **Plansze:** L1, L2, L3, L4, L5, L6, L7, L8, L9; pełne menu z H9.
 - **Korekty:**
   - data i godzina w standardowych oknach Material 3; czas trwania w polach liczbowych, bez ±15 s;
-  - edycja w historii nie proponuje zapisu zmian w planie.
+  - edycja w historii nie proponuje zapisu zmian w planie;
+  - „Edytuj trening” obejmuje cały trening: dane, ćwiczenia i serie na jednym ekranie, z jednym „Zapisz” (prośba autora z 25.12.2026); „Edytuj serie” i „Dodaj ćwiczenie” z menu zostają jako skróty;
+  - serie usuwa się tak jak w trwającym treningu: przesunięcie w lewo odsłania kosz, a bez gestu dotknięcie numeru serii (zamiast kosza w każdym wierszu z L4);
+  - ze skrótu w menu dodawane ćwiczenie trafia do treningu dopiero razem z seriami: wybór ćwiczenia otwiera od razu ekran serii, a bez „Zapisz” nic się nie zmienia;
+  - usunięcie jedynego ćwiczenia w Historii usuwa cały trening (okno o tym mówi), a w podsumowaniu wraca do trwającego treningu;
+  - w podsumowaniu data ma sam początek („Czwartek, 19 listopada 2026 · 17:34”), bo po zmianie daty lub czasu godzina końca z zegara byłaby nieprawdziwa;
+  - rekordy w trwającym treningu porównują się z treningami wcześniejszymi według daty, tak jak w Historii.
 - **Bez:** zamiana ćwiczenia w menu (etap 12).
 - **Gotowe, gdy:** po zmianie serii przeliczają się objętość i rekordy; wyjście bez zapisu pyta.
 
@@ -191,7 +197,8 @@ Stany: puste, **w trakcie**, **czeka na akceptację**, **zaakceptowany** (z dat�
   - zrobione wcześniej (etap 3): arkusz opcji ćwiczenia, usuwanie z treningu, zamiana na dowolne z potwierdzeniem; zostają „podobne” (N1–N4) i pozostałe opcje;
   - Z-4: w pasku sesji tylko notatka i „Zakończ”; kolejność w menu ćwiczenia;
   - oprócz przeciągania są „Przesuń w górę” i „Przesuń w dół”;
-  - do planu trafiają tylko zamienione i dodane ćwiczenia; pominięte zostają w planie.
+  - do planu trafiają tylko zamienione i dodane ćwiczenia; pominięte zostają w planie;
+  - notatki do ćwiczeń można zmieniać także w „Edytuj trening”, a usuwa się je tak jak serie: przesunięcie w lewo odsłania kosz (prośba autora z 25.12.2026); to samo musi być dostępne bez gestu.
 - **Gotowe, gdy:** zamiana z zaliczonymi seriami pyta; pominięcie zostawia zaliczone serie (W-9); historia się nie zmienia.
 
 ### 13. Własne ćwiczenia, pomiary, Ustawienia

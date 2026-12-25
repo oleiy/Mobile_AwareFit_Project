@@ -30,10 +30,11 @@ class FormatsTest {
     }
 
     @Test
-    fun `data treningu ma początek i koniec`() {
+    fun `data treningu ma dzień tygodnia i godzinę`() {
         val zone = ZoneId.of("Europe/Warsaw")
-        val start = java.time.ZonedDateTime.of(2026, 11, 19, 17, 34, 0, 0, zone).toInstant().toEpochMilli()
-        assertEquals("czw., 19 lis 2026 · 17:34–18:32", formatWorkoutDate(start, start + 58 * 60_000L, zone))
+        val start = java.time.ZonedDateTime.of(2026, 11, 19, 17, 34, 0, 0, zone)
+        assertEquals("Czwartek, 19 listopada 2026 · 17:34", formatFullDate(start.toInstant().toEpochMilli(), zone))
+        assertEquals("Czwartek, 19 listopada 2026", formatWeekdayDate(start.toLocalDate()))
     }
 
     @Test

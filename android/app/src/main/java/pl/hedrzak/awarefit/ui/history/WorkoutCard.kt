@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -29,13 +30,11 @@ import androidx.compose.ui.unit.dp
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.calc.HistoryExercise
 import pl.hedrzak.awarefit.domain.calc.HistoryWorkout
-import pl.hedrzak.awarefit.domain.model.PersonalRecord
 import pl.hedrzak.awarefit.domain.model.Workout
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.ConfirmDialog
 import pl.hedrzak.awarefit.ui.component.MenuOption
 import pl.hedrzak.awarefit.ui.component.NoteText
-import pl.hedrzak.awarefit.ui.component.OptionsMenu
 import pl.hedrzak.awarefit.ui.component.RecordCount
 import pl.hedrzak.awarefit.ui.component.SavedExerciseHeader
 import pl.hedrzak.awarefit.ui.component.SetTable
@@ -47,6 +46,17 @@ import pl.hedrzak.awarefit.ui.format.formatFullDate
 import pl.hedrzak.awarefit.ui.format.formatLongDate
 import pl.hedrzak.awarefit.ui.format.formatNumber
 import pl.hedrzak.awarefit.ui.plan.Tag
+import pl.hedrzak.awarefit.ui.workout.WorkoutExerciseMenu
+import pl.hedrzak.awarefit.ui.workout.WorkoutMenu
+
+/** Akcje z menu treningu i jego ćwiczeń (H9, L8). */
+class WorkoutCardActions(
+    val onEdit: () -> Unit,
+    val onAddExercise: () -> Unit,
+    val onDelete: () -> Unit,
+    val onEditSets: (workoutExerciseId: Long) -> Unit,
+    val onDeleteExercise: (workoutExerciseId: Long) -> Unit,
+)
 
 /** Zapisany trening. Dotknięcie karty w dowolnym miejscu pokazuje albo chowa serie. */
 @Composable
@@ -57,7 +67,7 @@ fun WorkoutCard(
     date: String = formatFullDate(item.workout.startedAt),
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     /** Puste = sam podgląd, bez menu. */
-    onDelete: (() -> Unit)? = null,
+    actions: WorkoutCardActions? = null,
     /** Przycisk pod treningiem, widoczny także na zwiniętej karcie. */
     action: (@Composable () -> Unit)? = null,
 ) {
@@ -84,12 +94,12 @@ fun WorkoutCard(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (isExpanded && onDelete != null) WorkoutMenu(workout, onDelete)
+            if (isExpanded && actions != null) Menu(workout, actions)
         }
         if (isExpanded) {
             WorkoutStats(item)
             workout.note?.let { NoteText(it) }
-            item.exercises.forEach { ExerciseSets(it, item.records) }
+            item.exercises.forEach { key(it.exercise.id) { ExerciseSets(it, item, actions) } }
         }
         action?.invoke()
     }
@@ -150,18 +160,36 @@ private fun WorkoutStats(item: HistoryWorkout) {
 }
 
 @Composable
-private fun ExerciseSets(item: HistoryExercise, records: List<PersonalRecord>) {
+private fun ExerciseSets(item: HistoryExercise, workoutItem: HistoryWorkout, actions: WorkoutCardActions?) {
     val exercise = item.exercise
-    SavedExerciseHeader(exercise, item.total, Modifier.padding(top = 8.dp))
+    val workout = workoutItem.workout
+    Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        SavedExerciseHeader(exercise, item.total, Modifier.weight(1f))
+        if (actions != null) {
+            val isOnly = workout.exercises.size == 1
+            WorkoutExerciseMenu(
+                exercise = exercise,
+                onEditSets = { actions.onEditSets(exercise.id) },
+                onDelete = { actions.onDeleteExercise(exercise.id) },
+                deleteTitle = stringResource(if (isOnly) R.string.history_delete_title else R.string.session_delete_title),
+                deleteBody = { name, sets ->
+                    val body = if (isOnly) R.string.workout_delete_only_exercise else R.string.workout_delete_exercise_body
+                    stringResource(body, name, sets, workout.title)
+                },
+            )
+        }
+    }
     exercise.note?.let { NoteText(it) }
-    SetTable(exercise, records = records)
+    SetTable(exercise, records = workoutItem.records)
 }
 
 @Composable
-private fun WorkoutMenu(workout: Workout, onDelete: () -> Unit) {
+private fun Menu(workout: Workout, actions: WorkoutCardActions) {
     var isDeleting by rememberSaveable { mutableStateOf(false) }
-    OptionsMenu(
+    WorkoutMenu(
         description = stringResource(R.string.history_options, workout.title),
+        onEdit = actions.onEdit,
+        onAddExercise = actions.onAddExercise,
         delete = MenuOption(R.drawable.ic_delete, stringResource(R.string.history_delete)) { isDeleting = true },
     )
     if (isDeleting) {
@@ -173,7 +201,7 @@ private fun WorkoutMenu(workout: Workout, onDelete: () -> Unit) {
             icon = R.drawable.ic_delete,
             onConfirm = {
                 isDeleting = false
-                onDelete()
+                actions.onDelete()
             },
             onDismiss = { isDeleting = false },
         )

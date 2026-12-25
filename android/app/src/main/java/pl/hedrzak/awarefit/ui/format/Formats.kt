@@ -13,7 +13,6 @@ import java.util.Locale
 // Systemowy format polski nie rozdziela czterech cyfr („1000”), a projekt pokazuje „8 606 kg”.
 private const val NBSP = '\u00A0'
 private val polish = Locale.forLanguageTag("pl-PL")
-private val dateFormat = DateTimeFormatter.ofPattern("EEE, d MMM yyyy", polish)
 private val fullDateFormat = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", polish)
 private val longDateFormat = DateTimeFormatter.ofPattern("d MMMM yyyy", polish)
 private val shortDateFormat = DateTimeFormatter.ofPattern("EEE, d MMM", polish)
@@ -49,18 +48,14 @@ fun formatStopwatch(seconds: Long): String =
 /** Minutnik przerwy: „01:12”. */
 fun formatCountdown(seconds: Int): String = "%02d:%02d".format(Locale.ROOT, seconds / 60, seconds % 60)
 
-/** „czw., 19 lis 2026 · 17:34–18:32” w strefie telefonu. */
-fun formatWorkoutDate(startedAt: Long, finishedAt: Long, zone: ZoneId = ZoneId.systemDefault()): String {
-    val start = Instant.ofEpochMilli(startedAt).atZone(zone)
-    val end = Instant.ofEpochMilli(finishedAt).atZone(zone)
-    return "${dateFormat.format(start)} · ${timeFormat.format(start)}–${timeFormat.format(end)}"
-}
-
 /** „Czwartek, 19 listopada 2026 · 17:34”. */
 fun formatFullDate(time: Long, zone: ZoneId = ZoneId.systemDefault()): String {
     val date = Instant.ofEpochMilli(time).atZone(zone)
     return "${fullDateFormat.format(date).capitalized()} · ${timeFormat.format(date)}"
 }
+
+/** „Czwartek, 19 listopada 2026”. */
+fun formatWeekdayDate(date: LocalDate): String = fullDateFormat.format(date).capitalized()
 
 /** „19 listopada 2026”. */
 fun formatLongDate(time: Long, zone: ZoneId = ZoneId.systemDefault()): String =

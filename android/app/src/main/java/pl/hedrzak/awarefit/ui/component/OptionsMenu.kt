@@ -22,12 +22,12 @@ import pl.hedrzak.awarefit.R
 
 class MenuOption(@param:DrawableRes val icon: Int, val text: String, val onClick: () -> Unit)
 
-/** ⋮ z krótką listą akcji. Usuwanie stoi na końcu, w osobnej grupie i w kolorze błędu. */
+/** ⋮ z krótką listą akcji. Usuwanie, jeśli jest, stoi na końcu, w osobnej grupie i w kolorze błędu. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun OptionsMenu(
     description: String,
-    delete: MenuOption,
+    delete: MenuOption?,
     modifier: Modifier = Modifier,
     options: List<MenuOption> = emptyList(),
 ) {
@@ -38,17 +38,22 @@ fun OptionsMenu(
             Icon(painterResource(R.drawable.ic_more), description, tint = colors.onSurfaceVariant)
         }
         DropdownMenuPopup(expanded = isOpen, onDismissRequest = { isOpen = false }) {
-            val hasTwoGroups = options.isNotEmpty()
-            if (hasTwoGroups) {
-                DropdownMenuGroup(MenuDefaults.groupShape(0, 2), containerColor = colors.surfaceContainerHigh) {
+            val hasTwoGroups = options.isNotEmpty() && delete != null
+            if (options.isNotEmpty()) {
+                DropdownMenuGroup(
+                    if (hasTwoGroups) MenuDefaults.groupShape(0, 2) else MenuDefaults.groupShapes(),
+                    containerColor = colors.surfaceContainerHigh,
+                ) {
                     options.forEach { Item(it, isDestructive = false) { isOpen = false } }
                 }
             }
-            DropdownMenuGroup(
-                if (hasTwoGroups) MenuDefaults.groupShape(1, 2) else MenuDefaults.groupShapes(),
-                containerColor = colors.surfaceContainerHigh,
-            ) {
-                Item(delete, isDestructive = true) { isOpen = false }
+            if (delete != null) {
+                DropdownMenuGroup(
+                    if (hasTwoGroups) MenuDefaults.groupShape(1, 2) else MenuDefaults.groupShapes(),
+                    containerColor = colors.surfaceContainerHigh,
+                ) {
+                    Item(delete, isDestructive = true) { isOpen = false }
+                }
             }
         }
     }

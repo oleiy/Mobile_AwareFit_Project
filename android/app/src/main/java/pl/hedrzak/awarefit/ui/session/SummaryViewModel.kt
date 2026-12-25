@@ -39,14 +39,15 @@ data class SummaryExerciseUi(val exercise: WorkoutExercise, val total: ExerciseT
 
 data class SummaryUiState(
     val isLoading: Boolean = true,
-    /** Treningu już nie ma, a nie został zapisany tutaj. */
+    /** Treningu już nie ma, a nie został zapisany tutaj, albo po usunięciu ćwiczenia nie ma czego zapisać. */
     val isClosed: Boolean = false,
     val isSaved: Boolean = false,
+    val workoutId: Long = 0,
     /** Trening z planu ma już nazwę. */
     val planName: String? = null,
     val systemName: String? = null,
+    val note: String? = null,
     val startedAt: Long = 0,
-    val finishedAt: Long = 0,
     val durationSeconds: Long = 0,
     val volumeKg: Double = 0.0,
     val setCount: Int = 0,
@@ -71,7 +72,8 @@ class SummaryViewModel(
         val isSaved: Boolean = false,
         val isTitleError: Boolean = false,
         val shouldFocusTitle: Boolean = false,
-        val hasSaveError: Boolean = false,
+        /** Zapis, który się nie udał; „Ponów” próbuje jeszcze raz. */
+        val failedWrite: (() -> Unit)? = null,
     )
 
     // Czas treningu zatrzymuje się na chwili otwarcia podsumowania, także po obrocie ekranu.
@@ -97,7 +99,7 @@ class SummaryViewModel(
                     isSaved = extras.isSaved,
                     isTitleError = extras.isTitleError,
                     shouldFocusTitle = extras.shouldFocusTitle,
-                    hasSaveError = extras.hasSaveError,
+                    hasSaveError = extras.failedWrite != null,
                 )
             }
             // Bez wartości początkowej: po powrocie z tła ekran zniknąłby na chwilę.
@@ -115,10 +117,12 @@ class SummaryViewModel(
         val done = exercises.map { it.copy(sets = it.doneSets) }.filter { it.sets.isNotEmpty() }
         return SummaryUiState(
             isLoading = false,
+            isClosed = done.isEmpty(),
+            workoutId = workoutId,
             planName = planName,
             systemName = systemName,
+            note = note,
             startedAt = startedAt,
-            finishedAt = finishedAt,
             durationSeconds = elapsed(),
             volumeKg = workoutVolumeKg(done, bodyWeightKg),
             setCount = doneSetCount,
@@ -143,11 +147,34 @@ class SummaryViewModel(
         }
     }
 
+    /** Nazwę zapisał już ekran edycji treningu, ale „Zapisz trening” bierze ją stąd. */
+    fun onTitleEdited(value: String) {
+        title = value
+        savedState[TITLE] = value
+        extras.update { it.copy(isTitleError = false) }
+    }
+
+    /** Usuwa ćwiczenie z trwającego treningu razem z niezatwierdzonymi seriami. */
+    fun onDeleteExercise(workoutExerciseId: Long) {
+        onSaveErrorDismiss()
+        writeScope.launch {
+            try {
+                sessions.deleteExercise(workoutExerciseId)
+            } catch (_: SQLException) {
+                extras.update { it.copy(failedWrite = { onDeleteExercise(workoutExerciseId) }) }
+            }
+        }
+    }
+
     fun onTitleLeft() = extras.update { it.copy(isTitleError = !isWorkoutTitleValid(title)) }
 
     fun onTitleFocusHandled() = extras.update { it.copy(shouldFocusTitle = false) }
 
-    fun onSaveErrorDismiss() = extras.update { it.copy(hasSaveError = false) }
+    fun onSaveErrorDismiss() = extras.update { it.copy(failedWrite = null) }
+
+    fun onSaveRetry() {
+        extras.value.failedWrite?.invoke()
+    }
 
     fun onSave() {
         if (isSaving) return
@@ -156,7 +183,7 @@ class SummaryViewModel(
             return
         }
         isSaving = true
-        extras.update { it.copy(hasSaveError = false) }
+        onSaveErrorDismiss()
         writeScope.launch {
             try {
                 val session = sessions.observeSession().first()
@@ -165,7 +192,7 @@ class SummaryViewModel(
                 if (!isSaved) isSaving = false
             } catch (_: SQLException) {
                 isSaving = false
-                extras.update { it.copy(hasSaveError = true) }
+                extras.update { it.copy(failedWrite = ::onSave) }
             }
         }
     }

@@ -1,5 +1,6 @@
 package pl.hedrzak.awarefit.data.repository
 
+import androidx.room.withTransaction
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -10,23 +11,150 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import pl.hedrzak.awarefit.data.db.AppDatabase
 import pl.hedrzak.awarefit.data.db.dao.SavedWorkoutRow
+import pl.hedrzak.awarefit.data.db.entity.WorkoutExerciseEntity
+import pl.hedrzak.awarefit.data.db.entity.WorkoutSetEntity
+import pl.hedrzak.awarefit.domain.calc.DEFAULT_REST_SECONDS
 import pl.hedrzak.awarefit.domain.model.LogType
 import pl.hedrzak.awarefit.domain.model.Workout
 import pl.hedrzak.awarefit.domain.model.WorkoutExercise
 import pl.hedrzak.awarefit.domain.model.WorkoutSet
 
-/** Zapisane treningi, od najnowszego. */
-class WorkoutRepository(database: AppDatabase, private val users: UserRepository) {
+/** Zapisane treningi i ich edycja; te same zmiany działają w trwającym treningu, w jego podsumowaniu. */
+class WorkoutRepository(private val database: AppDatabase, private val users: UserRepository) {
     private val dao = database.workoutDao()
     private val sessionDao = database.sessionDao()
 
+    /** Od najnowszego. */
     fun observeHistory(): Flow<List<Workout>> = observe { dao.observeWorkouts(it) }
 
     /** Tylko treningi, w których było to ćwiczenie. */
     fun observeHistoryOf(exerciseId: Long): Flow<List<Workout>> = observe { dao.observeWorkoutsWith(exerciseId, it) }
 
-    suspend fun deleteWorkout(id: Long) =
-        dao.deleteWorkout(id, users.observeCurrentUser().filterNotNull().first().id)
+    suspend fun deleteWorkout(id: Long) = dao.deleteWorkout(id, getUserId())
+
+    /**
+     * Trening do edycji; ma tylko zatwierdzone serie. Trwający ma czas naliczony do ostatniego wstrzymania.
+     * Puste = użytkownik nie ma takiego treningu.
+     */
+    suspend fun getWorkout(id: Long): Workout? {
+        val row = dao.getWorkout(id, getUserId()) ?: return null
+        val workout = row.toModel(
+            bodyWeightKg = sessionDao.getBodyWeightKg(row.workout.ownerUserId, row.workout.startedAt),
+            cardioPatternId = sessionDao.getCardioPatternId(),
+            groupNames = sessionDao.getPrimaryGroups(id).groupBy({ it.exerciseId }, { it.groupName }),
+        )
+        return workout.copy(exercises = workout.exercises.map { it.copy(sets = it.doneSets) }.filter { it.sets.isNotEmpty() })
+    }
+
+    /**
+     * Zapisuje cały edytowany trening naraz (F-75–F-77); planu nie rusza. Bez [durationSeconds] czas zostaje,
+     * a stoper trwającego treningu liczy dalej. [exercises] to komplet ćwiczeń z seriami: te z numerem z bazy są
+     * zmieniane, pozostałe dodawane na końcu, a brakujące usuwane. Ćwiczenia trwającego treningu bez zatwierdzonej
+     * serii zostają, bo edycja ich nie pokazuje. Zwraca false i nic nie zmienia, gdy treningu już nie ma.
+     */
+    suspend fun updateWorkout(
+        id: Long,
+        title: String,
+        note: String,
+        startedAt: Long,
+        durationSeconds: Long?,
+        exercises: List<WorkoutExercise>,
+    ): Boolean = write { userId ->
+        require(exercises.isNotEmpty()) { "Trening musi mieć ćwiczenie." }
+        if (dao.updateWorkout(id, userId, title.trim(), note.trim().ifEmpty { null }, startedAt) == 0) {
+            return@write false
+        }
+        if (durationSeconds != null) {
+            sessionDao.setDurationSeconds(id, durationSeconds)
+            val session = sessionDao.getSession(userId)
+            if (session?.workoutId == id && session.runningSince != null) {
+                sessionDao.updateSession(session.copy(runningSince = System.currentTimeMillis()))
+            }
+        }
+        val savedIds = sessionDao.getExerciseIds(id)
+        val keptIds = exercises.map { it.id }.toSet()
+        savedIds
+            .filter { it !in keptIds && sessionDao.getSets(it).any { set -> set.isDone } }
+            .forEach { sessionDao.deleteExercise(it) }
+        sessionDao.getExerciseIds(id).forEachIndexed { position, left -> sessionDao.setExercisePosition(left, position) }
+        exercises.forEach {
+            if (it.id in savedIds) replaceSets(it.id, it.sets) else insertExercise(userId, id, it.exerciseId, it.sets)
+        }
+        true
+    }
+
+    /**
+     * Zastępuje zatwierdzone serie ćwiczenia (F-76). Serie z numerem z bazy są zmieniane, pozostałe dodawane
+     * na końcu, a brakujące usuwane. Niezatwierdzone serie trwającego treningu zostają.
+     * Zwraca false, gdy ćwiczenia już nie ma.
+     */
+    suspend fun saveSets(workoutExerciseId: Long, sets: List<WorkoutSet>): Boolean = write { userId ->
+        dao.getExercise(workoutExerciseId, userId) ?: return@write false
+        replaceSets(workoutExerciseId, sets)
+        true
+    }
+
+    private suspend fun replaceSets(workoutExerciseId: Long, sets: List<WorkoutSet>) {
+        require(sets.isNotEmpty()) { "Ćwiczenie w treningu musi mieć serię." }
+        val values = sets.associate { it.id to it.values }
+        val saved = sessionDao.getSets(workoutExerciseId)
+        val savedIds = saved.map { it.id }.toSet()
+        val kept = saved.filter { !it.isDone || it.id in values }
+        (saved - kept.toSet()).forEach { sessionDao.deleteSet(it.id) }
+        kept.forEachIndexed { position, set ->
+            val changed = if (set.isDone) set.withValues(values.getValue(set.id)) else set
+            sessionDao.updateSet(changed.copy(position = position))
+        }
+        insertSets(workoutExerciseId, sets.filter { it.id !in savedIds }, firstPosition = kept.size)
+    }
+
+    /** Dodaje ćwiczenie na koniec treningu, od razu z seriami. Zwraca false, gdy treningu już nie ma. */
+    suspend fun addExercise(workoutId: Long, exerciseId: Long, sets: List<WorkoutSet>): Boolean = write { userId ->
+        dao.getWorkout(workoutId, userId) ?: return@write false
+        insertExercise(userId, workoutId, exerciseId, sets)
+        true
+    }
+
+    private suspend fun insertExercise(userId: Long, workoutId: Long, exerciseId: Long, sets: List<WorkoutSet>) {
+        require(sets.isNotEmpty()) { "Ćwiczenie w treningu musi mieć serię." }
+        val id = sessionDao.insertExercise(
+            WorkoutExerciseEntity(
+                workoutId = workoutId,
+                exerciseId = exerciseId,
+                position = sessionDao.getNextExercisePosition(workoutId),
+                restSeconds = sessionDao.getPreferredRestSeconds(userId, exerciseId) ?: DEFAULT_REST_SECONDS,
+            ),
+        )
+        insertSets(id, sets, firstPosition = 0)
+    }
+
+    private suspend fun insertSets(workoutExerciseId: Long, sets: List<WorkoutSet>, firstPosition: Int) =
+        sets.forEachIndexed { index, set ->
+            sessionDao.insertSet(
+                WorkoutSetEntity(workoutExerciseId = workoutExerciseId, position = firstPosition + index, isDone = true)
+                    .withValues(set.values),
+            )
+        }
+
+    /**
+     * Usuwa ćwiczenie z zapisanego treningu (F-75). Trening bez ćwiczeń nie może zostać w historii,
+     * więc ostatnie znika razem z nim. Trwającego treningu nie rusza: tam trzeba też sprawdzić przerwę.
+     */
+    suspend fun deleteExercise(workoutExerciseId: Long) = write { userId ->
+        val workoutId = dao.getExercise(workoutExerciseId, userId)?.workoutId ?: return@write
+        if (sessionDao.getActiveWorkoutId(userId) == workoutId) return@write
+        sessionDao.deleteExercise(workoutExerciseId)
+        val left = sessionDao.getExerciseIds(workoutId)
+        left.forEachIndexed { position, id -> sessionDao.setExercisePosition(id, position) }
+        if (left.isEmpty()) dao.deleteWorkout(workoutId, userId)
+    }
+
+    private suspend fun getUserId(): Long = users.observeCurrentUser().filterNotNull().first().id
+
+    private suspend fun <T> write(block: suspend (userId: Long) -> T): T {
+        val userId = getUserId()
+        return database.withTransaction { block(userId) }
+    }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun observe(rows: (userId: Long) -> Flow<List<SavedWorkoutRow>>): Flow<List<Workout>> =

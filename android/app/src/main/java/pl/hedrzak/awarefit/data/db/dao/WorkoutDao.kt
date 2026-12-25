@@ -81,6 +81,29 @@ interface WorkoutDao {
     )
     fun observeBodyWeights(userId: Long): Flow<List<BodyWeightRow>>
 
+    /** Jeden trening użytkownika, także trwający. */
+    @Transaction
+    @Query("SELECT * FROM workout WHERE id = :workoutId AND owner_user_id = :userId")
+    suspend fun getWorkout(workoutId: Long, userId: Long): SavedWorkoutRow?
+
+    /** Ćwiczenie z dowolnego treningu użytkownika, także z trwającego. */
+    @Query(
+        """
+        SELECT we.* FROM workout_exercise we JOIN workout w ON w.id = we.workout_id
+        WHERE we.id = :workoutExerciseId AND w.owner_user_id = :userId
+        """,
+    )
+    suspend fun getExercise(workoutExerciseId: Long, userId: Long): WorkoutExerciseEntity?
+
+    /** Zwraca liczbę zmienionych wierszy; 0 = użytkownik nie ma takiego treningu. */
+    @Query(
+        """
+        UPDATE workout SET title = :title, note = :note, started_at = :startedAt
+        WHERE id = :workoutId AND owner_user_id = :userId
+        """,
+    )
+    suspend fun updateWorkout(workoutId: Long, userId: Long, title: String, note: String?, startedAt: Long): Int
+
     /** Razem z treningiem baza usuwa jego ćwiczenia i serie. */
     @Query(
         """

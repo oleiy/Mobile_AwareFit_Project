@@ -1,5 +1,6 @@
 package pl.hedrzak.awarefit.domain.model
 
+import java.io.Serializable
 import pl.hedrzak.awarefit.domain.calc.DEFAULT_REST_SECONDS
 import pl.hedrzak.awarefit.domain.calc.setHint
 
@@ -33,8 +34,9 @@ data class SetValues(
     val durationSeconds: Int? = null,
     val distanceM: Int? = null,
     val rir: Int? = null,
-)
+) : Serializable
 
+/** Serie w edytorze zapisują się w stanie ekranu, stąd [Serializable]. */
 data class WorkoutSet(
     val id: Long,
     val isDone: Boolean,
@@ -43,7 +45,7 @@ data class WorkoutSet(
     val previous: SetValues? = null,
     /** Kopia celu z planu; puste = seria bez celu. */
     val target: PlanSet? = null,
-) {
+) : Serializable {
     /** To, co ✓ wpisze w puste pola. */
     val hint: SetValues? get() = setHint(previous, target)
 }
@@ -63,7 +65,7 @@ data class WorkoutExercise(
     /** Liczba serii w planie, niezależna od serii usuniętych i dodanych w treningu; 0 = ćwiczenie spoza planu. */
     val plannedSetCount: Int = 0,
     val note: String? = null,
-) {
+) : Serializable {
     /** Kolumny tabeli serii. Przy cardio nie pytamy o powtórzenia w zapasie. */
     val setFields: List<SetField> get() = if (isCardio) logType.fields else logType.fields + SetField.RIR
 
@@ -107,6 +109,7 @@ data class ActiveSession(
     /** Kopie nazw z chwili startu; bez nazwy planu to pusty trening. */
     val planName: String? = null,
     val systemName: String? = null,
+    val note: String? = null,
     val startedAt: Long,
     /** Czas naliczony do ostatniego wstrzymania. */
     val durationSeconds: Long,

@@ -1,9 +1,14 @@
 package pl.hedrzak.awarefit.ui.component
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
@@ -19,11 +24,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -177,4 +188,76 @@ fun rememberGuardedBack(hasChanges: Boolean, onBack: () -> Unit): () -> Unit {
         )
     }
     return { if (hasChanges) isAsking = true else onBack() }
+}
+
+/**
+ * Jak [rememberGuardedBack], ale przy niezapisanych zmianach proponuje też ich zapis (L5).
+ * Zamknięcie okna bez wyboru wraca do edycji.
+ */
+@Composable
+fun rememberSavingBack(hasChanges: Boolean, body: String, onSave: () -> Unit, onBack: () -> Unit): () -> Unit {
+    var isAsking by rememberSaveable { mutableStateOf(false) }
+    BackHandler(enabled = hasChanges) { isAsking = true }
+    if (isAsking) {
+        ConfirmDialog(
+            title = stringResource(R.string.changes_save_title),
+            body = body,
+            confirmLabel = stringResource(R.string.action_save),
+            dismissLabel = stringResource(R.string.changes_drop),
+            isDismissDestructive = true,
+            onConfirm = {
+                isAsking = false
+                onSave()
+            },
+            onDismissClick = {
+                isAsking = false
+                onBack()
+            },
+            onDismiss = { isAsking = false },
+        )
+    }
+    return { if (hasChanges) isAsking = true else onBack() }
+}
+
+/** Pole, którego wartość wybiera się w osobnym oknie: wygląda jak reszta formularza, a działa jak przycisk. */
+@Composable
+fun PickerField(
+    value: String,
+    label: String,
+    @DrawableRes icon: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    error: String? = null,
+    /** Ekran ma przewinąć się do pola, bo przez nie nie udał się zapis. */
+    shouldShow: Boolean = false,
+    onShown: () -> Unit = {},
+) {
+    val requester = remember { BringIntoViewRequester() }
+    LaunchedEffect(shouldShow) {
+        if (shouldShow) {
+            requester.bringIntoView()
+            onShown()
+        }
+    }
+    Box(modifier.bringIntoViewRequester(requester)) {
+        AwareTextField(
+            value = value,
+            onValueChange = {},
+            label = label,
+            readOnly = true,
+            // Długa data łamie się, zamiast znikać za krawędzią.
+            singleLine = false,
+            isError = error != null,
+            supportingText = error?.let { { Text(it) } },
+            trailingIcon = { Icon(painterResource(icon), contentDescription = null) },
+            modifier = Modifier.fillMaxWidth().focusProperties { canFocus = false }.clearAndSetSemantics {},
+        )
+        Box(
+            Modifier
+                .matchParentSize()
+                .clip(MaterialTheme.shapes.large)
+                .clickable(role = Role.Button, onClick = onClick)
+                .semantics { contentDescription = listOfNotNull(label, value, error).joinToString() },
+        )
+    }
 }
