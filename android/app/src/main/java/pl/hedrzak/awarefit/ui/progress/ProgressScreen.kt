@@ -3,6 +3,7 @@ package pl.hedrzak.awarefit.ui.progress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,25 +25,28 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import pl.hedrzak.awarefit.R
-import pl.hedrzak.awarefit.domain.calc.VolumePeriod
 import pl.hedrzak.awarefit.domain.model.PersonalRecord
 import pl.hedrzak.awarefit.domain.model.TrainedBalance
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.EmptyState
+import pl.hedrzak.awarefit.ui.component.ExerciseThumbnail
+import pl.hedrzak.awarefit.ui.component.GroupLabel
 import pl.hedrzak.awarefit.ui.component.IconLabel
+import pl.hedrzak.awarefit.ui.component.LocalExerciseInfo
 import pl.hedrzak.awarefit.ui.component.RecordRow
 import pl.hedrzak.awarefit.ui.component.ShareRow
 import pl.hedrzak.awarefit.ui.component.recordGainText
 import pl.hedrzak.awarefit.ui.component.recordName
 import pl.hedrzak.awarefit.ui.component.recordValueText
+import pl.hedrzak.awarefit.ui.exercise.ExerciseProgressContent
 import pl.hedrzak.awarefit.ui.format.formatDate
 import pl.hedrzak.awarefit.ui.format.formatLongDate
 
 /** Tyle pominiętych partii wymieniamy z nazwy. */
 private const val NAMED_SKIPPED = 3
 
-/** Zakładka Progres: objętość (J1, J9, J10), kalendarz i passa (J3, J4), rekordy (J5) i balans partii (J6). */
+/** Zakładka Progres: objętość (J1, J9, J10), kalendarz i passa (J3, J4), ćwiczenie w czasie (J7), rekordy (J5) i balans partii (J6). */
 @Composable
 fun ProgressScreen(
     onRecordsClick: () -> Unit,
@@ -49,9 +54,19 @@ fun ProgressScreen(
     /** Przejście do zakładki Trening, gdy nie ma jeszcze żadnego treningu (J11). */
     onStartClick: () -> Unit,
     onHistoryClick: (workoutId: Long) -> Unit,
+    onPickExerciseClick: () -> Unit,
+    /** Ćwiczenie wybrane w słowniku; puste = nic nowego. */
+    pickedExerciseId: Long?,
+    onPickedExerciseShown: () -> Unit,
     viewModel: ProgressViewModel = viewModel(factory = ProgressViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(pickedExerciseId) {
+        if (pickedExerciseId != null) {
+            viewModel.onExerciseSelected(pickedExerciseId)
+            onPickedExerciseShown()
+        }
+    }
     if (state.isLoading) return
     if (!state.hasWorkouts) {
         EmptyState(
@@ -65,17 +80,12 @@ fun ProgressScreen(
         return
     }
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        state.volume?.let {
-            // Przyciski mają po 8 dp pola dotyku nad i pod sobą, więc widać zwykłe 16 i 12 dp.
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                PeriodToggle(VolumePeriod.entries, it.period, viewModel::onPeriodSelected)
-                VolumeCard(it)
-            }
-        }
+        state.volume?.let { VolumeCard(it, viewModel::onPeriodSelected) }
         state.calendar?.let { CalendarCard(it, viewModel::onMonthSelected, viewModel::onDaySelected) }
+        state.exercise?.let { ExerciseCard(it, onPickExerciseClick) }
         RecordsCard(state.recentRecords, onRecordsClick)
         BalanceCard(state.weekBalance, onBalanceClick)
     }
@@ -106,6 +116,32 @@ private fun CardHeader(title: String, modifier: Modifier = Modifier, action: @Co
 @Composable
 internal fun MutedText(text: String) {
     Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+/** Postęp w jednym ćwiczeniu, wybieranym ze słownika. */
+@Composable
+private fun ExerciseCard(exercise: ChartedExercise, onPickClick: () -> Unit) {
+    val openInfo = LocalExerciseInfo.current
+    AwareCard(
+        header = {
+            CardHeader(stringResource(R.string.progress_exercise), Modifier.padding(vertical = 8.dp)) {
+                TextButton(onPickClick) { Text(stringResource(R.string.progress_change_exercise)) }
+            }
+        },
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            ExerciseThumbnail(exercise.imagePath, 56.dp, exercise.name, { openInfo(exercise.id) })
+            Column(Modifier.weight(1f)) {
+                Text(exercise.name, style = MaterialTheme.typography.titleMedium)
+                GroupLabel(exercise.isCardio, exercise.muscles)
+            }
+        }
+        if (exercise.progress.isEmpty()) {
+            MutedText(stringResource(R.string.progress_exercise_empty))
+        } else {
+            ExerciseProgressContent(exercise.progress, exercise.logType, MaterialTheme.colorScheme.surfaceContainer)
+        }
+    }
 }
 
 @Composable

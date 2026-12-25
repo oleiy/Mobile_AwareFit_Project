@@ -67,6 +67,7 @@ import pl.hedrzak.awarefit.ui.component.BackButton
 import pl.hedrzak.awarefit.ui.component.EmptyState
 import pl.hedrzak.awarefit.ui.component.ExerciseThumbnail
 import pl.hedrzak.awarefit.ui.component.FilterButton
+import pl.hedrzak.awarefit.ui.navigation.ExerciseTarget
 import pl.hedrzak.awarefit.ui.theme.AwareColors
 
 
@@ -79,19 +80,20 @@ fun ExercisesScreen(
     onPicked: ((List<Long>) -> Unit)? = null,
     /** Podane = zamiana tego ćwiczenia: można zaznaczyć tylko jedno. */
     replacedName: String? = null,
-    /** Wybór do planu, a nie do treningu. */
-    isForPlan: Boolean = false,
+    /** Skąd otwarto wybór. Do wykresu wybiera samo dotknięcie ćwiczenia, bez zaznaczania. */
+    target: ExerciseTarget = ExerciseTarget.DICTIONARY,
     viewModel: ExercisesViewModel = viewModel(factory = ExercisesViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val query = viewModel.query
     val filter by viewModel.filter.collectAsStateWithLifecycle()
     val selectedIds by viewModel.selectedIds.collectAsStateWithLifecycle()
-    val details by viewModel.details.collectAsStateWithLifecycle()
+    val details by viewModel.info.details.collectAsStateWithLifecycle()
     var isMuscleSheetOpen by rememberSaveable { mutableStateOf(false) }
     var isFunctionSheetOpen by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val focusManager = LocalFocusManager.current
+    val isForChart = target == ExerciseTarget.PROGRESS
 
     // Po zmianie filtra lista zaczyna się od góry.
     var shownFilter by rememberSaveable { mutableStateOf(filter.toString()) }
@@ -109,7 +111,8 @@ fun ExercisesScreen(
                     when {
                         onPicked == null -> R.string.exercises_title
                         replacedName != null -> R.string.session_swap_exercise
-                        isForPlan -> R.string.plan_add_to
+                        target == ExerciseTarget.PLAN -> R.string.plan_add_to
+                        isForChart -> R.string.progress_pick_exercise
                         else -> R.string.session_add_exercise
                     },
                 ),
@@ -162,7 +165,7 @@ fun ExercisesScreen(
                 itemsIndexed(exercises, key = { _, it -> "$section-${it.id}" }) { index, exercise ->
                     val openDetails = {
                         focusManager.clearFocus()
-                        viewModel.onExerciseClick(exercise.id)
+                        viewModel.info.open(exercise.id)
                     }
                     ExerciseRow(
                         exercise = exercise,
@@ -171,10 +174,12 @@ fun ExercisesScreen(
                             ?.name?.replaceFirstChar { it.uppercase() },
                         index = index,
                         count = exercises.size,
-                        isSelected = if (onPicked == null) null else exercise.id in selectedIds,
+                        isSelected = if (onPicked == null || isForChart) null else exercise.id in selectedIds,
                         onClick = {
                             if (onPicked == null) {
                                 openDetails()
+                            } else if (isForChart) {
+                                onPicked(listOf(exercise.id))
                             } else {
                                 viewModel.onSelectionToggle(exercise.id, isSingle = replacedName != null)
                             }
@@ -245,11 +250,11 @@ fun ExercisesScreen(
         )
     }
     details?.let { shown ->
-        val results by viewModel.results.collectAsStateWithLifecycle()
+        val results by viewModel.info.results.collectAsStateWithLifecycle()
         ExerciseDetailsSheet(
             details = shown,
             results = results,
-            onDismiss = viewModel::onDetailsDismiss,
+            onDismiss = viewModel.info::close,
             // Razem z ćwiczeniami zaznaczonymi wcześniej, żeby wybór nie przepadł.
             onAdd = onPicked?.let { pick ->
                 {
@@ -260,7 +265,8 @@ fun ExercisesScreen(
             addLabel = stringResource(
                 when {
                     replacedName != null -> R.string.details_swap
-                    isForPlan -> R.string.plan_add_to
+                    target == ExerciseTarget.PLAN -> R.string.plan_add_to
+                    isForChart -> R.string.progress_show_exercise
                     else -> R.string.details_add
                 },
             ),
@@ -484,6 +490,8 @@ private fun ExerciseRow(
             exercise.imagePath,
             // Przy dużym tekście rysunek oddaje miejsce napisom.
             size = if (LocalDensity.current.fontScale >= 1.5f) 56.dp else 80.dp,
+            name = exercise.name,
+            onInfoClick = onInfoClick,
             isChecked = isSelected == true,
             // Na zaznaczonym wierszu inny niż tło.
             containerColor = with(MaterialTheme.colorScheme) {

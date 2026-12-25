@@ -1,6 +1,7 @@
 package pl.hedrzak.awarefit.ui.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -10,12 +11,18 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -25,23 +32,36 @@ import pl.hedrzak.awarefit.R
 
 private val PADDING = 4.dp
 
+/** Otwiera informacje o ćwiczeniu nad bieżącym ekranem; ustawiane raz, wokół całej nawigacji. */
+val LocalExerciseInfo = staticCompositionLocalOf<(exerciseId: Long) -> Unit> { {} }
+
 /**
  * Rysunek ćwiczenia w ciemnym kwadracie (sam rysunek jest biały). Nazwa stoi zawsze obok,
  * więc czytnik go pomija; [checkedDescription] podaj, gdy znak ✓ mówi coś, czego nie ma w tekście.
+ * Z [onInfoClick] dotknięcie rysunku pokazuje informacje o ćwiczeniu [name].
  */
 @Composable
 fun ExerciseThumbnail(
     path: String?,
     size: Dp,
+    name: String,
+    onInfoClick: () -> Unit,
     modifier: Modifier = Modifier,
     isChecked: Boolean = false,
     checkedDescription: String? = null,
     containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
 ) {
     val colors = MaterialTheme.colorScheme
+    val infoLabel = stringResource(R.string.exercises_info, name)
     Box(modifier) {
         Box(
-            Modifier.size(size).background(containerColor, MaterialTheme.shapes.medium).padding(PADDING),
+            Modifier
+                .size(size)
+                .clip(MaterialTheme.shapes.medium)
+                .background(containerColor)
+                .clickable(role = Role.Button, onClick = onInfoClick)
+                .semantics { contentDescription = infoLabel }
+                .padding(PADDING),
             contentAlignment = Alignment.Center,
         ) {
             if (path == null) {

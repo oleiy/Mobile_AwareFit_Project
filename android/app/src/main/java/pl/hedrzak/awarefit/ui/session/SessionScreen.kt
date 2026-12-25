@@ -82,6 +82,7 @@ import pl.hedrzak.awarefit.ui.component.EmptyState
 import pl.hedrzak.awarefit.ui.component.ExerciseThumbnail
 import pl.hedrzak.awarefit.ui.component.GroupLabel
 import pl.hedrzak.awarefit.ui.component.IconLabel
+import pl.hedrzak.awarefit.ui.component.LocalExerciseInfo
 import pl.hedrzak.awarefit.ui.component.NumberedExerciseRow
 import pl.hedrzak.awarefit.ui.component.RestTimeSheet
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
@@ -616,7 +617,8 @@ private fun ExerciseCard(
             }
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                ExerciseThumbnail(exercise.imagePath, THUMBNAIL_SIZE)
+                val openInfo = LocalExerciseInfo.current
+                ExerciseThumbnail(exercise.imagePath, THUMBNAIL_SIZE, exercise.name, { openInfo(exercise.exerciseId) })
                 Column(Modifier.weight(1f)) {
                     Text(
                         exercise.name,
@@ -809,9 +811,12 @@ private fun CompletedHeader(item: SessionExerciseUi, onClick: () -> Unit, modifi
     ) {
         val completed = stringResource(R.string.session_completed)
         if (item.isExpanded) {
+            val openInfo = LocalExerciseInfo.current
             ExerciseThumbnail(
                 item.exercise.imagePath,
                 THUMBNAIL_SIZE,
+                item.exercise.name,
+                { openInfo(item.exercise.exerciseId) },
                 isChecked = true,
                 checkedDescription = completed,
             )

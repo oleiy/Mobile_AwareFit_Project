@@ -9,9 +9,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
+import kotlin.math.abs
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.calc.ExerciseProgress
 import pl.hedrzak.awarefit.domain.calc.axisValues
@@ -27,20 +29,30 @@ import pl.hedrzak.awarefit.ui.format.formatChartDate
 import pl.hedrzak.awarefit.ui.format.formatDayMonth
 import pl.hedrzak.awarefit.ui.format.formatDuration
 import pl.hedrzak.awarefit.ui.format.formatNumber
-import kotlin.math.abs
 
 /** Postęp w ćwiczeniu (J14, D11): ostatni wynik, zmiana i wykres z przełącznikiem 1RM / ciężar / objętość. */
 @Composable
 fun ExerciseProgressCard(progress: List<ExerciseProgress>, logType: LogType) {
+    SheetCard(stringResource(R.string.details_progress)) {
+        ExerciseProgressContent(progress, logType, MaterialTheme.colorScheme.surfaceContainerHigh)
+    }
+}
+
+/** Środek karty postępu, wspólny dla informacji o ćwiczeniu i zakładki Progres. */
+@Composable
+fun ExerciseProgressContent(
+    progress: List<ExerciseProgress>,
+    logType: LogType,
+    /** Tło karty, na którym leży wykres. */
+    background: Color,
+) {
     var chosen by rememberSaveable { mutableStateOf(progress.first().type) }
     val shown = progress.find { it.type == chosen } ?: progress.first()
-    SheetCard(stringResource(R.string.details_progress)) {
-        if (progress.size > 1) {
-            ViewToggle(progress.map { it.type to stringResource(it.type.shortName) }, shown.type, { chosen = it })
-        }
-        Summary(shown, logType)
-        if (shown.hasTrend) Chart(shown, logType)
+    if (progress.size > 1) {
+        ViewToggle(progress.map { it.type to stringResource(it.type.shortName) }, shown.type, { chosen = it })
     }
+    Summary(shown, logType)
+    if (shown.hasTrend) Chart(shown, logType, background)
 }
 
 @Composable
@@ -64,7 +76,7 @@ private fun Summary(progress: ExerciseProgress, logType: LogType) {
 }
 
 @Composable
-private fun Chart(progress: ExerciseProgress, logType: LogType) {
+private fun Chart(progress: ExerciseProgress, logType: LogType, background: Color) {
     val values = progress.points.map { it.value }
     ProgressChart(
         values = values,
@@ -80,7 +92,7 @@ private fun Chart(progress: ExerciseProgress, logType: LogType) {
             recordValueText(progress.type, progress.last.value, logType),
             recordValueText(progress.type, values.max(), logType),
         ),
-        background = MaterialTheme.colorScheme.surfaceContainerHigh,
+        background = background,
     )
 }
 

@@ -147,7 +147,7 @@ Jedna wypełniona akcja w trwającym treningu **[zalecenie]**: „Zakończ” wy
 | Tabela serii | własny komponent, rozdział 3 | |
 | Kalendarz passy | własny komponent | Dzień to jeden przycisk 48 dp z pełnym opisem („12 listopada, trening, rekord”) |
 | Wykres | `Canvas` | Rozdział 2.6 |
-| Obraz ćwiczenia | `AsyncImage`, miniatura: wspólny `ExerciseThumbnail`; w informacjach `ExerciseDrawings` (`HorizontalPager`) | W informacjach dwa rysunki, pierwszy i ostatni z bazy, po jednym na stronie, ze strzałką i kropkami; środkowy ma grubszą kreskę i go nie pokazujemy (25.12.2026). Opis „Rysunek: nazwa”; miniatura obok nazwy ma opis `null`. W sesji miniatura (64 dp) jest tylko na otwartej karcie, zwinięta pokazuje sam znak ukończenia; pod nazwą na otwartej karcie jest partia główna w `primary` (decyzje autora, 24.12.2026) |
+| Obraz ćwiczenia | `AsyncImage`, miniatura: wspólny `ExerciseThumbnail`; w informacjach `ExerciseDrawings` (`HorizontalPager`) | W informacjach dwa rysunki, pierwszy i ostatni z bazy, po jednym na stronie, ze strzałką i kropkami; środkowy ma grubszą kreskę i go nie pokazujemy (25.12.2026). Opis „Rysunek: nazwa”. Dotknięcie miniatury na każdym ekranie otwiera informacje o ćwiczeniu, więc ma ona opis „Informacje: nazwa” (25.12.2026). W sesji miniatura (64 dp) jest tylko na otwartej karcie, zwinięta pokazuje sam znak ukończenia; pod nazwą na otwartej karcie jest partia główna w `primary` (decyzje autora, 24.12.2026) |
 
 ### 2.4 Wprowadzanie danych
 
@@ -186,6 +186,7 @@ Jeśli zawartość arkusza nie mieści się na pełnej wysokości albo prowadzi 
 MD3 nie opisuje wykresów, więc to **[zalecenie]** oparte na kontraście i zasadzie „kolor nigdy sam”.
 
 - Jeden wygląd serii: wszystkie słupki mają ten sam gradient od fioletu u podstawy do `primary` na szczycie (`AwareColors.barGradient`, decyzja autora z 25.12.2026) i **wpisaną wartość**; linia `primary`.
+- Przełącznik okresu stoi w karcie wykresu, pod tytułem i nad kafelkami, bo „Rok” zmienia także kafelki (25.12.2026).
 - Postęp w ćwiczeniu: wspólny `ProgressChart`, najlepszy wynik z każdego z 8 ostatnich treningów, wartość nad każdym punktem; przełącznik pokazuje tylko te wyniki, które ćwiczenie ma.
 - Siatka `outlineVariant`, podpisy osi `bodySmall` w `onSurfaceVariant`. Najwyżej 4 linie poziome.
 - Oś objętości zaczyna się od zera. Oś 1RM i ciężaru może nie, ale skala jest podpisana.

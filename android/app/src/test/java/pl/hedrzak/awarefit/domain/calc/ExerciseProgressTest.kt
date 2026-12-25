@@ -61,6 +61,15 @@ class ExerciseProgressTest {
     }
 
     @Test
+    fun `bez wyboru pokazujemy ćwiczenie z największej liczby treningów`() {
+        fun of(id: Long) = exercise(LogType.WEIGHT_REPS, lift(80.0, 5)).copy(exerciseId = id)
+        // Dwa razy w jednym treningu to nadal jeden trening.
+        assertEquals(7L, mostTrainedExerciseId(listOf(workout(1, of(7)), workout(2, of(7)), workout(3, of(8), of(8), of(8)))))
+        assertEquals(8L, mostTrainedExerciseId(listOf(workout(1, of(7)), workout(2, of(8)))))
+        assertEquals(null, mostTrainedExerciseId(emptyList()))
+    }
+
+    @Test
     fun `oś obejmuje wyniki okrągłymi liniami`() {
         assertEquals(listOf(125.0, 130.0, 135.0, 140.0, 145.0), axisValuesBetween(128.2, 142.8))
         listOf(100.0 to 100.0, 0.5 to 97.0, 12.0 to 13.0, 60.0 to 61.3, 1.25 to 1.25).forEach { (min, max) ->

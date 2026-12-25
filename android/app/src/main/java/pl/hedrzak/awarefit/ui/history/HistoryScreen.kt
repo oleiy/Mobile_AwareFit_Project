@@ -111,7 +111,15 @@ fun HistoryScreen(
             state.months.forEach { month ->
                 item(key = month.month.toString()) { MonthHeader(month.month, monthText(month)) }
                 items(month.workouts, key = { it.workout.id }) { item ->
-                    WorkoutCard(item, onDelete = { viewModel.onDelete(item.workout.id) })
+                    WorkoutCard(
+                        item,
+                        onDelete = { viewModel.onDelete(item.workout.id) },
+                        onCollapse = {
+                            // Zwijana od dołu długa karta uciekłaby nad ekran, więc wracamy na jej początek.
+                            val row = list.layoutInfo.visibleItemsInfo.find { it.key == item.workout.id }
+                            if (row != null && row.offset < 0) list.requestScrollToItem(row.index)
+                        },
+                    )
                 }
             }
         }

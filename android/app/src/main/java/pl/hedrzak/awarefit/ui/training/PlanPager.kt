@@ -1,5 +1,6 @@
 package pl.hedrzak.awarefit.ui.training
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -14,20 +15,25 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,7 +50,7 @@ import pl.hedrzak.awarefit.ui.plan.Tag
 import pl.hedrzak.awarefit.ui.plan.WeekdayTag
 import pl.hedrzak.awarefit.ui.plan.shortTargetText
 
-private const val SHOWN_EXERCISES = 3
+private const val SHOWN_EXERCISES = 4
 
 /** Tyle kropek mieści się w wierszu także na wąskim ekranie. */
 private const val MAX_DOTS = 12
@@ -71,8 +77,13 @@ fun PlanPager(
         onShown(ids)
     }
     val shownId = ids.getOrNull(pager.settledPage)
-    LaunchedEffect(shownId) { if (shownId != null) onPlanShown(shownId) }
-    // Karty mają wspólną wysokość, żeby przyciski nie skakały przy przewijaniu.
+    var expandedId by rememberSaveable { mutableStateOf<Long?>(null) }
+    LaunchedEffect(shownId) {
+        if (shownId != null) onPlanShown(shownId)
+        // Rozwinięta karta zostawiłaby pustkę pod krótszą sąsiednią.
+        if (expandedId != shownId) expandedId = null
+    }
+    // Zwinięte karty mają wspólną wysokość, żeby przyciski nie skakały przy przewijaniu.
     val density = LocalDensity.current
     var contentHeight by remember(plans, density) { mutableIntStateOf(0) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -86,15 +97,18 @@ fun PlanPager(
         ) { page ->
             // Podczas usuwania planu strona może jeszcze chwilę istnieć.
             plans.getOrNull(page)?.let { plan ->
+                val isExpanded = plan.id == expandedId
                 TrainingPlanCard(
                     plan = plan,
                     isToday = today in plan.weekdays,
                     onStart = { onStart(plan.id) },
                     onEdit = { onEdit(plan.id) },
                     onDelete = { onDelete(plan.id) },
+                    isExpanded = isExpanded,
+                    onExpandToggle = { expandedId = if (isExpanded) null else plan.id },
                     contentModifier = Modifier
                         .heightIn(min = with(density) { contentHeight.toDp() })
-                        .onSizeChanged { contentHeight = maxOf(contentHeight, it.height) },
+                        .onSizeChanged { if (!isExpanded) contentHeight = maxOf(contentHeight, it.height) },
                 )
             }
         }
@@ -120,6 +134,8 @@ private fun TrainingPlanCard(
     onStart: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
+    isExpanded: Boolean,
+    onExpandToggle: () -> Unit,
     contentModifier: Modifier,
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
@@ -155,7 +171,7 @@ private fun TrainingPlanCard(
                 }
                 PlanOptionsMenu(plan, onEdit, onDelete, Modifier.offset(x = 12.dp, y = (-12).dp))
             }
-            Exercises(plan)
+            if (plan.exercises.isNotEmpty()) Exercises(plan, isExpanded, onExpandToggle)
             if (plan.exercises.isEmpty()) {
                 Text(
                     stringResource(R.string.training_plan_empty),
@@ -179,11 +195,14 @@ private fun TrainingPlanCard(
     }
 }
 
+/** Pierwsze ćwiczenia planu, a po dotknięciu „+ 4 więcej” wszystkie. */
 @Composable
-private fun Exercises(plan: PlanSummary) {
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    plan.exercises.take(SHOWN_EXERCISES).forEach { exercise ->
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+private fun Exercises(plan: PlanSummary, isExpanded: Boolean, onExpandToggle: () -> Unit) {
+    val hiddenCount = plan.exercises.size - SHOWN_EXERCISES
+    val shown = if (isExpanded) plan.exercises else plan.exercises.take(SHOWN_EXERCISES)
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        shown.forEachIndexed { index, exercise ->
+            if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Row(
                 Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -198,18 +217,41 @@ private fun Exercises(plan: PlanSummary) {
                 Text(
                     shortTargetText(exercise.sets, exercise.logType),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = muted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+        }
+        if (hiddenCount > 0) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            ExpandRow(
+                if (isExpanded) stringResource(R.string.action_collapse) else stringResource(R.string.training_more, hiddenCount),
+                isExpanded,
+                onExpandToggle,
+            )
         }
     }
-    val hiddenCount = plan.exercises.size - SHOWN_EXERCISES
-    if (hiddenCount > 0) {
-        Text(
-            stringResource(R.string.training_more, hiddenCount),
-            style = MaterialTheme.typography.bodySmall,
-            color = muted,
+}
+
+@Composable
+private fun ExpandRow(text: String, isExpanded: Boolean, onClick: () -> Unit) {
+    val color = MaterialTheme.colorScheme.primary
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(
+                onClickLabel = stringResource(if (isExpanded) R.string.action_collapse else R.string.action_expand),
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .heightIn(min = 48.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text, style = MaterialTheme.typography.labelLarge, color = color)
+        Icon(
+            painterResource(if (isExpanded) R.drawable.ic_chevron_up else R.drawable.ic_chevron_down),
+            contentDescription = null,
+            tint = color,
         )
     }
 }

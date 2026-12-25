@@ -5,6 +5,7 @@ import kotlin.math.floor
 import kotlin.math.log10
 import kotlin.math.pow
 import pl.hedrzak.awarefit.domain.model.RecordType
+import pl.hedrzak.awarefit.domain.model.Workout
 
 /** Tyle ostatnich treningów pokazuje wykres ćwiczenia (J14). */
 private const val SHOWN_WORKOUTS = 8
@@ -41,6 +42,13 @@ fun exerciseProgress(performances: List<ExercisePerformance>): List<ExerciseProg
             ?.let { ExerciseProgress(type, it) }
     }
 }
+
+/** Ćwiczenie z największej liczby treningów, a przy remisie to robione ostatnio. */
+fun mostTrainedExerciseId(workouts: List<Workout>): Long? =
+    workouts.flatMap { workout -> workout.exercises.map { it.exerciseId }.distinct().map { it to workout.startedAt } }
+        .groupBy({ it.first }, { it.second })
+        .maxWithOrNull(compareBy({ it.value.size }, { it.value.max() }))
+        ?.key
 
 /** Okrągłe linie osi obejmujące [min] i [max], najwyżej pięć; oś nie musi zaczynać się od zera. */
 fun axisValuesBetween(min: Double, max: Double): List<Double> {

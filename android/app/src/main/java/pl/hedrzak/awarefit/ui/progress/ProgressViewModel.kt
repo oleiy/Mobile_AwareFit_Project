@@ -16,25 +16,43 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import pl.hedrzak.awarefit.appContainer
 import pl.hedrzak.awarefit.data.repository.ExerciseRepository
 import pl.hedrzak.awarefit.data.repository.WorkoutRepository
 import pl.hedrzak.awarefit.domain.calc.CalendarMonth
 import pl.hedrzak.awarefit.domain.calc.DatedVolume
+import pl.hedrzak.awarefit.domain.calc.ExerciseProgress
 import pl.hedrzak.awarefit.domain.calc.HistoryWorkout
 import pl.hedrzak.awarefit.domain.calc.VolumePeriod
 import pl.hedrzak.awarefit.domain.calc.VolumeSeries
 import pl.hedrzak.awarefit.domain.calc.calendarMonth
 import pl.hedrzak.awarefit.domain.calc.datedVolumes
+import pl.hedrzak.awarefit.domain.calc.exerciseHistory
+import pl.hedrzak.awarefit.domain.calc.exerciseProgress
 import pl.hedrzak.awarefit.domain.calc.historyMonths
+import pl.hedrzak.awarefit.domain.calc.mostTrainedExerciseId
 import pl.hedrzak.awarefit.domain.calc.recordHistory
 import pl.hedrzak.awarefit.domain.calc.trainedBalance
 import pl.hedrzak.awarefit.domain.calc.volumeSeries
+import pl.hedrzak.awarefit.domain.model.LogType
 import pl.hedrzak.awarefit.domain.model.PersonalRecord
 import pl.hedrzak.awarefit.domain.model.TrainedBalance
 import pl.hedrzak.awarefit.domain.model.Workout
 import pl.hedrzak.awarefit.ui.todayFlow
+
+/** Ćwiczenie na karcie postępu. */
+data class ChartedExercise(
+    val id: Long,
+    val name: String,
+    val logType: LogType,
+    val isCardio: Boolean,
+    val muscles: List<String>,
+    val imagePath: String?,
+    /** Puste = brak treningów z tym ćwiczeniem. */
+    val progress: List<ExerciseProgress>,
+)
 
 data class ProgressUiState(
     val isLoading: Boolean = true,
@@ -43,6 +61,7 @@ data class ProgressUiState(
     val calendar: CalendarMonth? = null,
     /** Treningi dnia otwartego w kalendarzu; puste = arkusz zamknięty. */
     val dayWorkouts: List<HistoryWorkout> = emptyList(),
+    val exercise: ChartedExercise? = null,
     /** Od najnowszego, tylko kilka. */
     val recentRecords: List<PersonalRecord> = emptyList(),
     val weekBalance: TrainedBalance = TrainedBalance(),
@@ -53,9 +72,10 @@ internal const val WEEK_DAYS = 7
 private const val PERIOD = "period"
 private const val MONTH = "month"
 private const val DAY = "day"
+private const val EXERCISE = "exercise"
 private const val NO_DAY = Long.MIN_VALUE
 
-/** Okres, miesiąc i otwarty dzień przeżywają obrót i zmianę zakładki. */
+/** Okres, miesiąc, otwarty dzień i wybrane ćwiczenie przeżywają obrót i zmianę zakładki. */
 class ProgressViewModel(
     workouts: WorkoutRepository,
     exercises: ExerciseRepository,
@@ -77,11 +97,27 @@ class ProgressViewModel(
             volumes = datedVolumes(list),
             records = recordHistory(list),
         )
+    }.flowOn(Dispatchers.Default).shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
+
+    /** Bez wyboru to ćwiczenie z największą liczbą treningów, bo jego wykres mówi najwięcej. */
+    private val exercise = combine(history, savedState.getStateFlow<Long?>(EXERCISE, null)) { computed, chosenId ->
+        val details = chosenId?.let { exercises.getDetails(it) }
+            ?: mostTrainedExerciseId(computed.list)?.let { exercises.getDetails(it) }
+            ?: return@combine null
+        ChartedExercise(
+            id = details.id,
+            name = details.name,
+            logType = details.logType,
+            isCardio = details.isCardio,
+            muscles = details.primaryMuscles,
+            imagePath = details.imagePaths.firstOrNull(),
+            progress = exerciseProgress(exerciseHistory(details.id, computed.list).flatMap { it.performances }),
+        )
     }
 
     val uiState: StateFlow<ProgressUiState> =
-        combine(history, exercises.observeMuscleProfile(), todayFlow(), choice) {
-                computed, profile, today, (period, chosenMonth, day) ->
+        combine(history, exercises.observeMuscleProfile(), todayFlow(), choice, exercise) {
+                computed, profile, today, (period, chosenMonth, day), exercise ->
             val zone = ZoneId.systemDefault()
             fun dateOf(time: Long) = Instant.ofEpochMilli(time).atZone(zone).toLocalDate()
             val month = chosenMonth ?: YearMonth.from(today)
@@ -97,6 +133,7 @@ class ProgressViewModel(
                     computed.workouts.filter { dateOf(it.workout.startedAt).toEpochDay() == day }
                         .sortedBy { it.workout.startedAt }
                 },
+                exercise = exercise,
                 recentRecords = computed.records.take(RECENT_RECORDS),
                 weekBalance = trainedBalance(computed.list, profile, WEEK_DAYS, today),
             )
@@ -117,6 +154,10 @@ class ProgressViewModel(
 
     fun onDayDismiss() {
         savedState[DAY] = NO_DAY
+    }
+
+    fun onExerciseSelected(id: Long) {
+        savedState[EXERCISE] = id
     }
 
     private class Computed(

@@ -44,7 +44,7 @@ fun PeriodToggle(periods: List<VolumePeriod>, selected: VolumePeriod, onSelect: 
 
 /** Objętość w Progresie (J1, J9, J10): kafelki z porównaniem i wykres. */
 @Composable
-fun VolumeCard(series: VolumeSeries) {
+fun VolumeCard(series: VolumeSeries, onPeriodSelected: (VolumePeriod) -> Unit) {
     val isMonthly = series.period.isMonthly
     val current = tonnesText(series.current.volumeKg) to
         stringResource(if (isMonthly) R.string.volume_this_month else R.string.volume_this_week)
@@ -54,6 +54,8 @@ fun VolumeCard(series: VolumeSeries) {
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.semantics { heading() },
         )
+        // Nad kafelkami, bo „Rok” zmienia także je, nie tylko wykres.
+        PeriodToggle(VolumePeriod.entries, series.period, onPeriodSelected)
         if (series.hasTrend) {
             val change = series.changePercent
             val changeText = if (change == null) {

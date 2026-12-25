@@ -461,6 +461,11 @@
 
     <string name="progress_empty_title">Jeszcze nie ma czego pokazać</string>
     <string name="progress_empty_body">Zapisz pierwszy trening, a zobaczysz objętość tygodniową, kalendarz z passą, rekordy i balans partii.</string>
+    <string name="progress_exercise">Postęp w ćwiczeniu</string>
+    <string name="progress_change_exercise">Zmień ćwiczenie</string>
+    <string name="progress_exercise_empty">Nie masz jeszcze treningu z tym ćwiczeniem. Wykres pojawi się po drugim.</string>
+    <string name="progress_pick_exercise">Wybierz ćwiczenie</string>
+    <string name="progress_show_exercise">Pokaż postęp</string>
     <string name="progress_records">Ostatnie rekordy</string>
     <string name="progress_all_records">Wszystkie</string>
     <string name="progress_last_week">Ostatnie 7 dni</string>

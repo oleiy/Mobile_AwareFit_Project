@@ -70,6 +70,7 @@ import pl.hedrzak.awarefit.ui.component.EmptyState
 import pl.hedrzak.awarefit.ui.component.ExerciseThumbnail
 import pl.hedrzak.awarefit.ui.component.GroupLabel
 import pl.hedrzak.awarefit.ui.component.IconLabel
+import pl.hedrzak.awarefit.ui.component.LocalExerciseInfo
 import pl.hedrzak.awarefit.ui.component.MenuOption
 import pl.hedrzak.awarefit.ui.component.NumberedExerciseRow
 import pl.hedrzak.awarefit.ui.component.OptionsMenu
@@ -358,7 +359,8 @@ private fun ExpandedCard(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ExerciseThumbnail(exercise.imagePath, 64.dp)
+                val openInfo = LocalExerciseInfo.current
+                ExerciseThumbnail(exercise.imagePath, 64.dp, exercise.name, { openInfo(exercise.exerciseId) })
                 Column(Modifier.weight(1f)) {
                     Text(
                         exercise.name,

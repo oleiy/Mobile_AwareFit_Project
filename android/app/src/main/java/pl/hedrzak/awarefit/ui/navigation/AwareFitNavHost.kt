@@ -33,6 +33,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -41,6 +42,7 @@ import androidx.navigation.toRoute
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
+import pl.hedrzak.awarefit.ui.exercise.ExerciseInfoHost
 import pl.hedrzak.awarefit.ui.exercise.ExercisesScreen
 import pl.hedrzak.awarefit.ui.history.HistoryScreen
 import pl.hedrzak.awarefit.ui.plan.PlanEditScreen
@@ -61,15 +63,28 @@ import pl.hedrzak.awarefit.ui.training.TrainingScreen
 // Wyniki przekazywane do poprzedniego ekranu.
 private const val PICKED_EXERCISES = "pickedExercises"
 private const val PICKED_REPLACEMENT = "pickedReplacement"
+private const val PICKED_FOR_CHART = "pickedForChart"
 private const val WORKOUT_SAVED = "workoutSaved"
 
 @Composable
 fun AwareFitNavHost() {
     val navController = rememberNavController()
+    ExerciseInfoHost { Screens(navController) }
+}
+
+@Composable
+private fun Screens(navController: NavHostController) {
     NavHost(navController, startDestination = MainRoute) {
         composable<MainRoute> { entry ->
             val isWorkoutSaved by entry.savedStateHandle.getStateFlow(WORKOUT_SAVED, false).collectAsStateWithLifecycle()
+            val pickedForChart by entry.savedStateHandle.getStateFlow<Long?>(PICKED_FOR_CHART, null)
+                .collectAsStateWithLifecycle()
             MainTabs(
+                pickedForChart = pickedForChart,
+                onPickedForChartShown = { entry.savedStateHandle[PICKED_FOR_CHART] = null },
+                onPickForChartClick = {
+                    navController.navigate(ExercisesRoute(ExerciseTarget.PROGRESS)) { launchSingleTop = true }
+                },
                 isWorkoutSaved = isWorkoutSaved,
                 onWorkoutSavedShown = { entry.savedStateHandle[WORKOUT_SAVED] = false },
                 onExercisesClick = { navController.navigate(ExercisesRoute()) { launchSingleTop = true } },
@@ -130,17 +145,17 @@ fun AwareFitNavHost() {
                 } else {
                     { ids ->
                         navController.previousBackStackEntry?.savedStateHandle?.let {
-                            if (route.target == ExerciseTarget.SWAP) {
-                                it[PICKED_REPLACEMENT] = ids.first()
-                            } else {
-                                it[PICKED_EXERCISES] = ids.toLongArray()
+                            when (route.target) {
+                                ExerciseTarget.SWAP -> it[PICKED_REPLACEMENT] = ids.first()
+                                ExerciseTarget.PROGRESS -> it[PICKED_FOR_CHART] = ids.first()
+                                else -> it[PICKED_EXERCISES] = ids.toLongArray()
                             }
                         }
                         navController.popBackStack<ExercisesRoute>(inclusive = true)
                     }
                 },
                 replacedName = route.replacedName,
-                isForPlan = route.target == ExerciseTarget.PLAN,
+                target = route.target,
                 onBack = { navController.popBackStack<ExercisesRoute>(inclusive = true) },
                 onSourcesClick = { navController.navigate(SourcesRoute) { launchSingleTop = true } },
             )
@@ -201,6 +216,9 @@ fun AwareFitNavHost() {
 
 @Composable
 private fun MainTabs(
+    pickedForChart: Long?,
+    onPickedForChartShown: () -> Unit,
+    onPickForChartClick: () -> Unit,
     isWorkoutSaved: Boolean,
     onWorkoutSavedShown: () -> Unit,
     onExercisesClick: () -> Unit,
@@ -264,6 +282,9 @@ private fun MainTabs(
                         focusedWorkoutId = it
                         tabController.switchTo(MainTab.HISTORY)
                     },
+                    onPickExerciseClick = onPickForChartClick,
+                    pickedExerciseId = pickedForChart,
+                    onPickedExerciseShown = onPickedForChartShown,
                 )
             }
             composable<HistoryRoute> {

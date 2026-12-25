@@ -1,6 +1,7 @@
 package pl.hedrzak.awarefit.ui.history
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,10 +13,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -44,19 +47,26 @@ import pl.hedrzak.awarefit.ui.format.formatLongDate
 import pl.hedrzak.awarefit.ui.format.formatNumber
 import pl.hedrzak.awarefit.ui.plan.Tag
 
-/** Zapisany trening. Dotknięcie nagłówka pokazuje serie. */
+/** Zapisany trening. Dotknięcie karty w dowolnym miejscu pokazuje albo chowa serie. */
 @Composable
-fun WorkoutCard(item: HistoryWorkout, onDelete: () -> Unit) {
+fun WorkoutCard(item: HistoryWorkout, onDelete: () -> Unit, onCollapse: () -> Unit) {
     val workout = item.workout
     var isExpanded by rememberSaveable { mutableStateOf(false) }
-    AwareCard {
+    val currentOnCollapse by rememberUpdatedState(onCollapse)
+    val toggle = {
+        if (isExpanded) currentOnCollapse()
+        isExpanded = !isExpanded
+    }
+    // Sam gest, bez `clickable`: czytnik ekranu ma przycisk w nagłówku, a serie czyta osobno.
+    AwareCard(Modifier.pointerInput(Unit) { detectTapGestures { toggle() } }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Row(
                 Modifier
                     .weight(1f)
                     .clickable(
                         onClickLabel = stringResource(if (isExpanded) R.string.action_collapse else R.string.action_expand),
-                    ) { isExpanded = !isExpanded }
+                        onClick = toggle,
+                    )
                     .heightIn(min = 48.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,

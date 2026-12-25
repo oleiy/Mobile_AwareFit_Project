@@ -16,7 +16,7 @@ import pl.hedrzak.awarefit.R
 
 /** Do czego służy wybrane ćwiczenie. */
 @Keep
-enum class ExerciseTarget { DICTIONARY, SESSION, SWAP, PLAN }
+enum class ExerciseTarget { DICTIONARY, SESSION, SWAP, PLAN, PROGRESS }
 
 @Serializable
 data class ExercisesRoute(

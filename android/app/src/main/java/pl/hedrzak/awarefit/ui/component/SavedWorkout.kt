@@ -45,7 +45,8 @@ fun SavedExerciseHeader(exercise: WorkoutExercise, total: ExerciseTotal, modifie
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ExerciseThumbnail(exercise.imagePath, THUMBNAIL_SIZE)
+        val openInfo = LocalExerciseInfo.current
+        ExerciseThumbnail(exercise.imagePath, THUMBNAIL_SIZE, exercise.name, { openInfo(exercise.exerciseId) })
         Column(Modifier.weight(1f)) {
             Text(
                 exercise.name,
