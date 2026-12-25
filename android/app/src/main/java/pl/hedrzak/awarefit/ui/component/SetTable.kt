@@ -78,8 +78,11 @@ import pl.hedrzak.awarefit.ui.theme.AwareColors
 internal val BUTTON_WIDTH = 48.dp
 internal val CELL_GAP = 4.dp
 internal const val NUMBER_WEIGHT = 0.7f
-private const val PREVIOUS_WEIGHT = 1.4f
-private val MIN_FIELD_WIDTH = 48.dp
+private const val PREVIOUS_WEIGHT = 1.5f
+/** Obok „Poprzednio” numer serii jest węższy. */
+private const val NARROW_NUMBER_WEIGHT = 0.65f
+/** Na jedną jednostkę wagi kolumny; przy tej wartości kolumna mieści się na ekranie 360 dp. */
+private val MIN_COLUMN_UNIT = 38.dp
 
 /** Część pola „± KG” zajęta przez przełącznik znaku. */
 private val SIGN_WIDTH = 30.dp
@@ -129,18 +132,19 @@ fun SetTable(
     val fields = exercise.setFields
     val screenWidth = LocalWindowInfo.current.containerDpSize.width
     val isStacked = LocalDensity.current.fontScale >= 1.3f
-    // „Poprzednio” jest kolumną tylko wtedy, gdy pola zostają dość szerokie na palec.
+    // „Poprzednio” schodzi pod serię tylko przy dużym tekście i na bardzo wąskim ekranie.
     val hasPreviousColumn = actions != null && !isStacked && run {
         val gaps = CELL_GAP * (fields.size + 2)
-        val weights = NUMBER_WEIGHT + PREVIOUS_WEIGHT + fields.sumOf { it.weight.toDouble() }.toFloat()
-        (screenWidth - TABLE_MARGIN - BUTTON_WIDTH - gaps) / weights >= MIN_FIELD_WIDTH
+        val weights = NARROW_NUMBER_WEIGHT + PREVIOUS_WEIGHT + fields.sumOf { it.weight.toDouble() }.toFloat()
+        (screenWidth - TABLE_MARGIN - BUTTON_WIDTH - gaps) / weights >= MIN_COLUMN_UNIT
     }
+    val numberWeight = if (hasPreviousColumn) NARROW_NUMBER_WEIGHT else NUMBER_WEIGHT
     // Bez pól i przycisków nie ma celów dotyku, więc wiersze mogą być niższe.
     val rowHeight = if (actions == null) 40.dp else 48.dp
     // Kosz odsłania najwyżej jedna seria naraz.
     var openSetId by remember { mutableStateOf<Long?>(null) }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(CELL_GAP)) {
-        Header(logType, fields, isStacked, hasPreviousColumn, hasButtons = actions != null)
+        Header(logType, fields, isStacked, hasPreviousColumn, numberWeight, hasButtons = actions != null)
         sets.forEachIndexed { index, set ->
             key(set.id) {
                 val recordFields = records.filter { it.setId == set.id }.flatMap { it.fields }
@@ -216,7 +220,7 @@ fun SetTable(
                     } else {
                         Column(rowModifier) {
                             CellRow(minHeight = rowHeight) {
-                                number((index + 1).toString(), Alignment.Center, Modifier.weight(NUMBER_WEIGHT))
+                                number((index + 1).toString(), Alignment.Center, Modifier.weight(numberWeight))
                                 if (hasPreviousColumn) {
                                     PreviousCell(previousText(logType, set.previous), Modifier.weight(PREVIOUS_WEIGHT))
                                 }
@@ -237,6 +241,8 @@ fun SetTable(
                         },
                         onDelete = { actions.onDelete(set.id) },
                         deleteLabel = stringResource(R.string.set_delete, index + 1),
+                        // Na bardzo wąskim ekranie pod polami stoi „Poprzednio”, a kosz ma być na ich wysokości.
+                        buttonAlignment = if (isStacked) Alignment.Center else Alignment.TopEnd,
                         content = row,
                     )
                 }
@@ -331,16 +337,25 @@ private fun SetNumber(
 @Composable
 private fun PreviousCell(text: String, modifier: Modifier) {
     val description = stringResource(R.string.set_previous, text)
-    PreviousText(text, modifier.clearAndSetSemantics { contentDescription = description }, TextAlign.Center)
+    val style = MaterialTheme.typography.bodySmall
+    // Jeden wiersz, np. „72,5kg × 7”; gdy się nie mieści, tekst się zmniejsza.
+    Text(
+        text.replace("\u00A0kg", "kg"),
+        style = style,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        softWrap = false,
+        autoSize = TextAutoSize.StepBased(minFontSize = style.fontSize * 0.75f, maxFontSize = style.fontSize),
+        modifier = modifier.clearAndSetSemantics { contentDescription = description },
+    )
 }
 
 @Composable
-private fun PreviousText(text: String, modifier: Modifier = Modifier, textAlign: TextAlign = TextAlign.Start) {
+private fun PreviousText(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = textAlign,
         modifier = modifier,
     )
 }
@@ -362,6 +377,7 @@ private fun Header(
     fields: List<SetField>,
     isStacked: Boolean,
     hasPreviousColumn: Boolean,
+    numberWeight: Float,
     hasButtons: Boolean,
 ) {
     Row(
@@ -369,7 +385,7 @@ private fun Header(
         horizontalArrangement = Arrangement.spacedBy(CELL_GAP),
         verticalAlignment = Alignment.Bottom,
     ) {
-        if (!isStacked) HeaderText(stringResource(R.string.set_column_number), Modifier.weight(NUMBER_WEIGHT))
+        if (!isStacked) HeaderText(stringResource(R.string.set_column_number), Modifier.weight(numberWeight))
         if (hasPreviousColumn) {
             HeaderText(stringResource(R.string.set_column_previous), Modifier.weight(PREVIOUS_WEIGHT))
         }
@@ -645,10 +661,14 @@ internal fun SetValueField(
             ) {
                 if (value.text.isEmpty()) {
                     // Ozdoba: czytnik zna pole z opisu, a podpowiedź nie jest wpisaną wartością.
+                    val style = MaterialTheme.typography.bodyLarge
+                    // Zakres „7–8” w wąskim polu zmniejsza się, zamiast łamać na dwa wiersze.
                     Text(
                         placeholder,
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = style,
                         color = colors.onSurfaceVariant,
+                        softWrap = false,
+                        autoSize = TextAutoSize.StepBased(minFontSize = style.fontSize * 0.7f, maxFontSize = style.fontSize),
                         modifier = Modifier.clearAndSetSemantics {},
                     )
                 }

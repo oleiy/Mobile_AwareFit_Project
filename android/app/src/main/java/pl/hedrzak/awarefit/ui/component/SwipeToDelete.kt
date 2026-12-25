@@ -44,6 +44,8 @@ fun SwipeToDelete(
     onOpenChange: (Boolean) -> Unit,
     onDelete: () -> Unit,
     deleteLabel: String,
+    /** Gdzie stoi kosz; [Alignment.TopEnd], gdy pod wierszem z polami jest jeszcze tekst. */
+    buttonAlignment: Alignment = Alignment.CenterEnd,
     content: @Composable () -> Unit,
 ) {
     val density = LocalDensity.current
@@ -86,7 +88,7 @@ fun SwipeToDelete(
                     contentColor = MaterialTheme.colorScheme.onErrorContainer,
                 ),
                 modifier = Modifier
-                    .align(Alignment.CenterEnd)
+                    .align(buttonAlignment)
                     .offset { IntOffset((width + offset.value).roundToInt(), 0) },
             ) {
                 Icon(painterResource(R.drawable.ic_delete), deleteLabel)
