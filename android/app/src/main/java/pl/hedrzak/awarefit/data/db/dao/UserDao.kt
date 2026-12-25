@@ -52,6 +52,12 @@ interface UserDao {
     @Query("UPDATE user_settings SET is_notifications_enabled = :isEnabled WHERE user_id = $CURRENT_USER")
     suspend fun setNotificationsEnabled(isEnabled: Boolean)
 
+    @Query("UPDATE user_settings SET is_workout_reminder_enabled = :isEnabled WHERE user_id = $CURRENT_USER")
+    suspend fun setWorkoutReminderEnabled(isEnabled: Boolean)
+
+    @Query("UPDATE user_settings SET workout_reminder_minutes = :minutes WHERE user_id = $CURRENT_USER")
+    suspend fun setWorkoutReminderMinutes(minutes: Int)
+
     @Upsert
     suspend fun setAppState(state: AppStateEntity)
 }

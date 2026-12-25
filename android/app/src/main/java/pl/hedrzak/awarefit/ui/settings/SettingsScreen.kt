@@ -61,8 +61,10 @@ import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.BackButton
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.component.SheetOption
+import pl.hedrzak.awarefit.ui.component.TimeOfDayDialog
+import pl.hedrzak.awarefit.ui.format.formatTime
 
-/** Cel tygodniowy, koniec przerwy i informacje o aplikacji. */
+/** Cel tygodniowy, koniec przerwy, przypomnienie o treningu i informacje o aplikacji. */
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
@@ -73,6 +75,7 @@ fun SettingsScreen(
     val snackbar = remember { SnackbarHostState() }
     SaveErrorEffect(state.hasSaveError, snackbar, onRetry = null, viewModel::onSaveErrorDismiss)
     val permission = rememberNotificationPermission()
+    var isTimeOpen by rememberSaveable { mutableStateOf(false) }
 
     AwareScaffold(
         topBar = { AwareTopBar(stringResource(R.string.settings_title), navigationIcon = { BackButton(onBack) }) },
@@ -100,7 +103,20 @@ fun SettingsScreen(
                     viewModel.onNotificationsChange(isEnabled)
                     if (isEnabled && !permission.isGranted) permission.request()
                 }
-                if (settings.isNotificationsEnabled && !permission.isGranted) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                SwitchRow(R.string.settings_reminder, R.string.settings_reminder_body, settings.isReminderEnabled) { isEnabled ->
+                    viewModel.onReminderChange(isEnabled)
+                    if (isEnabled && !permission.isGranted) permission.request()
+                }
+                if (settings.isReminderEnabled) {
+                    SheetOption(
+                        R.drawable.ic_schedule,
+                        stringResource(R.string.settings_reminder_time),
+                        onClick = { isTimeOpen = true },
+                        value = formatTime(settings.reminderTime),
+                    )
+                }
+                if ((settings.isNotificationsEnabled || settings.isReminderEnabled) && !permission.isGranted) {
                     SheetOption(
                         R.drawable.ic_error,
                         stringResource(R.string.settings_notifications_allow),
@@ -110,6 +126,16 @@ fun SettingsScreen(
                 }
             }
             OptionsCard { SheetOption(R.drawable.ic_info, stringResource(R.string.about_title), onAboutClick) }
+        }
+        if (isTimeOpen) {
+            TimeOfDayDialog(
+                settings.reminderTime,
+                onSave = {
+                    viewModel.onReminderTimeChange(it)
+                    isTimeOpen = false
+                },
+                onDismiss = { isTimeOpen = false },
+            )
         }
     }
 }

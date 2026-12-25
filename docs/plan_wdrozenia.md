@@ -74,18 +74,19 @@ pl.hedrzak.awarefit
 │  │  ├─ entity     po jednym pliku na grupę tabel
 │  │  └─ dao
 │  ├─ photo         zdjęcia profilowe i własnych ćwiczeń w plikach aplikacji
-│  └─ repository    User, Exercise, Plan, Workout, Session, Measurement
+│  └─ repository    User, Exercise, Plan, Workout, Session, Measurement, Notification
 ├─ domain
 │  ├─ model         modele używane przez ekrany
 │  ├─ calc          objętość, 1RM, rekordy, balans, passa, czas planu
 │  └─ validation    hasło, nazwa, pomiar, seria
 ├─ rest             alarm i powiadomienie końca przerwy
+├─ reminder         przypomnienie o treningu w dniu planu
 └─ ui
    ├─ theme         Theme, AwareColors
    ├─ component     AwareCard, SetTable, EmptyState, ConfirmDialog…
    ├─ format        liczby, daty i czas po polsku
    ├─ navigation    trasy, dolny pasek, baner sesji
-   └─ start, training, plan, session, workout (edycja treningu i serii), exercise, history, progress, account, measurement, settings
+   └─ start, training, plan, session, workout (edycja treningu i serii), exercise, history, progress, account, measurement, notification, settings
 ```
 
 Każdy pakiet w `ui` ma ten sam układ: `XxxScreen.kt`, `XxxViewModel.kt`, `XxxUiState.kt`. Element trafia do `ui/component` dopiero wtedy, gdy używają go dwa ekrany; wyjątkiem jest `SetTable`, bo od początku wiadomo, że użyją go cztery.
@@ -173,7 +174,7 @@ Jedno pojęcie ma jedną nazwę w interfejsie i jedną w kodzie.
 
 Tabele, zasady i diagramy opisuje `projekt_bazy.md`, a dokładne pola `projekt_bazy.sql` (zaakceptowane 23.12.2026). Schemat w kodzie ma się z nimi zgadzać; zmiana bazy najpierw trafia do tych plików.
 
-Gotowy plik bazy zawiera od razu cały schemat: słownik i puste tabele użytkownika. Migracje zaczną się dopiero przy zmianach po wydaniu aplikacji.
+Gotowy plik bazy zawiera od razu cały schemat: słownik i puste tabele użytkownika. Od wersji 2 (25.12.2026) każda zmiana ma migrację w `AppDatabase.kt`, a `WERSJA` w `baza/buduj_baze_aplikacji.py` musi być taka sama jak w `AppDatabase`.
 
 ### 4.2 Operacje wymagające uwagi
 

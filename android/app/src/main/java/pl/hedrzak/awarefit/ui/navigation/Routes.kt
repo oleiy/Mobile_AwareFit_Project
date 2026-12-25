@@ -84,6 +84,9 @@ data class SummaryRoute(
 @Serializable data object MeasurementsRoute
 @Serializable data object MeasurementEditRoute
 
+/** Lista pod dzwonkiem na Starcie. */
+@Serializable data object NotificationsRoute
+
 @Serializable data object SettingsRoute
 @Serializable data object AboutRoute
 @Serializable data object PrivacyRoute

@@ -902,9 +902,38 @@
         <item quantity="other">%1$d treningu w tygodniu</item>
     </plurals>
     <string name="settings_rest_signal">Sygnał końca przerwy</string>
-    <string name="settings_rest_signal_body">Dźwięk i wibracja. Poza aplikacją tylko razem z powiadomieniami.</string>
-    <string name="settings_notifications">Powiadomienia</string>
-    <string name="settings_notifications_body">Koniec przerwy, gdy telefon jest zablokowany albo używasz innej aplikacji</string>
+    <string name="settings_rest_signal_body">Dźwięk i wibracja. Poza aplikacją tylko razem z powiadomieniem.</string>
+    <string name="settings_notifications">Powiadomienie o końcu przerwy</string>
+    <string name="settings_notifications_body">Gdy telefon jest zablokowany albo używasz innej aplikacji</string>
+    <string name="settings_reminder">Przypomnienie o treningu</string>
+    <string name="settings_reminder_body">W dniu, na który masz plan, jeśli nie było jeszcze treningu</string>
+    <string name="settings_reminder_time">Godzina przypomnienia</string>
     <string name="settings_notifications_allow">Zezwól na powiadomienia</string>
     <string name="settings_notifications_blocked">Telefon ich teraz nie pokaże, bo AwareFit nie ma na to zgody.</string>
+
+    <!-- Powiadomienia -->
+    <string name="notifications_title">Powiadomienia</string>
+    <string name="notifications_unread">Powiadomienia, nieprzeczytane: %1$d</string>
+    <string name="notifications_badge_max">%1$d+</string>
+    <string name="notifications_empty_title">Nie masz jeszcze powiadomień</string>
+    <string name="notifications_empty_body">Tu pojawią się ukończone treningi, osiągnięte cele i gratulacje.</string>
+    <string name="notification_new">Nowe</string>
+    <string name="notification_workout">Ukończono: %1$s</string>
+    <string name="notification_workout_count">To Twój %1$s. trening. Gratulacje!</string>
+    <string name="notification_weekly_goal">Cel tygodnia osiągnięty: %1$s z %1$s</string>
+    <plurals name="notification_streak">
+        <item quantity="one">%1$d tydzień z rzędu. Tak trzymaj!</item>
+        <item quantity="few">%1$d tygodnie z rzędu. Tak trzymaj!</item>
+        <item quantity="many">%1$d tygodni z rzędu. Tak trzymaj!</item>
+        <item quantity="other">%1$d tygodnia z rzędu. Tak trzymaj!</item>
+    </plurals>
+    <plurals name="notification_records">
+        <item quantity="one">%1$d nowy rekord</item>
+        <item quantity="few">%1$d nowe rekordy</item>
+        <item quantity="many">%1$d nowych rekordów</item>
+        <item quantity="other">%1$d nowego rekordu</item>
+    </plurals>
+    <string name="reminder_channel">Przypomnienie o treningu</string>
+    <string name="reminder_title">Dziś trening: %1$s</string>
+    <string name="reminder_body">Plan czeka na ekranie Start.</string>
 </resources>

@@ -1,6 +1,7 @@
 package pl.hedrzak.awarefit.data.repository
 
 import androidx.room.withTransaction
+import java.time.LocalTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -55,23 +56,29 @@ class UserRepository(
         // Gość musi powstać przed pierwszym kontem, bo ma zarezerwowany numer 1.
         if (!dao.hasUser(UserEntity.GUEST_ID)) createGuest()
         val state = dao.getAppState()
-        if (isNewLaunch && state?.isLoginRemembered == false) dao.setAppState(AppStateEntity(currentUserId = null))
+        if (isNewLaunch && state?.isLoginRemembered == false) setLogin(null)
         dao.getAppState()?.currentUserId != null
     }
 
     suspend fun enterAsGuest() = database.withTransaction {
         if (!dao.hasUser(UserEntity.GUEST_ID)) createGuest()
-        dao.setAppState(AppStateEntity(currentUserId = UserEntity.GUEST_ID))
+        setLogin(UserEntity.GUEST_ID)
     }
 
     /** Nie wraca do trybu gościa: kto ma dalej korzystać, wybiera się na ekranie powitalnym. */
-    suspend fun logOut() = dao.setAppState(AppStateEntity(currentUserId = null))
+    suspend fun logOut() = setLogin(null)
+
+    /** Reszta wiersza, czyli motyw, należy do telefonu, a nie do konta. */
+    private suspend fun setLogin(userId: Long?, isRemembered: Boolean = true) = database.withTransaction {
+        val state = dao.getAppState() ?: AppStateEntity(currentUserId = null)
+        dao.setAppState(state.copy(currentUserId = userId, isLoginRemembered = isRemembered))
+    }
 
     /** Zwraca false przy złej nazwie albo haśle; nie mówi, które z nich się nie zgadza. */
     suspend fun logIn(username: String, password: String, isRemembered: Boolean): Boolean {
         val account = dao.getAccounts().find { it.username.orEmpty().isSameName(username) } ?: return false
         if (!account.hasPassword(password)) return false
-        dao.setAppState(AppStateEntity(currentUserId = account.id, isLoginRemembered = isRemembered))
+        setLogin(account.id, isRemembered)
         return true
     }
 
@@ -92,7 +99,7 @@ class UserRepository(
                     ),
                 )
                 dao.insertSettings(UserSettingsEntity(userId = id))
-                dao.setAppState(AppStateEntity(currentUserId = id))
+                setLogin(id)
             }
             error
         }
@@ -139,7 +146,17 @@ class UserRepository(
 
     /** Ustawienia zalogowanego użytkownika albo gościa. */
     fun observeSettings(): Flow<UserSettings> = dao.observeSettings().map { row ->
-        if (row == null) UserSettings() else UserSettings(row.weeklyGoal, row.isRestSignalEnabled, row.isNotificationsEnabled)
+        if (row == null) {
+            UserSettings()
+        } else {
+            UserSettings(
+                weeklyGoal = row.weeklyGoal,
+                isRestSignalEnabled = row.isRestSignalEnabled,
+                isNotificationsEnabled = row.isNotificationsEnabled,
+                reminderTime = LocalTime.ofSecondOfDay(row.workoutReminderMinutes * 60L),
+                isReminderEnabled = row.isWorkoutReminderEnabled,
+            )
+        }
     }.distinctUntilChanged()
 
     suspend fun setWeeklyGoal(goal: Int) = dao.setWeeklyGoal(goal)
@@ -147,6 +164,10 @@ class UserRepository(
     suspend fun setRestSignalEnabled(isEnabled: Boolean) = dao.setRestSignalEnabled(isEnabled)
 
     suspend fun setNotificationsEnabled(isEnabled: Boolean) = dao.setNotificationsEnabled(isEnabled)
+
+    suspend fun setReminderEnabled(isEnabled: Boolean) = dao.setWorkoutReminderEnabled(isEnabled)
+
+    suspend fun setReminderTime(time: LocalTime) = dao.setWorkoutReminderMinutes(time.hour * 60 + time.minute)
 
     private suspend fun UserEntity.hasPassword(password: String) =
         withContext(Dispatchers.Default) { isPasswordCorrect(password, passwordHash.orEmpty()) }

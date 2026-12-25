@@ -44,6 +44,8 @@ data class AppStateEntity(
     @PrimaryKey val id: Long = SINGLE_ROW_ID,
     @ColumnInfo(name = "current_user_id") val currentUserId: Long?,
     @ColumnInfo(name = "is_login_remembered") val isLoginRemembered: Boolean = true,
+    /** Wspólny dla wszystkich kont na telefonie: „dark”, „light” albo „system”. */
+    @ColumnInfo(defaultValue = "dark") val theme: String = "dark",
 ) {
     companion object {
         const val SINGLE_ROW_ID = 1L
@@ -63,7 +65,11 @@ data class UserSettingsEntity(
     /** Puste = „Bez systemu”. */
     @ColumnInfo(name = "selected_system_id") val selectedSystemId: Long? = null,
     @ColumnInfo(name = "is_rest_signal_enabled") val isRestSignalEnabled: Boolean = true,
+    /** Powiadomienie o końcu przerwy. */
     @ColumnInfo(name = "is_notifications_enabled") val isNotificationsEnabled: Boolean = true,
+    @ColumnInfo(name = "is_workout_reminder_enabled", defaultValue = "0") val isWorkoutReminderEnabled: Boolean = false,
+    /** Minuty od północy; domyślnie 12:00. */
+    @ColumnInfo(name = "workout_reminder_minutes", defaultValue = "720") val workoutReminderMinutes: Int = 720,
 )
 
 @Entity(
@@ -116,9 +122,11 @@ data class NotificationEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     @ColumnInfo(name = "owner_user_id") val ownerUserId: Long,
     val type: String,
-    /** Np. „weekly_goal:2026-W52”: to samo zdarzenie nie powstanie dwa razy. */
+    /** Np. „weekly_goal:3:2026-12-21”: to samo zdarzenie nie powstanie dwa razy. */
     @ColumnInfo(name = "event_key") val eventKey: String,
+    /** Nazwa treningu albo liczba; zdanie układa ekran. */
     val title: String,
+    /** Przy treningu liczba nowych rekordów. */
     val body: String? = null,
     @ColumnInfo(name = "workout_id") val workoutId: Long? = null,
     @ColumnInfo(name = "exercise_id") val exerciseId: Long? = null,

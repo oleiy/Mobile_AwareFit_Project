@@ -34,12 +34,16 @@ open class AwareFitApp : Application() {
                 if (isInForeground) container.sessionRepository.endExpiredRest()
             }
         }
+        container.writeScope.launch {
+            container.userRepository.observeSettings().collect { container.workoutReminder.sync(it) }
+        }
     }
 
     private inner class ForegroundCallbacks : ActivityLifecycleCallbacks {
         override fun onActivityStarted(activity: Activity) {
             startedActivities++
             container.restAlarm.hideNotification()
+            container.workoutReminder.hide()
             // Po powrocie do aplikacji nie pokazujemy przerwy sprzed godzin.
             container.writeScope.launch { container.sessionRepository.endExpiredRest() }
         }

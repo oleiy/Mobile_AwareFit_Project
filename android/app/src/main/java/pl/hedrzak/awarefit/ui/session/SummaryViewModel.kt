@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import pl.hedrzak.awarefit.appContainer
+import pl.hedrzak.awarefit.data.repository.NotificationRepository
 import pl.hedrzak.awarefit.data.repository.SessionRepository
 import pl.hedrzak.awarefit.domain.calc.ExerciseTotal
 import pl.hedrzak.awarefit.domain.calc.elapsedSeconds
@@ -67,6 +68,7 @@ private const val TITLE = "title"
 /** Podsumowanie przed zapisem. Do „Zapisz trening” trening nadal trwa i można do niego wrócić. */
 class SummaryViewModel(
     private val sessions: SessionRepository,
+    private val notifications: NotificationRepository,
     private val writeScope: CoroutineScope,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
@@ -199,7 +201,7 @@ class SummaryViewModel(
                 val session = sessions.observeSession().first()
                 val isSaved = session != null && sessions.save(title, session.elapsed(), updatesPlan)
                 extras.update { it.copy(isSaved = isSaved) }
-                if (!isSaved) isSaving = false
+                if (!isSaved) isSaving = false else addNotifications(session.workoutId)
             } catch (_: SQLException) {
                 isSaving = false
                 extras.update { it.copy(failedWrite = ::onSave) }
@@ -207,10 +209,23 @@ class SummaryViewModel(
         }
     }
 
+    /** Trening jest już zapisany, więc brak wpisu pod dzwonkiem nie jest błędem zapisu. */
+    private suspend fun addNotifications(workoutId: Long) {
+        try {
+            notifications.onWorkoutSaved(workoutId)
+        } catch (_: SQLException) {
+        }
+    }
+
     companion object {
         val Factory = viewModelFactory {
             initializer {
-                SummaryViewModel(appContainer.sessionRepository, appContainer.writeScope, createSavedStateHandle())
+                SummaryViewModel(
+                    appContainer.sessionRepository,
+                    appContainer.notificationRepository,
+                    appContainer.writeScope,
+                    createSavedStateHandle(),
+                )
             }
         }
     }

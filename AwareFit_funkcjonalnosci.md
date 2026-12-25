@@ -35,7 +35,7 @@ Układ aplikacji: dolna nawigacja ma cztery pozycje: **Start, Trening, Progres, 
 | F-14 | Przycisk **Pusty trening** na Starcie. | B1 | FR-24, FR-50 |
 | F-15 | Dwa warianty ekranu: z aktywną sesją i bez niej. Przy aktywnej sesji pojawia się baner nad dolną nawigacją, a układ strony się dostosowuje. | B1, B4 | — |
 | F-16 | **Baner aktywnej sesji** widoczny na ekranach głównych: nazwa treningu, „Ćwiczenie N z M" (pierścień postępu), czas, przycisk wstrzymania/wznowienia. Dotknięcie wraca do sesji. Warianty: trwa, wstrzymany, przerwa między seriami (odliczanie w drugiej linii). | B3 | FR-10, FR-26 |
-| F-17 | Ikona powiadomień z licznikiem nieprzeczytanych w górnym pasku. Sam ekran powiadomień nie jest zaprojektowany (patrz rozdz. 16). | B1 | — |
+| F-17 | Ikona powiadomień z licznikiem nieprzeczytanych w górnym pasku. Lista: ukończone treningi, progi liczby treningów, tygodnie z rzędu i cel tygodnia (`docs/etapy.md`, 14b). | B1 | — |
 | F-18 | **Panel „Konto"** (boczny panel z avatara): imię, nazwisko i nazwa użytkownika oraz pozycje Edytuj profil, Pomiary ciała, Słownik ćwiczeń, Ustawienia, Wyloguj się. | B2, B5 | FR-08, FR-11 |
 
 ## 3. Trening: systemy i plany do uruchomienia (grupa C)
@@ -200,7 +200,7 @@ Układ aplikacji: dolna nawigacja ma cztery pozycje: **Start, Trening, Progres, 
 ## 16. Luki i rzeczy do uzupełnienia
 
 - **Ustawienia** (pozycja w panelu „Konto") nie mają ekranu.
-- **Powiadomienia** (ikona z licznikiem w górnym pasku) nie mają ekranu ani zdefiniowanej treści.
+- **Powiadomienia** nie mają planszy; treść i działanie ustalono 25.12.2026 (`docs/etapy.md`, 14b).
 - **Cel tygodniowy** (np. „3 treningi") jest pokazany w kalendarzu, ale nie ma ekranu jego ustawiania.
 - **Wykres wagi i obwodów w czasie** (FR-61) nie jest zaprojektowany. Pomiary są tylko w tabeli.
 - **Automatyczne rozpoznawanie systemu** (FR-56) i pełne **Coach Advice** z rekomendacją obciążenia (FR-55) nie wchodzą do zakresu.

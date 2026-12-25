@@ -68,6 +68,13 @@ class MainPathTest : ScreenTest() {
         recreate()
         click(button(R.string.summary_save))
 
+        // Dzwonek na Starcie: nowa pozycja otwiera podgląd treningu w Historii.
+        click(button(R.string.tab_start))
+        click(hasContentDescription(string(R.string.notifications_unread).substringBefore("%"), substring = true))
+        click(hasText(rule.activity.getString(R.string.notification_workout, PLAN)) and hasClickAction())
+        waitFor(hasContentDescription("62,5", substring = true))
+        click(hasText(PLAN) and hasClickAction())
+
         click(button(R.string.tab_history))
         // Karta w historii jest zwinięta; dotknięcie nazwy pokazuje ćwiczenia i serie.
         click(hasText(PLAN) and hasClickAction())

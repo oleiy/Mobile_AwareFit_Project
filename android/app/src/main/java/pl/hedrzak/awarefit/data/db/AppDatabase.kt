@@ -4,9 +4,12 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import pl.hedrzak.awarefit.data.db.dao.ExerciseDao
 import pl.hedrzak.awarefit.data.db.dao.GuestDataDao
 import pl.hedrzak.awarefit.data.db.dao.MeasurementDao
+import pl.hedrzak.awarefit.data.db.dao.NotificationDao
 import pl.hedrzak.awarefit.data.db.dao.PlanDao
 import pl.hedrzak.awarefit.data.db.dao.SessionDao
 import pl.hedrzak.awarefit.data.db.dao.UserDao
@@ -26,7 +29,7 @@ import pl.hedrzak.awarefit.data.db.entity.*
         PlanSetEntity::class,
         WorkoutEntity::class, ActiveSessionEntity::class, WorkoutExerciseEntity::class, WorkoutSetEntity::class,
     ],
-    version = 1,
+    version = 2,
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
@@ -36,6 +39,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun workoutDao(): WorkoutDao
     abstract fun guestDataDao(): GuestDataDao
     abstract fun measurementDao(): MeasurementDao
+    abstract fun notificationDao(): NotificationDao
 
     companion object {
         const val FILE_NAME = "awarefit.db"
@@ -44,6 +48,22 @@ abstract class AppDatabase : RoomDatabase() {
         fun create(context: Context, fileName: String = FILE_NAME): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, fileName)
                 .createFromAsset("database/awarefit.db")
+                .addMigrations(ReminderAndTheme)
                 .build()
+    }
+}
+
+/** Przypomnienie o treningu i motyw. Te same definicje co w `projekt_bazy.sql`, bo nowa baza powstaje z niego. */
+private object ReminderAndTheme : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE app_state ADD COLUMN theme TEXT NOT NULL DEFAULT 'dark' CHECK (theme IN ('dark', 'light', 'system'))")
+        db.execSQL(
+            "ALTER TABLE user_settings ADD COLUMN is_workout_reminder_enabled INTEGER NOT NULL DEFAULT 0 " +
+                "CHECK (is_workout_reminder_enabled IN (0, 1))",
+        )
+        db.execSQL(
+            "ALTER TABLE user_settings ADD COLUMN workout_reminder_minutes INTEGER NOT NULL DEFAULT 720 " +
+                "CHECK (workout_reminder_minutes BETWEEN 0 AND 1439)",
+        )
     }
 }

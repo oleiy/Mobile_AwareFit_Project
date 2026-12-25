@@ -25,8 +25,8 @@ F-95–F-99 (motyw, statusy, cele dotykowe, stany puste, potwierdzenia) obowiąz
 | 12 | Zamiana, pomijanie, notatki, kolejność | zaakceptowany (25.12.2026) |
 | 13 | Własne ćwiczenia, pomiary, Ustawienia | zaakceptowany (25.12.2026) |
 | 14a | „Jak wykonać”, balans, karta pomiarów | **zaakceptowany** (25.12.2026) |
-| 14b | Powiadomienia i przypomnienie | **w trakcie** |
-| 14c | Jasny motyw | |
+| 14b | Powiadomienia i przypomnienie | zaakceptowany (25.12.2026) |
+| 14c | Jasny motyw | **w trakcie** |
 | 15 | Poprawki i testy | |
 
 Do commita etapu 1 należą też porządki w plikach z 23.12.2026 (przeniesienia do `_archiwum/` i `docs/opisy/`, mapa w `../CLAUDE.md`).
@@ -245,7 +245,7 @@ Zakres ustalony z autorem 25.12.2026. Trzy części, każda z osobną akceptacj�
 | Cel tygodniowy | „Cel tygodnia osiągnięty: 3 z 3” | kalendarz w Progresie |
 
 - Progi sprzed wprowadzenia powiadomień nie pojawiają się wstecz.
-- **Przypomnienie systemowe w dniu planu:** w Ustawieniach przełącznik (domyślnie wyłączony) i godzina (domyślnie 12:00). Przy kilku planach na dany dzień dotyczy planu z wybranego systemu. Nie przychodzi, gdy tego dnia był już trening albo trening trwa. Działa po ponownym uruchomieniu telefonu.
+- **Przypomnienie systemowe w dniu planu:** w Ustawieniach przełącznik (domyślnie wyłączony) i godzina (domyślnie 12:00). Przy kilku planach na dany dzień dotyczy planu z wybranego systemu. Nie przychodzi, gdy tego dnia był już trening, trening trwa albo aplikacja jest otwarta. Znika o północy. Działa po ponownym uruchomieniu telefonu, ale gdy telefon był wyłączony o ustawionej godzinie, tego dnia nie przyjdzie.
 - **Baza (zgoda autora z 25.12.2026):** trzy nowe pola (motyw wspólny dla telefonu, włącznik przypomnienia, godzina) i wersja 2 z migracją, bez odinstalowania. Najpierw `projekt_bazy.md` i `.sql`.
 - **Gotowe, gdy:** po aktualizacji aplikacji dane zostają; to samo zdarzenie nie pojawia się dwa razy.
 

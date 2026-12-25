@@ -73,11 +73,11 @@ erDiagram
 | Tabela | Najważniejsze pola |
 |---|---|
 | **user** | `is_guest, username?, password_hash?, email?, first_name?, last_name?, gender?`. Gość to zawsze wiersz nr 1 |
-| **app_state** | Jeden wiersz: `current_user_id?, is_login_remembered` |
-| **user_settings** | `weekly_goal` (1–7)`, selected_system_id?, is_rest_signal_enabled, is_notifications_enabled` |
+| **app_state** | Jeden wiersz: `current_user_id?, is_login_remembered, theme` (`dark`, `light`, `system`; wspólny dla wszystkich kont) |
+| **user_settings** | `weekly_goal` (1–7)`, selected_system_id?, is_rest_signal_enabled, is_notifications_enabled` (koniec przerwy)`, is_workout_reminder_enabled, workout_reminder_minutes` (od północy, domyślnie 720 = 12:00) |
 | **measurement** | `measured_at`, waga, wzrost i sześć obwodów; wszystkie opcjonalne, ale co najmniej jedno wypełnione |
 | **exercise_preference** | Domyślna przerwa użytkownika dla ćwiczenia |
-| **notification** (nowa) | `type, title, body?, workout_id?, exercise_id?, created_at, read_at?`; `event_key` nie pozwala dodać tego samego zdarzenia dwa razy |
+| **notification** (nowa) | `type, title, body?, workout_id?, exercise_id?, created_at, read_at?`; `event_key` nie pozwala dodać tego samego zdarzenia dwa razy. W `title` jest nazwa treningu albo liczba, w `body` liczba rekordów; zdanie układa ekran |
 
 ### Systemy i plany
 
@@ -121,6 +121,7 @@ erDiagram
 | `muscle_group` | Barki, nazwy kafelków, góra/dół ciała i cel serii byłyby inaczej zaszyte w kodzie |
 | Klucz obcy właściciela w `exercise` | Własne ćwiczenia znikają razem z kontem bez dodatkowego kodu |
 | Sprzęt i wzorzec „inny” | Własne ćwiczenie nie dostaje fałszywego wzorca |
+| Wersja 2: `app_state.theme`, `user_settings.is_workout_reminder_enabled` i `workout_reminder_minutes` | Zgoda z 25.12.2026: jasny motyw i przypomnienie o treningu. Migracja tylko dopisuje pola, więc dane zostają |
 | `app_state.is_login_remembered` | Pole „Pozostań zalogowany” z A2; zadziała bez względu na decyzję P-6 |
 | Przeniesienie danych gościa czeka, gdy gość **i** konto mają trwający trening | Plan zostawiał ten trening u gościa. Mógłby wtedy używać ćwiczenia należącego do konta i zablokować jego usunięcie |
 | Cały schemat w gotowym pliku bazy zamiast dopisywania tabel przy pierwszym uruchomieniu | Jeden plik SQL zamiast tekstów w kodzie. Nic nie jest jeszcze wydane, więc to ostatni tani moment |

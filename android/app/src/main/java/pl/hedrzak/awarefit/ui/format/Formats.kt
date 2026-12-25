@@ -4,6 +4,7 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -72,6 +73,13 @@ fun formatDate(time: Long, zone: ZoneId = ZoneId.systemDefault()): String =
     dayYearFormat.format(Instant.ofEpochMilli(time).atZone(zone))
 
 fun formatDate(date: LocalDate): String = dayYearFormat.format(date)
+
+/** „19 lis 2026, 17:34”. */
+fun formatDateTime(time: Long, zone: ZoneId = ZoneId.systemDefault()): String =
+    "${formatDate(time, zone)}, ${timeFormat.format(Instant.ofEpochMilli(time).atZone(zone))}"
+
+/** „07:05”. */
+fun formatTime(time: LocalTime): String = timeFormat.format(time)
 
 /** „19 lis”; rok stoi w nagłówku miesiąca. */
 fun formatDayMonth(time: Long, zone: ZoneId = ZoneId.systemDefault()): String =

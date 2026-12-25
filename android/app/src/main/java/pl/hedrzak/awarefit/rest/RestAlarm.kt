@@ -1,13 +1,11 @@
 package pl.hedrzak.awarefit.rest
 
-import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.Ringtone
@@ -18,11 +16,13 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import pl.hedrzak.awarefit.R
+import pl.hedrzak.awarefit.canWakeExactly
 import pl.hedrzak.awarefit.domain.calc.isFinished
 import pl.hedrzak.awarefit.domain.model.Rest
+import pl.hedrzak.awarefit.openAppIntent
+import pl.hedrzak.awarefit.postNotification
 
 private const val CHANNEL_ID = "rest_end"
 private const val NOTIFICATION_ID = 1
@@ -54,13 +54,11 @@ class RestAlarm(private val context: Context) {
         when {
             endsAt == null -> alarms.cancel(signal)
             // Jedyny alarm, którego tryb uśpienia nie opóźnia.
-            canWakeExactly() -> alarms.setAlarmClock(AlarmManager.AlarmClockInfo(endsAt, openApp()), signal)
+            alarms.canWakeExactly() ->
+                alarms.setAlarmClock(AlarmManager.AlarmClockInfo(endsAt, context.openAppIntent()), signal)
             else -> alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, endsAt, signal)
         }
     }
-
-    // Na Androidzie 12 użytkownik może odebrać tę zgodę w ustawieniach.
-    private fun canWakeExactly() = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
 
     fun hideNotification() = notifications.cancel(NOTIFICATION_ID)
 
@@ -84,13 +82,6 @@ class RestAlarm(private val context: Context) {
 
     /** [isSilent]: użytkownik wyłączył dźwięk i wibrację. */
     fun showNotification(exerciseName: String?, isSilent: Boolean) {
-        // Zgoda jest osobnym uprawnieniem dopiero od Androida 13.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
-            PackageManager.PERMISSION_GRANTED
-        ) {
-            return
-        }
         val channel = NotificationChannel(
             CHANNEL_ID,
             context.getString(R.string.rest_channel),
@@ -102,7 +93,7 @@ class RestAlarm(private val context: Context) {
         }
         notifications.createNotificationChannel(channel)
         val body = context.getString(R.string.rest_done_body)
-        notifications.notify(
+        context.postNotification(
             NOTIFICATION_ID,
             NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_timer)
@@ -113,7 +104,7 @@ class RestAlarm(private val context: Context) {
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                .setContentIntent(openApp())
+                .setContentIntent(context.openAppIntent())
                 .setAutoCancel(true)
                 .setSilent(isSilent)
                 .build(),
@@ -126,12 +117,4 @@ class RestAlarm(private val context: Context) {
         .setUsage(AudioAttributes.USAGE_NOTIFICATION)
         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
         .build()
-
-    /** Jak dotknięcie ikony: wraca do otwartego ekranu, zamiast tworzyć drugi. */
-    private fun openApp(): PendingIntent = PendingIntent.getActivity(
-        context,
-        0,
-        checkNotNull(context.packageManager.getLaunchIntentForPackage(context.packageName)),
-        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-    )
 }

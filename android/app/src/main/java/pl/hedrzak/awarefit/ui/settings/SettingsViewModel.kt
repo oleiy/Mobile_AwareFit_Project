@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import java.time.LocalTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -34,6 +35,10 @@ class SettingsViewModel(private val users: UserRepository, private val writeScop
     fun onRestSignalChange(isEnabled: Boolean) = save { users.setRestSignalEnabled(isEnabled) }
 
     fun onNotificationsChange(isEnabled: Boolean) = save { users.setNotificationsEnabled(isEnabled) }
+
+    fun onReminderChange(isEnabled: Boolean) = save { users.setReminderEnabled(isEnabled) }
+
+    fun onReminderTimeChange(time: LocalTime) = save { users.setReminderTime(time) }
 
     fun onSaveErrorDismiss() {
         hasSaveError.value = false

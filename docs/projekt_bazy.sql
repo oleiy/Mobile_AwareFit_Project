@@ -1,4 +1,5 @@
 -- AwareFit: pełny schemat bazy (28 tabel). Zaakceptowany 23.12.2026, opis w projekt_bazy.md.
+-- Wersja 2 (25.12.2026): trzy pola z DEFAULT. Starsza baza dostaje je przez migrację w AppDatabase.kt.
 -- Czas: milisekundy UTC. Tak/nie: 0/1. Kolejność (position): od 0.
 -- CHECK pilnuje tylko reguł, które się nie zmienią. Limity znaków i zakresy z ekranów sprawdza kod.
 
@@ -151,7 +152,8 @@ CREATE UNIQUE INDEX idx_user_email ON user(email);
 CREATE TABLE app_state (
     id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
     current_user_id INTEGER REFERENCES user(id) ON DELETE SET NULL,
-    is_login_remembered INTEGER NOT NULL CHECK (is_login_remembered IN (0, 1))
+    is_login_remembered INTEGER NOT NULL CHECK (is_login_remembered IN (0, 1)),
+    theme TEXT NOT NULL DEFAULT 'dark' CHECK (theme IN ('dark', 'light', 'system'))
 );
 
 CREATE TABLE user_settings (
@@ -159,7 +161,9 @@ CREATE TABLE user_settings (
     weekly_goal INTEGER NOT NULL CHECK (weekly_goal BETWEEN 1 AND 7),
     selected_system_id INTEGER REFERENCES training_system(id) ON DELETE SET NULL,
     is_rest_signal_enabled INTEGER NOT NULL CHECK (is_rest_signal_enabled IN (0, 1)),
-    is_notifications_enabled INTEGER NOT NULL CHECK (is_notifications_enabled IN (0, 1))
+    is_notifications_enabled INTEGER NOT NULL CHECK (is_notifications_enabled IN (0, 1)),
+    is_workout_reminder_enabled INTEGER NOT NULL DEFAULT 0 CHECK (is_workout_reminder_enabled IN (0, 1)),
+    workout_reminder_minutes INTEGER NOT NULL DEFAULT 720 CHECK (workout_reminder_minutes BETWEEN 0 AND 1439)   -- od północy
 );
 
 CREATE TABLE measurement (
@@ -191,9 +195,9 @@ CREATE TABLE notification (
     id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
     owner_user_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE,
     type TEXT NOT NULL,
-    event_key TEXT NOT NULL,                   -- np. „weekly_goal:2026-W52"; to samo zdarzenie nie powstanie dwa razy
-    title TEXT NOT NULL,
-    body TEXT,
+    event_key TEXT NOT NULL,                   -- np. „weekly_goal:3:2026-12-21"; to samo zdarzenie nie powstanie dwa razy
+    title TEXT NOT NULL,                       -- nazwa treningu albo liczba; zdanie układa ekran
+    body TEXT,                                 -- przy treningu liczba nowych rekordów
     workout_id INTEGER REFERENCES workout(id) ON DELETE CASCADE,
     exercise_id INTEGER REFERENCES exercise(id) ON DELETE CASCADE,
     created_at INTEGER NOT NULL,

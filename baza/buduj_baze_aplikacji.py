@@ -14,8 +14,8 @@ ZRODLO = FOLDER / "awarefit.db"
 SCHEMAT = PROJEKT / "docs" / "projekt_bazy.sql"
 WYNIK = PROJEKT / "android" / "app" / "src" / "main" / "assets" / "database" / "awarefit.db"
 
-# Wersja bazy w aplikacji (AppDatabase.version). Rośnie dopiero po wydaniu, razem z migracją.
-WERSJA = 1
+# Wersja bazy w aplikacji (AppDatabase.version). Rośnie razem z migracją.
+WERSJA = 2
 
 BARKI = {"front_delt", "side_delt", "rear_delt"}
 # Nazwy partii inne niż nazwa mięśnia w słowniku.

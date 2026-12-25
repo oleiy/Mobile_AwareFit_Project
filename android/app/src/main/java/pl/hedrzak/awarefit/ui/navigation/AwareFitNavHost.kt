@@ -72,6 +72,8 @@ import pl.hedrzak.awarefit.ui.exercise.SimilarExercisesScreen
 import pl.hedrzak.awarefit.ui.history.HistoryScreen
 import pl.hedrzak.awarefit.ui.measurement.MeasurementEditScreen
 import pl.hedrzak.awarefit.ui.measurement.MeasurementHistoryScreen
+import pl.hedrzak.awarefit.ui.notification.NotificationBell
+import pl.hedrzak.awarefit.ui.notification.NotificationsScreen
 import pl.hedrzak.awarefit.ui.plan.PlanEditScreen
 import pl.hedrzak.awarefit.ui.plan.PlanEditViewModel
 import pl.hedrzak.awarefit.ui.plan.SystemEditScreen
@@ -105,6 +107,8 @@ private const val WORKOUT_SAVED = "workoutSaved"
 private const val EDITED_TITLE = "editedTitle"
 private const val MEASUREMENT_SAVED = "measurementSaved"
 private const val SAVED_EXERCISE = "savedExercise"
+private const val OPENED_WORKOUT = "openedWorkout"
+private const val OPENED_CALENDAR = "openedCalendar"
 
 /** [isSignedIn] liczy się tylko przy starcie; potem o ekranie decyduje nawigacja. */
 @Composable
@@ -247,7 +251,18 @@ private fun Screens(navController: NavHostController, startsInApp: Boolean) {
                 .collectAsStateWithLifecycle()
             val pickedForChart by entry.savedStateHandle.getStateFlow<Long?>(PICKED_FOR_CHART, null)
                 .collectAsStateWithLifecycle()
+            val openedWorkoutId by entry.savedStateHandle.getStateFlow<Long?>(OPENED_WORKOUT, null)
+                .collectAsStateWithLifecycle()
+            val isCalendarOpened by entry.savedStateHandle.getStateFlow(OPENED_CALENDAR, false)
+                .collectAsStateWithLifecycle()
             MainTabs(
+                onNotificationsClick = { navController.navigate(NotificationsRoute) { launchSingleTop = true } },
+                openedWorkoutId = openedWorkoutId,
+                isCalendarOpened = isCalendarOpened,
+                onNotificationOpened = {
+                    entry.savedStateHandle[OPENED_WORKOUT] = null
+                    entry.savedStateHandle[OPENED_CALENDAR] = false
+                },
                 pickedForChart = pickedForChart,
                 onPickedForChartShown = { entry.savedStateHandle[PICKED_FOR_CHART] = null },
                 onPickForChartClick = {
@@ -504,6 +519,20 @@ private fun Screens(navController: NavHostController, startsInApp: Boolean) {
                 },
             )
         }
+        composable<NotificationsRoute> {
+            NotificationsScreen(
+                onBack = { navController.popBackStack<NotificationsRoute>(inclusive = true) },
+                // Podgląd treningu i kalendarz są w zakładkach, więc pozycja tylko mówi im, co pokazać.
+                onWorkoutClick = {
+                    navController.previousBackStackEntry?.savedStateHandle?.set(OPENED_WORKOUT, it)
+                    navController.popBackStack<NotificationsRoute>(inclusive = true)
+                },
+                onCalendarClick = {
+                    navController.previousBackStackEntry?.savedStateHandle?.set(OPENED_CALENDAR, true)
+                    navController.popBackStack<NotificationsRoute>(inclusive = true)
+                },
+            )
+        }
         composable<SettingsRoute> {
             SettingsScreen(
                 onBack = { navController.popBackStack<SettingsRoute>(inclusive = true) },
@@ -528,6 +557,11 @@ private fun Screens(navController: NavHostController, startsInApp: Boolean) {
 
 @Composable
 private fun MainTabs(
+    onNotificationsClick: () -> Unit,
+    /** Trening i kalendarz wybrane na liście powiadomień. */
+    openedWorkoutId: Long?,
+    isCalendarOpened: Boolean,
+    onNotificationOpened: () -> Unit,
     pickedForChart: Long?,
     onPickedForChartShown: () -> Unit,
     onPickForChartClick: () -> Unit,
@@ -585,7 +619,10 @@ private fun MainTabs(
             AwareTopBar(
                 title = stringResource(if (current == MainTab.START) R.string.app_name else current.label),
                 showLogo = true,
-                actions = { accountState.user?.let { AccountButton(it) { isAccountOpen = true } } },
+                actions = {
+                    if (current == MainTab.START) NotificationBell(onNotificationsClick)
+                    accountState.user?.let { AccountButton(it) { isAccountOpen = true } }
+                },
             )
         },
         bottomBar = {
@@ -647,6 +684,19 @@ private fun MainTabs(
                     onFocused = { focusedWorkoutId = null },
                 )
             }
+        }
+        // Za NavHost, bo wcześniej zakładki nie mają jeszcze tras.
+        LaunchedEffect(openedWorkoutId, isCalendarOpened) {
+            if (openedWorkoutId != null) {
+                focusedWorkoutId = openedWorkoutId
+                tabController.switchTo(MainTab.HISTORY)
+            } else if (isCalendarOpened) {
+                isCalendarRequested = true
+                tabController.switchTo(MainTab.PROGRESS)
+            } else {
+                return@LaunchedEffect
+            }
+            onNotificationOpened()
         }
     }
 }
