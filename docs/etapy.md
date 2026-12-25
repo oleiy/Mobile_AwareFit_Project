@@ -168,6 +168,7 @@ Stany: puste, **w trakcie**, **czeka na akceptację**, **zaakceptowany** (z dat�
   - ekran powitalny: logo z nazwą rusza ze środka w górę, a przyciski wchodzą od dołu; układ liczy się z prawdziwych wysokości i omija pasek nawigacji telefonu (na telefonie z trzema przyciskami dopisek o gościu wchodził pod nie);
   - zdjęcie profilowe konta z aparatu albo galerii, z możliwością usunięcia, w profilu i w „Edytuj profil” (zapisuje się od razu, bez „Zapisz”); gość ma ikonę. Zdjęcie to plik w pamięci aplikacji (`data/photo/ProfilePhotos.kt`), więc baza się nie zmieniła; znika razem z kontem;
   - avatar bez gradientu;
+  - potwierdzenie przeniesienia danych (A8) na środku ekranu, z białą fajką w kółku `primaryContainer` zamiast zielonej;
   - „O aplikacji” w panelu „Konto”: wersja, prywatność, źródła i licencje z listą bibliotek, zastrzeżenie o zdrowiu.
 - **Bez:** pomiary w profilu i w panelu, pozycja Ustawienia (etap 13).
 - **Gotowe, gdy:** testy przenoszenia i usuwania konta przechodzą, także gdy obie strony mają trwający trening; jedno konto nie widzi danych drugiego.

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
@@ -100,6 +101,7 @@ fun GuestDataScreen(onDone: () -> Unit, viewModel: GuestDataViewModel = viewMode
                 footer = {
                     AwareButton(onDone, Modifier.fillMaxWidth()) { Text(stringResource(R.string.guest_data_enter)) }
                 },
+                isCentered = true,
             ) { Done(state.data) }
         }
     }
@@ -233,11 +235,14 @@ private fun KindsCard(value: @Composable (GuestDataKind) -> Unit) {
 @Composable
 private fun Done(data: GuestData) {
     Column(
-        Modifier.fillMaxWidth().padding(top = 24.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        Modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(painterResource(R.drawable.ic_check), contentDescription = null, Modifier.size(72.dp), tint = AwareColors.success)
+        // Ten sam znak co przy dniu z treningiem na Starcie.
+        Surface(Modifier.padding(bottom = 12.dp), shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+            Icon(painterResource(R.drawable.ic_check), contentDescription = null, Modifier.padding(20.dp).size(48.dp))
+        }
         Text(
             stringResource(R.string.guest_data_done_title),
             style = MaterialTheme.typography.headlineMedium,

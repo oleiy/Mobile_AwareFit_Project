@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,12 +28,16 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun buttonSpacing(): Dp = if (LocalDensity.current.fontScale >= 1.3f) 12.dp else 4.dp
 
-/** Treść u góry i akcje przy dolnej krawędzi. Gdy brakuje miejsca, całość się przewija. */
+/**
+ * Treść u góry (albo na środku wolnego miejsca, [isCentered]) i akcje przy dolnej krawędzi.
+ * Gdy brakuje miejsca, całość się przewija.
+ */
 @Composable
 fun FooterScreen(
     padding: PaddingValues,
     footer: @Composable ColumnScope.() -> Unit,
     contentSpacing: Dp = 20.dp,
+    isCentered: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()) {
@@ -40,6 +45,8 @@ fun FooterScreen(
             Modifier.verticalScroll(rememberScrollState()).fillMaxWidth().heightIn(min = maxHeight).padding(16.dp),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
+            // Pusty element na górze: SpaceBetween daje wtedy tyle samo miejsca nad treścią i pod nią.
+            if (isCentered) Spacer(Modifier)
             Column(verticalArrangement = Arrangement.spacedBy(contentSpacing), content = content)
             Column(
                 Modifier.fillMaxWidth().padding(top = 24.dp),
