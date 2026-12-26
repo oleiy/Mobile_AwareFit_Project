@@ -642,7 +642,7 @@ private fun MainTabs(
                     title = stringResource(if (current == MainTab.START) R.string.app_name else current.label),
                     showLogo = true,
                     actions = {
-                        if (current == MainTab.START) NotificationBell(onNotificationsClick)
+                        NotificationBell(onNotificationsClick)
                         accountState.user?.let { AccountButton(it) { isAccountOpen = true } }
                     },
                 )

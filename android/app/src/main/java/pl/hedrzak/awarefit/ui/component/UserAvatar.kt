@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import java.io.File
@@ -79,7 +80,8 @@ fun UserAvatar(user: User, size: Dp, style: TextStyle = MaterialTheme.typography
         } else {
             Text(
                 initial,
-                style = style,
+                // Stała wysokość linii przy dużym tekście jest większa niż kółko i spycha literę w dół.
+                style = style.copy(lineHeight = TextUnit.Unspecified),
                 color = colors.onPrimaryContainer,
                 maxLines = 1,
                 autoSize = TextAutoSize.StepBased(minFontSize = style.fontSize * 0.4f, maxFontSize = style.fontSize),

@@ -35,7 +35,7 @@ Układ aplikacji: dolna nawigacja ma cztery pozycje: **Start, Trening, Progres, 
 | F-14 | Przycisk **Pusty trening** na Starcie. | B1 | FR-24, FR-50 |
 | F-15 | Dwa warianty ekranu: z aktywną sesją i bez niej. Przy aktywnej sesji pojawia się baner nad dolną nawigacją, a układ strony się dostosowuje. | B1, B4 | — |
 | F-16 | **Baner aktywnej sesji** widoczny na ekranach głównych: nazwa treningu, „Ćwiczenie N z M" (pierścień postępu), czas, przycisk wstrzymania/wznowienia. Dotknięcie wraca do sesji. Warianty: trwa, wstrzymany, przerwa między seriami (odliczanie w drugiej linii). | B3 | FR-10, FR-26 |
-| F-17 | Ikona powiadomień z licznikiem nieprzeczytanych w górnym pasku. Lista: ukończone treningi, progi liczby treningów, tygodnie z rzędu i cel tygodnia. | B1 | — |
+| F-17 | Ikona powiadomień z licznikiem nieprzeczytanych w górnym pasku każdej zakładki. Lista: ukończone treningi, progi liczby treningów, tygodnie z rzędu i cel tygodnia. | B1 | — |
 | F-18 | **Panel „Konto"** (boczny panel z avatara): imię, nazwisko i nazwa użytkownika oraz pozycje Edytuj profil, Pomiary ciała, Słownik ćwiczeń, Ustawienia, Wyloguj się. | B2, B5 | FR-08, FR-11 |
 
 ## 3. Trening: systemy i plany do uruchomienia (grupa C)
