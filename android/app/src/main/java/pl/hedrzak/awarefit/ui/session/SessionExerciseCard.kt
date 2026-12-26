@@ -66,12 +66,13 @@ internal fun ExerciseCard(
     records: List<PersonalRecord>,
     viewModel: SessionViewModel,
     onRecordClick: (setId: Long) -> Unit,
+    onFocusChange: (field: SetFocus, isFocused: Boolean) -> Unit,
     onOptionsClick: () -> Unit,
     onNoteClick: () -> Unit,
     onRestClick: (isRunning: Boolean) -> Unit,
 ) {
     val exercise = item.exercise
-    AwareCard {
+    AwareCard(isExpandable = true) {
         if (exercise.isSkipped) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 SkipBadge()
@@ -142,6 +143,7 @@ internal fun ExerciseCard(
                         onConfirm = { viewModel.onSetConfirmed(exercise.id, it) },
                         onReopen = { viewModel.onSetReopened(exercise.id, it) },
                         onRecordClick = onRecordClick,
+                        onFocusChange = onFocusChange,
                     ),
                 )
             }

@@ -94,6 +94,9 @@ data class SummaryRoute(
 @Serializable data object RecordsRoute
 @Serializable data object ShareRoute
 
+/** [month] w postaci „2026-12”. */
+@Serializable data class MonthSummaryRoute(val month: String)
+
 /** Numer w trasie, gdy rzecz dopiero powstaje; numery w bazie zaczynają się od 1. */
 const val NEW_ID = 0L
 

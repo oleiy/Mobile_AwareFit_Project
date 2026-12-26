@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -45,10 +46,13 @@ import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.IconLabel
 import pl.hedrzak.awarefit.ui.component.PageIndicator
+import pl.hedrzak.awarefit.ui.component.animateHeight
 import pl.hedrzak.awarefit.ui.plan.PlanOptionsMenu
 import pl.hedrzak.awarefit.ui.plan.Tag
 import pl.hedrzak.awarefit.ui.plan.WeekdayTag
 import pl.hedrzak.awarefit.ui.plan.shortTargetText
+
+private val WIDE_MIN_WIDTH = 600.dp
 
 private const val SHOWN_EXERCISES = 4
 
@@ -85,12 +89,14 @@ fun PlanPager(
     }
     // Zwinięte karty mają wspólną wysokość, żeby przyciski nie skakały przy przewijaniu.
     val density = LocalDensity.current
+    // Na telefonie zza krawędzi wystaje następna karta. Na tablecie treść kończy się przed krawędzią, więc wyglądałoby to na błąd.
+    val isWide = LocalWindowInfo.current.containerDpSize.width >= WIDE_MIN_WIDTH
     var contentHeight by remember(plans, density) { mutableIntStateOf(0) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         HorizontalPager(
             pager,
             contentPadding = PaddingValues(horizontal = 16.dp),
-            pageSpacing = 12.dp,
+            pageSpacing = if (isWide) 16.dp else 12.dp,
             beyondViewportPageCount = plans.size,
             verticalAlignment = Alignment.Top,
             key = { ids.getOrElse(it) { index -> -index } },
@@ -200,7 +206,7 @@ private fun TrainingPlanCard(
 private fun Exercises(plan: PlanSummary, isExpanded: Boolean, onExpandToggle: () -> Unit) {
     val hiddenCount = plan.exercises.size - SHOWN_EXERCISES
     val shown = if (isExpanded) plan.exercises else plan.exercises.take(SHOWN_EXERCISES)
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.animateHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         shown.forEachIndexed { index, exercise ->
             if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Row(

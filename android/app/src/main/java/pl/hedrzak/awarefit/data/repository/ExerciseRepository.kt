@@ -36,6 +36,8 @@ private const val SECONDARY_WEIGHT = 0.5
 
 /** Wzorzec i sprzęt własnych ćwiczeń; nie pokazujemy ich, więc użytkownik ich nie wybiera. */
 private const val OTHER = "other"
+private const val BARBELL = "barbell"
+private const val SMITH_MACHINE = "smith_machine"
 
 class ExerciseRepository(
     private val database: AppDatabase,
@@ -112,6 +114,10 @@ class ExerciseRepository(
                 .ifEmpty { listOfNotNull(text.photoPath) },
         )
     }
+
+    suspend fun getBarbellIds(): Set<Long> = dao.getIdsByEquipment(BARBELL).toSet()
+
+    suspend fun getSmithMachineIds(): Set<Long> = dao.getIdsByEquipment(SMITH_MACHINE).toSet()
 
     private suspend fun currentUserId() = users.observeCurrentUser().filterNotNull().first().id
 

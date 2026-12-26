@@ -12,6 +12,9 @@ data class MuscleProfile(
 
 enum class BalanceStatus { BELOW, IN_RANGE, ABOVE }
 
+/** Jak dużo serii miała partia, na mapie mięśni. */
+enum class SetLevel { NONE, LOW, MEDIUM, HIGH }
+
 /** Serie jednego ćwiczenia w planie. */
 data class PlannedSets(
     val exerciseId: Long,

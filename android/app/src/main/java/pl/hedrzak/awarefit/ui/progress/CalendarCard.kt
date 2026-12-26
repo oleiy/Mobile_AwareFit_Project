@@ -20,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,6 +55,7 @@ fun CalendarCard(
     weeklyGoal: Int,
     onMonthChange: (YearMonth) -> Unit,
     onDayClick: (LocalDate) -> Unit,
+    onSummaryClick: (YearMonth) -> Unit,
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     AwareCard {
@@ -104,6 +106,11 @@ fun CalendarCard(
             Legend(MaterialTheme.colorScheme.primaryContainer, 12, stringResource(R.string.calendar_legend_workout))
             Legend(AwareColors.record, 6, stringResource(R.string.calendar_legend_record))
             Text(stringResource(R.string.calendar_legend_goal, weeklyGoal), style = MaterialTheme.typography.bodySmall, color = muted)
+        }
+        if (data.workoutCount > 0) {
+            TextButton({ onSummaryClick(data.month) }, Modifier.align(Alignment.End)) {
+                Text(stringResource(R.string.month_title))
+            }
         }
     }
 }

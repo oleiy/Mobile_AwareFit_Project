@@ -1,6 +1,7 @@
 package pl.hedrzak.awarefit.ui.training
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -42,6 +43,8 @@ import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.EmptyState
 import pl.hedrzak.awarefit.ui.component.IconLabel
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
+import pl.hedrzak.awarefit.ui.component.ScrolledEffect
+import pl.hedrzak.awarefit.ui.component.TabContentTop
 import pl.hedrzak.awarefit.ui.plan.SystemField
 import pl.hedrzak.awarefit.ui.session.WorkoutStartViewModel
 import pl.hedrzak.awarefit.ui.session.WorkoutStarter
@@ -54,6 +57,7 @@ fun TrainingScreen(
     onNewSystemClick: () -> Unit,
     onPlanClick: (planId: Long) -> Unit,
     onNewPlanClick: (systemId: Long?) -> Unit,
+    onScrolledChange: (Boolean) -> Unit,
     snackbar: SnackbarHostState,
     viewModel: TrainingViewModel = viewModel(factory = TrainingViewModel.Factory),
     starter: WorkoutStartViewModel = viewModel(factory = WorkoutStartViewModel.Factory),
@@ -61,9 +65,11 @@ fun TrainingScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     SaveErrorEffect(state.hasSaveError, snackbar, viewModel::onSaveRetry, viewModel::onSaveErrorDismiss)
     WorkoutStarter(starter, onOpenSession, snackbar)
+    val scrollState = rememberScrollState()
+    ScrolledEffect(onScrolledChange) { scrollState.value > 0 }
     if (state.isLoading) return
     if (state.systems.isEmpty() && !state.hasLoosePlans) {
-        NoPlans(onNewSystemClick, { onNewPlanClick(null) }, starter::onEmptyWorkoutClick)
+        NoPlans(scrollState, onNewSystemClick, { onNewPlanClick(null) }, starter::onEmptyWorkoutClick)
         return
     }
     val system = state.selectedSystem
@@ -72,7 +78,7 @@ fun TrainingScreen(
     var shownPlanId by rememberSaveable { mutableStateOf<Long?>(null) }
     var isBalanceOpen by rememberSaveable { mutableStateOf(false) }
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
+        Modifier.fillMaxSize().verticalScroll(scrollState).padding(top = TabContentTop, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(
@@ -140,11 +146,17 @@ fun TrainingScreen(
 }
 
 @Composable
-private fun NoPlans(onNewSystemClick: () -> Unit, onNewPlanClick: () -> Unit, onEmptyWorkoutClick: () -> Unit) {
+private fun NoPlans(
+    scrollState: ScrollState,
+    onNewSystemClick: () -> Unit,
+    onNewPlanClick: () -> Unit,
+    onEmptyWorkoutClick: () -> Unit,
+) {
     EmptyState(
         icon = R.drawable.ic_nav_training,
         title = stringResource(R.string.training_empty_title),
         body = stringResource(R.string.training_empty_body),
+        scrollState = scrollState,
         action = {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 AwareButton(onNewSystemClick, Modifier.fillMaxWidth()) {

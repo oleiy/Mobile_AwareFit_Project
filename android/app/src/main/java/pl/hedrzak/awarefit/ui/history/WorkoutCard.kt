@@ -76,7 +76,11 @@ fun WorkoutCard(
     val workout = item.workout
     val currentOnToggle by rememberUpdatedState(onToggle)
     // Sam gest, bez `clickable`: czytnik ekranu ma przycisk w nagłówku, a serie czyta osobno.
-    AwareCard(Modifier.pointerInput(Unit) { detectTapGestures { currentOnToggle() } }, containerColor) {
+    AwareCard(
+        Modifier.pointerInput(Unit) { detectTapGestures { currentOnToggle() } },
+        containerColor,
+        isExpandable = true,
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Row(
                 Modifier

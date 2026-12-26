@@ -29,7 +29,7 @@ import pl.hedrzak.awarefit.data.db.entity.*
         PlanSetEntity::class,
         WorkoutEntity::class, ActiveSessionEntity::class, WorkoutExerciseEntity::class, WorkoutSetEntity::class,
     ],
-    version = 3,
+    version = 4,
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
@@ -48,7 +48,7 @@ abstract class AppDatabase : RoomDatabase() {
         fun create(context: Context, fileName: String = FILE_NAME): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, fileName)
                 .createFromAsset("database/awarefit.db")
-                .addMigrations(ReminderAndTheme, BirthDate)
+                .addMigrations(ReminderAndTheme, BirthDate, Plates)
                 .build()
     }
 }
@@ -71,5 +71,12 @@ private object ReminderAndTheme : Migration(1, 2) {
 private object BirthDate : Migration(2, 3) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE user ADD COLUMN birth_date TEXT")
+    }
+}
+
+private object Plates : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE user_settings ADD COLUMN available_plates TEXT NOT NULL DEFAULT '25,20,15,10,5,2.5,1.25'")
+        db.execSQL("ALTER TABLE user_settings ADD COLUMN bar_kg INTEGER NOT NULL DEFAULT 20 CHECK (bar_kg IN (0, 10, 15, 20))")
     }
 }

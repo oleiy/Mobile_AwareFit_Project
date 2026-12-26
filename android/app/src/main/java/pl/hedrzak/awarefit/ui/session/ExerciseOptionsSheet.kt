@@ -25,6 +25,8 @@ class ExerciseOptionActions(
     val onSkip: (isSkipped: Boolean) -> Unit,
     val onReorder: () -> Unit,
     val onRestTime: () -> Unit,
+    /** Puste = ćwiczenie bez sztangi. */
+    val onPlates: (() -> Unit)?,
     val onDetails: () -> Unit,
     val onDelete: () -> Unit,
 )
@@ -77,6 +79,7 @@ fun ExerciseOptionsSheet(
                 actions.onRestTime,
                 value = formatCountdown(exercise.restSeconds),
             )
+            actions.onPlates?.let { SheetOption(R.drawable.ic_nav_training, stringResource(R.string.plates_title), it) }
             SheetOption(R.drawable.ic_info, stringResource(R.string.session_exercise_details), actions.onDetails)
             HorizontalDivider(Modifier.padding(vertical = 8.dp), color = colors.outlineVariant)
             SheetOption(

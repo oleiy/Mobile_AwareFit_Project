@@ -15,7 +15,7 @@ SCHEMAT = PROJEKT / "docs" / "projekt_bazy.sql"
 WYNIK = PROJEKT / "android" / "app" / "src" / "main" / "assets" / "database" / "awarefit.db"
 
 # Wersja bazy w aplikacji (AppDatabase.version). Rośnie razem z migracją.
-WERSJA = 3
+WERSJA = 4
 
 BARKI = {"front_delt", "side_delt", "rear_delt"}
 # Nazwy partii inne niż nazwa mięśnia w słowniku.

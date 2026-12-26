@@ -65,6 +65,7 @@ import pl.hedrzak.awarefit.ui.component.SetTable
 import pl.hedrzak.awarefit.ui.component.Stats
 import pl.hedrzak.awarefit.ui.component.SystemNameText
 import pl.hedrzak.awarefit.ui.component.WorkoutGroupsText
+import pl.hedrzak.awarefit.ui.component.contentWidth
 import pl.hedrzak.awarefit.ui.format.formatDuration
 import pl.hedrzak.awarefit.ui.format.formatFullDate
 import pl.hedrzak.awarefit.ui.format.formatNumber
@@ -110,7 +111,7 @@ fun SummaryScreen(
                 AwareButton(
                     onClick = viewModel::onSave,
                     modifier = Modifier
-                        .fillMaxWidth()
+                        .contentWidth()
                         .imePadding()
                         .navigationBarsPadding()
                         .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -299,7 +300,7 @@ private fun Exercises(
         style = MaterialTheme.typography.titleSmall,
         modifier = Modifier.padding(top = 4.dp).semantics { heading() },
     )
-    AwareCard {
+    AwareCard(isExpandable = true) {
         state.exercises.forEachIndexed { index, item ->
             val id = item.exercise.id
             if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

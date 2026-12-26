@@ -21,8 +21,8 @@ data class ExerciseProgress(val type: RecordType, val points: List<BestResult>) 
     val changePercent: Double get() = change / points.first().value * 100
 }
 
-/** Najlepszy wynik z każdego z ostatnich treningów; rodzaje, których ćwiczenie nie ma, są pominięte. */
-fun exerciseProgress(performances: List<ExercisePerformance>): List<ExerciseProgress> {
+/** Najlepszy wynik z każdego z [limit] ostatnich treningów; rodzaje, których ćwiczenie nie ma, są pominięte. */
+fun exerciseProgress(performances: List<ExercisePerformance>, limit: Int = SHOWN_WORKOUTS): List<ExerciseProgress> {
     // Ćwiczenie mogło wystąpić w treningu kilka razy.
     val workouts = performances.groupBy { it.workoutId }.values.sortedWith(compareBy({ it.first().startedAt }, { it.first().workoutId }))
         .map { items ->
@@ -37,7 +37,7 @@ fun exerciseProgress(performances: List<ExercisePerformance>): List<ExerciseProg
         RecordType.DISTANCE,
     ).mapNotNull { type ->
         workouts.mapNotNull { (startedAt, bests) -> bests[type]?.let { BestResult(it, startedAt) } }
-            .takeLast(SHOWN_WORKOUTS)
+            .takeLast(limit)
             .takeIf { it.isNotEmpty() }
             ?.let { ExerciseProgress(type, it) }
     }

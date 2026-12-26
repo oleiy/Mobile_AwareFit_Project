@@ -164,6 +164,8 @@ class UserRepository(
                 isNotificationsEnabled = row.isNotificationsEnabled,
                 reminderTime = LocalTime.ofSecondOfDay(row.workoutReminderMinutes * 60L),
                 isReminderEnabled = row.isWorkoutReminderEnabled,
+                plates = row.availablePlates.split(",").mapNotNull { it.toDoubleOrNull() }.toSet(),
+                barKg = row.barKg,
             )
         }
     }.distinctUntilChanged()
@@ -184,6 +186,10 @@ class UserRepository(
     suspend fun setReminderEnabled(isEnabled: Boolean) = dao.setWorkoutReminderEnabled(isEnabled)
 
     suspend fun setReminderTime(time: LocalTime) = dao.setWorkoutReminderMinutes(time.hour * 60 + time.minute)
+
+    suspend fun setPlates(plates: Set<Double>) = dao.setAvailablePlates(plates.sortedDescending().joinToString(","))
+
+    suspend fun setBarKg(kilograms: Int) = dao.setBarKg(kilograms)
 
     private suspend fun UserEntity.hasPassword(password: String) =
         withContext(Dispatchers.Default) { isPasswordCorrect(password, passwordHash.orEmpty()) }

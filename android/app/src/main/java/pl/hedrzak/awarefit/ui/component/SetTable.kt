@@ -33,6 +33,7 @@ import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedIconToggleButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -118,6 +119,8 @@ class SessionSetActions(
     val onConfirm: (setId: Long) -> Unit,
     val onReopen: (setId: Long) -> Unit,
     val onRecordClick: (setId: Long) -> Unit,
+    /** Kursor wszedł do pola albo z niego wyszedł. */
+    val onFocusChange: (field: SetFocus, isFocused: Boolean) -> Unit,
 )
 
 /**
@@ -562,6 +565,7 @@ private fun RowScope.EditableCell(
             isLast = isLast,
             hasFocus = hasFocus,
             onFocusHandled = actions.onFocusHandled,
+            onFocusChange = { actions.session?.onFocusChange(SetFocus(set.id, field), it) },
             startPadding = if (field == SetField.LOAD) SIGN_WIDTH else 4.dp,
             isError = isError,
             modifier = Modifier.fillMaxWidth(),
@@ -623,6 +627,7 @@ internal fun SetValueField(
     modifier: Modifier = Modifier,
     hasFocus: Boolean = false,
     onFocusHandled: () -> Unit = {},
+    onFocusChange: (Boolean) -> Unit = {},
     startPadding: Dp = 4.dp,
     isError: Boolean = false,
 ) {
@@ -648,6 +653,12 @@ internal fun SetValueField(
             onBlur()
         }
         wasFocused = isFocused
+    }
+    // Zatwierdzona seria traci pola razem z kursorem, więc wyjście trzeba zgłosić także przy usuwaniu pola.
+    DisposableEffect(isFocused) {
+        val isReported = isFocused
+        if (isReported) onFocusChange(true)
+        onDispose { if (isReported) onFocusChange(false) }
     }
 
     BasicTextField(

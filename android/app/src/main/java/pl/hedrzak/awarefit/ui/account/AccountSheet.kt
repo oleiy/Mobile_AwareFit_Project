@@ -31,7 +31,6 @@ import pl.hedrzak.awarefit.ui.component.userName
 /** Dokąd prowadzi panel „Konto”. */
 class AccountActions(
     val onProfileClick: () -> Unit,
-    val onProfileEditClick: () -> Unit,
     val onLoginClick: () -> Unit,
     val onRegisterClick: () -> Unit,
     val onMeasurementsClick: () -> Unit,
@@ -52,7 +51,7 @@ fun AccountSheet(
         onDismiss()
         action()
     }
-    SideSheet(stringResource(R.string.account_title), onDismiss) {
+    SideSheet(stringResource(R.string.account_title), onDismiss, isFromLeft = true) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
             Row(
                 Modifier
@@ -85,8 +84,6 @@ fun AccountSheet(
             if (user.isGuest) {
                 SheetOption(R.drawable.ic_login, stringResource(R.string.login_title), closing(actions.onLoginClick))
                 SheetOption(R.drawable.ic_person_add, stringResource(R.string.register_title), closing(actions.onRegisterClick))
-            } else {
-                SheetOption(R.drawable.ic_edit, stringResource(R.string.profile_edit), closing(actions.onProfileEditClick))
             }
             SheetOption(
                 R.drawable.ic_ruler,

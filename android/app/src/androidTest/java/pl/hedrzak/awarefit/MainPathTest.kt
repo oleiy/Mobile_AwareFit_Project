@@ -62,9 +62,8 @@ class MainPathTest : ScreenTest() {
         waitFor(setField(R.string.set_field_weight) and hasText("62,5"))
         click(hasContentDescription(rule.activity.getString(R.string.set_confirm, 1)))
         // Po zatwierdzeniu jedynej serii pojawia się karta „Wszystkie ćwiczenia ukończone”.
+        // Bez niezatwierdzonych serii i zmian w planie nie ma pytania, od razu jest podsumowanie.
         click(button(R.string.session_finish_workout))
-        waitFor(hasText(string(R.string.session_finish_title)))
-        click(button(R.string.session_finish) and hasAnyAncestor(isDialog()))
         waitFor(button(R.string.summary_save))
         recreate()
         click(button(R.string.summary_save))
@@ -86,6 +85,11 @@ class MainPathTest : ScreenTest() {
 
         // Kalendarz: ten sam podgląd w arkuszu, a Historia otwiera się z rozwiniętym treningiem.
         click(button(R.string.tab_progress))
+        // Komunikat na dole przez chwilę zasłania przycisk.
+        waitUntil("komunikat nie zniknął") { !exists(hasText(string(R.string.workout_saved))) }
+        click(button(R.string.month_title))
+        waitFor(hasText(string(R.string.month_no_comparison)))
+        click(hasContentDescription(string(R.string.action_back)))
         click(hasContentDescription(string(R.string.calendar_day_trained), substring = true) and hasClickAction())
         click(hasText(PLAN) and hasClickAction())
         waitFor(hasContentDescription("62,5", substring = true))

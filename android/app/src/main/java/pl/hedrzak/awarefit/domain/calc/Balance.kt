@@ -10,6 +10,7 @@ import pl.hedrzak.awarefit.domain.model.MuscleProfile
 import pl.hedrzak.awarefit.domain.model.Plan
 import pl.hedrzak.awarefit.domain.model.PlanSummary
 import pl.hedrzak.awarefit.domain.model.PlannedSets
+import pl.hedrzak.awarefit.domain.model.SetLevel
 import pl.hedrzak.awarefit.domain.model.TrainedBalance
 import pl.hedrzak.awarefit.domain.model.TrainedGroup
 import pl.hedrzak.awarefit.domain.model.Workout
@@ -24,6 +25,14 @@ fun balanceStatus(sets: Double, target: IntRange): BalanceStatus = when {
     sets < target.first -> BalanceStatus.BELOW
     sets > target.last -> BalanceStatus.ABOVE
     else -> BalanceStatus.IN_RANGE
+}
+
+/** Kolor na mapie mięśni: 10 to początek celu tygodniowego, 5 jego połowa. */
+fun setLevel(weeklySets: Double): SetLevel = when {
+    weeklySets <= 0 -> SetLevel.NONE
+    weeklySets < WEEK_TARGET.first / 2 -> SetLevel.LOW
+    weeklySets < WEEK_TARGET.first -> SetLevel.MEDIUM
+    else -> SetLevel.HIGH
 }
 
 /** Serie jednego dnia, niezależnie od liczby dni planu. */

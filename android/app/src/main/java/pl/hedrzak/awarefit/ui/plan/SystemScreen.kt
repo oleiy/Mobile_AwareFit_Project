@@ -48,6 +48,7 @@ import pl.hedrzak.awarefit.ui.component.IconLabel
 import pl.hedrzak.awarefit.ui.component.MenuOption
 import pl.hedrzak.awarefit.ui.component.OptionsMenu
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
+import pl.hedrzak.awarefit.ui.component.contentWidth
 import pl.hedrzak.awarefit.ui.theme.AwareColors
 
 /** System treningowy i jego plany (I3–I6). */
@@ -92,7 +93,7 @@ fun SystemScreen(
                 Surface(color = AwareColors.surfaceBar) {
                     AddPlanButton(
                         onAddPlanClick,
-                        Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
+                        Modifier.contentWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
                     )
                 }
             }

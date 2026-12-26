@@ -1,6 +1,7 @@
 package pl.hedrzak.awarefit.ui.component
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +31,8 @@ fun AwareCard(
     background: Brush? = null,
     /** Tytuł z przyciskiem. Cel dotyku 48 dp wchodzi na margines, więc odstępy są takie jak przy samym tytule. */
     header: (@Composable () -> Unit)? = null,
+    /** Karta, którą się rozwija: zmiana wysokości jest płynna. */
+    isExpandable: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     OutlinedCard(
@@ -44,6 +47,7 @@ fun AwareCard(
         Column(
             Modifier
                 .then(if (background == null) Modifier else Modifier.fillMaxWidth().background(background))
+                .then(if (isExpandable) Modifier.animateHeight() else Modifier)
                 .padding(start = 16.dp, end = 16.dp, bottom = 16.dp, top = if (header == null) 16.dp else 4.dp),
             verticalArrangement = Arrangement.spacedBy((-4).dp),
         ) {
@@ -52,6 +56,10 @@ fun AwareCard(
         }
     }
 }
+
+/** Płynne rozwijanie i zwijanie treści, w tempie z motywu. */
+@Composable
+fun Modifier.animateHeight(): Modifier = animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())
 
 /** Wyjaśnienie na końcu ekranu. */
 @Composable

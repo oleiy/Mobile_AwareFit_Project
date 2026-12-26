@@ -58,6 +58,12 @@ interface UserDao {
     @Query("UPDATE user_settings SET workout_reminder_minutes = :minutes WHERE user_id = $CURRENT_USER")
     suspend fun setWorkoutReminderMinutes(minutes: Int)
 
+    @Query("UPDATE user_settings SET available_plates = :plates WHERE user_id = $CURRENT_USER")
+    suspend fun setAvailablePlates(plates: String)
+
+    @Query("UPDATE user_settings SET bar_kg = :kilograms WHERE user_id = $CURRENT_USER")
+    suspend fun setBarKg(kilograms: Int)
+
     @Query("SELECT theme FROM app_state")
     fun observeTheme(): Flow<String?>
 

@@ -41,6 +41,7 @@ import pl.hedrzak.awarefit.domain.model.BodyMetric
 import pl.hedrzak.awarefit.domain.model.FIRST_OWN_EXERCISE_ID
 import pl.hedrzak.awarefit.domain.model.LogType
 import pl.hedrzak.awarefit.domain.model.OwnExercise
+import pl.hedrzak.awarefit.domain.model.PLATES
 import pl.hedrzak.awarefit.domain.model.Plan
 import pl.hedrzak.awarefit.domain.model.SetValues
 import pl.hedrzak.awarefit.domain.model.UserSettings
@@ -252,6 +253,18 @@ class OwnDataRepositoryTest {
         assertEquals(UserSettings(), users.observeSettings().first())
         users.enterAsGuest()
         assertEquals(5, users.observeSettings().first().weeklyGoal)
+    }
+
+    @Test
+    fun talerze_i_gryf_zostaja_na_nastepny_raz() = runBlocking {
+        assertEquals(PLATES.toSet(), users.observeSettings().first().plates)
+        users.setPlates(setOf(1.25, 20.0, 10.0))
+        users.setBarKg(0)
+        val settings = users.observeSettings().first()
+        assertEquals(setOf(20.0, 10.0, 1.25), settings.plates)
+        assertEquals(0, settings.barKg)
+        users.setPlates(emptySet())
+        assertEquals(emptySet<Double>(), users.observeSettings().first().plates)
     }
 
     @Test

@@ -201,7 +201,7 @@ Funkcje z wersji webowej, które na razie nie wchodzą do zakresu podstawowego. 
 
 | ID | Wymaganie |
 |----|-----------|
-| NFR-11 | Interfejs jest w języku polskim, w **ciemnym motywie** z zielono-turkusowymi akcentami, spójnym z wersją webową AwareFit. |
+| NFR-11 | Interfejs jest w języku polskim, w Material Design 3, z motywem **ciemnym** (domyślnym) i **jasnym** do wyboru oraz niebiesko-indygowymi akcentami. |
 | NFR-12 | Obsługa jest wygodna na siłowni: jedna ręka, duże elementy dotykowe, szybkie wprowadzanie serii przy minimalnej liczbie dotknięć. |
 | NFR-13 | Spójny wygląd i zachowanie komponentów na wszystkich ekranach, z czytelnymi komunikatami, pustymi stanami i potwierdzeniami akcji. |
 | NFR-14 | Komunikat o pobitym rekordzie jest wyraźny, ale nie przerywa treningu. |

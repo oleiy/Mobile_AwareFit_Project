@@ -74,6 +74,7 @@ import pl.hedrzak.awarefit.ui.component.ExerciseThumbnail
 import pl.hedrzak.awarefit.ui.component.FilterButton
 import pl.hedrzak.awarefit.ui.component.IconLabel
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
+import pl.hedrzak.awarefit.ui.component.contentWidth
 import pl.hedrzak.awarefit.ui.navigation.ExerciseTarget
 import pl.hedrzak.awarefit.ui.theme.AwareColors
 
@@ -220,6 +221,8 @@ fun ExercisesScreen(
                             }
                         },
                         onInfoClick = openDetails,
+                        // W samym słowniku szczegóły otwiera cały wiersz.
+                        hasInfoButton = onPicked != null,
                     )
                 }
             }
@@ -339,7 +342,7 @@ internal fun SelectionBar(label: String, onClear: () -> Unit, onAdd: () -> Unit)
     Surface(color = AwareColors.surfaceBar) {
         Row(
             Modifier
-                .fillMaxWidth()
+                .contentWidth()
                 .imePadding()
                 .navigationBarsPadding()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -529,6 +532,7 @@ internal fun ExerciseRow(
     isSelected: Boolean?,
     onClick: () -> Unit,
     onInfoClick: () -> Unit,
+    hasInfoButton: Boolean = true,
 ) {
     val shapes = ListItemDefaults.segmentedShapes(index, count)
     val colors = ListItemDefaults.segmentedColors(
@@ -561,11 +565,12 @@ internal fun ExerciseRow(
             function?.let { Text(it) }
         }
     }
-    val trailing = @Composable {
+    val infoButton = @Composable {
         IconButton(onClick = onInfoClick) {
             Icon(painterResource(R.drawable.ic_info), stringResource(R.string.exercises_info, exercise.name))
         }
     }
+    val trailing = infoButton.takeIf { hasInfoButton }
     val name = @Composable { Text(exercise.name, style = MaterialTheme.typography.titleMedium) }
     // Domyślnie wysoki wiersz trzyma treść u góry, przez co dół wygląda na pusty.
     val alignment = Alignment.CenterVertically

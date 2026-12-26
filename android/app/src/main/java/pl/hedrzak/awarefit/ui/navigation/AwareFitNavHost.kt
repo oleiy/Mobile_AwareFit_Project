@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.text.TextAutoSize
@@ -61,6 +63,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import java.time.YearMonth
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.model.User
 import pl.hedrzak.awarefit.domain.model.WorkoutExercise
@@ -94,6 +97,7 @@ import pl.hedrzak.awarefit.ui.plan.PlanEditScreen
 import pl.hedrzak.awarefit.ui.plan.PlanEditViewModel
 import pl.hedrzak.awarefit.ui.plan.SystemEditScreen
 import pl.hedrzak.awarefit.ui.plan.SystemScreen
+import pl.hedrzak.awarefit.ui.progress.MonthSummaryScreen
 import pl.hedrzak.awarefit.ui.progress.ProgressScreen
 import pl.hedrzak.awarefit.ui.progress.RecordsScreen
 import pl.hedrzak.awarefit.ui.progress.ShareScreen
@@ -106,6 +110,8 @@ import pl.hedrzak.awarefit.ui.settings.PrivacyScreen
 import pl.hedrzak.awarefit.ui.settings.SettingsScreen
 import pl.hedrzak.awarefit.ui.settings.SourcesScreen
 import pl.hedrzak.awarefit.ui.start.StartScreen
+import pl.hedrzak.awarefit.ui.start.StartTopBar
+import pl.hedrzak.awarefit.ui.start.StartViewModel
 import pl.hedrzak.awarefit.ui.start.WelcomeActions
 import pl.hedrzak.awarefit.ui.start.WelcomeScreen
 import pl.hedrzak.awarefit.ui.theme.AwareColors
@@ -197,7 +203,15 @@ private fun NavController.onAccountLeft() = startOver(WelcomeRoute)
 
 @Composable
 private fun Screens(navController: NavHostController, startsInApp: Boolean) {
-    NavHost(navController, startDestination = if (startsInApp) MainRoute else WelcomeRoute) {
+    val transitions = screenTransitions()
+    NavHost(
+        navController,
+        startDestination = if (startsInApp) MainRoute else WelcomeRoute,
+        enterTransition = { transitions.enter },
+        exitTransition = { transitions.exit },
+        popEnterTransition = { transitions.popEnter },
+        popExitTransition = { transitions.popExit },
+    ) {
         composable<WelcomeRoute> {
             val snackbar = remember { SnackbarHostState() }
             val onGuestClick = rememberGuestEntry(snackbar) { navController.startOver(MainRoute) }
@@ -299,9 +313,9 @@ private fun Screens(navController: NavHostController, startsInApp: Boolean) {
                 },
                 onRecordsClick = { navController.navigate(RecordsRoute) { launchSingleTop = true } },
                 onShareClick = { navController.navigate(ShareRoute) { launchSingleTop = true } },
+                onMonthClick = { navController.navigate(MonthSummaryRoute(it.toString())) { launchSingleTop = true } },
                 accountActions = AccountActions(
                     onProfileClick = { navController.navigate(ProfileRoute) { launchSingleTop = true } },
-                    onProfileEditClick = { navController.navigate(ProfileEditRoute) { launchSingleTop = true } },
                     onLoginClick = { navController.navigate(LoginRoute) { launchSingleTop = true } },
                     onRegisterClick = { navController.navigate(RegisterRoute) { launchSingleTop = true } },
                     onMeasurementsClick = navController::openMeasurements,
@@ -516,6 +530,9 @@ private fun Screens(navController: NavHostController, startsInApp: Boolean) {
         composable<ShareRoute> {
             ShareScreen(onBack = { navController.popBackStack<ShareRoute>(inclusive = true) })
         }
+        composable<MonthSummaryRoute> {
+            MonthSummaryScreen(onBack = { navController.popBackStack<MonthSummaryRoute>(inclusive = true) })
+        }
         composable<MeasurementsRoute> { entry ->
             val isMeasurementSaved by entry.savedStateHandle.getStateFlow(MEASUREMENT_SAVED, false)
                 .collectAsStateWithLifecycle()
@@ -594,6 +611,7 @@ private fun MainTabs(
     onNewPlanClick: (systemId: Long?) -> Unit,
     onRecordsClick: () -> Unit,
     onShareClick: () -> Unit,
+    onMonthClick: (YearMonth) -> Unit,
     accountActions: AccountActions,
     onAccountLeft: () -> Unit,
     workoutEditActions: WorkoutEditActions,
@@ -609,6 +627,9 @@ private fun MainTabs(
     val banner: SessionBannerViewModel = viewModel(factory = SessionBannerViewModel.Factory)
     val bannerState by banner.uiState.collectAsStateWithLifecycle()
     SaveErrorEffect(bannerState.hasSaveError, snackbar, banner::onSaveRetry, banner::onSaveErrorDismiss)
+
+    // Tutaj, a nie w zakładce, bo powitanie jest w górnym pasku.
+    val start: StartViewModel = viewModel(factory = StartViewModel.Factory)
 
     val account: AccountViewModel = viewModel(factory = AccountViewModel.Factory)
     val accountState by account.uiState.collectAsStateWithLifecycle()
@@ -630,22 +651,40 @@ private fun MainTabs(
         )
     }
 
-    // Telefon w poziomie: menu na dole zabrałoby treści za dużo wysokości.
-    val hasRail = LocalWindowInfo.current.containerDpSize.let { it.height < RAIL_MAX_HEIGHT && it.width >= RAIL_MIN_WIDTH }
+    // Osobno dla każdej zakładki, bo przy zmianie przez chwilę widać dwie naraz.
+    var scrolledTabs by rememberSaveable { mutableStateOf(emptySet<MainTab>()) }
+    fun onScrolledChange(tab: MainTab): (Boolean) -> Unit = { isScrolled ->
+        scrolledTabs = if (isScrolled) scrolledTabs + tab else scrolledTabs - tab
+    }
+
+    // Tablet i telefon w poziomie: menu z boku nie rozciąga się i nie zabiera treści wysokości.
+    val hasRail = LocalWindowInfo.current.containerDpSize.width >= RAIL_MIN_WIDTH
     val railInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
     Row {
         if (hasRail) MainRail(current, railInsets, onTabClick = tabController::switchTo)
         AwareScaffold(
             modifier = if (hasRail) Modifier.weight(1f).consumeWindowInsets(railInsets.only(WindowInsetsSides.Start)) else Modifier,
             topBar = {
-                AwareTopBar(
-                    title = stringResource(if (current == MainTab.START) R.string.app_name else current.label),
-                    showLogo = true,
-                    actions = {
-                        NotificationBell(onNotificationsClick)
+                // Avatar i dzwonek stoją w każdej zakładce w tym samym miejscu, zmienia się tylko tekst.
+                val avatar = @Composable {
+                    // Równo z krawędzią kart i 12 dp od tytułu; zanim się wczyta, miejsce już na niego czeka.
+                    Box(Modifier.padding(start = 8.dp, end = 4.dp).size(48.dp)) {
                         accountState.user?.let { AccountButton(it) { isAccountOpen = true } }
-                    },
-                )
+                    }
+                }
+                val bell: @Composable RowScope.() -> Unit = { NotificationBell(onNotificationsClick) }
+                val isSolid = current in scrolledTabs
+                if (current == MainTab.START) {
+                    StartTopBar(start, isSolid, avatar, bell)
+                } else {
+                    AwareTopBar(
+                        stringResource(current.label),
+                        isTab = true,
+                        isSolid = isSolid,
+                        navigationIcon = avatar,
+                        actions = bell,
+                    )
+                }
             },
             bottomBar = {
                 // Bez dolnego menu miejsce na pasek systemu trzeba zostawić samemu.
@@ -657,16 +696,18 @@ private fun MainTabs(
             },
             snackbarHost = { SnackbarHost(snackbar) },
         ) { padding ->
+            val transitions = tabTransitions()
             NavHost(
                 tabController,
                 startDestination = StartRoute,
                 modifier = Modifier.padding(padding).consumeWindowInsets(padding),
+                enterTransition = { transitions.enter },
+                exitTransition = { transitions.exit },
             ) {
                 composable<StartRoute> {
-                    val onProgressClick = { tabController.switchTo(MainTab.PROGRESS) }
                     val onCalendarClick = {
                         isCalendarRequested = true
-                        onProgressClick()
+                        tabController.switchTo(MainTab.PROGRESS)
                     }
                     StartScreen(
                         onAddMeasurementClick = onAddMeasurementClick,
@@ -677,18 +718,29 @@ private fun MainTabs(
                             tabController.switchTo(MainTab.HISTORY)
                         },
                         onOpenSession = onOpenSession,
-                        onProgressClick = onProgressClick,
+                        onBalanceClick = onShareClick,
                         onCalendarClick = onCalendarClick,
+                        onScrolledChange = onScrolledChange(MainTab.START),
                         snackbar = snackbar,
+                        viewModel = start,
                     )
                 }
                 composable<TrainingRoute> {
-                    TrainingScreen(onOpenSession, onSystemClick, onNewSystemClick, onPlanClick, onNewPlanClick, snackbar)
+                    TrainingScreen(
+                        onOpenSession,
+                        onSystemClick,
+                        onNewSystemClick,
+                        onPlanClick,
+                        onNewPlanClick,
+                        onScrolledChange(MainTab.TRAINING),
+                        snackbar,
+                    )
                 }
                 composable<ProgressRoute> {
                     ProgressScreen(
                         onRecordsClick = onRecordsClick,
                         onBalanceClick = onShareClick,
+                        onMonthClick = onMonthClick,
                         onStartClick = { tabController.switchTo(MainTab.TRAINING) },
                         onHistoryClick = {
                             focusedWorkoutId = it
@@ -701,6 +753,7 @@ private fun MainTabs(
                         onPickedExerciseShown = onPickedForChartShown,
                         shouldShowCalendar = isCalendarRequested,
                         onCalendarShown = { isCalendarRequested = false },
+                        onScrolledChange = onScrolledChange(MainTab.PROGRESS),
                     )
                 }
                 composable<HistoryRoute> {
@@ -708,6 +761,7 @@ private fun MainTabs(
                         onStartClick = { tabController.switchTo(MainTab.TRAINING) },
                         snackbar = snackbar,
                         editActions = workoutEditActions,
+                        onScrolledChange = onScrolledChange(MainTab.HISTORY),
                         focusedWorkoutId = focusedWorkoutId,
                         onFocused = { focusedWorkoutId = null },
                     )
@@ -734,8 +788,8 @@ private fun MainTabs(
 @Composable
 private fun AccountButton(user: User, onClick: () -> Unit) {
     val description = stringResource(R.string.account_open, userName(user))
-    IconButton(onClick, Modifier.padding(end = 4.dp).semantics { contentDescription = description }) {
-        UserAvatar(user, 36.dp, MaterialTheme.typography.titleMedium)
+    IconButton(onClick, Modifier.semantics { contentDescription = description }) {
+        UserAvatar(user, 40.dp, MaterialTheme.typography.titleMedium)
     }
 }
 
@@ -759,7 +813,7 @@ private fun MainBar(current: MainTab, onTabClick: (MainTab) -> Unit) {
     }
 }
 
-private val RAIL_MAX_HEIGHT = 480.dp
+/** Od tej szerokości Material 3 zaleca menu z boku zamiast na dole. */
 private val RAIL_MIN_WIDTH = 600.dp
 
 @Composable

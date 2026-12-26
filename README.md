@@ -11,7 +11,7 @@ Aplikacja działa bez internetu i bez serwera. Wszystkie dane są w bazie na tel
 Dane na zrzutach są przykładowe.
 
 <p>
-  <img src="docs/zrzuty/start.png" width="19%" alt="Ekran Start: plan na dziś, passa tygodni, waga i objętość">
+  <img src="docs/zrzuty/start.png" width="19%" alt="Ekran Start: plan na dziś, passa tygodni, waga i mapa mięśni">
   <img src="docs/zrzuty/plany.png" width="19%" alt="Zakładka Trening: system treningowy i plan dnia">
   <img src="docs/zrzuty/trening.png" width="19%" alt="Trwający trening: serie i minutnik przerwy">
   <img src="docs/zrzuty/progres.png" width="19%" alt="Progres: objętość tygodniowa i kalendarz">
@@ -20,13 +20,16 @@ Dane na zrzutach są przykładowe.
 
 ## Co potrafi
 
-- **Trening:** pusty albo z planu. Zapis serii, stoper, minutnik przerwy z sygnałem także przy zablokowanym telefonie, wyniki z poprzedniego razu, zamiana, pomijanie i zmiana kolejności ćwiczeń, notatki.
+- **Start:** powitanie, plan na dziś, tygodnie z rzędu z ostatnimi dniami, waga i mapa mięśni.
+- **Trening:** pusty albo z planu. Zapis serii, stoper, minutnik przerwy z sygnałem także przy zablokowanym telefonie, wyniki z poprzedniego razu, zamiana, pomijanie i zmiana kolejności ćwiczeń, notatki, kalkulator talerzy na sztangę (z talerzy, które masz).
 - **Plany:** plany dnia z ćwiczeniami, seriami i przerwami, przypisane do dni tygodnia i zebrane w systemy treningowe. Podgląd, które partie plan ćwiczy za mało albo za dużo.
 - **Słownik ćwiczeń:** 326 ćwiczeń z partiami, instrukcją i rysunkami (15 jeszcze bez rysunku), wyszukiwarka i filtry, własne ćwiczenia ze zdjęciem.
-- **Progres:** objętość tygodniowa, kalendarz i passa, rekordy, wykres wybranego ćwiczenia, zmiany masy ciała i obwodów.
+- **Progres:** objętość tygodniowa, mapa mięśni z ostatnich 7 dni, kalendarz i passa, podsumowanie miesiąca, rekordy, wykres wybranego ćwiczenia, zmiany masy ciała i obwodów.
 - **Historia:** lista treningów z filtrem miesiąca i dat, szczegóły, edycja i usuwanie.
 - **Konto:** tryb gościa albo lokalne konto z hasłem. Dane gościa można przenieść na konto.
 - **Ustawienia:** cel tygodniowy, sygnał końca przerwy, powiadomienia, przypomnienie o treningu, motyw ciemny, jasny albo jak w telefonie.
+
+Działa na telefonach i tabletach (na szerokim ekranie menu jest z boku).
 
 ## Technologie
 

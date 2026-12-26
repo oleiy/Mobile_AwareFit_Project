@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import java.time.YearMonth
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -45,7 +46,10 @@ import pl.hedrzak.awarefit.ui.component.ExerciseThumbnail
 import pl.hedrzak.awarefit.ui.component.GroupLabel
 import pl.hedrzak.awarefit.ui.component.IconLabel
 import pl.hedrzak.awarefit.ui.component.LocalExerciseInfo
+import pl.hedrzak.awarefit.ui.component.MuscleMap
+import pl.hedrzak.awarefit.ui.component.ScrolledEffect
 import pl.hedrzak.awarefit.ui.component.ShareRow
+import pl.hedrzak.awarefit.ui.component.TabContentTop
 import pl.hedrzak.awarefit.ui.exercise.ExerciseProgressContent
 import pl.hedrzak.awarefit.ui.format.formatDate
 import pl.hedrzak.awarefit.ui.format.formatLongDate
@@ -58,6 +62,8 @@ private const val NAMED_SKIPPED = 3
 fun ProgressScreen(
     onRecordsClick: () -> Unit,
     onBalanceClick: () -> Unit,
+    /** Podsumowanie miesiąca pokazanego w kalendarzu. */
+    onMonthClick: (YearMonth) -> Unit,
     /** Przejście do zakładki Trening, gdy nie ma jeszcze żadnego treningu (J11). */
     onStartClick: () -> Unit,
     onHistoryClick: (workoutId: Long) -> Unit,
@@ -70,6 +76,7 @@ fun ProgressScreen(
     /** Wejście ze Startu prosto do kalendarza. */
     shouldShowCalendar: Boolean,
     onCalendarShown: () -> Unit,
+    onScrolledChange: (Boolean) -> Unit,
     viewModel: ProgressViewModel = viewModel(factory = ProgressViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -81,6 +88,7 @@ fun ProgressScreen(
         }
     }
     val scrollState = rememberScrollState()
+    ScrolledEffect(onScrolledChange) { scrollState.value > 0 }
     var calendarTop by remember { mutableStateOf<Int?>(null) }
     if (shouldShowCalendar && !state.isLoading) {
         LaunchedEffect(Unit) {
@@ -96,7 +104,7 @@ fun ProgressScreen(
         BodyChangesCard(body, viewModel::onTrendPeriodSelected, onMeasurementsClick, onAddMeasurementClick)
     }
     Column(
-        Modifier.fillMaxSize().verticalScroll(scrollState).padding(16.dp),
+        Modifier.fillMaxSize().verticalScroll(scrollState).padding(start = 16.dp, end = 16.dp, top = TabContentTop, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (!state.hasWorkouts) {
@@ -115,9 +123,9 @@ fun ProgressScreen(
         }
         state.volume?.let { VolumeCard(it, viewModel::onPeriodSelected) }
         state.calendar?.let {
-            // Kolumna ma już 16 dp marginesu, więc karta zatrzymuje się 16 dp pod górnym paskiem.
+            // Kolumna ma u góry margines, więc karta zatrzymuje się kawałek pod górnym paskiem.
             Box(Modifier.onPlaced { box -> calendarTop = box.positionInParent().y.roundToInt() }) {
-                CalendarCard(it, state.weeklyGoal, viewModel::onMonthSelected, viewModel::onDaySelected)
+                CalendarCard(it, state.weeklyGoal, viewModel::onMonthSelected, viewModel::onDaySelected, onMonthClick)
             }
         }
         state.exercise?.let { ExerciseCard(it, onPickExerciseClick) }
@@ -213,6 +221,7 @@ private fun BalanceCard(balance: TrainedBalance, onAllClick: () -> Unit) {
         if (balance.trained.isEmpty()) {
             MutedText(stringResource(R.string.share_empty_week))
         } else {
+            MuscleMap(balance)
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 balance.trained.forEach { ShareRow(it) }
             }

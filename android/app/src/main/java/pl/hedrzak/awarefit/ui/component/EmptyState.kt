@@ -1,6 +1,7 @@
 package pl.hedrzak.awarefit.ui.component
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,12 +28,13 @@ fun EmptyState(
     modifier: Modifier = Modifier,
     /** Na liście przewija już lista. */
     isScrollable: Boolean = true,
+    scrollState: ScrollState = rememberScrollState(),
     action: (@Composable () -> Unit)? = null,
 ) {
     // Przewijanie jest potrzebne przy bardzo dużym tekście.
     Column(
         modifier
-            .then(if (isScrollable) Modifier.fillMaxSize().verticalScroll(rememberScrollState()) else Modifier)
+            .then(if (isScrollable) Modifier.fillMaxSize().verticalScroll(scrollState) else Modifier)
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),

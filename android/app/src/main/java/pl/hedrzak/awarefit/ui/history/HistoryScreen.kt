@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,6 +33,7 @@ import pl.hedrzak.awarefit.ui.component.MonthHeader
 import pl.hedrzak.awarefit.ui.component.NoFilterResults
 import pl.hedrzak.awarefit.ui.component.PeriodFilterBar
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
+import pl.hedrzak.awarefit.ui.component.ScrolledEffect
 import pl.hedrzak.awarefit.ui.format.formatNumber
 import pl.hedrzak.awarefit.ui.workout.WorkoutEditActions
 
@@ -42,6 +44,7 @@ fun HistoryScreen(
     onStartClick: () -> Unit,
     snackbar: SnackbarHostState,
     editActions: WorkoutEditActions,
+    onScrolledChange: (Boolean) -> Unit,
     /** Trening wskazany w kalendarzu Progresu; lista przewija się do niego raz i go rozwija. */
     focusedWorkoutId: Long? = null,
     onFocused: () -> Unit = {},
@@ -51,6 +54,14 @@ fun HistoryScreen(
     SaveErrorEffect(state.hasSaveError, snackbar, viewModel::onSaveRetry, viewModel::onSaveErrorDismiss)
     // Przed wyjściem z funkcji, żeby pozycja listy przetrwała ponowne wczytanie.
     val list = rememberLazyListState()
+    val emptyScroll = rememberScrollState()
+    ScrolledEffect(onScrolledChange) {
+        when {
+            state.isLoading || state.months.isNotEmpty() -> list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 0
+            // Listy wtedy nie ma, a jej dawna pozycja zostaje w pamięci.
+            else -> emptyScroll.value > 0
+        }
+    }
     var seenId by rememberSaveable { mutableLongStateOf(Long.MAX_VALUE) }
     var seenFilter by rememberSaveable { mutableStateOf<String?>(null) }
     var expandedIds by rememberSaveable { mutableStateOf(emptySet<Long>()) }
@@ -60,6 +71,7 @@ fun HistoryScreen(
             icon = R.drawable.ic_nav_history,
             title = stringResource(R.string.history_empty_title),
             body = stringResource(R.string.history_empty_body),
+            scrollState = emptyScroll,
             action = {
                 AwareButton(onStartClick) { IconLabel(R.drawable.ic_play, stringResource(R.string.history_empty_start)) }
             },
@@ -100,7 +112,7 @@ fun HistoryScreen(
             months = state.monthOptions,
             countText = { pluralStringResource(R.plurals.workout_count, it, it) },
             onChange = viewModel::onFilterChange,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp),
         )
         if (state.months.isEmpty()) {
             NoFilterResults(R.string.history_no_results_title) { viewModel.onFilterChange(null) }

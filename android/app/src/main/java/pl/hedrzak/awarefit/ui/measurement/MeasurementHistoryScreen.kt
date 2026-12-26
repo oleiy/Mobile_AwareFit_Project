@@ -55,6 +55,7 @@ import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.BackButton
 import pl.hedrzak.awarefit.ui.component.NameValueRow
 import pl.hedrzak.awarefit.ui.component.SavedMessageEffect
+import pl.hedrzak.awarefit.ui.component.animateHeight
 import pl.hedrzak.awarefit.ui.format.formatDate
 import pl.hedrzak.awarefit.ui.format.formatDayMonth
 import pl.hedrzak.awarefit.ui.format.formatNumber
@@ -107,7 +108,7 @@ fun MeasurementHistoryScreen(
                     shape = ListItemDefaults.segmentedShapes(index, history.size).shape,
                     color = MaterialTheme.colorScheme.surfaceContainer,
                 ) {
-                    Column {
+                    Column(Modifier.animateHeight()) {
                         EntryRow(entry, isExpanded) { expandedId = entry.id.takeIf { !isExpanded } }
                         if (isExpanded) EntryDetails(entry)
                     }

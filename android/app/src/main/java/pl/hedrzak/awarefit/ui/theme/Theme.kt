@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import pl.hedrzak.awarefit.domain.model.SetLevel
 
 // Palety z docs/zasady_ui.md, rozdział 7. Ustawione są wszystkie role, bo dla pominiętej
 // biblioteka wstawia własny kolor. Kształty są domyślne z Material 3, typografia w Type.kt.
@@ -64,13 +65,22 @@ internal val DarkPalette = AwarePalette(
     card = Card,
     accent = Accent,
     backgroundBase = Background,
+    topGlow = 0.08f,
+    bottomGlow = 0.05f,
     success = Color(0xFF3DDC97),
     record = Color(0xFFF5C451),
     onRecord = Color(0xFF3A2A00),
     above = Color(0xFFE58BE8),
-    violetShare = 0.32f,
+    planTint = 0.22f,
     drawingFilter = null,
     muscleFilter = null,
+    bodyMap = Color(0xFF1B2030),
+    muscleLevels = mapOf(
+        SetLevel.NONE to Color(0xFF2A3046),
+        SetLevel.LOW to Color(0xFF27488C),
+        SetLevel.MEDIUM to Color(0xFF3A6BD0),
+        SetLevel.HIGH to Color(0xFF7FB0FF),
+    ),
 )
 
 private val LightAccent = Color(0xFF1D54D0)
@@ -122,13 +132,22 @@ internal val LightPalette = AwarePalette(
     card = LightCard,
     accent = LightAccent,
     backgroundBase = LightBackground,
+    topGlow = 0.07f,
+    bottomGlow = 0.05f,
     success = Color(0xFF0A6B42),
     record = Color(0xFF7E5200),
     onRecord = Color.White,
     above = Color(0xFF96298F),
-    violetShare = 0.14f,
+    planTint = 0.10f,
     drawingFilter = ColorFilter.tint(LightText),
     muscleFilter = muscleFilter(line = Color.White, body = Color(0xFFB6BBCF), highlight = LightAccent),
+    bodyMap = Color(0xFFE4E7F2),
+    muscleLevels = mapOf(
+        SetLevel.NONE to Color(0xFFC9CEDF),
+        SetLevel.LOW to Color(0xFF9FBCF3),
+        SetLevel.MEDIUM to Color(0xFF5B86E5),
+        SetLevel.HIGH to Color(0xFF163F9E),
+    ),
 )
 
 @Composable

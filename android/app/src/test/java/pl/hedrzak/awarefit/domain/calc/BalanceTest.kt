@@ -15,6 +15,7 @@ import pl.hedrzak.awarefit.domain.model.PlanSet
 import pl.hedrzak.awarefit.domain.model.PlanSummary
 import pl.hedrzak.awarefit.domain.model.PlanSummaryExercise
 import pl.hedrzak.awarefit.domain.model.PlannedSets
+import pl.hedrzak.awarefit.domain.model.SetLevel
 import pl.hedrzak.awarefit.domain.model.SetValues
 import pl.hedrzak.awarefit.domain.model.Workout
 import pl.hedrzak.awarefit.domain.model.WorkoutExercise
@@ -53,6 +54,14 @@ class BalanceTest {
         PlannedSets(PRESS, "Nad głowę", "Push A", 3),
         PlannedSets(FLY, "Rozpiętki", "Push A", 3),
     )
+
+    @Test
+    fun `poziom na mapie mięśni zmienia się przy 5 i 10 seriach`() {
+        assertEquals(
+            listOf(SetLevel.NONE, SetLevel.LOW, SetLevel.LOW, SetLevel.MEDIUM, SetLevel.MEDIUM, SetLevel.HIGH),
+            listOf(0.0, 0.5, 4.5, 5.0, 9.5, 10.0).map(::setLevel),
+        )
+    }
 
     @Test
     fun `balans dnia zgadza się z planszą I13`() {

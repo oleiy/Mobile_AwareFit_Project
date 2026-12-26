@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -32,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.ui.component.TimeText
+import pl.hedrzak.awarefit.ui.component.contentWidth
 import pl.hedrzak.awarefit.ui.format.formatCountdown
 import pl.hedrzak.awarefit.ui.format.formatDuration
 import pl.hedrzak.awarefit.ui.session.RestUi
@@ -50,7 +50,7 @@ fun SessionBanner(session: SessionBannerUi, viewModel: SessionBannerViewModel, o
         ),
         border = BorderStroke(1.dp, colors.outlineVariant),
         modifier = Modifier
-            .fillMaxWidth()
+            .contentWidth()
             // Odstęp u góry oddziela pasek od przewijanej treści.
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)
             .semantics { onClick(openLabel, null) },

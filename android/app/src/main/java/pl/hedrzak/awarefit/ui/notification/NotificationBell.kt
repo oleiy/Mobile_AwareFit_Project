@@ -1,5 +1,6 @@
 package pl.hedrzak.awarefit.ui.notification
 
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -11,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -58,6 +60,8 @@ fun NotificationBell(onClick: () -> Unit, viewModel: NotificationBellViewModel =
                 } else {
                     stringResource(R.string.notifications_unread, count)
                 },
+                // Trochę większa niż zwykłe 24 dp, bo stoi naprzeciw avatara.
+                Modifier.size(28.dp),
             )
         }
     }

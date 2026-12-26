@@ -74,7 +74,7 @@ erDiagram
 |---|---|
 | **user** | `is_guest, username?, password_hash?, email?, first_name?, last_name?, gender?, birth_date?`. Gość to zawsze wiersz nr 1 |
 | **app_state** | Jeden wiersz: `current_user_id?, is_login_remembered, theme` (`dark`, `light`, `system`; wspólny dla wszystkich kont) |
-| **user_settings** | `weekly_goal` (1–7)`, selected_system_id?, is_rest_signal_enabled, is_notifications_enabled` (koniec przerwy)`, is_workout_reminder_enabled, workout_reminder_minutes` (od północy, domyślnie 720 = 12:00) |
+| **user_settings** | `weekly_goal` (1–7)`, selected_system_id?, is_rest_signal_enabled, is_notifications_enabled` (koniec przerwy)`, is_workout_reminder_enabled, workout_reminder_minutes` (od północy, domyślnie 720 = 12:00)`, available_plates` (talerze, które ma użytkownik, w kg po przecinku; domyślnie wszystkie)`, bar_kg` (0, 10, 15 albo 20; domyślnie 20) |
 | **measurement** | `measured_at`, waga, wzrost i sześć obwodów; wszystkie opcjonalne, ale co najmniej jedno wypełnione |
 | **exercise_preference** | Domyślna przerwa użytkownika dla ćwiczenia |
 | **notification** (nowa) | `type, title, body?, workout_id?, exercise_id?, created_at, read_at?`; `event_key` nie pozwala dodać tego samego zdarzenia dwa razy. W `title` jest nazwa treningu albo liczba, w `body` liczba rekordów; zdanie układa ekran |
@@ -123,6 +123,7 @@ erDiagram
 | Sprzęt i wzorzec „inny” | Własne ćwiczenie nie dostaje fałszywego wzorca |
 | Wersja 2: `app_state.theme`, `user_settings.is_workout_reminder_enabled` i `workout_reminder_minutes` | Zgoda z 25.12.2026: jasny motyw i przypomnienie o treningu. Migracja tylko dopisuje pola, więc dane zostają |
 | Wersja 3: `user.birth_date` | Prośba z 26.12.2026: data urodzenia w koncie, nieobowiązkowa. Migracja tylko dopisuje pole |
+| Wersja 4: `user_settings.available_plates` i `bar_kg` | Zgoda z 26.12.2026: kalkulator talerzy pamięta, jakie talerze i gryf ma użytkownik. Migracja tylko dopisuje pola |
 | `app_state.is_login_remembered` | Pole „Pozostań zalogowany” z A2; zadziała bez względu na decyzję P-6 |
 | Przeniesienie danych gościa czeka, gdy gość **i** konto mają trwający trening | Plan zostawiał ten trening u gościa. Mógłby wtedy używać ćwiczenia należącego do konta i zablokować jego usunięcie |
 | Cały schemat w gotowym pliku bazy zamiast dopisywania tabel przy pierwszym uruchomieniu | Jeden plik SQL zamiast tekstów w kodzie. Nic nie jest jeszcze wydane, więc to ostatni tani moment |

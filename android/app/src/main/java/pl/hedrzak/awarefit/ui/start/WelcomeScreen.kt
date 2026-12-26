@@ -52,6 +52,7 @@ import androidx.compose.ui.util.lerp
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.buttonSpacing
+import pl.hedrzak.awarefit.ui.component.contentWidth
 import pl.hedrzak.awarefit.ui.theme.AwareColors
 
 /** Pole, w którym Android rysuje ikonę na swoim ekranie startowym. */
@@ -214,7 +215,7 @@ private fun NameAndTagline(modifier: Modifier) {
 @Composable
 private fun Actions(actions: WelcomeActions, modifier: Modifier) {
     Column(
-        modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+        modifier.contentWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(buttonSpacing()),
     ) {

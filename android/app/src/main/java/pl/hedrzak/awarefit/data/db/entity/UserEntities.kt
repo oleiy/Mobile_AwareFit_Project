@@ -72,6 +72,10 @@ data class UserSettingsEntity(
     @ColumnInfo(name = "is_workout_reminder_enabled", defaultValue = "0") val isWorkoutReminderEnabled: Boolean = false,
     /** Minuty od północy; domyślnie 12:00. */
     @ColumnInfo(name = "workout_reminder_minutes", defaultValue = "720") val workoutReminderMinutes: Int = 720,
+    /** Talerze, które ma użytkownik, w kilogramach po przecinku; pusty tekst = żaden. */
+    @ColumnInfo(name = "available_plates", defaultValue = "25,20,15,10,5,2.5,1.25")
+    val availablePlates: String = "25,20,15,10,5,2.5,1.25",
+    @ColumnInfo(name = "bar_kg", defaultValue = "20") val barKg: Int = 20,
 )
 
 @Entity(

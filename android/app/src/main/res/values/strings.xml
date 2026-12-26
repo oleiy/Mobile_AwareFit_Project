@@ -143,8 +143,69 @@
     <string name="exercises_swapping">Zamieniasz: %1$s</string>
     <string name="exercises_swap_to">Zamień na: %1$s</string>
 
+    <string name="greeting_with_name">%1$s, %2$s</string>
+    <!-- Bez form „zrobiłeś/zrobiłaś”: teksty mają pasować do każdego. Zdania do 36 znaków, bo stoją w górnym pasku. -->
+    <string-array name="greeting_morning">
+        <item>Dzień dobry</item>
+        <item>Cześć</item>
+        <item>Witaj</item>
+    </string-array>
+    <string-array name="greeting_day">
+        <item>Cześć</item>
+        <item>Hej</item>
+        <item>Witaj</item>
+    </string-array>
+    <string-array name="greeting_evening">
+        <item>Dobry wieczór</item>
+        <item>Cześć</item>
+        <item>Witaj</item>
+    </string-array>
+    <string-array name="greeting_planned_morning">
+        <item>Zacznij dzień od treningu.</item>
+        <item>Plan czeka, a cały dzień przed Tobą.</item>
+        <item>Trening z rana i masz go z głowy.</item>
+        <item>Dobry poranek na mocny trening.</item>
+    </string-array>
+    <string-array name="greeting_planned_day">
+        <item>Dziś dzień treningowy.</item>
+        <item>Plan jest gotowy, wystarczy zacząć.</item>
+        <item>Dobra pora na trening.</item>
+        <item>Każda seria przybliża Cię do celu.</item>
+    </string-array>
+    <string-array name="greeting_planned_evening">
+        <item>Jest jeszcze czas na trening.</item>
+        <item>Zakończ dzień mocnym akcentem.</item>
+        <item>Wieczorny trening też się liczy.</item>
+        <item>Plan na dziś wciąż czeka.</item>
+    </string-array>
+    <string-array name="greeting_ongoing">
+        <item>Skup się na następnej serii.</item>
+        <item>Seria po serii, aż do końca.</item>
+        <item>Dobrze Ci idzie, tak trzymaj.</item>
+        <item>Liczy się każda seria.</item>
+    </string-array>
+    <string-array name="greeting_done">
+        <item>Dobra robota. Czas na odpoczynek.</item>
+        <item>Trening zrobiony, teraz regeneracja.</item>
+        <item>Kolejny trening w dzienniku, brawo.</item>
+        <item>Na dziś wystarczy. Odpocznij.</item>
+    </string-array>
+    <string-array name="greeting_rest">
+        <item>Odpoczynek to też część planu.</item>
+        <item>Zbierz siły na następny trening.</item>
+        <item>Spokojny dzień też pracuje na wynik.</item>
+        <item>Regeneracja też buduje formę.</item>
+    </string-array>
+    <string-array name="greeting_no_plan">
+        <item>Dobry dzień, żeby poćwiczyć.</item>
+        <item>Zacznij od jednej serii.</item>
+        <item>Nawet krótki trening się liczy.</item>
+        <item>Zapisz trening i śledź swój postęp.</item>
+    </string-array>
     <string name="start_empty_workout">Pusty trening</string>
     <string name="start_today_plan">Plan na dziś</string>
+    <string name="start_session">Trwa trening</string>
+    <string name="start_session_paused">Trening wstrzymany</string>
     <string name="start_no_plan_title">Brak planu na dziś</string>
     <string name="start_no_plan_body">Zacznij pusty trening albo wybierz plan w zakładce Trening.</string>
     <string name="start_plan_done">Zrobione dzisiaj</string>
@@ -186,6 +247,20 @@
     <string name="session_skip_exercise">Pomiń ćwiczenie</string>
     <string name="session_restore_exercise">Wróć do ćwiczenia</string>
     <string name="session_skipped">Pominięte</string>
+    <string name="plates_title">Talerze</string>
+    <string name="plates_subtitle">%1$s · seria %2$d</string>
+    <string name="plates_weight">Ciężar serii (kg)</string>
+    <string name="plates_bar">Gryf</string>
+    <string name="plates_bar_zero">Gryf się nie liczy, np. na maszynie Smitha.</string>
+    <string name="plates_available">Dostępne talerze (kg)</string>
+    <string name="plates_per_side">Na każdą stronę</string>
+    <string name="plates_times">%1$d × %2$s</string>
+    <string name="plates_only_bar">Sam gryf</string>
+    <string name="plates_nothing">Bez talerzy</string>
+    <string name="plates_none_available">Zaznacz niżej talerze, które masz.</string>
+    <string name="plates_no_weight">Wpisz ciężar, a zobaczysz, jakie talerze założyć.</string>
+    <string name="plates_too_light">Ciężar jest mniejszy niż gryf (%1$d kg).</string>
+    <string name="plates_missing">Razem %1$s&#160;kg, brakuje %2$s&#160;kg</string>
     <string name="session_exercise_details">Szczegóły i historia</string>
     <string name="session_note">Notatka do treningu</string>
     <string name="session_note_added">Notatka do treningu, dodana</string>
@@ -551,7 +626,7 @@
     <string name="records_empty_body">Pierwszy trening z ćwiczeniem to punkt odniesienia. Rekord pojawi się, gdy przebijesz swój wynik.</string>
 
     <string name="progress_empty_title">Jeszcze nie ma czego pokazać</string>
-    <string name="progress_empty_body">Zapisz pierwszy trening, a zobaczysz objętość tygodniową, kalendarz z passą, rekordy i balans partii.</string>
+    <string name="progress_empty_body">Zapisz pierwszy trening, a zobaczysz objętość tygodniową, kalendarz z passą, rekordy i mapę mięśni.</string>
     <string name="progress_exercise">Postęp w ćwiczeniu</string>
     <string name="progress_change_exercise">Zmień ćwiczenie</string>
     <string name="progress_exercise_empty">Nie masz jeszcze treningu z tym ćwiczeniem. Wykres pojawi się po drugim.</string>
@@ -565,6 +640,18 @@
     <string name="progress_skipped_more">Pominięte w 7 dniach: %1$s i jeszcze %2$d.</string>
     <string name="progress_last_legs">Ostatni trening nóg: %1$s.</string>
 
+    <string name="muscle_map_title">Mapa mięśni</string>
+    <string name="muscle_map_open">Otwórz balans partii</string>
+    <string name="muscle_map_none">0 serii</string>
+    <string name="muscle_map_low">poniżej 5</string>
+    <string name="muscle_map_medium">5–9</string>
+    <string name="muscle_map_high">10+</string>
+    <string name="muscle_map_description">Mapa mięśni, serie z ostatnich 7 dni. %1$s</string>
+    <string name="muscle_map_level">%1$s: %2$s.</string>
+    <string name="muscle_map_empty">Po pierwszym treningu zobaczysz tu, które partie już mają serie, a które czekają.</string>
+    <string name="muscle_map_waiting">Czeka na trening: %1$s</string>
+    <string name="muscle_map_waiting_more">Czeka na trening: %1$s i jeszcze %2$d</string>
+    <string name="muscle_map_all">Wszystkie partie mają serie z ostatnich 7 dni</string>
     <string name="share_title">Balans partii</string>
     <string name="share_days">%1$d dni</string>
     <string name="share_sets">Serie na partie</string>
@@ -626,7 +713,6 @@
     <string name="period_year">Rok</string>
     <string name="period_all">Całość</string>
     <string name="volume_weekly">Objętość tygodniowa (t)</string>
-    <string name="volume_weekly_tonnes">Objętość tygodniowa (t)</string>
     <string name="volume_monthly">Objętość miesięczna (t)</string>
     <string name="volume_this_week">Ten tydzień (trwa)</string>
     <string name="volume_this_month">Ten miesiąc (trwa)</string>
@@ -652,16 +738,47 @@
     <string name="calendar_legend_record">Rekord</string>
     <string name="calendar_legend_goal">Cel tygodniowy: %1$d</string>
     <string name="calendar_open_history">Otwórz w Historii</string>
-    <plurals name="start_week_goal">
-        <item quantity="one">W tym tygodniu: %1$d z %2$d treningu</item>
-        <item quantity="few">W tym tygodniu: %1$d z %2$d treningów</item>
-        <item quantity="many">W tym tygodniu: %1$d z %2$d treningów</item>
-        <item quantity="other">W tym tygodniu: %1$d z %2$d treningów</item>
+    <string name="month_title">Podsumowanie miesiąca</string>
+    <plurals name="month_goal_weeks">
+        <item quantity="one">%1$d tydzień z celem</item>
+        <item quantity="few">%1$d tygodnie z celem</item>
+        <item quantity="many">%1$d tygodni z celem</item>
+        <item quantity="other">%1$d tygodnia z celem</item>
     </plurals>
-    <string name="start_week_goal_reached">W tym tygodniu: %1$d · cel osiągnięty</string>
-    <string name="start_open_progress">Otwórz Progres</string>
+    <string name="month_record">Najlepszy rekord</string>
+    <plurals name="month_records">
+        <item quantity="one">%1$d rekord w miesiącu</item>
+        <item quantity="few">%1$d rekordy w miesiącu</item>
+        <item quantity="many">%1$d rekordów w miesiącu</item>
+        <item quantity="other">%1$d rekordu w miesiącu</item>
+    </plurals>
+    <string name="month_group">Najczęściej trenowana partia</string>
+    <string name="month_progress">Największy postęp od poprzedniego miesiąca</string>
+    <string name="month_plus_percent">+%1$s%%</string>
+    <string name="month_from_to">%1$s: z %2$s na %3$s</string>
+    <string name="month_comparison">Porównanie</string>
+    <string name="month_no_comparison">W poprzednim miesiącu nie było treningu, więc nie ma z czym porównać.</string>
+    <string name="month_compared">Do poprzedniego miesiąca (%1$s)</string>
+    <string name="month_compared_days">Do tych samych dni poprzedniego miesiąca (%1$s), bo ten jeszcze trwa</string>
+    <string name="month_same_workouts">Tyle samo treningów</string>
+    <plurals name="month_more_workouts">
+        <item quantity="one">%1$d trening więcej</item>
+        <item quantity="few">%1$d treningi więcej</item>
+        <item quantity="many">%1$d treningów więcej</item>
+        <item quantity="other">%1$d treningu więcej</item>
+    </plurals>
+    <plurals name="month_fewer_workouts">
+        <item quantity="one">%1$d trening mniej</item>
+        <item quantity="few">%1$d treningi mniej</item>
+        <item quantity="many">%1$d treningów mniej</item>
+        <item quantity="other">%1$d treningu mniej</item>
+    </plurals>
+    <string name="month_same_volume">Taka sama objętość</string>
+    <string name="month_more_volume">Objętość większa o %1$d%%</string>
+    <string name="month_less_volume">Objętość mniejsza o %1$d%%</string>
+    <string name="start_week_progress">%1$d z %2$d w tym tygodniu</string>
+    <string name="start_week_goal_reached">cel tygodnia osiągnięty</string>
     <string name="start_open_calendar">Otwórz kalendarz w Progresie</string>
-    <string name="start_no_volume">Wykres pojawi się po pierwszym treningu.</string>
     <string name="day_trained">trening zaliczony</string>
     <string name="day_missed">bez treningu</string>
     <string name="day_today">dziś</string>
@@ -823,9 +940,9 @@
     <string name="privacy_where_title">Gdzie są Twoje dane</string>
     <string name="privacy_where">Wszystko jest zapisane tylko w pamięci tego telefonu. Aplikacja nie łączy się z internetem, nie ma reklam ani statystyk i nikomu nie przekazuje danych. Nie trafiają one też do kopii zapasowej telefonu, więc po odinstalowaniu aplikacji nie da się ich odzyskać.</string>
     <string name="privacy_what_title">Co zapisujemy</string>
-    <string name="privacy_what">Treningi, plany i systemy treningowe, pomiary ciała, własne ćwiczenia z ich zdjęciami i ustawienia, a na koncie także nazwę użytkownika oraz to, co podasz w profilu: e-mail, imię, nazwisko, płeć i zdjęcie. Pomiary i pola profilu są dobrowolne. Hasła nie przechowujemy: zostaje tylko skrót, z którego nie da się go odczytać.</string>
+    <string name="privacy_what">Treningi, plany i systemy treningowe, pomiary ciała, własne ćwiczenia z ich zdjęciami i ustawienia, a na koncie także nazwę użytkownika oraz to, co podasz w profilu: e-mail, imię, nazwisko, płeć, datę urodzenia i zdjęcie. Pomiary i pola profilu są dobrowolne. Hasła nie przechowujemy: zostaje tylko skrót, z którego nie da się go odczytać.</string>
     <string name="privacy_permissions_title">Uprawnienia</string>
-    <string name="privacy_permissions">Powiadomienia, budzik i wibracje służą tylko do sygnału końca przerwy. Zdjęcie profilowe i zdjęcie własnego ćwiczenia robi aplikacja aparatu, a galerię pokazuje system, więc AwareFit dostaje tylko to jedno zdjęcie. Zapisuje jego pomniejszoną kopię, bez informacji o miejscu.</string>
+    <string name="privacy_permissions">Powiadomienia i budzik służą tylko do sygnału końca przerwy i przypomnienia o treningu, a wibracje do samego sygnału. Zdjęcie profilowe i zdjęcie własnego ćwiczenia robi aplikacja aparatu, a galerię pokazuje system, więc AwareFit dostaje tylko to jedno zdjęcie. Zapisuje jego pomniejszoną kopię, bez informacji o miejscu.</string>
     <string name="privacy_delete_title">Usuwanie danych</string>
     <string name="privacy_delete">Konto razem ze wszystkimi danymi i zdjęciami usuniesz w profilu, a własne ćwiczenie w słowniku (użyte zostaje w treningach i planach). Zapisanych pomiarów nie da się usuwać pojedynczo. Dane gościa znikną po odinstalowaniu aplikacji albo wyczyszczeniu jej danych w ustawieniach telefonu.</string>
     <string name="sources_libraries">Biblioteki i ikony</string>
@@ -923,7 +1040,7 @@
     <!-- Ustawienia -->
     <string name="settings_title">Ustawienia</string>
     <string name="settings_weekly_goal">Cel tygodniowy</string>
-    <string name="settings_weekly_goal_body">Kalendarz w zakładce Progres pokazuje, ile treningów z tego celu masz już w tym tygodniu.</string>
+    <string name="settings_weekly_goal_body">Start i kalendarz w zakładce Progres pokazują, ile treningów z tego celu masz już w tym tygodniu.</string>
     <plurals name="settings_goal_value">
         <item quantity="one">%1$d trening w tygodniu</item>
         <item quantity="few">%1$d treningi w tygodniu</item>

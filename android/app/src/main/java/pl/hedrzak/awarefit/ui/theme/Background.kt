@@ -29,7 +29,7 @@ private fun grain(color: Color): ImageBitmap {
     return Bitmap.createBitmap(pixels, side, side, Bitmap.Config.ARGB_8888).asImageBitmap()
 }
 
-/** Tło ekranów: prawie czarne albo prawie białe, z ledwo widocznym błękitem u góry i fioletem na dole. */
+/** Tło ekranów: prawie czarne albo prawie białe, z delikatnym indygo u góry i słabszym na dole. */
 @Composable
 fun Modifier.appBackground(): Modifier {
     val colors = AwareColors

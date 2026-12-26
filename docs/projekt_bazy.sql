@@ -1,5 +1,5 @@
 -- AwareFit: pełny schemat bazy (28 tabel). Zaakceptowany 23.12.2026, opis w projekt_bazy.md.
--- Wersja 2 (25.12.2026): trzy pola z DEFAULT. Starsza baza dostaje je przez migrację w AppDatabase.kt.
+-- Wersje 2–4 (25–26.12.2026) tylko dopisują pola. Starsza baza dostaje je przez migracje w AppDatabase.kt.
 -- Czas: milisekundy UTC. Tak/nie: 0/1. Kolejność (position): od 0.
 -- CHECK pilnuje tylko reguł, które się nie zmienią. Limity znaków i zakresy z ekranów sprawdza kod.
 
@@ -164,7 +164,9 @@ CREATE TABLE user_settings (
     is_rest_signal_enabled INTEGER NOT NULL CHECK (is_rest_signal_enabled IN (0, 1)),
     is_notifications_enabled INTEGER NOT NULL CHECK (is_notifications_enabled IN (0, 1)),
     is_workout_reminder_enabled INTEGER NOT NULL DEFAULT 0 CHECK (is_workout_reminder_enabled IN (0, 1)),
-    workout_reminder_minutes INTEGER NOT NULL DEFAULT 720 CHECK (workout_reminder_minutes BETWEEN 0 AND 1439)   -- od północy
+    workout_reminder_minutes INTEGER NOT NULL DEFAULT 720 CHECK (workout_reminder_minutes BETWEEN 0 AND 1439),   -- od północy
+    available_plates TEXT NOT NULL DEFAULT '25,20,15,10,5,2.5,1.25',   -- kg, po przecinku; puste = żaden
+    bar_kg INTEGER NOT NULL DEFAULT 20 CHECK (bar_kg IN (0, 10, 15, 20))   -- 0 = gryf się nie liczy
 );
 
 CREATE TABLE measurement (

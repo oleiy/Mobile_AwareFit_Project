@@ -2,13 +2,16 @@ package pl.hedrzak.awarefit.ui.session
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -48,6 +51,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.calc.reorderable
+import pl.hedrzak.awarefit.domain.model.SetField
 import pl.hedrzak.awarefit.domain.model.WorkoutExercise
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
@@ -63,6 +67,7 @@ import pl.hedrzak.awarefit.ui.component.ReorderItem
 import pl.hedrzak.awarefit.ui.component.ReorderScreen
 import pl.hedrzak.awarefit.ui.component.RestTimeSheet
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
+import pl.hedrzak.awarefit.ui.component.SetFocus
 import pl.hedrzak.awarefit.ui.component.Stats
 import pl.hedrzak.awarefit.ui.component.SystemNameText
 import pl.hedrzak.awarefit.ui.component.setsAndTotalText
@@ -75,6 +80,7 @@ private enum class SessionSheet { TIMER, REST }
 private enum class SessionDialog { DISCARD, FINISH, NOTHING_TO_SAVE }
 
 /** Trwający trening. Wyjście „wstecz” go nie kończy. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SessionScreen(
     onClose: () -> Unit,
@@ -93,8 +99,15 @@ fun SessionScreen(
     var isReordering by rememberSaveable { mutableStateOf(false) }
     var sheet by rememberSaveable { mutableStateOf<SessionSheet?>(null) }
     var restTimeId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var platesId by rememberSaveable { mutableStateOf<Long?>(null) }
+    // Puste = kalkulator sam wybiera serię, która czeka na zrobienie.
+    var platesSetId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var focusedField by remember { mutableStateOf<SetFocus?>(null) }
     var recordSetId by rememberSaveable { mutableStateOf<Long?>(null) }
     var editedDuration by rememberSaveable { mutableStateOf<Long?>(null) }
+    val barbellIds by viewModel.barbellIds.collectAsStateWithLifecycle()
+    val smithMachineIds by viewModel.smithMachineIds.collectAsStateWithLifecycle()
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
     val focusManager = LocalFocusManager.current
     val snackbar = remember { SnackbarHostState() }
     val listState = rememberLazyListState()
@@ -106,14 +119,25 @@ fun SessionScreen(
     // Komunikat o wykonanym planie jest na górze, a ostatnie ćwiczenie na dole listy.
     LaunchedEffect(state.isPlanCompleted) { if (state.isPlanCompleted) listState.animateScrollToItem(0) }
     val isCovered = sheet != null || dialog != null || state.pendingSwap != null || isWorkoutNoteOpen || isReordering ||
-        listOf(optionsId, swappedId, deletedId, noteId, restTimeId, editedDuration, recordSetId).any { it != null }
+        listOf(optionsId, swappedId, deletedId, noteId, restTimeId, platesId, editedDuration, recordSetId).any { it != null }
     // Przed końcem przerwy: rekord dotyczy serii, która właśnie się skończyła.
     NewRecordEffect(state, viewModel, isCovered, snackbar, onDetailsClick = { recordSetId = it })
     RestEndEffect(viewModel, isCovered = isCovered, snackbar)
 
+    val changedPlanName by viewModel.changedPlanName.collectAsStateWithLifecycle()
+    val finish = { updatesPlan: Boolean ->
+        // Po treningu nie ma na co odpoczywać, więc sygnał by tylko przeszkadzał.
+        viewModel.onRestEnd()
+        onFinish(updatesPlan)
+    }
     val onFinishClick = {
         focusManager.clearFocus()
-        dialog = if (state.doneSetCount == 0) SessionDialog.NOTHING_TO_SAVE else SessionDialog.FINISH
+        when {
+            state.doneSetCount == 0 -> dialog = SessionDialog.NOTHING_TO_SAVE
+            state.pendingSetCount > 0 || changedPlanName != null -> dialog = SessionDialog.FINISH
+            // Nie ma o co pytać, a z podsumowania można wrócić do treningu.
+            else -> finish(false)
+        }
     }
 
     if (isReordering && !state.isLoading) {
@@ -136,6 +160,11 @@ fun SessionScreen(
         )
         return
     }
+
+    fun find(id: Long?) = state.exercises.find { it.exercise.id == id }?.exercise
+
+    fun hasPlates(exercise: WorkoutExercise) =
+        exercise.exerciseId in barbellIds || exercise.exerciseId in smithMachineIds
 
     AwareScaffold(
         // Między seriami nikt nie dotyka ekranu, a telefon ma dalej pokazywać przerwę. Wstrzymany trening nie trzyma go włączonego.
@@ -170,57 +199,72 @@ fun SessionScreen(
                 onDiscardClick = { dialog = SessionDialog.DISCARD },
                 modifier = content,
             )
-            else -> LazyColumn(
-                modifier = content,
-                state = listState,
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                state.planName?.let { name ->
-                    item(key = "plan") { PlanHeader(name, state) }
+            else -> Column(content) {
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    state = listState,
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    state.planName?.let { name ->
+                        item(key = "plan") { PlanHeader(name, state) }
+                    }
+                    if (state.isPlanCompleted) {
+                        item(key = "completed") { PlanCompletedCard(state, viewModel, onFinishClick) }
+                    }
+                    itemsIndexed(state.exercises, key = { _, item -> item.exercise.id }) { index, item ->
+                        ExerciseCard(
+                            item = item,
+                            number = index + 1,
+                            isRestHost = item.exercise.id == state.restHostId,
+                            focus = state.focus,
+                            records = state.records,
+                            viewModel = viewModel,
+                            onRecordClick = {
+                                focusManager.clearFocus()
+                                recordSetId = it
+                            },
+                            onFocusChange = { field, isFocused ->
+                                if (isFocused) focusedField = field else if (focusedField == field) focusedField = null
+                            },
+                            onOptionsClick = {
+                                focusManager.clearFocus()
+                                optionsId = item.exercise.id
+                            },
+                            onNoteClick = {
+                                focusManager.clearFocus()
+                                noteId = item.exercise.id
+                            },
+                            onRestClick = { isRunning ->
+                                focusManager.clearFocus()
+                                if (isRunning) sheet = SessionSheet.REST else restTimeId = item.exercise.id
+                            },
+                        )
+                    }
+                    item(key = "actions") {
+                        Column {
+                            FilledTonalButton(onClick = onAddExerciseClick, modifier = Modifier.fillMaxWidth()) {
+                                IconLabel(R.drawable.ic_add, stringResource(R.string.session_add_exercise))
+                            }
+                            DiscardButton { dialog = SessionDialog.DISCARD }
+                        }
+                    }
                 }
-                if (state.isPlanCompleted) {
-                    item(key = "completed") { PlanCompletedCard(state, viewModel, onFinishClick) }
-                }
-                itemsIndexed(state.exercises, key = { _, item -> item.exercise.id }) { index, item ->
-                    ExerciseCard(
-                        item = item,
-                        number = index + 1,
-                        isRestHost = item.exercise.id == state.restHostId,
-                        focus = state.focus,
-                        records = state.records,
-                        viewModel = viewModel,
-                        onRecordClick = {
+                val weightField = focusedField?.takeIf { it.field == SetField.WEIGHT }
+                val exercise = state.exercises.map { it.exercise }
+                    .find { exercise -> hasPlates(exercise) && exercise.sets.any { it.id == weightField?.setId } }
+                if (exercise != null && WindowInsets.isImeVisible) {
+                    PlatesBar(
+                        onClick = {
+                            platesSetId = weightField?.setId
+                            platesId = exercise.id
                             focusManager.clearFocus()
-                            recordSetId = it
-                        },
-                        onOptionsClick = {
-                            focusManager.clearFocus()
-                            optionsId = item.exercise.id
-                        },
-                        onNoteClick = {
-                            focusManager.clearFocus()
-                            noteId = item.exercise.id
-                        },
-                        onRestClick = { isRunning ->
-                            focusManager.clearFocus()
-                            if (isRunning) sheet = SessionSheet.REST else restTimeId = item.exercise.id
                         },
                     )
-                }
-                item(key = "actions") {
-                    Column {
-                        FilledTonalButton(onClick = onAddExerciseClick, modifier = Modifier.fillMaxWidth()) {
-                            IconLabel(R.drawable.ic_add, stringResource(R.string.session_add_exercise))
-                        }
-                        DiscardButton { dialog = SessionDialog.DISCARD }
-                    }
                 }
             }
         }
     }
-
-    fun find(id: Long?) = state.exercises.find { it.exercise.id == id }?.exercise
 
     find(optionsId)?.let { exercise ->
         ExerciseOptionsSheet(
@@ -243,6 +287,11 @@ fun SessionScreen(
                     optionsId = null
                     restTimeId = exercise.id
                 },
+                onPlates = {
+                    optionsId = null
+                    platesSetId = null
+                    platesId = exercise.id
+                }.takeIf { hasPlates(exercise) },
                 onDetails = {
                     optionsId = null
                     openInfo(exercise.exerciseId)
@@ -306,6 +355,19 @@ fun SessionScreen(
                 viewModel.onRestSecondsChange(exercise.id, it)
             },
             onDismiss = { restTimeId = null },
+        )
+    }
+    find(platesId)?.let { exercise ->
+        val isSmithMachine = exercise.exerciseId in smithMachineIds
+        PlateSheet(
+            exercise = exercise,
+            setId = platesSetId,
+            initialPlates = settings.plates,
+            // Gryf Smitha waży różnie i wiele osób go nie liczy, więc nie zmienia zapamiętanego gryfu sztangi.
+            initialBar = if (isSmithMachine) 0 else settings.barKg,
+            onPlatesChange = viewModel::onPlatesChange,
+            onBarChange = { if (!isSmithMachine) viewModel.onBarChange(it) },
+            onDismiss = { platesId = null },
         )
     }
     when (sheet) {
@@ -404,11 +466,10 @@ fun SessionScreen(
         SessionDialog.FINISH -> FinishDialog(
             viewModel = viewModel,
             state = state,
+            changedPlanName = changedPlanName,
             onConfirm = { updatesPlan ->
                 dialog = null
-                // Po treningu nie ma na co odpoczywać, więc sygnał by tylko przeszkadzał.
-                viewModel.onRestEnd()
-                onFinish(updatesPlan)
+                finish(updatesPlan)
             },
             onDismiss = { dialog = null },
         )
@@ -420,10 +481,10 @@ fun SessionScreen(
 private fun FinishDialog(
     viewModel: SessionViewModel,
     state: SessionUiState,
+    changedPlanName: String?,
     onConfirm: (updatesPlan: Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val changedPlanName by viewModel.changedPlanName.collectAsStateWithLifecycle()
     var updatesPlan by rememberSaveable { mutableStateOf(true) }
     val elapsed by viewModel.elapsed.collectAsStateWithLifecycle()
     val time = stringResource(R.string.session_finish_time, formatDuration(elapsed))

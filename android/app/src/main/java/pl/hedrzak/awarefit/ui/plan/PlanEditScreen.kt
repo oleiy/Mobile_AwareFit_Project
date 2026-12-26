@@ -195,26 +195,27 @@ fun PlanEditScreen(
                     )
                 }
                 itemsIndexed(plan.exercises, key = { _, it -> it.id }) { index, exercise ->
-                    if (exercise.id == state.expandedId) {
-                        ExpandedCard(
-                            exercise = exercise,
-                            state = state,
-                            viewModel = viewModel,
-                            onRestClick = {
-                                focusManager.clearFocus()
-                                restId = exercise.id
-                            },
-                            onNoteClick = {
-                                focusManager.clearFocus()
-                                noteId = exercise.id
-                            },
-                            onDeleteClick = {
-                                focusManager.clearFocus()
-                                deletedId = exercise.id
-                            },
-                        )
-                    } else {
-                        AwareCard {
+                    // Jedna karta dla obu stanów, bo inaczej nie miałaby skąd się rozwijać.
+                    AwareCard(isExpandable = true) {
+                        if (exercise.id == state.expandedId) {
+                            ExpandedContent(
+                                exercise = exercise,
+                                state = state,
+                                viewModel = viewModel,
+                                onRestClick = {
+                                    focusManager.clearFocus()
+                                    restId = exercise.id
+                                },
+                                onNoteClick = {
+                                    focusManager.clearFocus()
+                                    noteId = exercise.id
+                                },
+                                onDeleteClick = {
+                                    focusManager.clearFocus()
+                                    deletedId = exercise.id
+                                },
+                            )
+                        } else {
                             NumberedExerciseRow(index + 1, exercise.name, planTargetText(exercise)) {
                                 viewModel.onExerciseToggle(exercise.id)
                             }
@@ -351,7 +352,7 @@ private fun ExercisesHeader(plan: Plan, onReorderClick: () -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun ExpandedCard(
+private fun ExpandedContent(
     exercise: PlanExercise,
     state: PlanEditUiState,
     viewModel: PlanEditViewModel,
@@ -359,85 +360,83 @@ private fun ExpandedCard(
     onNoteClick: () -> Unit,
     onDeleteClick: () -> Unit,
 ) {
-    AwareCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Row(
-                Modifier
-                    .weight(1f)
-                    .clickable(onClickLabel = stringResource(R.string.action_collapse)) {
-                        viewModel.onExerciseToggle(exercise.id)
-                    }
-                    .heightIn(min = 48.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                val openInfo = LocalExerciseInfo.current
-                ExerciseThumbnail(exercise.imagePath, 64.dp, exercise.name, { openInfo(exercise.exerciseId) })
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        exercise.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.semantics { heading() },
-                    )
-                    GroupLabel(exercise.isCardio, exercise.groupNames)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier
+                .weight(1f)
+                .clickable(onClickLabel = stringResource(R.string.action_collapse)) {
+                    viewModel.onExerciseToggle(exercise.id)
                 }
-                Icon(
-                    painterResource(R.drawable.ic_chevron_up),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            OptionsMenu(
-                description = stringResource(R.string.session_exercise_options, exercise.name),
-                delete = MenuOption(
-                    R.drawable.ic_delete,
-                    stringResource(R.string.plan_exercise_delete),
-                    onDeleteClick,
-                ),
-                modifier = Modifier.align(Alignment.Top).offset(x = 12.dp, y = (-12).dp),
-            )
-        }
-        val height = ButtonDefaults.ExtraSmallContainerHeight
-        val modifier = Modifier.heightIn(min = height)
-        val padding = ButtonDefaults.contentPaddingFor(height)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onRestClick, modifier, contentPadding = padding) {
-                IconLabel(
-                    R.drawable.ic_timer,
-                    stringResource(R.string.rest_idle, formatCountdown(exercise.shownRestSeconds)),
-                )
-            }
-            if (exercise.note == null) {
-                OutlinedButton(onNoteClick, modifier, contentPadding = padding) {
-                    IconLabel(R.drawable.ic_add, stringResource(R.string.plan_note))
-                }
-            } else {
-                val description = stringResource(R.string.plan_note_edit, exercise.note)
-                FilledTonalButton(
-                    onNoteClick,
-                    modifier.semantics { contentDescription = description },
-                    contentPadding = padding,
-                ) {
-                    IconLabel(R.drawable.ic_note, stringResource(R.string.plan_note))
-                }
-            }
-        }
-        if (exercise.sets.isNotEmpty()) {
-            PlanSetTable(
-                exercise = exercise,
-                onSetChange = { setId, change -> viewModel.onSetChange(exercise.id, setId, change) },
-                onSetDelete = { viewModel.onSetDelete(exercise.id, it) },
-                invalidSetId = state.invalidSetId,
-                shouldRevealInvalid = state.shouldRevealSet,
-                onRevealed = viewModel::onSetRevealed,
-            )
-        }
-        OutlinedButton(
-            onClick = { viewModel.onAddSet(exercise.id) },
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
+                .heightIn(min = 48.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconLabel(R.drawable.ic_add, stringResource(R.string.session_add_set))
+            val openInfo = LocalExerciseInfo.current
+            ExerciseThumbnail(exercise.imagePath, 64.dp, exercise.name, { openInfo(exercise.exerciseId) })
+            Column(Modifier.weight(1f)) {
+                Text(
+                    exercise.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.semantics { heading() },
+                )
+                GroupLabel(exercise.isCardio, exercise.groupNames)
+            }
+            Icon(
+                painterResource(R.drawable.ic_chevron_up),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
+        OptionsMenu(
+            description = stringResource(R.string.session_exercise_options, exercise.name),
+            delete = MenuOption(
+                R.drawable.ic_delete,
+                stringResource(R.string.plan_exercise_delete),
+                onDeleteClick,
+            ),
+            modifier = Modifier.align(Alignment.Top).offset(x = 12.dp, y = (-12).dp),
+        )
+    }
+    val height = ButtonDefaults.ExtraSmallContainerHeight
+    val modifier = Modifier.heightIn(min = height)
+    val padding = ButtonDefaults.contentPaddingFor(height)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onRestClick, modifier, contentPadding = padding) {
+            IconLabel(
+                R.drawable.ic_timer,
+                stringResource(R.string.rest_idle, formatCountdown(exercise.shownRestSeconds)),
+            )
+        }
+        if (exercise.note == null) {
+            OutlinedButton(onNoteClick, modifier, contentPadding = padding) {
+                IconLabel(R.drawable.ic_add, stringResource(R.string.plan_note))
+            }
+        } else {
+            val description = stringResource(R.string.plan_note_edit, exercise.note)
+            FilledTonalButton(
+                onNoteClick,
+                modifier.semantics { contentDescription = description },
+                contentPadding = padding,
+            ) {
+                IconLabel(R.drawable.ic_note, stringResource(R.string.plan_note))
+            }
+        }
+    }
+    if (exercise.sets.isNotEmpty()) {
+        PlanSetTable(
+            exercise = exercise,
+            onSetChange = { setId, change -> viewModel.onSetChange(exercise.id, setId, change) },
+            onSetDelete = { viewModel.onSetDelete(exercise.id, it) },
+            invalidSetId = state.invalidSetId,
+            shouldRevealInvalid = state.shouldRevealSet,
+            onRevealed = viewModel::onSetRevealed,
+        )
+    }
+    OutlinedButton(
+        onClick = { viewModel.onAddSet(exercise.id) },
+        modifier = Modifier.fillMaxWidth(),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
+    ) {
+        IconLabel(R.drawable.ic_add, stringResource(R.string.session_add_set))
     }
 }

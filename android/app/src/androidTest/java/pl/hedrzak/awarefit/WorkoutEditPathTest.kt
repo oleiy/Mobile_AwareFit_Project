@@ -109,7 +109,6 @@ class WorkoutEditPathTest : ScreenTest() {
         type(setField(R.string.set_field_reps), "8")
         click(hasContentDescription(rule.activity.getString(R.string.set_confirm, 1)))
         click(button(R.string.session_finish))
-        click(inDialog(R.string.session_finish))
 
         type(field(R.string.summary_name), TITLE)
         click(hasContentDescription(string(R.string.summary_options)))

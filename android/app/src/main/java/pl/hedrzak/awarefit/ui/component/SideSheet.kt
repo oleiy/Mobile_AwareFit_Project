@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.first
@@ -53,11 +54,17 @@ private val VISIBLE_EDGE = 48.dp
 private const val SCRIM_ALPHA = 0.32f
 
 /**
- * Boczny arkusz Material 3: `material3` 1.5.0 nie ma takiego komponentu. Zamyka go przycisk, gest
- * w prawo, dotknięcie obok i wstecz. [content] dostaje funkcję, która zamyka z animacją.
+ * Boczny arkusz Material 3: `material3` 1.5.0 nie ma takiego komponentu. Wysuwa się od strony przycisku,
+ * który go otwiera. Zamyka go przycisk, gest w stronę krawędzi, dotknięcie obok i wstecz.
+ * [content] dostaje funkcję, która zamyka z animacją.
  */
 @Composable
-fun SideSheet(title: String, onDismiss: () -> Unit, content: @Composable ColumnScope.(close: () -> Unit) -> Unit) {
+fun SideSheet(
+    title: String,
+    onDismiss: () -> Unit,
+    isFromLeft: Boolean = false,
+    content: @Composable ColumnScope.(close: () -> Unit) -> Unit,
+) {
     val state = remember { AnchoredDraggableState(initialValue = false) }
     val scope = rememberCoroutineScope()
     val motion = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
@@ -85,10 +92,12 @@ fun SideSheet(title: String, onDismiss: () -> Unit, content: @Composable ColumnS
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val width = minOf(MAX_WIDTH, maxWidth - VISIBLE_EDGE)
             val widthPx = with(LocalDensity.current) { width.toPx() }
-            val anchors = remember(widthPx) {
+            // Schowany arkusz stoi tuż za swoją krawędzią ekranu.
+            val hidden = if (isFromLeft) -widthPx else widthPx
+            val anchors = remember(hidden) {
                 DraggableAnchors {
                     true at 0f
-                    false at widthPx
+                    false at hidden
                 }
             }
             SideEffect { state.updateAnchors(anchors, state.targetValue) }
@@ -96,21 +105,21 @@ fun SideSheet(title: String, onDismiss: () -> Unit, content: @Composable ColumnS
             // Osobno, bo zamknięcie w trakcie wysuwania przerywa tamtą animację; bez tego zostałoby
             // niewidoczne okno, które blokuje ekran.
             LaunchedEffect(Unit) {
-                snapshotFlow { state.offset < state.anchors.maxPosition() }.dropWhile { !it }.first { !it }
+                snapshotFlow { abs(state.offset) < abs(state.anchors.positionOf(false)) }.dropWhile { !it }.first { !it }
                 currentOnDismiss()
             }
             Box(
                 Modifier
                     .fillMaxSize()
-                    .graphicsLayer { alpha = (1 - state.offsetOr(widthPx) / widthPx).coerceIn(0f, 1f) }
+                    .graphicsLayer { alpha = (1 - state.offsetOr(hidden) / hidden).coerceIn(0f, 1f) }
                     .background(MaterialTheme.colorScheme.scrim.copy(alpha = SCRIM_ALPHA))
                     // Bez roli przycisku: czytnik ma przycisk zamknięcia w nagłówku.
                     .pointerInput(Unit) { detectTapGestures { close() } },
             )
             Surface(
                 Modifier
-                    .align(Alignment.CenterEnd)
-                    .offset { IntOffset(state.offsetOr(widthPx).roundToInt(), 0) }
+                    .align(if (isFromLeft) Alignment.CenterStart else Alignment.CenterEnd)
+                    .offset { IntOffset(state.offsetOr(hidden).roundToInt(), 0) }
                     .width(width)
                     .fillMaxHeight()
                     .anchoredDraggable(
@@ -119,7 +128,10 @@ fun SideSheet(title: String, onDismiss: () -> Unit, content: @Composable ColumnS
                         flingBehavior = AnchoredDraggableDefaults.flingBehavior(state, animationSpec = motion),
                     )
                     .semantics { paneTitle = title },
-                shape = MaterialTheme.shapes.large.copy(topEnd = CornerSize(0.dp), bottomEnd = CornerSize(0.dp)),
+                shape = with(MaterialTheme.shapes.large) {
+                    val flat = CornerSize(0.dp)
+                    if (isFromLeft) copy(topStart = flat, bottomStart = flat) else copy(topEnd = flat, bottomEnd = flat)
+                },
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
             ) {
                 Column(Modifier.safeDrawingPadding()) {
@@ -132,5 +144,8 @@ fun SideSheet(title: String, onDismiss: () -> Unit, content: @Composable ColumnS
 }
 
 /** Zanim arkusz pozna swoją szerokość, jest schowany; sprężysty ruch nie odsłania pustego brzegu. */
-private fun AnchoredDraggableState<Boolean>.offsetOr(hidden: Float) =
-    if (offset.isNaN()) hidden else offset.coerceAtLeast(0f)
+private fun AnchoredDraggableState<Boolean>.offsetOr(hidden: Float) = when {
+    offset.isNaN() -> hidden
+    hidden < 0 -> offset.coerceAtMost(0f)
+    else -> offset.coerceAtLeast(0f)
+}

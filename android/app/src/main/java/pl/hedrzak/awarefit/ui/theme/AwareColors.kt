@@ -11,11 +11,13 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.lerp
 import kotlin.math.exp
+import pl.hedrzak.awarefit.domain.model.SetLevel
 
 // Kolory z logo; niebieski i cyjan zostają tylko w gradiencie i poświacie.
 private val Cyan = Color(0xFF00B9F0)
 private val Blue = Color(0xFF087BFA)
 private val Violet = Color(0xFF7138EB)
+private val Indigo = Color(0xFF4A4FD0)
 
 private const val GLOW_STOPS = 24
 private const val GLOW_FALLOFF = 4f
@@ -37,26 +39,35 @@ class AwarePalette internal constructor(
     card: Color,
     accent: Color,
     val backgroundBase: Color,
+    /** Siła poświat w tle, u góry i na dole. */
+    private val topGlow: Float,
+    private val bottomGlow: Float,
     val success: Color,
     /** Wyłącznie dla rekordów. */
     val record: Color,
     val onRecord: Color,
     /** „Powyżej zakresu” w balansie. */
     val above: Color,
-    /** Ile fioletu jest na końcu karty planu na dziś. */
-    violetShare: Float,
+    /** Ile indygo jest na końcu karty planu na dziś. */
+    planTint: Float,
     /** Pliki rysunków ćwiczeń są białe; puste = bez zmian. */
     val drawingFilter: ColorFilter?,
     /** Pliki sylwetek mają kolory ciemnego motywu; puste = bez zmian. */
     val muscleFilter: ColorFilter?,
+    /** Części ciała bez partii na mapie mięśni. */
+    val bodyMap: Color,
+    private val muscleLevels: Map<SetLevel, Color>,
 ) {
     val surfaceBar = card
 
     /** Tło zapisanej serii; przezroczyste, bo karta bywa w dwóch odcieniach. */
     val savedSet = accent.copy(alpha = 0.10f)
 
-    /** Karta planu na dziś: z koloru karty w fiolet; tekst zachowuje na nim kontrast ponad 5:1. */
-    val planGradient = Brush.linearGradient(0.25f to card, 1f to lerp(card, Violet, violetShare))
+    /** Karta planu na dziś: z koloru karty w indygo jak w tle; tekst zachowuje na nim kontrast ponad 5:1. */
+    val planGradient = Brush.linearGradient(0.25f to card, 1f to lerp(card, Indigo, planTint))
+
+    /** Mapa mięśni: im więcej serii, tym kolor mocniej odcina się od karty. */
+    fun muscleLevel(level: SetLevel): Color = muscleLevels.getValue(level)
 
     private val barColors = listOf(accent, Violet)
 
@@ -69,9 +80,9 @@ class AwarePalette internal constructor(
     /** Poświata na ekranie powitalnym. */
     fun welcomeGlow(center: Offset, radius: Float): Brush = glow(lerp(Blue, Violet, 0.3f), 0.16f, center, radius)
 
-    // Tło ekranów. Poświaty są tak słabe, że karty nadal się od niego odcinają.
-    fun backgroundTop(center: Offset, radius: Float): Brush = glow(Blue, 0.06f, center, radius)
-    fun backgroundBottom(center: Offset, radius: Float): Brush = glow(Violet, 0.06f, center, radius)
+    // Tło ekranów. Karty odcinają się od niego także obrysem.
+    fun backgroundTop(center: Offset, radius: Float): Brush = glow(Indigo, topGlow, center, radius)
+    fun backgroundBottom(center: Offset, radius: Float): Brush = glow(Indigo, bottomGlow, center, radius)
 }
 
 /**

@@ -27,16 +27,16 @@ Układ aplikacji: dolna nawigacja ma cztery pozycje: **Start, Trening, Progres, 
 
 | ID | Funkcja | Ekrany | FR |
 |----|---------|--------|----|
-| F-09 | Ekran startowy po zalogowaniu (Dashboard). | B1, B4 | FR-49 |
-| F-10 | Karta „Passa treningowa": liczba tygodni z rzędu i pasek bieżącego tygodnia (pn–nd) ze stanami: trening zaliczony, dzień bez treningu, dziś, przed Tobą. Licznik wobec celu: „W tym tygodniu: 2 z 3 treningów”. | B1 | FR-49, FR-52 |
-| F-11 | Wykres „Objętość tygodniowa" z przełącznikiem okresu 4 / 8 / 12 tygodni i przejściem do Progresu. | B1 | FR-51 |
+| F-09 | Ekran startowy po zalogowaniu (Dashboard). Od 26.12.2026 w górnym pasku powitanie z imieniem i zdanie zależne od pory dnia i planu. | B1, B4 | FR-49 |
+| F-10 | Passa treningowa nad kartą planu, bez własnej karty (26.12.2026): wiersz z liczbą tygodni z rzędu i celem („2 z 3 w tym tygodniu”), pod nim przewijany pasek dni z dzisiejszym na środku, ze stanami: trening zaliczony, dzień bez treningu, dziś, przed Tobą. | B1 | FR-49, FR-52 |
+| F-11 | **Mapa mięśni** (od 26.12.2026 zamiast wykresu objętości, który jest w Progresie): sylwetka z przodu i z tyłu, kolor partii zależy od liczby serii z 7 dni, pod nią partie bez serii i przejście do balansu partii. | — | FR-58 |
 | F-12 | Karta masy ciała: ostatnia waga, zmiana i przycisk **Dodaj pomiar** (od 25.12.2026 zamiast kafli „Ćwiczenia” i „Pomiar”; słownik jest w panelu „Konto”). | B1 | — |
 | F-13 | Karta „Plan na dziś": dzień planu z aktywnego systemu (np. Push A, liczba ćwiczeń) z przyciskiem **Rozpocznij**, na górze ekranu. Po treningu „Zrobione dzisiaj”, a w dzień bez planu najbliższy plan. | B1 | FR-23, FR-50 |
 | F-14 | Przycisk **Pusty trening** na Starcie. | B1 | FR-24, FR-50 |
-| F-15 | Dwa warianty ekranu: z aktywną sesją i bez niej. Przy aktywnej sesji pojawia się baner nad dolną nawigacją, a układ strony się dostosowuje. | B1, B4 | — |
+| F-15 | Dwa warianty ekranu: z aktywną sesją i bez niej. Przy aktywnej sesji pojawia się baner nad dolną nawigacją, a zamiast planu karta **„Trwa trening”**: nazwa, zrobione ćwiczenia i serie oraz „Wróć do treningu”. | B1, B4 | — |
 | F-16 | **Baner aktywnej sesji** widoczny na ekranach głównych: nazwa treningu, „Ćwiczenie N z M" (pierścień postępu), czas, przycisk wstrzymania/wznowienia. Dotknięcie wraca do sesji. Warianty: trwa, wstrzymany, przerwa między seriami (odliczanie w drugiej linii). | B3 | FR-10, FR-26 |
 | F-17 | Ikona powiadomień z licznikiem nieprzeczytanych w górnym pasku każdej zakładki. Lista: ukończone treningi, progi liczby treningów, tygodnie z rzędu i cel tygodnia. | B1 | — |
-| F-18 | **Panel „Konto"** (boczny panel z avatara): imię, nazwisko i nazwa użytkownika oraz pozycje Edytuj profil, Pomiary ciała, Słownik ćwiczeń, Ustawienia, Wyloguj się. | B2, B5 | FR-08, FR-11 |
+| F-18 | **Panel „Konto"** (boczny panel z avatara): imię, nazwisko i nazwa użytkownika oraz pozycje Pomiary ciała, Słownik ćwiczeń, Ustawienia, Wyloguj się. Profil, a z niego jego edycję, otwiera wiersz z nazwą. | B2, B5 | FR-08, FR-11 |
 
 ## 3. Trening: systemy i plany do uruchomienia (grupa C)
 
@@ -75,7 +75,7 @@ Układ aplikacji: dolna nawigacja ma cztery pozycje: **Start, Trening, Progres, 
 | F-39 | Kilka ćwiczeń w sesji: ukończone ćwiczenia zwijają się do jednego wiersza (liczba serii i objętość), aktywne jest rozwinięte. | D15 | — |
 | F-40 | Notatka do ćwiczenia (okno z licznikiem znaków). | D16 | FR-34 |
 | F-41 | Odrzucenie treningu z potwierdzeniem. | D17 | — |
-| F-42 | Zakończenie treningu z potwierdzeniem. | D18 | FR-37 |
+| F-42 | Zakończenie treningu; pytanie tylko przy niezatwierdzonych seriach albo zmianach w planie (26.12.2026). | D18 | FR-37 |
 
 ## 6. Trening z planu (grupa E)
 
@@ -85,7 +85,7 @@ Układ aplikacji: dolna nawigacja ma cztery pozycje: **Start, Trening, Progres, 
 | F-44 | Wiersze serii z celem z planu (zakres powtórzeń i RIR jako podpowiedź) oraz poprzednim wynikiem. | E1, E2 | FR-25, FR-29 |
 | F-45 | Prowadzenie przez plan: pierwsze ćwiczenie w trakcie, kolejne „do wykonania", po ukończeniu przejście do następnego. | E2, E3 | FR-25 |
 | F-46 | Stan „Wszystkie ćwiczenia ukończone". | E4 | — |
-| F-47 | **Opcje ćwiczenia w sesji**: Zamień ćwiczenie, Pomiń ćwiczenie, Zmień czas przerwy, Szczegóły i historia, Usuń z treningu. | E5 | FR-32 |
+| F-47 | **Opcje ćwiczenia w sesji**: Zamień ćwiczenie, Pomiń ćwiczenie, Zmień czas przerwy, Szczegóły i historia, Usuń z treningu. Przy ćwiczeniach ze sztangą i na maszynie Smitha także **Talerze**: kalkulator, co założyć na każdą stronę gryfu, z zaznaczaniem posiadanych talerzy i gryfem 0–20 kg; otwiera go też przycisk nad klawiaturą podczas wpisywania ciężaru (26.12.2026). | E5 | FR-32 |
 | F-48 | Zakończenie i odrzucenie treningu z potwierdzeniem. | E6, E7 | FR-37 |
 
 ## 7. Kolejność, notatka i podsumowanie treningu (grupa F)
@@ -148,10 +148,10 @@ Układ aplikacji: dolna nawigacja ma cztery pozycje: **Start, Trening, Progres, 
 |----|---------|--------|----|
 | F-78 | Zakładka **Progres** z przełącznikiem okresu 4 / 8 / 12 tygodni / Rok. | J1, J2, J9 | FR-51 |
 | F-79 | **Objętość tygodniowa**: wykres słupkowy, wartość bieżącego tygodnia („jeszcze trwa"), ostatni pełny tydzień i zmiana procentowa względem poprzedniego. Widok roczny z wybranym słupkiem. | J1, J3, J9 | FR-51, FR-57 |
-| F-80 | **Kalendarz miesiąca** z oznaczonymi dniami treningu i dniami z rekordem, nawigacja po miesiącach, passa (w dniach i tygodniach), cel tygodniowy (np. 3 treningi). | J3 | FR-52 |
+| F-80 | **Kalendarz miesiąca** z oznaczonymi dniami treningu i dniami z rekordem, nawigacja po miesiącach, passa (w dniach i tygodniach), cel tygodniowy (np. 3 treningi). Przycisk **„Podsumowanie miesiąca”** (26.12.2026): treningi, objętość, czas, serie, najlepszy rekord, najczęstsza partia, największy postęp i porównanie z poprzednim miesiącem. | J3 | FR-52 |
 | F-81 | Dotknięcie dnia w kalendarzu pokazuje trening z tego dnia. | J4 | — |
 | F-82 | **Ostatnie rekordy** (karty z typem rekordu, datą i przyrostem) oraz pełna lista „Wszystkie rekordy". | J5, J12 | FR-39 |
-| F-83 | **Balans partii** w Progresie (udział partii w objętości z 7 dni) i ekran szczegółów z listą partii, zakresem i statusem. | J6, J13 | FR-58 |
+| F-83 | **Balans partii** w Progresie (udział partii w objętości z 7 dni, z mapą mięśni) i ekran szczegółów z listą partii, zakresem i statusem. | J6, J13 | FR-58 |
 | F-84 | **Ćwiczenie w czasie**: wybór ćwiczenia z listy i wykres postępu 1RM / ciężar / objętość. | J7, J8 | FR-60 |
 | F-85 | **Szczegóły ćwiczenia – progres**: szacowane 1RM i zmiana od początku okresu, krótka ocena trendu z dwóch ostatnich sesji, rekordy w ćwiczeniu, tabela ostatnich sesji (data, najlepsza seria, 1RM). Warianty: progres, regresja, nowe ćwiczenie. 1RM liczone wzorem Wathena. Ocena trendu i tabela sesji wypadły z zakresu (25.12.2026). | J14–J17 | FR-55, FR-59 |
 | F-86 | Stany: mało danych, brak danych. | J10, J11 | NFR-11, NFR-17 |

@@ -10,9 +10,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -40,7 +42,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
@@ -60,29 +61,31 @@ import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.calc.CalendarDay
 import pl.hedrzak.awarefit.domain.calc.DayState
 import pl.hedrzak.awarefit.domain.calc.LatestWeight
-import pl.hedrzak.awarefit.domain.calc.VolumePeriod
-import pl.hedrzak.awarefit.domain.calc.VolumeSeries
 import pl.hedrzak.awarefit.domain.model.BodyMetric
 import pl.hedrzak.awarefit.domain.model.PlanSummary
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.IconLabel
-import pl.hedrzak.awarefit.ui.component.VolumeChart
+import pl.hedrzak.awarefit.ui.component.MuscleMap
+import pl.hedrzak.awarefit.ui.component.ScrolledEffect
+import pl.hedrzak.awarefit.ui.component.TabContentTop
 import pl.hedrzak.awarefit.ui.format.formatDate
 import pl.hedrzak.awarefit.ui.format.formatLongDate
 import pl.hedrzak.awarefit.ui.measurement.metricChangeText
 import pl.hedrzak.awarefit.ui.measurement.metricText
-import pl.hedrzak.awarefit.ui.progress.PeriodToggle
 import pl.hedrzak.awarefit.ui.session.WorkoutStartViewModel
 import pl.hedrzak.awarefit.ui.session.WorkoutStarter
 import pl.hedrzak.awarefit.ui.theme.AwareColors
 
 private const val DAYS_VISIBLE = 7
 
+/** Tyle partii bez serii wymieniamy z nazwy. */
+private const val NAMED_GROUPS = 3
+
 /** Margines treści w [AwareCard]. */
 private val CARD_PADDING = 16.dp
 
-/** Zakładka Start (B1, B4): plan na dziś, passa, waga i objętość. */
+/** Zakładka Start (B1, B4): plan na dziś albo trwający trening, passa, waga i mapa mięśni. */
 @Composable
 fun StartScreen(
     onAddMeasurementClick: () -> Unit,
@@ -90,22 +93,29 @@ fun StartScreen(
     onPlanClick: (planId: Long) -> Unit,
     onWorkoutClick: (workoutId: Long) -> Unit,
     onOpenSession: () -> Unit,
-    onProgressClick: () -> Unit,
+    onBalanceClick: () -> Unit,
     /** Kalendarz w zakładce Progres. */
     onCalendarClick: () -> Unit,
+    onScrolledChange: (Boolean) -> Unit,
     snackbar: SnackbarHostState,
-    viewModel: StartViewModel = viewModel(factory = StartViewModel.Factory),
+    /** Wspólny z [StartTopBar]. */
+    viewModel: StartViewModel,
     starter: WorkoutStartViewModel = viewModel(factory = WorkoutStartViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     WorkoutStarter(starter, onOpenSession, snackbar)
+    val scrollState = rememberScrollState()
+    ScrolledEffect(onScrolledChange) { scrollState.value > 0 }
     if (state.isLoading) return
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        Modifier.fillMaxSize().verticalScroll(scrollState).padding(start = 16.dp, end = 16.dp, top = TabContentTop, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        WeekStrip(state, onCalendarClick)
         val plan = state.shownPlan
+        val ongoing = state.ongoing
         when {
+            ongoing != null -> OngoingCard(ongoing, onOpenSession)
             plan == null -> NoPlanCard(starter::onEmptyWorkoutClick)
             state.doneWorkoutId != null -> DonePlanCard(plan, state, onWorkoutClick, starter::onEmptyWorkoutClick)
             else -> PlanCard(
@@ -116,37 +126,44 @@ fun StartScreen(
                 onEmptyWorkoutClick = starter::onEmptyWorkoutClick,
             )
         }
-        StreakCard(state, onCalendarClick)
         WeightCard(state.weight, onAddMeasurementClick, onMeasurementsClick)
-        StartVolumeCard(state.volume, viewModel::onPeriodSelected, onProgressClick)
+        MuscleMapCard(state, onBalanceClick)
     }
 }
 
-/** Tygodnie z rzędu i ostatnie dni; stan dnia widać po kształcie i ikonie, nie samym kolorze. */
+/** Tygodnie z rzędu i pod nimi ostatnie dni, z odstępami jak w karcie, ale bez niej, prosto na tle. Stan dnia widać po kształcie i ikonie, nie samym kolorze. */
 @Composable
-private fun StreakCard(state: StartUiState, onCalendarClick: () -> Unit) {
-    AwareCard(
-        header = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(R.drawable.ic_fire), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Column(Modifier.weight(1f).padding(start = 12.dp, top = 8.dp, bottom = 12.dp)) {
-                    Text(
-                        pluralStringResource(R.plurals.streak_weeks, state.streakWeeks, state.streakWeeks),
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.semantics { heading() },
-                    )
-                    SecondaryText(
-                        if (state.thisWeek < state.weeklyGoal) {
-                            pluralStringResource(R.plurals.start_week_goal, state.weeklyGoal, state.thisWeek, state.weeklyGoal)
-                        } else {
-                            stringResource(R.string.start_week_goal_reached, state.thisWeek)
-                        },
-                    )
-                }
-                CardArrow(stringResource(R.string.start_open_calendar), onCalendarClick)
-            }
-        },
-    ) { DayStrip(state.days) }
+private fun WeekStrip(state: StartUiState, onCalendarClick: () -> Unit) = Column(Modifier.padding(bottom = 12.dp)) {
+    val streak = pluralStringResource(R.plurals.streak_weeks, state.streakWeeks, state.streakWeeks)
+    val week = if (state.thisWeek < state.weeklyGoal) {
+        stringResource(R.string.start_week_progress, state.thisWeek, state.weeklyGoal)
+    } else {
+        stringResource(R.string.start_week_goal_reached)
+    }
+    val colors = MaterialTheme.colorScheme
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(onClickLabel = stringResource(R.string.start_open_calendar), role = Role.Button, onClick = onCalendarClick)
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(painterResource(R.drawable.ic_fire), contentDescription = null, Modifier.size(20.dp), tint = colors.primary)
+        // Na wąskim telefonie i przy dużym tekście cel przechodzi w całości do drugiej linii.
+        FlowRow(
+            Modifier.weight(1f).semantics { heading() },
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(streak, style = MaterialTheme.typography.titleSmall)
+            Text(week, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        }
+        Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null)
+    }
+    DayStrip(state.days)
 }
 
 /** Siedem dni z dzisiejszym na środku; przewija się w obie strony i zatrzymuje na całych dniach. */
@@ -222,26 +239,38 @@ private fun DayDot(day: CalendarDay, name: String, fullName: String, modifier: M
     }
 }
 
+/** Co było ćwiczone w ostatnich 7 dniach; strzałka prowadzi do pełnego balansu partii. */
 @Composable
-private fun StartVolumeCard(series: VolumeSeries?, onPeriodSelected: (VolumePeriod) -> Unit, onProgressClick: () -> Unit) {
+private fun MuscleMapCard(state: StartUiState, onBalanceClick: () -> Unit) {
     AwareCard(
         header = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.volume_weekly_tonnes),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f).padding(vertical = 8.dp).semantics { heading() },
-                )
-                CardArrow(stringResource(R.string.start_open_progress), onProgressClick)
+                Column(Modifier.weight(1f).padding(top = 8.dp, bottom = 12.dp)) {
+                    Text(
+                        stringResource(R.string.muscle_map_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    SecondaryText(stringResource(R.string.progress_last_week))
+                }
+                CardArrow(stringResource(R.string.muscle_map_open), onBalanceClick)
             }
         },
     ) {
-        if (series == null) {
-            SecondaryText(stringResource(R.string.start_no_volume))
-        } else {
-            PeriodToggle(VolumePeriod.entries - VolumePeriod.YEAR, series.period, onPeriodSelected)
-            if (series.hasTrend) VolumeChart(series) else SecondaryText(stringResource(R.string.volume_no_trend))
-        }
+        MuscleMap(state.balance)
+        val waiting = state.balance.skipped.map { it.group.name }
+        SecondaryText(
+            when {
+                !state.hasWorkouts -> stringResource(R.string.muscle_map_empty)
+                waiting.isEmpty() -> stringResource(R.string.muscle_map_all)
+                waiting.size <= NAMED_GROUPS -> stringResource(R.string.muscle_map_waiting, waiting.joinToString())
+                else -> stringResource(
+                    R.string.muscle_map_waiting_more,
+                    waiting.take(NAMED_GROUPS).joinToString(),
+                    waiting.size - NAMED_GROUPS,
+                )
+            },
+        )
     }
 }
 
@@ -349,6 +378,39 @@ private fun PlanCard(
                 }
             }
             EmptyWorkoutButton(onEmptyWorkoutClick)
+        }
+    }
+}
+
+/** Dopóki trening trwa, nic nie zachęca do zaczęcia następnego. */
+@Composable
+private fun OngoingCard(workout: OngoingWorkout, onOpenSession: () -> Unit) {
+    AwareCard(background = AwareColors.planGradient) {
+        Column(Modifier.semantics(mergeDescendants = true) { heading() }) {
+            SecondaryText(stringResource(if (workout.isPaused) R.string.start_session_paused else R.string.start_session))
+            Text(
+                workout.title?.ifBlank { null } ?: stringResource(R.string.start_empty_workout),
+                style = MaterialTheme.typography.titleLarge,
+            )
+            SecondaryText(
+                if (workout.exerciseCount == 0) {
+                    stringResource(R.string.plan_no_exercises)
+                } else {
+                    stringResource(
+                        R.string.plan_joined,
+                        pluralStringResource(
+                            R.plurals.session_progress,
+                            workout.exerciseCount,
+                            workout.completedCount,
+                            workout.exerciseCount,
+                        ),
+                        pluralStringResource(R.plurals.set_count, workout.doneSetCount, workout.doneSetCount),
+                    )
+                },
+            )
+        }
+        AwareButton(onOpenSession, Modifier.fillMaxWidth()) {
+            IconLabel(R.drawable.ic_play, stringResource(R.string.session_return))
         }
     }
 }

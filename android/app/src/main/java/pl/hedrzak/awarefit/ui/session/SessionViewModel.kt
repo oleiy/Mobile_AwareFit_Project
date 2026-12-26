@@ -15,12 +15,14 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import pl.hedrzak.awarefit.appContainer
+import pl.hedrzak.awarefit.data.repository.ExerciseRepository
 import pl.hedrzak.awarefit.data.repository.SessionRepository
 import pl.hedrzak.awarefit.data.repository.UserRepository
 import pl.hedrzak.awarefit.domain.calc.ExerciseTotal
@@ -30,6 +32,7 @@ import pl.hedrzak.awarefit.domain.model.ActiveSession
 import pl.hedrzak.awarefit.domain.model.PersonalRecord
 import pl.hedrzak.awarefit.domain.model.SetField
 import pl.hedrzak.awarefit.domain.model.SetValues
+import pl.hedrzak.awarefit.domain.model.UserSettings
 import pl.hedrzak.awarefit.domain.model.WorkoutExercise
 import pl.hedrzak.awarefit.ui.component.SetFocus
 
@@ -75,10 +78,13 @@ data class SessionUiState(
 
 private const val ACTIVE = "active"
 private const val SWAPPED = "swapped"
+private const val PLATES_KEY = "plates"
+private const val BAR_KEY = "bar"
 
 class SessionViewModel(
     private val sessions: SessionRepository,
-    users: UserRepository,
+    private val users: UserRepository,
+    exercises: ExerciseRepository,
     private val writeScope: CoroutineScope,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
@@ -117,6 +123,16 @@ class SessionViewModel(
     /** Przy wyłączonych powiadomieniach nie prosimy o zgodę na nie. */
     val isNotificationsEnabled: StateFlow<Boolean> = users.observeSettings().map { it.isNotificationsEnabled }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    /** Kalkulator talerzy ma sens tylko dla ćwiczeń ze sztangą i na maszynie Smitha. */
+    val barbellIds: StateFlow<Set<Long>> = flow { emit(exercises.getBarbellIds()) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+    val smithMachineIds: StateFlow<Set<Long>> = flow { emit(exercises.getSmithMachineIds()) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
+    /** Zapamiętane talerze i gryf. */
+    val settings: StateFlow<UserSettings> = users.observeSettings()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UserSettings())
 
     /** Osobno od [uiState], żeby co sekundę odświeżał się tylko licznik. */
     val elapsed: StateFlow<Long> = session.filterNotNull()
@@ -289,6 +305,10 @@ class SessionViewModel(
 
     fun onRestSecondsChange(exerciseId: Long, seconds: Int) = write { sessions.setRestSeconds(exerciseId, seconds) }
 
+    fun onPlatesChange(plates: Set<Double>) = write(key = PLATES_KEY) { users.setPlates(plates) }
+
+    fun onBarChange(kilograms: Int) = write(key = BAR_KEY) { users.setBarKg(kilograms) }
+
     fun onDiscard() = write { sessions.discard() }
 
     fun onSaveErrorDismiss() = extras.update { it.copy(hasSaveError = false) }
@@ -321,6 +341,7 @@ class SessionViewModel(
                 SessionViewModel(
                     appContainer.sessionRepository,
                     appContainer.userRepository,
+                    appContainer.exerciseRepository,
                     appContainer.writeScope,
                     createSavedStateHandle(),
                 )

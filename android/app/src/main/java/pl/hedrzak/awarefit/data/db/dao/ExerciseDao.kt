@@ -219,6 +219,9 @@ interface ExerciseDao {
     @Query("SELECT id FROM equipment WHERE code = :code")
     suspend fun getEquipmentId(code: String): Long
 
+    @Query("SELECT e.id FROM exercise e JOIN equipment q ON q.id = e.equipment_id WHERE q.code = :code")
+    suspend fun getIdsByEquipment(code: String): List<Long>
+
     @Insert
     suspend fun insertExercise(exercise: ExerciseEntity)
 

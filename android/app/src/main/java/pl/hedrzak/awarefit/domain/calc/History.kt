@@ -1,6 +1,7 @@
 package pl.hedrzak.awarefit.domain.calc
 
 import java.time.Instant
+import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 import pl.hedrzak.awarefit.domain.model.LogType
@@ -107,7 +108,11 @@ fun bestSet(logType: LogType, sets: List<SetValues>): SetValues? {
 
 private fun Long.toMonth(zone: ZoneId): YearMonth = YearMonth.from(Instant.ofEpochMilli(this).atZone(zone))
 
-/** Objętość każdego treningu z jego dniem; z tego liczą wykresy na Starcie i w Progresie. */
+/** Dzień każdego treningu, w kolejności listy. */
+fun trainingDates(workouts: List<Workout>, zone: ZoneId = ZoneId.systemDefault()): List<LocalDate> =
+    workouts.map { Instant.ofEpochMilli(it.startedAt).atZone(zone).toLocalDate() }
+
+/** Objętość każdego treningu z jego dniem; z tego liczy wykres w Progresie. */
 fun datedVolumes(workouts: List<Workout>, zone: ZoneId = ZoneId.systemDefault()): List<DatedVolume> = workouts.map {
     DatedVolume(
         date = Instant.ofEpochMilli(it.startedAt).atZone(zone).toLocalDate(),
