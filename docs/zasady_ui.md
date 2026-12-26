@@ -369,7 +369,7 @@ Tło prawie białe, karty i paski białe z obrysem, pola nieco ciemniejsze od ka
 
 **Start: seria i dni (26.12.2026, decyzja autora):** nad kartą planu, prosto na tle, stoją wiersz „tygodnie z rzędu · cel tygodnia” (klikalny, min. 48 dp) i pod nim siedem dni z dzisiejszym na środku. Blok ma pod dniami 12 dp zapasu, jak wnętrze karty, więc do karty planu jest 24 dp.
 
-**Górny pasek w zakładkach (26.12.2026, decyzja autora):** gdy treść jest na samej górze, pasek leży prosto na tle, bez koloru i linii. Po przewinięciu płynnie dostaje `surfaceBar` i linię, a po powrocie na górę je traci. Avatar, tekst i dzwonek stoją zawsze w tym samym miejscu, przy przewijaniu się nie ruszają. Pasek zakładki ma 76 dp zamiast 64, z zawartością bliżej dołu, a pierwsza karta jest 8 dp pod nim. Avatar ma 40 dp, ikona dzwonka 28 dp, pola dotyku nadal 48 dp. Pozostałe ekrany, pasek treningu i dolne menu są zawsze jednolite.
+**Górny pasek w zakładkach (26.12.2026, decyzja autora):** gdy treść jest na samej górze, pasek leży prosto na tle, bez koloru i linii. Po przewinięciu płynnie dostaje `surfaceBar` i linię, a po powrocie na górę je traci. Avatar, tekst i dzwonek stoją zawsze w tym samym miejscu, przy przewijaniu się nie ruszają. Pasek zakładki ma 84 dp zamiast 64, z zawartością bliżej dołu, a pierwsza karta jest 8 dp pod nim (na Starcie wiersz serii stoi tuż pod paskiem, bo ma własny zapas). Avatar ma 44 dp, ikona dzwonka 28 dp, pola dotyku nadal 48 dp. Pozostałe ekrany, pasek treningu i dolne menu są zawsze jednolite.
 
 Wybrana zakładka ma wskaźnik w `primaryContainer`, białą ikonę i napis w `primary`. Przycisk rozpoznaje się po etykiecie, nie po kontraście tła. Liczby o rozróżnianiu kolorów w rozdziale 1.2 dotyczą dawnej palety i nie były przeliczane.
 

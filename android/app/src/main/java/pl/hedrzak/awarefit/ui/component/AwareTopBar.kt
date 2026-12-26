@@ -36,8 +36,8 @@ import pl.hedrzak.awarefit.ui.theme.AwareColors
 private const val LARGE_FONT = 1.3f
 
 /** W zakładkach zawartość paska stoi niżej, bliżej kart. Cały pasek ma wtedy 76 dp zamiast 64. */
-private val TAB_TOP_SPACE = 16.dp
-private val TAB_BOTTOM_SPACE = 4.dp
+private val TAB_TOP_SPACE = 28.dp
+private val TAB_BOTTOM_SPACE = 0.dp
 private val TAB_HEIGHT = 56.dp
 
 /** Odstęp pierwszej karty od paska zakładki; mniejszy niż zwykłe 16 dp, bo sam pasek jest wyższy. */

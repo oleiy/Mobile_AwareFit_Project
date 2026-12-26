@@ -789,7 +789,7 @@ private fun MainTabs(
 private fun AccountButton(user: User, onClick: () -> Unit) {
     val description = stringResource(R.string.account_open, userName(user))
     IconButton(onClick, Modifier.semantics { contentDescription = description }) {
-        UserAvatar(user, 40.dp, MaterialTheme.typography.titleMedium)
+        UserAvatar(user, 44.dp, MaterialTheme.typography.titleMedium)
     }
 }
 

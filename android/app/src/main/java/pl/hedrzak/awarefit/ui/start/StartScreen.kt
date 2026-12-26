@@ -68,7 +68,6 @@ import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.IconLabel
 import pl.hedrzak.awarefit.ui.component.MuscleMap
 import pl.hedrzak.awarefit.ui.component.ScrolledEffect
-import pl.hedrzak.awarefit.ui.component.TabContentTop
 import pl.hedrzak.awarefit.ui.format.formatDate
 import pl.hedrzak.awarefit.ui.format.formatLongDate
 import pl.hedrzak.awarefit.ui.measurement.metricChangeText
@@ -108,7 +107,7 @@ fun StartScreen(
     ScrolledEffect(onScrolledChange) { scrollState.value > 0 }
     if (state.isLoading) return
     Column(
-        Modifier.fillMaxSize().verticalScroll(scrollState).padding(start = 16.dp, end = 16.dp, top = TabContentTop, bottom = 16.dp),
+        Modifier.fillMaxSize().verticalScroll(scrollState).padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         WeekStrip(state, onCalendarClick)
