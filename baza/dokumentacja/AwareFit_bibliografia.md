@@ -1,6 +1,6 @@
 # AwareFit: źródła bazy ćwiczeń
 
-Stan na 2026-12-19. Numery pozycji są te same co w `Bibliografia_i_zrodla.md` pracy inżynierskiej (tam są też wpisy BibTeX), więc odwołania w `AwareFit_baza_cwiczen.md` pasują. Artykuły czytano głównie w abstraktach lub przez automatyczne streszczenia stron; przed zacytowaniem trzeba je przeczytać w oryginale.
+Stan na 2026-12-27. Numery pozycji nie są po kolei, bo pochodzą z większego zestawienia źródeł. Artykuły czytano głównie w abstraktach lub przez automatyczne streszczenia stron; przed zacytowaniem trzeba je przeczytać w oryginale.
 
 ## 1. Skąd pochodzą dane
 
@@ -12,17 +12,18 @@ Stan na 2026-12-19. Numery pozycji są te same co w `Bibliografia_i_zrodla.md` p
 | Rysunki ćwiczeń (828 plików SVG) | Workout Guide (39), część na podstawie Everkinetic (38) | pobrane bez zmian, commit aac599224bb9 | CC BY-SA 4.0 |
 | Instrukcje i wskazówki | napisane przez AI; 83 porównane z Everkinetic (54) | tekst nie został skopiowany | własne |
 | Obrazki 16 partii | sylwetka body-muscles (53) | przerobione skryptem `miesnie.py`, kolor #4D8BFF | Apache 2.0 |
+| Czcionka aplikacji | [Poppins](https://github.com/itfoundry/Poppins) | bez zmian, dołączona do aplikacji | SIL OFL 1.1 |
 
-Atrybucja każdego obrazka jest w tabeli `attribution` w `awarefit.db`; aplikacja powinna mieć ekran ze źródłami. Plików LICENSE i ATTRIBUTION repozytorium Workout Guide nie przeczytano w całości: warto to zrobić przed publikacją aplikacji. Obrazki partii mają `LICENSE` i `NOTICE` obok siebie. To nie jest porada prawna.
+Atrybucja każdego obrazka jest w tabeli `attribution` w `awarefit.db`; aplikacja pokazuje je na ekranie „Źródła i licencje”. Plików LICENSE i ATTRIBUTION repozytorium Workout Guide nie przeczytano w całości: warto to zrobić przed publikacją aplikacji. Obrazki partii mają `LICENSE` i `NOTICE` obok siebie. To nie jest porada prawna.
 
 ## 2. Jak opisano tagi
 
-1. **Import automatyczny.** `importuj.py` przeliczył sprzęt, mięśnie i sposób zapisu z nazw Workout Guide na nasze (tabele w `AwareFit_baza_cwiczen.md`, punkt 4).
+1. **Import automatyczny.** `importuj.py` przeliczył sprzęt, mięśnie i sposób zapisu z nazw Workout Guide na nasze (tabele przeliczeń są w skrypcie).
 2. **Tagowanie partiami.** AI proponowało w tabeli nazwę, funkcję, wzorzec ruchowy, mięśnie i region; autor poprawiał i zatwierdzał, a dopiero potem dane trafiały do CSV.
 3. **Partie:** 16 mięśni. Jedna partia główna (waga 1), pozostałe drugorzędne (0,5). Wyjątki: wiosłowania szerokie lub nachwytem i martwe ciągi rumuńskie mają dwie partie główne. Liczenie serii pośredniej jako 0,5 wspiera poz. 7 (preprint).
 4. **Funkcje mięśni:** 30 liczonych, zwykle jedna na ćwiczenie, najwyżej dwie. Podstawa: poz. 44–49. Kryterium „liczona” to własna reguła.
 5. **Regiony:** ustalane ręcznie (poz. 1–4 i 50); AwareFit ich na razie nie używa.
-6. **Wzorzec, sprzęt, sposób zapisu:** własne słowniki. Pliometrię pominięto. Zasady ogólne: `Zasady_tagowania_cwiczen.md` (pisane dla pracy; AwareFit używa ich części).
+6. **Wzorzec, sprzęt, sposób zapisu:** własne słowniki. Pliometrię pominięto.
 
 ### Gdzie przypisania nie wynikają ze źródeł
 
@@ -170,7 +171,7 @@ Pelland, J. C., Remmert, J. F., Robinson, Z. P., Hinson, S. R., & Zourdos, M. C.
 - Typ: artykuł w czasopiśmie, meta-regresja (online 2025)
 - Przeczytana wersja: preprint, Pelland, J., Remmert, J., Robinson, Z., Hinson, S., & Zourdos, M. (2024). SportRxiv. https://doi.org/10.51224/SRXIV.460
 - Wniosek (z preprintu): liczenie serii pośredniej jako 0,5 pasowało do danych lepiej niż jako 1 lub 0.
-- Uwaga: w pracy cytować wersję z czasopisma po sprawdzeniu, czy wyniki zgadzają się z preprintem.
+- Uwaga: nie sprawdzono, czy wyniki w czasopiśmie zgadzają się z preprintem.
 
 #### 8. EMG a hipertrofia
 

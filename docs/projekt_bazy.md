@@ -1,6 +1,6 @@
 # AwareFit – projekt bazy danych
 
-**Zaakceptowany 23.12.2026.** Obejmuje całą aplikację: F-01–F-100, własne ćwiczenia, Ustawienia, źródła i licencje. Dokładne pola, typy i ograniczenia są w [projekt_bazy.sql](projekt_bazy.sql).
+**Zaakceptowany 23.12.2026, obecnie wersja 5 (27.12.2026).** Obejmuje całą aplikację: F-01–F-106. Dokładne pola, typy i ograniczenia są w [projekt_bazy.sql](projekt_bazy.sql).
 
 Jedna baza SQLite, 28 tabel: 13 to słownik ćwiczeń, 15 to dane użytkownika.
 
@@ -60,7 +60,7 @@ erDiagram
 
 | Tabela | Co przechowuje |
 |---|---|
-| **muscle_group** (nowa) | 14 partii z kafelków: nazwa, góra/dół ciała, kolejność, cel serii, obrazek |
+| **muscle_group** | 14 partii z kafelków: nazwa, góra/dół ciała, kolejność, cel serii, obrazek |
 | muscle | 16 mięśni; trzy części barku należą do jednej partii „Barki” |
 | muscle_region, movement, muscle_function | Części mięśni, ruchy i funkcje mięśni |
 | equipment, movement_pattern, log_type | Sprzęt, wzorzec ruchu, tryb zapisu serii |
@@ -77,7 +77,7 @@ erDiagram
 | **user_settings** | `weekly_goal` (1–7)`, selected_system_id?, is_rest_signal_enabled, is_notifications_enabled` (koniec przerwy)`, is_workout_reminder_enabled, workout_reminder_minutes` (od północy, domyślnie 720 = 12:00)`, available_plates` (talerze, które ma użytkownik, w kg po przecinku; domyślnie wszystkie)`, bar_kg` (0, 10, 15 albo 20; domyślnie 20) |
 | **measurement** | `measured_at`, waga, wzrost i sześć obwodów (klatka, biceps, talia, pas, biodra, udo); wszystkie opcjonalne, ale co najmniej jedno wypełnione. `neck_cm` jest nieużywane od wersji 5 |
 | **exercise_preference** | Domyślna przerwa użytkownika dla ćwiczenia |
-| **notification** (nowa) | `type, title, body?, workout_id?, exercise_id?, created_at, read_at?`; `event_key` nie pozwala dodać tego samego zdarzenia dwa razy. W `title` jest nazwa treningu albo liczba, w `body` liczba rekordów; zdanie układa ekran |
+| **notification** | `type, title, body?, workout_id?, exercise_id?, created_at, read_at?`; `event_key` nie pozwala dodać tego samego zdarzenia dwa razy. W `title` jest nazwa treningu albo liczba, w `body` liczba rekordów; zdanie układa ekran |
 
 ### Systemy i plany
 
@@ -85,7 +85,7 @@ erDiagram
 |---|---|
 | **training_system** | `name` (unikalna u użytkownika)`, description?` |
 | **plan** | `system_id?` (puste = „Bez systemu”)`, name, position` |
-| **plan_day** (nowa) | Dni tygodnia planu: żaden, jeden lub kilka |
+| **plan_day** | Dni tygodnia planu: żaden, jeden lub kilka |
 | **plan_exercise** | `exercise_id, position, rest_seconds?, note?` |
 | **plan_set** | `reps_min?, reps_max?, rir?, duration_seconds?, distance_m?` |
 
@@ -109,13 +109,13 @@ erDiagram
 7. **Baza pilnuje tylko reguł, które się nie zmienią** (np. dzień 1–7, jeden gość). Limity znaków i zakresy z ekranów sprawdza kod, bo zmiana ograniczenia w SQLite wymaga przebudowy tabeli.
 8. **Aktualizacja słownika** dotyka tylko ćwiczeń o numerach poniżej 1 000 000, czyli nigdy danych użytkownika.
 
-## 4. Co się zmienia względem zaakceptowanego planu
+## 4. Zmiany względem pierwszego planu bazy
 
 | Zmiana | Dlaczego |
 |---|---|
-| `plan_day` zamiast jednego pola z dniem | Twoja decyzja: plan może mieć kilka dni |
-| `notification` | Twoja decyzja: lista pod dzwonkiem zapisana w bazie |
-| `exercise.photo_path` | Twoja decyzja: zdjęcie własnego ćwiczenia. Tabela rysunków wymaga licencji, więc się nie nadaje |
+| `plan_day` zamiast jednego pola z dniem | Decyzja autora: plan może mieć kilka dni |
+| `notification` | Decyzja autora: lista pod dzwonkiem zapisana w bazie |
+| `exercise.photo_path` | Decyzja autora: zdjęcie własnego ćwiczenia. Tabela rysunków wymaga licencji, więc się nie nadaje |
 | `exercise.is_home` | Decyzja z 24.12.2026: 94 ćwiczenia typowo domowe (pompki, ćwiczenia na podłodze, gumy) można ukryć w słowniku. Własne ćwiczenia mają 0 |
 | `workout.plan_name` | Po usunięciu planu bez systemu Historia pokazałaby „Pusty trening” (H1) |
 | `muscle_group` | Barki, nazwy kafelków, góra/dół ciała i cel serii byłyby inaczej zaszyte w kodzie |
@@ -127,7 +127,7 @@ erDiagram
 | Wersja 5: `measurement.narrow_waist_cm` | Zgoda z 27.12.2026: talia zamiast szyi. SQLite nie zmienia warunku `CHECK`, więc migracja tworzy tabelę od nowa i przepisuje pomiary; dawne wartości szyi zostają w `neck_cm`, aplikacja ich nie pokazuje |
 | `app_state.is_login_remembered` | Pole „Pozostań zalogowany” z A2; zadziała bez względu na decyzję P-6 |
 | Przeniesienie danych gościa czeka, gdy gość **i** konto mają trwający trening | Plan zostawiał ten trening u gościa. Mógłby wtedy używać ćwiczenia należącego do konta i zablokować jego usunięcie |
-| Cały schemat w gotowym pliku bazy zamiast dopisywania tabel przy pierwszym uruchomieniu | Jeden plik SQL zamiast tekstów w kodzie. Nic nie jest jeszcze wydane, więc to ostatni tani moment |
+| Cały schemat w gotowym pliku bazy zamiast dopisywania tabel przy pierwszym uruchomieniu | Jeden plik SQL zamiast tekstów w kodzie. |
 
 ## 5. Trudniejsze miejsca
 
@@ -158,12 +158,13 @@ erDiagram
 | F-78–F-86 (progres) | liczone z workout; user_settings, muscle_group |
 | F-91–F-93 (pomiary) | measurement |
 | F-94, źródła, własne ćwiczenia | słownik, attribution, exercise |
-| F-95–F-99 (wygląd, potwierdzenia) | bez bazy |
+| F-101–F-105 (własne ćwiczenia, Ustawienia, powiadomienia, zmiany pomiarów, źródła) | exercise, user_settings, app_state, measurement, attribution |
+| F-95–F-99, F-106 (wygląd, potwierdzenia, tablet) | bez bazy, poza motywem (`app_state.theme`) |
 
 **Celowo bez miejsca w bazie:** chwyt, rozpoznawanie systemu, Coach Advice, synchronizacja z serwerem, strefa czasowa treningu (godziny pokazujemy w strefie telefonu).
 
 ## 7. Co sprawdzono
 
-Schemat z pliku SQL utworzyłem w SQLite razem z prawdziwym słownikiem i wykonałem 44 sprawdzenia; wszystkie przeszły. Obejmują start z planu, zapis, zamianę i pominięcie, „Poprzednio”, rekord ciężaru, balans, kopię systemu, przeniesienie gościa oraz usunięcie systemu i konta. Odczyt 14 400 serii z 600 treningów trwał na komputerze 16 ms.
-
-**Nie sprawdzono:** czy Room przyjmie ten schemat i jak działa na telefonie z Androidem 8. To pierwszy krok wdrożenia.
+- **Przed wdrożeniem:** schemat z pliku SQL utworzony w SQLite razem z prawdziwym słownikiem przeszedł 44 sprawdzenia, m.in. start z planu, zamianę i pominięcie, „Poprzednio”, rekord ciężaru, balans, przeniesienie gościa oraz usunięcie systemu i konta. Odczyt 14 400 serii z 600 treningów trwał na komputerze 16 ms.
+- **W aplikacji:** Room otwiera dołączoną bazę, a jej tabele i kolumny są takie same jak w `projekt_bazy.sql` i w schemacie wersji 5. Migracje i zapytania sprawdzają testy na emulatorze.
+- **Nie sprawdzono:** działania na telefonie z Androidem 8. Zapytania nie używają funkcji, których tamten SQLite nie ma.

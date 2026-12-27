@@ -1,5 +1,6 @@
 -- AwareFit: pełny schemat bazy (28 tabel). Zaakceptowany 23.12.2026, opis w projekt_bazy.md.
--- Wersje 2–4 (25–26.12.2026) tylko dopisują pola. Starsza baza dostaje je przez migracje w AppDatabase.kt.
+-- Wersje 2–4 (25–26.12.2026) tylko dopisują pola, a wersja 5 (27.12.2026) tworzy od nowa tabelę measurement (talia).
+-- Starsza baza dostaje zmiany przez migracje w AppDatabase.kt.
 -- Czas: milisekundy UTC. Tak/nie: 0/1. Kolejność (position): od 0.
 -- CHECK pilnuje tylko reguł, które się nie zmienią. Limity znaków i zakresy z ekranów sprawdza kod.
 

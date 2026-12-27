@@ -41,7 +41,6 @@ Autor projektu: Oliwier Hędrzak. Narzędzie: Claude (Anthropic) w Claude Code; 
 
 ## Ograniczenia
 
-- Instrukcje powstały z ogólnej wiedzy modelu o technice, nie z literatury. Przejrzyj je przed oddaniem aplikacji.
+- Instrukcje powstały z ogólnej wiedzy modelu o technice, nie z literatury, i autor ich nie przeglądał.
 - Publikacje czytano głównie w abstraktach i automatycznych streszczeniach.
 - Tagi to ocena jakościowa, niezweryfikowana przez trenera ani fizjoterapeutę.
-- Przed oddaniem projektu sprawdź, jak uczelnia każe opisywać użycie AI.

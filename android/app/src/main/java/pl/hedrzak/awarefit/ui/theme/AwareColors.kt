@@ -55,8 +55,8 @@ class AwarePalette internal constructor(
     val bar: Color,
     /** Pliki rysunków ćwiczeń są białe; puste = bez zmian. */
     val drawingFilter: ColorFilter?,
-    /** Pliki sylwetek mają kolory ciemnego motywu; puste = bez zmian. */
-    val muscleFilter: ColorFilter?,
+    /** Pliki sylwetek mają własne szarości; filtr daje im odcienie motywu. */
+    val muscleFilter: ColorFilter,
     /** Części ciała bez partii na mapie mięśni. */
     val bodyMap: Color,
     /** Ciało na małej sylwetce, prosto na tle. */

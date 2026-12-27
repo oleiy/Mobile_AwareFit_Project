@@ -85,7 +85,7 @@ Jedna baza, 28 tabel: 13 to słownik ćwiczeń, 15 to dane użytkownika. Gotowy 
 2. Zainstaluj SDK Androida 37, jeśli Android Studio o to poprosi.
 3. Wybierz telefon albo emulator z Androidem 8.0 lub nowszym i kliknij **Run**.
 
-Z wiersza poleceń (Windows, w folderze `android/`, wymagana Java 17 lub nowsza):
+Z wiersza poleceń (Windows, w folderze `android/`, wymagana Java 17 lub nowsza; JDK 25 do budowania Gradle pobierze sam):
 
 ```powershell
 .\gradlew.bat assembleDebug
@@ -121,7 +121,7 @@ Kontrola kodu:
 |---|---|
 | `android/` | aplikacja |
 | `baza/` | źródło słownika ćwiczeń i skrypty, które budują z niego bazę |
-| `docs/` | [lista funkcji](docs/AwareFit_funkcjonalnosci.md), [wymagania](docs/wymagania/AwareFit_wymagania.md), [projekt bazy](docs/projekt_bazy.md), [zasady wyglądu](docs/zasady_ui.md), plansze ekranów i opisy projektu |
+| `docs/` | [lista funkcji](docs/AwareFit_funkcjonalnosci.md), [wymagania](docs/wymagania/AwareFit_wymagania.md), [projekt bazy](docs/projekt_bazy.md), [zasady wyglądu](docs/zasady_ui.md), [pierwotny projekt ekranów](docs/ekrany/README.md) i dwa opisy PDF z początku projektu |
 | `assets/logo/` | logo |
 
 ## Źródła i licencje

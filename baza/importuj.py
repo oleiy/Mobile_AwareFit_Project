@@ -1,6 +1,6 @@
 """Import ćwiczeń z manifestu Workout Guide do pliku cwiczenia.csv.
 
-Reguły przeliczeń: ../AwareFit_baza_cwiczen.md, sekcja 4.
+Reguły przeliczeń są w tabelach w tym pliku.
 Uruchomienie: python importuj.py  (z opcją --nadpisz, gdy CSV już istnieje)
 """
 

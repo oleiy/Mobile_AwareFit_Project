@@ -1,39 +1,48 @@
-# AwareFit: co przenieść do projektu aplikacji
+# Słownik ćwiczeń: jak trafia do aplikacji
 
-## Pliki do aplikacji
+Stan na 27.12.2026.
 
-| Stąd | Do projektu Android |
+## Z czego powstaje
+
+| Plik | Zawartość |
 |---|---|
-| `baza/awarefit.db` | `app/src/main/assets/database/awarefit.db` |
-| zawartość `baza/obrazy/assets/` | `app/src/main/assets/` |
+| `baza/cwiczenia.csv`, `baza/warianty.csv` | ćwiczenia i warianty z tagami; tu wprowadza się poprawki |
+| `baza/id.csv` | stałe numery ćwiczeń; nie edytować i nie usuwać |
+| `baza/zrodlo/`, `baza/sylwetka/` | dane źródłowe Workout Guide i body-muscles |
+| `baza/obrazy/assets/` | rysunki ćwiczeń i obrazki partii (SVG) |
+| `baza/awarefit.db` | sam słownik, wynik skryptu `eksportuj.py` |
 
-Ścieżki w bazie zaczynają się od `assets/`, a w Androidzie to już folder główny: `"file:///android_asset/" + path.removePrefix("assets/")`.
+## Budowanie bazy aplikacji
 
-## Do repozytorium (poza `app/src`)
+W katalogu głównym projektu:
 
-- Cały folder `baza/`: skrypty, `cwiczenia.csv`, `warianty.csv`, **`id.csv`**, `zrodlo/`, `sylwetka/`, `obrazy/`, `dokumentacja/`.
-- `AwareFit_baza_cwiczen.md` (ustalenia; połóż obok folderu `baza/`).
-- Twój plik `AwareFit_funkcjonalnosci.md` z wymaganiami.
+```powershell
+python baza/buduj_baze_aplikacji.py
+```
 
-Po przeniesieniu pracuj na jednej kopii bazy, żeby CSV się nie rozjechały. Pracę inżynierską można później rozszerzyć z tej kopii.
+Skrypt łączy schemat z `docs/projekt_bazy.sql` ze słownikiem z `baza/awarefit.db` i zapisuje `android/app/src/main/assets/database/awarefit.db`: słownik oraz puste tabele użytkownika. Rysunki z `baza/obrazy/assets/` leżą w `android/app/src/main/assets/`.
 
-## Informacje dla projektu
+`importuj.py` z opcją `--nadpisz` kasuje ręczne tagi, więc nie należy jej używać.
 
-- Android, Kotlin, Android Studio, SQLite.
-- SVG wyświetla Coil z dodatkiem `coil-svg`. Do bazy pasuje Room z `createFromAsset("database/awarefit.db")`; klasy muszą dokładnie odpowiadać tabelom.
-- Kolor wyróżnionych partii: `#4D8BFF` (w logo i gradiencie `#00B9F0`).
-- `exercise.instruction`: kroki oddzielone nową linią (numeruje aplikacja). `exercise.tip`: jedna wskazówka. Brak tekstu lub rysunku pokazuj jako „brak”.
+## Jak czyta go aplikacja
+
+- Room kopiuje dołączoną bazę przy pierwszym uruchomieniu (`createFromAsset`), a rysunki SVG wyświetla Coil.
+- Ścieżki w bazie zaczynają się od `assets/`, a w Androidzie to już folder główny: `"file:///android_asset/" + path.removePrefix("assets/")`.
+- `exercise.instruction`: kroki oddzielone nową linią (numeruje aplikacja). `exercise.tip`: jedna wskazówka. Brak tekstu lub rysunku aplikacja pokazuje jako „brak”.
 - `exercise_muscle.weight`: 1 główna partia, 0,5 drugorzędna.
 - Sposoby zapisu: 1 ciężar i powtórzenia, 2 powtórzenia, 3 czas, 4 dystans i ciężar, 5 dodatkowy ciężar lub asysta i powtórzenia, 6 czas i ciężar, 7 dystans i czas.
 - Objętość w trybie 5: (masa ciała + dodatek − asysta) × powtórzenia, z ostatniego pomiaru przed treningiem; bez pomiaru same powtórzenia.
 - Cardio nie ma partii ani funkcji. Czas przerwy ustawia się w planie.
-- `exercise.id` jest stałe. Własne ćwiczenia mają `owner_user_id`; po wydaniu aplikacji ćwiczenia archiwizuj (`is_archived`), nie usuwaj.
-- Aktualizacja słownika nie może nadpisać danych użytkownika. Zaplanuj to, zanim dodasz treningi (nowy `awarefit.db` zastępuje cały plik).
-- Potrzebny ekran ze źródłami i licencjami (tabela `attribution`).
+- Trzy części barku to na ekranach jedna partia „Barki” (`muscle_group`).
+- Źródła i licencje z tabeli `attribution` są na ekranie „Źródła i licencje”.
 
-## Puste lub otwarte
+## Zmiany po wydaniu
 
-- `muscle.target_sets_min` i `target_sets_max`.
-- 15 ćwiczeń bez rysunku.
-- Kolejność partii na ekranie (`muscle.sort_order` ma roboczą) i wspólny kafelek „Barki” do ustalenia przy widokach.
-- Brak zginaczy biodra i stożka rotatorów na liście mięśni.
+- `exercise.id` jest stałe. Ćwiczenia archiwizuje się (`is_archived`), a nie usuwa.
+- Własne ćwiczenia mają `owner_user_id` i numery od 1 000 000.
+- Baza jest jedna, więc nowy słownik musi trafić do zainstalowanej aplikacji migracją. Podmiana pliku skasowałaby dane użytkownika.
+
+## Braki
+
+- 15 ćwiczeń nie ma rysunku, a przy 2 chwyt na rysunku może się nie zgadzać.
+- Na liście mięśni celowo nie ma zginaczy biodra i stożka rotatorów.

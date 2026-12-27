@@ -1,6 +1,6 @@
 """Tworzy bazę SQLite dla AwareFit z plików cwiczenia.csv i warianty.csv.
 
-Struktura: ../AwareFit_baza_cwiczen.md, sekcja 3.
+Opis słownika: dokumentacja/AwareFit_przekazanie.md.
 Uruchomienie: python eksportuj.py
 Plik awarefit.db powstaje od nowa przy każdym uruchomieniu. Gdy w danych jest
 błąd, skrypt wypisuje listę i zostawia poprzednią bazę bez zmian.

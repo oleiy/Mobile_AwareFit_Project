@@ -1,6 +1,6 @@
 # AwareFit – zasady wdrażania widoków
 
-Stan na 23.12.2026. Z tego pliku korzystamy przy budowaniu każdego ekranu w Compose. Co ekran robi, mówi `AwareFit_funkcjonalnosci.md`; jak wygląda, mówi plansza w `ekrany/`; **jak go zbudować, mówi ten plik**.
+Stan na 27.12.2026. Z tego pliku korzystamy przy budowaniu każdego ekranu w Compose. Co ekran robi, mówi `AwareFit_funkcjonalnosci.md`; jak wygląda, mówi plansza w `ekrany/`; **jak go zbudować, mówi ten plik**.
 
 **Gdy plansza i zasada się różnią, wygrywa zasada**, bo ścisły Material 3 jest ważniejszy niż zgodność z planszą (decyzja z 19.12.2026). Gdy różni się *działanie* ekranu, pytamy autora.
 
@@ -55,7 +55,7 @@ Gradient zostaje w dwóch miejscach: tło aplikacji (`Modifier.appBackground()`,
 
 - `AwareFitTheme(isDark)` podstawia obie palety: `MaterialTheme.colorScheme` i `AwareColors`. Ekran nie pyta, który motyw działa;
 - `AwareColors` czyta się tylko w funkcji `@Composable`; do `Canvas` i `drawBehind` przekazujemy je w zmiennej;
-- pliki rysunków ćwiczeń są białe, a sylwetki mają kolory ciemnego motywu. W jasnym przebarwiają je `AwareColors.drawingFilter` i `muscleFilter`; plików nie zmieniamy, a zdjęć użytkownika nie przebarwiamy;
+- pliki rysunków ćwiczeń są białe, a w jasnym motywie przyciemnia je `AwareColors.drawingFilter`. Sylwetki partii mają w plikach neutralne szarości, więc `muscleFilter` daje im odcienie motywu w obu (27.12.2026). Plików nie zmieniamy, a zdjęć użytkownika nie przebarwiamy;
 - ikony pasków systemowych, tło okna i ekran startowy ustawia `MainActivity`. Do pierwszej klatki czeka na motyw z bazy, żeby jasna aplikacja nie mignęła na ciemno. Od Androida 12 także ekran startowy systemu ma kolor motywu; na starszych jest zawsze ciemny;
 - wygląd powiadomień ustala system.
 
@@ -120,7 +120,7 @@ Znaków ✓, ↑ i ↓ nie ma w czcionce: to zawsze ikony, nie litery w tekście
 | Ekran | wspólny `AwareScaffold` (`Scaffold` z tłem aplikacji) | `innerPadding` zawsze użyty; treść przewijana |
 | Ekran z akcjami przy dolnej krawędzi | wspólny `FooterScreen` | Gdy brakuje miejsca, całość się przewija; między przyciskami widać 12 dp (`buttonSpacing()`) |
 | Górny pasek | `AwareTopBar` (`TopAppBar`) | Na 4 ekranach głównych avatar po lewej, dzwonek po prawej, bez logo (decyzja autora z 26.12.2026). Na Starcie zamiast tytułu powitanie z podtytułem (`StartTopBar`). Pod paskiem linia `outlineVariant`; w zakładkach na górze treści pasek nie ma koloru ani linii (`isSolid`, `ScrolledEffect`). Tytuł jednowierszowy, najwyżej 2 akcje ([app bar](https://m3.material.io/components/app-bars/guidelines)). Strzałka = cofnij, ✕ = porzuć edycję |
-| Dolny pasek | `ShortNavigationBar` + `ShortNavigationBarItem` | Zastępuje `NavigationBar`, który jest „no longer recommended” ([specs](https://m3.material.io/components/navigation-bar/specs)). Aktywna ikona wypełniona, pozostałe konturowe; etykieta zawsze, bez zawijania. **Napis wybranej zakładki** to `onSurface` w wadze 500, pozostałych `onSurfaceVariant` w wadze 400 (decyzja z 23.12.2026, zamiast domyślnego koloru akcentu). Jedyne miejsce, gdzie ustawiamy `fontWeight` ręcznie. Pasek tylko na 4 ekranach głównych. **Leży prosto na tle, bez koloru i linii,** a ostatnie 16 dp treści nad nim zanika (`fadedBottom`; decyzja autora z 27.12.2026). Pływający pasek autor odrzucił: MD3 nie ma go jako zamiennika dolnego menu. Gdy okno jest niższe niż 480 dp i szersze niż 600 dp (telefon w poziomie), menu przechodzi na lewą stronę jako `WideNavigationRail` (25.12.2026) |
+| Dolny pasek | `ShortNavigationBar` + `ShortNavigationBarItem` | Zastępuje `NavigationBar`, który jest „no longer recommended” ([specs](https://m3.material.io/components/navigation-bar/specs)). Aktywna ikona wypełniona, pozostałe konturowe; etykieta zawsze, bez zawijania. **Napis wybranej zakładki** to `primary` w wadze 500, pozostałych `onSurfaceVariant` w wadze 400. Jedyne miejsce, gdzie ustawiamy `fontWeight` ręcznie. Pasek tylko na 4 ekranach głównych. **Leży prosto na tle, bez koloru i linii,** a ostatnie 16 dp treści nad nim zanika (`fadedBottom`; decyzja autora z 27.12.2026). Pływający pasek autor odrzucił: MD3 nie ma go jako zamiennika dolnego menu. Gdy okno jest niższe niż 480 dp i szersze niż 600 dp (telefon w poziomie), menu przechodzi na lewą stronę jako `WideNavigationRail` (25.12.2026) |
 | Menu na ekranie od 600 dp szerokości | `WideNavigationRail` z lewej strony | Tablet i telefon w poziomie (26.12.2026) |
 | Szerokość treści | `AwareScaffold`: najwyżej 840 dp, na środku; dolne paski mają pełne tło, a ich przyciski `Modifier.contentWidth()` | Na tablecie karty i pola się nie rozciągają (26.12.2026) |
 | Trwający trening | `keepScreenOn` na ekranie treningu | Ekran nie gaśnie, dopóki trening jest otwarty i nie jest wstrzymany (25.12.2026) |
@@ -323,7 +323,7 @@ Najważniejszy i najczęściej używany element, ten sam w sesji, planie, podsum
 9. TalkBack: kolejność ma sens, każda ikona z akcją ma nazwę.
 10. Wstecz, obrót ekranu i powrót do aplikacji nie gubią danych.
 
-Szybkie sprawdzenie punktu 5 (w katalogu głównym projektu; ścieżkę dopasuj, jeśli nowa aplikacja powstanie w innym katalogu niż `android`):
+Szybkie sprawdzenie punktu 5 (w katalogu głównym projektu):
 
 ```powershell
 Get-ChildItem android\app\src\main\java -Recurse -Filter *.kt | Where-Object FullName -notmatch 'ui\\theme' | Select-String 'Color\(0x|fontSize|RoundedCornerShape\(|Text\("'
@@ -350,6 +350,9 @@ Przyjęty 24.12.2026 (wybór autora, „czerń granatowa”): tło i karty w odc
 | `AwareColors.record` / `onRecord` (tylko rekordy) | `#F5C451` / `#3A2A00` |
 | `AwareColors.muscleLevel` (mapa mięśni: 0, poniżej 5, 5–9, 10+ serii) | `#2A3046`, `#27488C`, `#3A6BD0`, `#7FB0FF` |
 | `AwareColors.bodyMap` (ciało bez partii) | `#1B2030` |
+| `AwareColors.planCard`, `planFigure`, `figure` | `#171A3A`, `#2A2E5A`, `#232840` |
+| `AwareColors.bar` (słupki objętości) | `#4858B2` |
+| Sylwetka partii: kreska, ciało, partia | `#0D0F19`, `#3A4060`, `#4D8BFF` |
 | `AwareColors.brandGradient` (tylko ozdoba) | `#00B9F0` 0%, `#087BFA` 55%, `#7138EB` 100%, poziomo |
 
 ### Jasny motyw (25.12.2026)
@@ -372,7 +375,7 @@ Tło prawie białe, karty i paski białe z obrysem, pola nieco ciemniejsze od ka
 | `inverseSurface` / `inverseOnSurface` / `inversePrimary` | `#1C2033` / `#F3F3F8` / `#9DBBFF` |
 | `AwareColors.success`, `above` | `#0A6B42`, `#96298F` |
 | `AwareColors.record` / `onRecord` (tylko rekordy) | `#7E5200` / `#FFFFFF` |
-| `AwareColors.muscleLevel` (mapa mięśni: 0, poniżej 5, 5–9, 10+ serii) | `#BEC4D9`, `#9FBCF3`, `#5B86E5`, `#163F9E` |
+| `AwareColors.muscleLevel` (mapa mięśni: 0, poniżej 5, 5–9, 10+ serii) | `#C6CBDD`, `#8AADF0`, `#4F7BE0`, `#163F9E` |
 | `AwareColors.bodyMap` (ciało bez partii) | `#DCE0EE` |
 | `AwareColors.planCard`, `planFigure`, `figure` | `#D6DAF8`, `#B3B9E8`, `#C6CBDF` |
 | `AwareColors.bar` (słupki objętości) | `#778BD5` |
@@ -389,17 +392,15 @@ Tło prawie białe, karty i paski białe z obrysem, pola nieco ciemniejsze od ka
 
 Wybrana zakładka ma wskaźnik w `primaryContainer`, białą ikonę i napis w `primary`. Przycisk rozpoznaje się po etykiecie, nie po kontraście tła. Liczby o rozróżnianiu kolorów w rozdziale 1.2 dotyczą dawnej palety i nie były przeliczane.
 
-## 8. Do decyzji autora
+## 8. Rozstrzygnięte wątpliwości
 
-Do czasu odpowiedzi stosujemy rekomendację.
-
-| Nr | Sprawa | Rekomendacja | Potrzebne |
-|---|---|---|---|
-| Z-1 | Panel „Konto” (B2) i panel balansu (I13–I18) wysuwają się z boku. MD3 dopuszcza boczny arkusz na telefonie ([side sheets](https://m3.material.io/components/side-sheets/guidelines)), ale `material3` 1.5.0 nie ma takiego komponentu | **Rozstrzygnięte dla balansu (24.12.2026):** boczny arkusz `SideSheet` własnej roboty według opisu MD3. **„Konto” też z boku (decyzja autora z 25.12.2026):** ten sam `SideSheet`; wysuwa się od strony avatara (od 26.12.2026 z lewej) i działa tak samo jak balans | zrobione |
-| Z-2 | „Nowy rekord!” (G1) to snackbar z pucharem, złotem i 3 wierszami, a MD3 odradza ikony i ozdobny tekst w snackbarze | Zwykły snackbar „Nowy rekord: 102,5 kg” z akcją „Szczegóły”; złoto i puchar w wierszu serii | poziom 2 |
-| Z-3 | F-95: czerwień tylko dla akcji destrukcyjnych, ale J16 pokazuje regresję na czerwono, a plansze i `tokens.json` także błędy pól | Czerwień dla usuwania i błędów; regresja w `onSurfaceVariant` ze strzałką ↓ i tekstem | poziom 2 |
-| Z-4 | Pasek sesji (D15) ma trzy akcje: notatkę, kolejność i „Zakończ” | Notatka i „Zakończ”; kolejność w menu ćwiczenia | poziom 2 |
-| P-1–P-6 | Pytania z przeglądu projektu ekranów (listy, „Usuń dane”, gradient, rejestracja, błąd logowania, „Pozostań zalogowany”) | Jak w przeglądzie; P-1 i P-3 są już wpisane w zasady | poziom 2 |
+| Nr | Sprawa | Jak jest w aplikacji |
+|---|---|---|
+| Z-1 | Panel „Konto” (B2) i panel balansu (I13–I18) wysuwają się z boku. MD3 dopuszcza boczny arkusz na telefonie ([side sheets](https://m3.material.io/components/side-sheets/guidelines)), ale `material3` 1.5.0 nie ma takiego komponentu | **Rozstrzygnięte dla balansu (24.12.2026):** boczny arkusz `SideSheet` własnej roboty według opisu MD3. **„Konto” też z boku (decyzja autora z 25.12.2026):** ten sam `SideSheet`; wysuwa się od strony avatara (od 26.12.2026 z lewej) i działa tak samo jak balans |
+| Z-2 | „Nowy rekord!” (G1) to snackbar z pucharem, złotem i 3 wierszami, a MD3 odradza ikony i ozdobny tekst w snackbarze | Zwykły snackbar „Nowy rekord: 102,5 kg” z akcją „Szczegóły”; złoto i puchar w wierszu serii |
+| Z-3 | F-95: czerwień tylko dla akcji destrukcyjnych, ale J16 pokazuje regresję na czerwono, a plansze i `tokens.json` także błędy pól | Czerwień dla usuwania i błędów; spadek w `onSurfaceVariant` ze strzałką ↓ i tekstem |
+| Z-4 | Pasek sesji (D15) ma trzy akcje: notatkę, kolejność i „Zakończ” | Notatka i „Zakończ”; kolejność w menu ćwiczenia |
+| P-1–P-6 | Pytania z przeglądu projektu ekranów | Listy to `SegmentedListItem`; dialog danych gościa nie ma „Usuń dane”; gradient tylko jako ozdoba; rejestracja prosi o nazwę i hasło, resztę uzupełnia się w profilu; błąd logowania to „Nieprawidłowa nazwa użytkownika lub hasło”; „Pozostań zalogowany” działa |
 
 ## Czego nie sprawdzono
 

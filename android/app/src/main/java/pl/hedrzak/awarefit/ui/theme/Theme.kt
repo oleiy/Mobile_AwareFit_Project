@@ -74,7 +74,7 @@ internal val DarkPalette = AwarePalette(
     planFigure = Color(0xFF2A2E5A),
     bar = Color(0xFF4858B2),
     drawingFilter = null,
-    muscleFilter = null,
+    muscleFilter = muscleFilter(line = Card, body = Color(0xFF3A4060), highlight = Accent),
     bodyMap = Color(0xFF1B2030),
     figure = Color(0xFF232840),
     muscleLevels = mapOf(
@@ -147,9 +147,9 @@ internal val LightPalette = AwarePalette(
     bodyMap = Color(0xFFDCE0EE),
     figure = Color(0xFFC6CBDF),
     muscleLevels = mapOf(
-        SetLevel.NONE to Color(0xFFBEC4D9),
-        SetLevel.LOW to Color(0xFF9FBCF3),
-        SetLevel.MEDIUM to Color(0xFF5B86E5),
+        SetLevel.NONE to Color(0xFFC6CBDD),
+        SetLevel.LOW to Color(0xFF8AADF0),
+        SetLevel.MEDIUM to Color(0xFF4F7BE0),
         SetLevel.HIGH to Color(0xFF163F9E),
     ),
 )
