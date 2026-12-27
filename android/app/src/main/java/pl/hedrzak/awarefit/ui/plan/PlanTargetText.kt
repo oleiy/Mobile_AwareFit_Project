@@ -11,7 +11,7 @@ import pl.hedrzak.awarefit.domain.model.PlanSet
 import pl.hedrzak.awarefit.ui.format.formatDuration
 import pl.hedrzak.awarefit.ui.format.formatNumber
 
-/** „3 serie · 8–10 powt. · RIR 2”; brakujące cele są pomijane. */
+/** „3 serie, 8–10 powt., RIR 2”; brakujące cele są pomijane. */
 @Composable
 fun planTargetText(exercise: PlanExercise): String {
     val target = planTarget(exercise.sets)
@@ -22,7 +22,7 @@ fun planTargetText(exercise: PlanExercise): String {
         target.durationSeconds?.let { range -> rangeText(range) { formatDuration(it.toLong()) } },
         target.reps?.let { stringResource(R.string.plan_reps_range, rangeText(it)) },
         target.rir?.let { stringResource(R.string.plan_rir, rangeText(it)) },
-    ).joinToString(" · ")
+    ).joinToString()
 }
 
 /** „4 × 6–8”; bez powtórzeń czas albo dystans, a bez celu sama liczba serii. */

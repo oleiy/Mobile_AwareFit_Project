@@ -36,7 +36,7 @@ Autor projektu: Oliwier Hędrzak. Narzędzie: Claude (Anthropic) w Claude Code; 
 ## Błędy wykryte po drodze
 
 - Część rysunków źródłowych nie pasowała do nazwy: z 6 ćwiczeń je usunięto, przy 2 chwyt prawdopodobnie się nie zgadza.
-- Nazwy mięśni w źródłowej sylwetce były miejscami błędne; kawałki przypisano ręcznie, na podstawie położenia.
+- Nazwy mięśni w źródłowej sylwetce były miejscami błędne; kawałki przypisano ręcznie, na podstawie położenia. Górny kawałek pleców jest podzielony: najszerszy grzbietu sięga do tylnej części barku (27.12.2026).
 - AI myliło się w liczbach i raz zdublowało ćwiczenie (deska kopenhaska); poprawiono.
 
 ## Ograniczenia

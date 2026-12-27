@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,7 +45,6 @@ import pl.hedrzak.awarefit.domain.model.WorkoutExercise
 import pl.hedrzak.awarefit.domain.validation.NOTE_MAX
 import pl.hedrzak.awarefit.domain.validation.WORKOUT_TITLE_MAX
 import pl.hedrzak.awarefit.ui.component.AddNoteButton
-import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.AwareScaffold
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.ConfirmDialog
@@ -54,7 +54,7 @@ import pl.hedrzak.awarefit.ui.component.EditableNote
 import pl.hedrzak.awarefit.ui.component.ErrorText
 import pl.hedrzak.awarefit.ui.component.FieldRow
 import pl.hedrzak.awarefit.ui.component.IconLabel
-import pl.hedrzak.awarefit.ui.component.InfoCard
+import pl.hedrzak.awarefit.ui.component.InfoNote
 import pl.hedrzak.awarefit.ui.component.NoteDialog
 import pl.hedrzak.awarefit.ui.component.PastDateDialog
 import pl.hedrzak.awarefit.ui.component.PickerField
@@ -63,6 +63,7 @@ import pl.hedrzak.awarefit.ui.component.SavedExerciseHeader
 import pl.hedrzak.awarefit.ui.component.SetTableActions
 import pl.hedrzak.awarefit.ui.component.TimeOfDayDialog
 import pl.hedrzak.awarefit.ui.component.UndoEffect
+import pl.hedrzak.awarefit.ui.component.overlap
 import pl.hedrzak.awarefit.ui.component.rememberSavingBack
 import pl.hedrzak.awarefit.ui.format.formatStopwatch
 import pl.hedrzak.awarefit.ui.format.formatWeekdayDate
@@ -184,14 +185,14 @@ fun WorkoutEditScreen(
                         viewModel.onPickerOpened()
                         onAddExerciseClick()
                     },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.overlap().fillMaxWidth(),
                 ) {
                     IconLabel(R.drawable.ic_add, stringResource(R.string.session_add_exercise))
                 }
             }
             item(key = "info") {
                 val info = stringResource(R.string.workout_edit_info)
-                InfoCard(
+                InfoNote(
                     R.drawable.ic_info,
                     state.systemName?.let { stringResource(R.string.workout_edit_info_system, it, info) } ?: info,
                 )
@@ -320,7 +321,8 @@ private fun ExerciseCard(
     onNoteClick: () -> Unit,
 ) {
     val id = exercise.id
-    AwareCard {
+    Column(Modifier.padding(horizontal = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        HorizontalDivider(Modifier.padding(bottom = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
         Row(verticalAlignment = Alignment.CenterVertically) {
             SavedExerciseHeader(exercise, exerciseTotal(exercise, state.bodyWeightKg), Modifier.weight(1f))
             WorkoutExerciseMenu(

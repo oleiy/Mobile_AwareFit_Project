@@ -21,7 +21,7 @@ Układ aplikacji: dolna nawigacja ma cztery pozycje: **Start, Trening, Progres, 
 | F-05 | Walidacja rejestracji: format e-maila, unikalność nazwy i e-maila, komunikat przy konkretnym polu. | A5 | FR-03, NFR-10 |
 | F-06 | Wykrycie danych gościa po zalogowaniu: podsumowanie liczby treningów, planów i pomiarów oraz propozycja przeniesienia na konto. | A6 | pyt. otwarte 1 |
 | F-07 | Przeniesienie danych gościa na konto: pasek postępu i ekran potwierdzenia „Dane przeniesione". Po przeniesieniu dane znikają z konta gościa. | A7, A8 | pyt. otwarte 1 |
-| F-08 | „Nie teraz": potwierdzenie odroczenia przeniesienia, dane gościa zostają na urządzeniu. | A9 | — |
+| F-08 | „Nie teraz": potwierdzenie odroczenia przeniesienia, dane gościa zostają na urządzeniu. Dopóki są, zalogowany ma w panelu „Konto” pozycję **Przenieś dane gościa**, która otwiera ten sam ekran (27.12.2026). | A9 | — |
 
 ## 2. Start (Dashboard) i panel konta (grupa B)
 
@@ -29,14 +29,14 @@ Układ aplikacji: dolna nawigacja ma cztery pozycje: **Start, Trening, Progres, 
 |----|---------|--------|----|
 | F-09 | Ekran startowy po zalogowaniu (Dashboard). Od 26.12.2026 w górnym pasku powitanie z imieniem i zdanie zależne od pory dnia i planu. | B1, B4 | FR-49 |
 | F-10 | Passa treningowa nad kartą planu, bez własnej karty (26.12.2026): wiersz z liczbą tygodni z rzędu i celem („2 z 3 w tym tygodniu”), pod nim przewijany pasek dni z dzisiejszym na środku, ze stanami: trening zaliczony, dzień bez treningu, dziś, przed Tobą. | B1 | FR-49, FR-52 |
-| F-11 | **Mapa mięśni** (od 26.12.2026 zamiast wykresu objętości, który jest w Progresie): sylwetka z przodu i z tyłu, kolor partii zależy od liczby serii z 7 dni, pod nią partie bez serii i przejście do balansu partii. | — | FR-58 |
-| F-12 | Karta masy ciała: ostatnia waga, zmiana i przycisk **Dodaj pomiar** (od 25.12.2026 zamiast kafli „Ćwiczenia” i „Pomiar”; słownik jest w panelu „Konto”). | B1 | — |
+| F-11 | **Objętość tygodniowa** (od 27.12.2026 zamiast mapy mięśni, która jest w Progresie): kafelek z tym i poprzednim tygodniem oraz słupkami z 8 tygodni, prowadzi do Progresu. Pod kafelkami **ostatnie rekordy**: rysunek i nazwa ćwiczenia, rodzaj, data, wynik, przyrost i „Wszystkie”. | — | FR-58 |
+| F-12 | Kafelek masy ciała: ostatnia waga, zmiana i linia ostatnich pomiarów, przycisk **Dodaj pomiar** (słownik jest w panelu „Konto”). | B1 | — |
 | F-13 | Karta „Plan na dziś": dzień planu z aktywnego systemu (np. Push A, liczba ćwiczeń) z przyciskiem **Rozpocznij**, na górze ekranu. Po treningu „Zrobione dzisiaj”, a w dzień bez planu najbliższy plan. | B1 | FR-23, FR-50 |
-| F-14 | Przycisk **Pusty trening** na Starcie. | B1 | FR-24, FR-50 |
-| F-15 | Dwa warianty ekranu: z aktywną sesją i bez niej. Przy aktywnej sesji pojawia się baner nad dolną nawigacją, a zamiast planu karta **„Trwa trening”**: nazwa, zrobione ćwiczenia i serie oraz „Wróć do treningu”. | B1, B4 | — |
-| F-16 | **Baner aktywnej sesji** widoczny na ekranach głównych: nazwa treningu, „Ćwiczenie N z M" (pierścień postępu), czas, przycisk wstrzymania/wznowienia. Dotknięcie wraca do sesji. Warianty: trwa, wstrzymany, przerwa między seriami (odliczanie w drugiej linii). | B3 | FR-10, FR-26 |
+| F-14 | Przycisk **Pusty trening** na Starcie, w karcie planu pod **Rozpocznij** (27.12.2026). | B1 | FR-24, FR-50 |
+| F-15 | Dwa warianty ekranu: z aktywną sesją i bez niej. Przy aktywnej sesji zamiast planu jest karta **„Trwa trening”**: nazwa, zrobione ćwiczenia i serie, czas, przerwa, wstrzymanie i „Wróć do treningu”. W pustym treningu sylwetka na karcie zapełnia się kolorem w miarę dodawania ćwiczeń (27.12.2026). | B1, B4 | — |
+| F-16 | **Baner aktywnej sesji** widoczny w zakładkach Trening, Progres i Historia (na Starcie to samo jest na karcie): nazwa treningu, „Ćwiczenie N z M" (pierścień postępu), czas, przycisk wstrzymania/wznowienia. Dotknięcie wraca do sesji. Warianty: trwa, wstrzymany, przerwa między seriami (odliczanie w drugiej linii). | B3 | FR-10, FR-26 |
 | F-17 | Ikona powiadomień z licznikiem nieprzeczytanych w górnym pasku każdej zakładki. Lista: ukończone treningi, progi liczby treningów, tygodnie z rzędu i cel tygodnia. | B1 | — |
-| F-18 | **Panel „Konto"** (boczny panel z avatara): imię, nazwisko i nazwa użytkownika oraz pozycje Pomiary ciała, Słownik ćwiczeń, Ustawienia, Wyloguj się. Profil, a z niego jego edycję, otwiera wiersz z nazwą. | B2, B5 | FR-08, FR-11 |
+| F-18 | **Panel „Konto"** (boczny panel z avatara): imię, nazwisko i nazwa użytkownika, liczba wszystkich treningów, łączny czas, objętość i rekordy (27.12.2026) oraz pozycje Przenieś dane gościa (tylko gdy są, F-08), Pomiary ciała, Słownik ćwiczeń, Ustawienia, Wyloguj się. Profil, a z niego jego edycję, otwiera wiersz z nazwą. | B2, B5 | FR-08, FR-11 |
 
 ## 3. Trening: systemy i plany do uruchomienia (grupa C)
 
@@ -131,7 +131,7 @@ Układ aplikacji: dolna nawigacja ma cztery pozycje: **Start, Trening, Progres, 
 
 | ID | Funkcja | Ekrany | FR |
 |----|---------|--------|----|
-| F-68 | **Historia** jako lista od najnowszego, z tabelami (nie kafelkami), pogrupowana miesiącami, z podsumowaniem miesiąca (liczba treningów, łączny tonaż). Wiersz: data i godzina, tytuł, system, czas i tonaż, liczba rekordów. | H1, H4 | FR-44, FR-46 |
+| F-68 | **Historia** jako lista od najnowszego, z tabelami (nie kafelkami), pogrupowana miesiącami, z podsumowaniem miesiąca (liczba treningów, łączny tonaż, słupki objętości kolejnych treningów). Wiersz: dzień, tytuł, partie, czas i tonaż, liczba rekordów i sylwetka z partiami; godzina, system i liczba serii po rozwinięciu (27.12.2026). | H1, H4 | FR-44, FR-46 |
 | F-69 | Rozwinięcie treningu: tabele ćwiczeń z seriami (ciężar, powtórzenia, RIR), notatki do ćwiczeń i do treningu. | H2, H3, H5 | FR-45 |
 | F-70 | Filtr **miesiąca** (wybór miesiąca) i filtr **zakresu dat** (kalendarz dwumiesięczny), aktywny filtr widoczny na liście, wyczyszczenie filtra. | H6–H8 | — |
 | F-71 | Stany puste: brak treningów, brak wyników filtra. | H11, H12 | NFR-17 |
@@ -165,7 +165,7 @@ Układ aplikacji: dolna nawigacja ma cztery pozycje: **Start, Trening, Progres, 
 | F-89 | **Wylogowanie** z potwierdzeniem. | K9 | FR-08 |
 | F-90 | **Usunięcie konta** z potwierdzeniem hasłem. | K10 | FR-15 |
 | F-91 | Karta pomiarów na profilu: ostatnie wartości w siatce z datą ostatniej aktualizacji, stan pusty „Brak pomiarów". | K2, K3 | FR-18, FR-19 |
-| F-92 | **Dodanie pomiaru**: waga, wzrost, obwody w cm (klatka, pas, biceps, udo, biodra, szyja). Wszystkie pola opcjonalne, walidacja zakresów, potwierdzenie „Pomiar zapisany". | K5, K11–K13 | FR-16 |
+| F-92 | **Dodanie pomiaru**: waga, wzrost, obwody w cm (klatka, biceps, talia, pas, biodra, udo; talia zamiast szyi od 27.12.2026). Wszystkie pola opcjonalne, walidacja zakresów, potwierdzenie „Pomiar zapisany". „Jak mierzyć” pokazuje na sylwetce, gdzie przyłożyć taśmę, i opisuje każdy obwód. | K5, K11–K13 | FR-16 |
 | F-93 | **Historia pomiarów**: tabela z datą i zmianami względem poprzedniego pomiaru, rozwijany wiersz ze szczegółami. Tylko dodawanie i podgląd, bez edycji i usuwania. | K14, K15 | FR-17, pyt. otwarte 3 |
 | F-94 | **Słownik ćwiczeń**: przeglądanie i filtrowanie (partia, funkcja) tym samym oknem co wybór ćwiczenia do planu, ze szczegółami ćwiczenia. | O1, O2 | FR-40, FR-41 |
 

@@ -1,6 +1,5 @@
 package pl.hedrzak.awarefit.ui.session
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,10 +11,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -53,21 +52,27 @@ import pl.hedrzak.awarefit.ui.component.AddNoteButton
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.AwareScaffold
+import pl.hedrzak.awarefit.ui.component.AwareSection
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.CountedTextField
 import pl.hedrzak.awarefit.ui.component.EditableNote
 import pl.hedrzak.awarefit.ui.component.ExerciseRecordsRow
 import pl.hedrzak.awarefit.ui.component.NoteDialog
+import pl.hedrzak.awarefit.ui.component.NoteOverlap
+import pl.hedrzak.awarefit.ui.component.PlanHeader
+import pl.hedrzak.awarefit.ui.component.PlanSurface
+import pl.hedrzak.awarefit.ui.component.PlanText
 import pl.hedrzak.awarefit.ui.component.RecordCount
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.component.SavedExerciseHeader
 import pl.hedrzak.awarefit.ui.component.SetTable
-import pl.hedrzak.awarefit.ui.component.Stats
-import pl.hedrzak.awarefit.ui.component.SystemNameText
-import pl.hedrzak.awarefit.ui.component.WorkoutGroupsText
+import pl.hedrzak.awarefit.ui.component.StatItem
+import pl.hedrzak.awarefit.ui.component.StatPanel
+import pl.hedrzak.awarefit.ui.component.animateHeight
 import pl.hedrzak.awarefit.ui.component.contentWidth
+import pl.hedrzak.awarefit.ui.component.named
+import pl.hedrzak.awarefit.ui.format.formatDateTime
 import pl.hedrzak.awarefit.ui.format.formatDuration
-import pl.hedrzak.awarefit.ui.format.formatFullDate
 import pl.hedrzak.awarefit.ui.format.formatNumber
 import pl.hedrzak.awarefit.ui.theme.AwareColors
 import pl.hedrzak.awarefit.ui.workout.WorkoutExerciseMenu
@@ -136,25 +141,32 @@ fun SummaryScreen(
                 onEditClick = { onEditClick(state.workoutId, state.durationSeconds) },
                 onAddExerciseClick = { onAddExerciseClick(state.workoutId) },
             )
-            Stats(
-                formatDuration(state.durationSeconds) to stringResource(R.string.summary_time),
-                stringResource(R.string.value_kg, formatNumber(state.volumeKg, maxDecimals = 0)) to
-                    stringResource(R.string.summary_volume),
-                formatNumber(state.setCount) to stringResource(R.string.summary_sets),
-                formatNumber(state.exercises.size) to stringResource(R.string.summary_exercises),
-            )
+            val sets = StatItem(formatNumber(state.setCount), stringResource(R.string.summary_sets))
+            val time = StatItem(formatDuration(state.durationSeconds), stringResource(R.string.history_time))
+            // Trening bez kilogramów (np. same deski) nie ma objętości, więc najważniejsze są serie.
+            if (state.volumeKg > 0) {
+                StatPanel(volumeStat(state.volumeKg), listOf(time, sets))
+            } else {
+                StatPanel(sets, listOf(time))
+            }
             if (state.durationSeconds > LONG_WORKOUT_SECONDS) {
                 LongTimeCard { onEditClick(state.workoutId, state.durationSeconds) }
             }
-            if (state.records.isNotEmpty()) Records(state.records)
-            state.note.let { note ->
+            Divider()
+            if (state.records.isNotEmpty()) {
+                Records(state.records)
+                Divider()
+            }
+            AwareSection {
                 val openNote = { isWorkoutNoteOpen = true }
+                val note = state.note
                 if (note == null) {
                     AddNoteButton(openNote, stringResource(R.string.session_note))
                 } else {
                     EditableNote(note, onEdit = openNote, onDelete = { viewModel.onNoteChange("") })
                 }
             }
+            Divider()
             Exercises(
                 state = state,
                 viewModel = viewModel,
@@ -169,7 +181,7 @@ fun SummaryScreen(
         NoteDialog(
             title = stringResource(R.string.session_note),
             name = listOfNotNull(state.planName ?: stringResource(R.string.start_empty_workout), state.systemName)
-                .joinToString(" · "),
+                .joinToString(),
             initialNote = state.note.orEmpty(),
             onSave = {
                 isWorkoutNoteOpen = false
@@ -192,52 +204,38 @@ fun SummaryScreen(
 }
 
 @Composable
+private fun volumeStat(volumeKg: Double) = StatItem(
+    stringResource(R.string.value_kg, formatNumber(volumeKg, maxDecimals = 0)),
+    stringResource(R.string.session_volume),
+)
+
+/** Ta sama karta, od której trening się zaczął, teraz z datą zamiast planu. */
+@Composable
 private fun TitleCard(
     state: SummaryUiState,
     viewModel: SummaryViewModel,
     onEditClick: () -> Unit,
     onAddExerciseClick: () -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
-    AwareCard {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(32.dp).background(colors.primaryContainer, CircleShape), contentAlignment = Alignment.Center) {
-                Icon(
-                    painterResource(R.drawable.ic_check),
-                    contentDescription = null,
-                    tint = colors.onPrimaryContainer,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-            Text(
-                stringResource(R.string.summary_done),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f).semantics { heading() },
-            )
-            WorkoutMenu(stringResource(R.string.summary_options), onEditClick, onAddExerciseClick)
-        }
-        if (state.planName == null) {
-            TitleField(state, viewModel)
-        } else {
-            Column {
-                Text(viewModel.title, style = MaterialTheme.typography.titleLarge)
-                if (state.systemName != null) SystemNameText(state.systemName)
+    val groups by viewModel.groups.collectAsStateWithLifecycle()
+    PlanSurface {
+        PlanHeader(
+            name = if (state.planName == null) stringResource(R.string.start_empty_workout) else viewModel.title,
+            groups = groups.named(state.exercises.flatMap { it.exercise.groupNames }),
+            details = listOf(formatDateTime(state.startedAt)),
+            action = {
+                // Sama ikona stoi równo z treścią, a cel dotyku wchodzi na margines karty.
+                Box(Modifier.offset(x = 12.dp, y = (-12).dp)) {
+                    WorkoutMenu(stringResource(R.string.summary_options), onEditClick, onAddExerciseClick)
+                }
+            },
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(R.drawable.ic_check), contentDescription = null, Modifier.size(20.dp), tint = AwareColors.success)
+                PlanText(stringResource(R.string.summary_done))
             }
         }
-        WorkoutGroupsText(state.exercises.map { it.exercise })
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                painterResource(R.drawable.ic_calendar),
-                contentDescription = null,
-                tint = colors.onSurfaceVariant,
-                modifier = Modifier.size(16.dp),
-            )
-            Text(
-                formatFullDate(state.startedAt),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant,
-            )
-        }
+        if (state.planName == null) TitleField(state, viewModel)
     }
 }
 
@@ -271,21 +269,24 @@ private fun LongTimeCard(onEditClick: () -> Unit) {
 
 @Composable
 private fun Records(records: List<PersonalRecord>) {
-    Row(
-        Modifier.padding(top = 4.dp).semantics(mergeDescendants = true) { heading() },
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(stringResource(R.string.summary_records), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-        RecordCount(formatNumber(records.size))
-    }
-    AwareCard {
+    AwareSection {
+        Row(
+            Modifier.semantics(mergeDescendants = true) { heading() },
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.summary_records), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            RecordCount(formatNumber(records.size), isLarge = true)
+        }
         records.byExercise().forEachIndexed { index, exerciseRecords ->
-            if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            if (index > 0) Divider()
             ExerciseRecordsRow(exerciseRecords)
         }
     }
 }
+
+@Composable
+private fun Divider() = HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
 @Composable
 private fun Exercises(
@@ -295,26 +296,28 @@ private fun Exercises(
     onSwap: (exercise: WorkoutExercise, isSimilar: Boolean) -> Unit,
     onNote: (workoutExerciseId: Long) -> Unit,
 ) {
-    Text(
-        stringResource(R.string.summary_exercises),
-        style = MaterialTheme.typography.titleSmall,
-        modifier = Modifier.padding(top = 4.dp).semantics { heading() },
-    )
-    AwareCard(isExpandable = true) {
+    AwareSection {
+        Text(
+            stringResource(R.string.summary_exercises),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.semantics { heading() },
+        )
         state.exercises.forEachIndexed { index, item ->
             val id = item.exercise.id
-            if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            if (index > 0) Divider()
             key(id) {
-                ExerciseRow(
-                    item = item,
-                    records = state.records,
-                    isOnly = state.exercises.size == 1,
-                    onEditSets = { onEditSets(id) },
-                    onSwap = { onSwap(item.exercise, it) },
-                    onNote = { onNote(id) },
-                    onNoteDelete = { viewModel.onExerciseNoteChange(id, "") },
-                    onDelete = { viewModel.onDeleteExercise(id) },
-                )
+                Column(Modifier.animateHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ExerciseRow(
+                        item = item,
+                        records = state.records,
+                        isOnly = state.exercises.size == 1,
+                        onEditSets = { onEditSets(id) },
+                        onSwap = { onSwap(item.exercise, it) },
+                        onNote = { onNote(id) },
+                        onNoteDelete = { viewModel.onExerciseNoteChange(id, "") },
+                        onDelete = { viewModel.onDeleteExercise(id) },
+                    )
+                }
             }
         }
     }
@@ -368,6 +371,9 @@ private fun ExerciseRow(
             },
         )
     }
-    exercise.note?.let { EditableNote(it, onEdit = onNote, onDelete = onNoteDelete) }
+    exercise.note?.let {
+        // Na końcu wiersza zostaje całe miejsce na kosz, bo wiersz przycina to, co z niego wystaje.
+        EditableNote(it, onEdit = onNote, onDelete = onNoteDelete, bottomOverlap = if (isExpanded) NoteOverlap else 4.dp)
+    }
     if (isExpanded) SetTable(exercise, records = records)
 }

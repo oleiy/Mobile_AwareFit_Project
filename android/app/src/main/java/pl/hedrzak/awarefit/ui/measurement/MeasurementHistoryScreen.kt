@@ -248,7 +248,7 @@ private fun DetailsRow(name: String, value: String, change: String, isHeader: Bo
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val style = if (isHeader) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyMedium
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 6.dp).semantics(mergeDescendants = true) {},
+        Modifier.fillMaxWidth().padding(vertical = 8.dp).semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(name, Modifier.weight(1.2f), style = style, color = muted)

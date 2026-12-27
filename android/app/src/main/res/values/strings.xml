@@ -31,7 +31,7 @@
     <string name="exercises_all_functions">Wszystkie funkcje</string>
     <string name="exercises_function_of_group">%1$s (%2$s)</string>
     <string name="exercises_all">Wszystkie ćwiczenia</string>
-    <string name="exercises_header">%1$s · %2$s</string>
+    <string name="exercises_header">%1$s, %2$s</string>
     <plurals name="exercises_results">
         <item quantity="one">%1$d wynik dla „%2$s”</item>
         <item quantity="few">%1$d wyniki dla „%2$s”</item>
@@ -94,6 +94,8 @@
     <string name="history_empty_body">Zakończone treningi pojawią się tutaj razem z seriami i notatkami.</string>
     <string name="history_empty_start">Rozpocznij trening</string>
     <string name="history_time">Czas</string>
+    <string name="duration_hours">%1$d h %2$d min</string>
+    <string name="duration_minutes">%1$d min</string>
     <string name="history_options">Opcje treningu: %1$s</string>
     <string name="history_delete">Usuń trening</string>
     <string name="history_delete_title">Usunąć trening?</string>
@@ -210,8 +212,8 @@
     <string name="start_no_plan_body">Zacznij pusty trening albo wybierz plan w zakładce Trening.</string>
     <string name="start_plan_done">Zrobione dzisiaj</string>
     <string name="start_open_workout">Zobacz trening</string>
-    <string name="start_next_plan">Następny: %1$s · %2$s</string>
-    <string name="start_no_plan_next">Dziś bez planu · następny %1$s</string>
+    <string name="start_next_plan">Następny: %1$s, %2$s</string>
+    <string name="start_no_plan_next">Następny %1$s</string>
     <string name="start_next_today">Zacznij już dziś</string>
     <string name="start_tomorrow">jutro</string>
     <string name="start_in_a_week">za tydzień</string>
@@ -224,9 +226,14 @@
         <item>w sobotę</item>
         <item>w niedzielę</item>
     </string-array>
-    <string name="start_weight">Waga %1$s</string>
+    <string name="start_weight">Waga, %1$s</string>
     <string name="start_weight_empty">Waga</string>
-    <string name="start_weight_empty_body">Dodaj pierwszy pomiar</string>
+    <string name="start_weight_add">dodaj pierwszy pomiar</string>
+    <string name="start_weight_first">pierwszy pomiar</string>
+    <string name="start_volume">Objętość, ten tydzień</string>
+    <string name="start_volume_previous">poprzednio %1$s</string>
+    <string name="start_volume_empty">jeszcze bez treningów</string>
+    <string name="start_open_progress">Otwórz Progres</string>
     <string name="start_weight_change">%1$s od %2$s</string>
     <string name="start_conflict_title">Masz trwający trening</string>
     <string name="start_conflict_body">Możesz do niego wrócić albo zacząć nowy. Odrzucony trening zniknie razem z seriami i nie da się go odzyskać.</string>
@@ -248,7 +255,7 @@
     <string name="session_restore_exercise">Wróć do ćwiczenia</string>
     <string name="session_skipped">Pominięte</string>
     <string name="plates_title">Talerze</string>
-    <string name="plates_subtitle">%1$s · seria %2$d</string>
+    <string name="plates_subtitle">%1$s, seria %2$d</string>
     <string name="plates_weight">Ciężar serii (kg)</string>
     <string name="plates_bar">Gryf</string>
     <string name="plates_bar_zero">Gryf się nie liczy, np. na maszynie Smitha.</string>
@@ -273,7 +280,7 @@
     <string name="session_swap_body_note">Zatwierdzone serie ćwiczenia %1$s (%2$d) i jego notatka zostaną usunięte, a nowe ćwiczenie zacznie od pustych serii (%3$d). Tej operacji nie można cofnąć.</string>
     <string name="session_swap_confirm">Zamień</string>
     <string name="session_completed">Ukończone</string>
-    <string name="session_sets_and_total">%1$s · %2$s</string>
+    <string name="session_sets_and_total">%1$s, %2$s</string>
     <string name="session_discard">Odrzuć trening</string>
     <string name="session_discard_title">Odrzucić trening?</string>
     <string name="session_discard_body">Zatwierdzone serie z tego treningu (%1$d) zostaną usunięte. Tej operacji nie można cofnąć.</string>
@@ -293,7 +300,7 @@
     </plurals>
     <string name="session_finish_workout">Zakończ trening</string>
     <string name="session_plan_completed">Wszystkie ćwiczenia ukończone</string>
-    <string name="session_plan_completed_skipped">Ukończone: %1$d · pominięte: %2$d</string>
+    <string name="session_plan_completed_skipped">Ukończone: %1$d, pominięte: %2$d</string>
     <string name="session_save_to_plan">Zapisz zmiany w planie %1$s (zamienione i dodane ćwiczenia)</string>
     <string name="session_volume">Objętość</string>
     <string name="session_system">System: %1$s</string>
@@ -349,14 +356,14 @@
     <string name="rest_add_short">Dodaj 15 s</string>
     <string name="rest_channel">Koniec przerwy</string>
     <string name="rest_time_title">Czas przerwy</string>
-    <string name="rest_time_subtitle">%1$s · domyślny czas</string>
+    <string name="rest_time_subtitle">%1$s, domyślny czas</string>
     <string name="rest_time_custom">Własny czas</string>
     <string name="rest_time_range">Od 0:05 do 30:00</string>
 
     <string name="banner_untitled">Pusty trening</string>
     <string name="banner_exercise">Ćwiczenie %1$d z %2$d</string>
     <string name="banner_no_exercises">Brak ćwiczeń</string>
-    <string name="banner_rest_set">\u0020· seria %1$d z %2$d</string>
+    <string name="banner_rest_set">, seria %1$d z %2$d</string>
     <string name="banner_pause">Wstrzymaj trening</string>
     <string name="banner_resume">Wznów trening</string>
 
@@ -380,7 +387,7 @@
     <string name="set_previous">Poprzednio: %1$s</string>
     <string name="set_previous_load">%1$s ×\u00A0%2$s</string>
     <string name="set_previous_reps">%1$s powt.</string>
-    <string name="set_previous_pair">%1$s · %2$s</string>
+    <string name="set_previous_pair">%1$s, %2$s</string>
     <string name="set_field_hint_description">%1$s, podpowiedź %2$s</string>
     <string name="set_column_weight">KG</string>
     <string name="set_column_load">± KG</string>
@@ -411,13 +418,12 @@
     <string name="summary_long_time">Trening trwał bardzo długo. Sprawdź czas.</string>
     <string name="summary_fix_time">Popraw czas</string>
     <string name="summary_options">Opcje treningu</string>
-    <string name="summary_done">Trening ukończony</string>
+    <string name="summary_done">Ukończony</string>
     <string name="summary_name">Nazwa treningu *</string>
     <string name="summary_name_example">np. Klatka i triceps</string>
-    <string name="summary_name_hint">Pusty trening · wpisz nazwę, aby łatwo go znaleźć w historii</string>
+    <string name="summary_name_hint">Pusty trening. Wpisz nazwę, aby łatwo go znaleźć w historii</string>
     <string name="summary_name_error">Podaj nazwę, aby zapisać trening</string>
     <string name="summary_time">Czas trwania</string>
-    <string name="summary_volume">Objętość całkowita</string>
     <string name="summary_sets">Serie</string>
     <string name="summary_exercises">Ćwiczenia</string>
     <string name="summary_save">Zapisz trening</string>
@@ -430,7 +436,7 @@
     <string name="training_manage_system">Zarządzaj systemem</string>
     <string name="training_page">Plan %1$d z %2$d</string>
     <string name="training_today">Dziś</string>
-    <string name="training_more">+ %1$d więcej</string>
+    <string name="training_more">Pokaż jeszcze %1$d</string>
     <string name="training_minutes">ok. %1$d min</string>
     <string name="training_start">Rozpocznij</string>
     <string name="training_plan_empty">Ten plan nie ma jeszcze ćwiczeń.</string>
@@ -446,7 +452,7 @@
     <string name="system_info">System to folder na plany dni, na przykład Push A, Pull A i Legs. Po utworzeniu dodasz do niego plany.</string>
     <string name="system_empty_title">System jest pusty</string>
     <string name="system_empty_body">Dodaj pierwszy plan dnia, na przykład Push A.</string>
-    <string name="system_plans">Plany dni · %1$d</string>
+    <string name="system_plans">Plany dni: %1$d</string>
     <string name="system_rename">Zmień nazwę i opis</string>
     <string name="system_delete">Usuń system</string>
     <string name="system_delete_title">Usunąć system?</string>
@@ -480,13 +486,13 @@
     <string name="reorder_up">Przesuń w górę</string>
     <string name="reorder_down">Przesuń w dół</string>
     <string name="swap_similar">Podobne ćwiczenie</string>
-    <string name="swap_similar_function">Ta sama funkcja: %1$s · %2$s</string>
+    <string name="swap_similar_function">Ta sama funkcja: %1$s, %2$s</string>
     <string name="swap_similar_none">To ćwiczenie nie ma przypisanej funkcji mięśnia</string>
     <string name="swap_any">Dowolne ćwiczenie</string>
     <string name="swap_any_body">Wybierz z całego słownika</string>
     <string name="swap_replaced">Zamieniasz</string>
     <string name="swap_function">Funkcja: %1$s</string>
-    <string name="swap_similar_header">Podobne ćwiczenia · %1$d</string>
+    <string name="swap_similar_header">Podobne ćwiczenia: %1$d</string>
     <string name="swap_show_all">Pokaż wszystkie</string>
     <string name="swap_empty_title">Brak podobnych ćwiczeń</string>
     <string name="swap_empty_no_function">To ćwiczenie nie ma przypisanej funkcji mięśnia (np. cardio), więc nie mamy z czym go porównać.</string>
@@ -526,13 +532,13 @@
     <string name="plan_weekdays">Dni tygodnia (opcjonalnie)</string>
     <string name="plan_empty_title">Plan nie ma jeszcze ćwiczeń</string>
     <string name="plan_empty_body">Dodaj ćwiczenia, a potem ustaw serie, zakres powtórzeń i RIR.</string>
-    <string name="plan_exercises">Ćwiczenia · %1$d</string>
+    <string name="plan_exercises">Ćwiczenia: %1$d</string>
     <string name="plan_no_exercises">Brak ćwiczeń</string>
-    <string name="plan_joined">%1$s · %2$s</string>
+    <string name="plan_joined">%1$s, %2$s</string>
     <string name="plan_exercise_number">Ćwiczenie %1$d</string>
     <string name="plan_exercise_delete">Usuń z planu</string>
     <string name="plan_exercise_delete_body">%1$s zniknie z planu razem z seriami i notatką.</string>
-    <string name="plan_rest_subtitle">%1$s · w tym planie</string>
+    <string name="plan_rest_subtitle">%1$s, w tym planie</string>
     <string name="plan_note">Notatka</string>
     <string name="plan_note_edit">Notatka: %1$s</string>
     <string name="plan_reps_range">%1$s\u00A0powt.</string>
@@ -610,8 +616,8 @@
     <string name="record_set_number">Seria %1$d, rekord</string>
     <string name="record_value_description">%1$s, rekord</string>
     <string name="record_sheet_title">Rekord w tej serii</string>
-    <string name="record_sheet_set">%1$s · seria %2$d · %3$s</string>
-    <string name="record_sheet_previous">%1$s · wcześniej %2$s</string>
+    <string name="record_sheet_set">%1$s, seria %2$d, %3$s</string>
+    <string name="record_sheet_previous">%1$s, wcześniej %2$s</string>
     <plurals name="record_count">
         <item quantity="one">%1$d rekord</item>
         <item quantity="few">%1$d rekordy</item>
@@ -640,52 +646,47 @@
     <string name="progress_skipped_more">Pominięte w 7 dniach: %1$s i jeszcze %2$d.</string>
     <string name="progress_last_legs">Ostatni trening nóg: %1$s.</string>
 
-    <string name="muscle_map_title">Mapa mięśni</string>
-    <string name="muscle_map_open">Otwórz balans partii</string>
     <string name="muscle_map_none">0 serii</string>
     <string name="muscle_map_low">poniżej 5</string>
     <string name="muscle_map_medium">5–9</string>
     <string name="muscle_map_high">10+</string>
     <string name="muscle_map_description">Mapa mięśni, serie z ostatnich 7 dni. %1$s</string>
     <string name="muscle_map_level">%1$s: %2$s.</string>
-    <string name="muscle_map_empty">Po pierwszym treningu zobaczysz tu, które partie już mają serie, a które czekają.</string>
-    <string name="muscle_map_waiting">Czeka na trening: %1$s</string>
-    <string name="muscle_map_waiting_more">Czeka na trening: %1$s i jeszcze %2$d</string>
-    <string name="muscle_map_all">Wszystkie partie mają serie z ostatnich 7 dni</string>
     <string name="share_title">Balans partii</string>
     <string name="share_days">%1$d dni</string>
     <string name="share_sets">Serie na partie</string>
     <string name="share_groups">Partie z seriami</string>
     <string name="share_skipped">Pominięte</string>
-    <string name="share_header">Udział w objętości · %1$s</string>
-    <string name="share_skipped_header">Pominięte w ostatnich %1$d dniach · %2$d</string>
+    <string name="share_header">Udział w objętości, %1$s</string>
+    <string name="share_skipped_header">Pominięte w ostatnich %1$d dniach: %2$d</string>
     <string name="share_last">ostatnio %1$s</string>
     <string name="share_never">nigdy</string>
-    <string name="share_weekly_average">%1$s · średnio %2$s tygodniowo</string>
+    <string name="share_weekly_average">%1$s, średnio %2$s tygodniowo</string>
     <string name="share_empty">Brak serii w ostatnich %1$d dniach.</string>
     <string name="share_empty_week">Brak serii w ostatnich 7 dniach.</string>
 
     <string name="balance_title">Balans mięśniowy</string>
     <string name="balance_tab_day">Ten dzień</string>
     <string name="balance_tab_system">Cały system</string>
-    <string name="balance_day_subtitle">%1$s · plan dnia</string>
-    <string name="balance_sets_weekly">Serie / tydz.</string>
+    <string name="balance_day_subtitle">%1$s, plan dnia</string>
+    <string name="balance_sets_weekly">Serie na tydzień</string>
+    <string name="balance_sets_day">Serie w tym dniu</string>
     <string name="balance_groups">Partie</string>
     <string name="balance_functions">Funkcje</string>
     <string name="balance_of">%1$d/%2$d</string>
-    <string name="balance_share">%1$d%% · %2$s</string>
+    <string name="balance_share">%1$d%%, %2$s</string>
     <string name="balance_info_day">Cel: %1$d–%2$d serii na partię w dniu. Serie pomocnicze liczą się jako ½.</string>
     <string name="balance_info_system">Cel: %1$d–%2$d serii na partię tygodniowo. Serie pomocnicze liczą się jako ½.</string>
     <string name="balance_helpers">Serie pomocnicze liczą się jako ½.</string>
     <string name="balance_helpers_only">Tylko serie pomocnicze (×½) z ćwiczeń: %1$s.</string>
-    <string name="balance_trained">Partie z seriami · %1$d</string>
-    <string name="balance_skipped_day">Bez serii w tym dniu · %1$d</string>
-    <string name="balance_skipped_system">Bez serii w systemie · %1$d</string>
+    <string name="balance_trained">Partie z seriami: %1$d</string>
+    <string name="balance_skipped_day">Bez serii w tym dniu: %1$d</string>
+    <string name="balance_skipped_system">Bez serii w systemie: %1$d</string>
     <string name="balance_sets_fraction">%1$s serii</string>
     <string name="balance_in_range">W zakresie</string>
     <string name="balance_below">Poniżej zakresu</string>
     <string name="balance_above">Powyżej zakresu</string>
-    <string name="balance_status_target">%1$s · cel %2$d–%3$d</string>
+    <string name="balance_status_target">%1$s, cel %2$d–%3$d</string>
     <string name="balance_count_in_range">%1$d w zakresie</string>
     <string name="balance_count_below">%1$d poniżej</string>
     <string name="balance_count_above">%1$d powyżej</string>
@@ -712,22 +713,16 @@
     <string name="period_months">%1$d mies.</string>
     <string name="period_year">Rok</string>
     <string name="period_all">Całość</string>
-    <string name="volume_weekly">Objętość tygodniowa (t)</string>
-    <string name="volume_monthly">Objętość miesięczna (t)</string>
-    <string name="volume_this_week">Ten tydzień (trwa)</string>
-    <string name="volume_this_month">Ten miesiąc (trwa)</string>
-    <string name="volume_last_week">Ostatni pełny tydzień</string>
-    <string name="volume_change">%1$s%%</string>
-    <string name="volume_change_label">Zmiana do poprzedniego</string>
+    <string name="volume_this_week">Objętość w tym tygodniu</string>
+    <string name="volume_this_month">Objętość w tym miesiącu</string>
+    <string name="volume_last_week">Objętość, ostatni pełny tydzień</string>
+    <string name="volume_month">Objętość, %1$s</string>
+    <string name="chart_ongoing">trwa</string>
+    <string name="volume_change">%1$s%% do poprzedniego</string>
     <string name="volume_no_trend">Trend pojawi się, gdy w wybranym okresie będą dwa tygodnie z objętością.</string>
     <string name="volume_no_trend_months">Trend pojawi się, gdy w wybranym okresie będą dwa miesiące z objętością.</string>
     <string name="chart_weeks_description">Objętość tygodniowa, tygodni: %1$d. Ten tydzień %2$s, najwyższy %3$s.</string>
     <string name="chart_months_description">Objętość miesięczna, miesięcy: %1$d. Ten miesiąc %2$s, najwyższy %3$s.</string>
-    <string name="calendar_title">Kalendarz i passa</string>
-    <string name="calendar_streak">Passa (tyg.)</string>
-    <string name="calendar_workouts">Treningi</string>
-    <string name="calendar_goal">Cel tygodnia</string>
-    <string name="calendar_goal_value">%1$d/%2$d</string>
     <string name="calendar_previous">Poprzedni miesiąc</string>
     <string name="calendar_next">Następny miesiąc</string>
     <string name="calendar_today">dziś</string>
@@ -736,7 +731,6 @@
     <string name="calendar_day_open">Pokaż trening</string>
     <string name="calendar_legend_workout">Trening</string>
     <string name="calendar_legend_record">Rekord</string>
-    <string name="calendar_legend_goal">Cel tygodniowy: %1$d</string>
     <string name="calendar_open_history">Otwórz w Historii</string>
     <string name="month_title">Podsumowanie miesiąca</string>
     <plurals name="month_goal_weeks">
@@ -818,6 +812,9 @@
     <string name="welcome_guest_note">Jako gość dane zapisują się tylko na tym urządzeniu.</string>
     <string name="account_title">Konto</string>
     <string name="account_open">Konto: %1$s</string>
+    <string name="account_workouts_since">Treningi od %1$s</string>
+    <string name="account_records">Rekordy</string>
+    <string name="value_hours">%1$s\u00A0h</string>
     <string name="account_open_profile">Otwórz profil</string>
     <string name="account_guest">Gość</string>
     <string name="account_guest_description">Dane tylko na tym urządzeniu</string>
@@ -863,12 +860,13 @@
     <string name="guest_data_exercises">Własne ćwiczenia</string>
     <string name="guest_data_measurements">Pomiary ciała</string>
     <string name="guest_data_move">Przenieś na moje konto</string>
+    <string name="guest_data_option">Przenieś dane gościa</string>
     <string name="guest_data_later">Nie teraz</string>
     <string name="guest_data_later_title">Zostawić dane gościa?</string>
-    <string name="guest_data_later_body">Dane zostaną w trybie gościa, a pytanie wróci przy następnym logowaniu.</string>
+    <string name="guest_data_later_body">Dane zostaną w trybie gościa. Przeniesiesz je, kiedy zechcesz, w panelu „Konto”.</string>
     <string name="guest_data_later_confirm">Zostaw dane</string>
     <string name="guest_data_conflict_title">Trwają dwa treningi</string>
-    <string name="guest_data_conflict_body">Jeden na koncie, drugi w trybie gościa, a konto może mieć tylko jeden. Nic nie zostało przeniesione. Zakończ jeden z nich, a przy następnym logowaniu zapytamy ponownie.</string>
+    <string name="guest_data_conflict_body">Jeden na koncie, drugi w trybie gościa, a konto może mieć tylko jeden. Nic nie zostało przeniesione. Zakończ jeden z nich i spróbuj ponownie w panelu „Konto”.</string>
     <string name="guest_data_moving">Przenoszę dane</string>
     <string name="guest_data_moving_body">To potrwa chwilę.</string>
     <string name="guest_data_kind_done">gotowe</string>
@@ -909,7 +907,7 @@
     <string name="profile_gender_female">Kobieta</string>
     <string name="profile_not_given">Nie podano</string>
     <string name="profile_account">Konto</string>
-    <string name="profile_account_local">Lokalne · na tym urządzeniu</string>
+    <string name="profile_account_local">Lokalne, na tym urządzeniu</string>
     <string name="profile_account_none">Brak</string>
     <string name="profile_guest_info">Dane gościa są zapisane tylko na tym urządzeniu. Po założeniu konta zaproponujemy ich przeniesienie.</string>
 
@@ -958,7 +956,7 @@
     <string name="measurements_empty_body">Dodaj wagę, wzrost i obwody, aby śledzić zmiany ciała. Wszystkie pola są opcjonalne.</string>
     <string name="measurements_add_first">Dodaj pierwszy pomiar</string>
     <string name="measurements_order">Od najnowszego</string>
-    <string name="measurements_units">Waga w kg · obwody w cm</string>
+    <string name="measurements_units">Waga w kg, obwody w cm</string>
     <string name="body_changes_empty">Dodaj wagę lub obwody, a zobaczysz tutaj, jak się zmieniają.</string>
     <string name="body_changes_none_in_period">Brak wagi i obwodów w tym okresie.</string>
     <string name="body_changes_one">jeden pomiar w tym okresie</string>
@@ -991,14 +989,23 @@
     <string name="metric_biceps">Biceps</string>
     <string name="metric_thigh">Udo</string>
     <string name="metric_hips">Biodra</string>
-    <string name="metric_neck">Szyja</string>
+    <string name="metric_narrow_waist">Talia</string>
+    <string name="measure_guide_open">Jak mierzyć</string>
+    <string name="measure_guide_intro">Mierz rano, przed śniadaniem i zawsze tak samo, bo wtedy widać prawdziwą zmianę. Taśma ma leżeć poziomo i przylegać do skóry, ale jej nie uciskać.</string>
+    <string name="measure_guide_picture">Sylwetka z zaznaczonymi miejscami pomiaru</string>
+    <string name="measure_guide_chest">Poprowadź taśmę na wysokości sutków i przez łopatki. Odczytaj wynik po spokojnym wydechu.</string>
+    <string name="measure_guide_biceps">Zegnij rękę w łokciu, napnij i zmierz najgrubsze miejsce ramienia. Zawsze tę samą rękę.</string>
+    <string name="measure_guide_narrow_waist">Najwęższe miejsce tułowia, między żebrami a biodrami. Nie wciągaj brzucha.</string>
+    <string name="measure_guide_waist">Na wysokości pępka, z rozluźnionym brzuchem.</string>
+    <string name="measure_guide_hips">Złącz stopy i zmierz najszersze miejsce pośladków.</string>
+    <string name="measure_guide_thigh">Stań równo na obu nogach i zmierz najgrubsze miejsce uda, tuż pod pośladkiem. Zawsze tę samą nogę.</string>
 
     <!-- Własne ćwiczenie -->
     <string name="exercise_create">Dodaj własne ćwiczenie</string>
     <string name="exercise_new">Nowe ćwiczenie</string>
     <string name="exercise_edit">Edytuj ćwiczenie</string>
     <string name="exercise_options">Opcje ćwiczenia</string>
-    <string name="exercise_own_group">%1$s · Własne</string>
+    <string name="exercise_own_group">%1$s, własne</string>
     <string name="exercise_name">Nazwa (wymagana)</string>
     <string name="exercise_name_error">Wpisz nazwę ćwiczenia</string>
     <string name="exercise_muscle">Partia główna (wymagana)</string>

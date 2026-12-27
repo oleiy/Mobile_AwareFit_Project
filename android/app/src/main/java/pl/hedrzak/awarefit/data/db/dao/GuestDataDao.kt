@@ -2,6 +2,7 @@ package pl.hedrzak.awarefit.data.db.dao
 
 import androidx.room.Dao
 import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
 
 data class GuestDataRow(
     val workoutCount: Int,
@@ -23,7 +24,7 @@ interface GuestDataDao {
             (SELECT COUNT(*) FROM measurement WHERE owner_user_id = :userId) AS measurementCount
         """,
     )
-    suspend fun count(userId: Long): GuestDataRow
+    fun observeCount(userId: Long): Flow<GuestDataRow>
 
     /** Nazwa i właściciel naraz, bo baza pilnuje, żeby nazwa była jedyna u właściciela. */
     @Query("UPDATE training_system SET owner_user_id = :to, name = :name WHERE id = :systemId")

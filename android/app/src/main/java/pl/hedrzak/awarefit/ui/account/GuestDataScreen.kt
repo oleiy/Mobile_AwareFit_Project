@@ -51,8 +51,8 @@ import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.model.GuestData
 import pl.hedrzak.awarefit.domain.model.User
 import pl.hedrzak.awarefit.ui.component.AwareButton
-import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.AwareScaffold
+import pl.hedrzak.awarefit.ui.component.AwareSection
 import pl.hedrzak.awarefit.ui.component.ConfirmDialog
 import pl.hedrzak.awarefit.ui.component.FooterScreen
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
@@ -61,18 +61,24 @@ import pl.hedrzak.awarefit.ui.component.userName
 import pl.hedrzak.awarefit.ui.format.formatNumber
 import pl.hedrzak.awarefit.ui.theme.AwareColors
 
-/** Pytanie o dane gościa po zalogowaniu, przenoszenie i potwierdzenie (A6–A9). */
+/** Pytanie o dane gościa po zalogowaniu albo z panelu „Konto”, przenoszenie i potwierdzenie (A6–A9). */
 @Composable
-fun GuestDataScreen(onDone: () -> Unit, viewModel: GuestDataViewModel = viewModel(factory = GuestDataViewModel.Factory)) {
+fun GuestDataScreen(
+    onDone: () -> Unit,
+    /** Fałsz, gdy użytkownik sam otworzył ekran: wie już, że może tu wrócić. */
+    asksBeforeLeaving: Boolean,
+    viewModel: GuestDataViewModel = viewModel(factory = GuestDataViewModel.Factory),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var isLaterOpen by rememberSaveable { mutableStateOf(false) }
+    val onLater = { if (asksBeforeLeaving) isLaterOpen = true else onDone() }
     LaunchedEffect(state.shouldLeave) { if (state.shouldLeave) onDone() }
     SaveErrorEffect(state.hasSaveError, snackbar, viewModel::onMoveClick, viewModel::onSaveErrorDismiss)
     // Bez paska ze strzałką „wstecz” robi to samo, co przycisk na dole; w trakcie przenoszenia nic.
     BackHandler {
         when (state.step) {
-            GuestDataStep.QUESTION -> isLaterOpen = true
+            GuestDataStep.QUESTION -> onLater()
             GuestDataStep.MOVING -> Unit
             GuestDataStep.DONE -> onDone()
         }
@@ -88,7 +94,7 @@ fun GuestDataScreen(onDone: () -> Unit, viewModel: GuestDataViewModel = viewMode
                     AwareButton(viewModel::onMoveClick, Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.guest_data_move), textAlign = TextAlign.Center)
                     }
-                    FilledTonalButton({ isLaterOpen = true }, Modifier.fillMaxWidth()) {
+                    FilledTonalButton(onLater, Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.guest_data_later))
                     }
                 },
@@ -120,7 +126,7 @@ fun GuestDataScreen(onDone: () -> Unit, viewModel: GuestDataViewModel = viewMode
         )
     }
     if (state.hasConflict) {
-        // Jedno wyjście: przenieść się teraz nie da, a pytanie wróci przy następnym logowaniu.
+        // Jedno wyjście: przenieść się teraz nie da, a potem można wrócić z panelu „Konto”.
         AlertDialog(
             onDismissRequest = onDone,
             title = { Text(stringResource(R.string.guest_data_conflict_title)) },
@@ -162,7 +168,7 @@ private fun Question(user: User, data: GuestData) {
         )
         Person(userName(user)) { UserAvatar(user, 56.dp) }
     }
-    KindsCard { kind ->
+    Kinds { kind ->
         Text(
             formatNumber(data.count(kind)),
             style = MaterialTheme.typography.titleMedium,
@@ -195,7 +201,7 @@ private fun Progress(doneCount: Int) {
     Title(stringResource(R.string.guest_data_moving), stringResource(R.string.guest_data_moving_body))
     val progress by animateFloatAsState(doneCount / GuestDataKind.entries.size.toFloat())
     LinearProgressIndicator({ progress }, Modifier.fillMaxWidth())
-    KindsCard { kind ->
+    Kinds { kind ->
         val isDone = kind.ordinal < doneCount
         val color = if (isDone) AwareColors.success else MaterialTheme.colorScheme.onSurfaceVariant
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -215,8 +221,8 @@ private fun Progress(doneCount: Int) {
 }
 
 @Composable
-private fun KindsCard(value: @Composable (GuestDataKind) -> Unit) {
-    AwareCard {
+private fun Kinds(value: @Composable (GuestDataKind) -> Unit) {
+    AwareSection {
         GuestDataKind.entries.forEach { kind ->
             if (kind.ordinal > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Row(

@@ -63,7 +63,6 @@ private val darkColors = darkColorScheme(
 
 internal val DarkPalette = AwarePalette(
     card = Card,
-    accent = Accent,
     backgroundBase = Background,
     topGlow = 0.08f,
     bottomGlow = 0.05f,
@@ -71,10 +70,13 @@ internal val DarkPalette = AwarePalette(
     record = Color(0xFFF5C451),
     onRecord = Color(0xFF3A2A00),
     above = Color(0xFFE58BE8),
-    planTint = 0.22f,
+    planCard = Color(0xFF171A3A),
+    planFigure = Color(0xFF2A2E5A),
+    bar = Color(0xFF4858B2),
     drawingFilter = null,
     muscleFilter = null,
     bodyMap = Color(0xFF1B2030),
+    figure = Color(0xFF232840),
     muscleLevels = mapOf(
         SetLevel.NONE to Color(0xFF2A3046),
         SetLevel.LOW to Color(0xFF27488C),
@@ -86,7 +88,7 @@ internal val DarkPalette = AwarePalette(
 private val LightAccent = Color(0xFF1D54D0)
 private val LightBackground = Color(0xFFF7F8FD)
 private val LightCard = Color.White
-private val LightCardHigh = Color(0xFFEEF0F9)
+private val LightCardHigh = Color(0xFFE6E9F6)
 private val LightText = Color(0xFF12142A)
 
 private val lightColors = lightColorScheme(
@@ -96,7 +98,7 @@ private val lightColors = lightColorScheme(
     onPrimaryContainer = Color.White,
     secondary = Color(0xFF30499C),
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFE1E4F8),
+    secondaryContainer = Color(0xFFDADDF6),
     onSecondaryContainer = Color(0xFF1F2358),
     tertiary = Color(0xFF4B4FC4),
     onTertiary = Color.White,
@@ -115,12 +117,12 @@ private val lightColors = lightColorScheme(
     surfaceContainerLow = LightBackground,
     surfaceContainer = LightCard,
     surfaceContainerHigh = LightCardHigh,
-    surfaceContainerHighest = Color(0xFFE3E6F3),
+    surfaceContainerHighest = Color(0xFFDADEEF),
     inverseSurface = Color(0xFF1C2033),
     inverseOnSurface = Color(0xFFF3F3F8),
     inversePrimary = Color(0xFF9DBBFF),
     outline = Color(0xFF74778F),
-    outlineVariant = Color(0xFFD7DAE8),
+    outlineVariant = Color(0xFFC9CDE0),
     error = Color(0xFFB3202F),
     onError = Color.White,
     errorContainer = Color(0xFFFFDAD8),
@@ -130,7 +132,6 @@ private val lightColors = lightColorScheme(
 
 internal val LightPalette = AwarePalette(
     card = LightCard,
-    accent = LightAccent,
     backgroundBase = LightBackground,
     topGlow = 0.07f,
     bottomGlow = 0.05f,
@@ -138,12 +139,15 @@ internal val LightPalette = AwarePalette(
     record = Color(0xFF7E5200),
     onRecord = Color.White,
     above = Color(0xFF96298F),
-    planTint = 0.10f,
+    planCard = Color(0xFFD6DAF8),
+    planFigure = Color(0xFFB3B9E8),
+    bar = Color(0xFF778BD5),
     drawingFilter = ColorFilter.tint(LightText),
     muscleFilter = muscleFilter(line = Color.White, body = Color(0xFFB6BBCF), highlight = LightAccent),
-    bodyMap = Color(0xFFE4E7F2),
+    bodyMap = Color(0xFFDCE0EE),
+    figure = Color(0xFFC6CBDF),
     muscleLevels = mapOf(
-        SetLevel.NONE to Color(0xFFC9CEDF),
+        SetLevel.NONE to Color(0xFFBEC4D9),
         SetLevel.LOW to Color(0xFF9FBCF3),
         SetLevel.MEDIUM to Color(0xFF5B86E5),
         SetLevel.HIGH to Color(0xFF163F9E),

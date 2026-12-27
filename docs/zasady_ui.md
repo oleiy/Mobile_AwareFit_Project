@@ -21,13 +21,14 @@ W kodzie ekranu nie ma wartości hex. Kolor pochodzi z `MaterialTheme.colorSchem
 | Tło ekranu | `surface` | `#04050A` | na nim delikatna poświata, rozdział 7 |
 | Karty, menu | `surfaceContainer` | `#0D0F19` | czerń z nutą granatu; karta ma obrys |
 | Dialogi, karty w arkuszu, pola, menu na karcie | `surfaceContainerHigh` | `#161A29` | |
-| Paski: górny i dolny | `AwareColors.surfaceBar` | `#0D0F19` | ten sam kolor co karty (decyzja autora z 24.12.2026); od treści oddziela je linia `outlineVariant`. W czterech zakładkach górny pasek dostaje kolor i linię dopiero po przewinięciu (rozdział 7) |
+| Paski: górny i dolny | `AwareColors.surfaceBar` | `#0D0F19` | ten sam kolor co karty (decyzja autora z 24.12.2026); od treści oddziela je linia `outlineVariant`. Dolne menu w zakładkach nie ma własnego koloru (27.12.2026, 2.1). W czterech zakładkach górny pasek dostaje kolor i linię dopiero po przewinięciu (rozdział 7) |
 | Główny przycisk (`AwareButton`), zatwierdzona seria, wskaźnik zakładki | `primaryContainer` / `onPrimaryContainer` | `#3939BD` / `#FFFFFF` | 8,42; do karty ok. 2:1, rozpoznawany po napisie |
-| Link, nazwa partii, zaznaczenie partii, „Dodaj serię”, wybrana zakładka (napis), bieżący słupek | `primary` / `onPrimary` | `#4D8BFF` / `#00163F` | 5,87 na karcie; ten sam kolor mają mięśnie na sylwetkach (`baza/miesnie.py`) |
-| Przycisk tonalny, wybrany chip, tło zatwierdzonej serii | `secondaryContainer` / `onSecondaryContainer` | `#1C2033` / `#E4E5FF` | |
+| Link, nazwa partii, zaznaczenie partii, „Dodaj serię”, wybrana zakładka (napis), słupek ostatniego pełnego okresu | `primary` / `onPrimary` | `#4D8BFF` / `#00163F` | 5,87 na karcie; ten sam kolor mają mięśnie na sylwetkach (`baza/miesnie.py`) |
+| Przycisk tonalny, wybrany chip (na karcie planu `planFigure`) | `secondaryContainer` / `onSecondaryContainer` | `#1C2033` / `#E4E5FF` | |
 | Tekst główny | `onSurface` | `#F3F3F8` | |
 | Tekst pomocniczy, **podpowiedzi w polach**, osie | `onSurfaceVariant` | `#A6A8BC` | |
 | Granice kontrolek: pola, chipy, puste kółko serii | `outline` | `#74778F` | |
+| Karta planu (Start, Trening) i nagłówek podsumowania miesiąca | `AwareColors.planCard` | `#171A3A` | jedyna wypełniona kolorem karta na ekranie, bez obrysu (27.12.2026) |
 | Dzielniki, obrys kart, siatka wykresu | `outlineVariant` | `#20243A` | ozdobne, bez wymogu |
 | Błąd i usuwanie | `error` | `#FF6B6B` | 6,32 na karcie |
 | Sukces, „w zakresie” | `AwareColors.success` | `#3DDC97` | 9,93 na karcie |
@@ -48,7 +49,7 @@ Kolory z plansz, których **nie przenosimy**:
 
 **Przycisk balansu w zakładce Trening** to zwykły `FilledTonalIconButton` 56 dp (prośba autora z 25.12.2026, zamiast fioletowej obwódki): akcja pomocnicza obok głównego „Rozpocznij”, w tym samym kolorze co „Pusty trening”. Fioletu nie używamy do kontrolek.
 
-Gradient zostaje w czterech miejscach: tło aplikacji (`Modifier.appBackground()`, rozdział 7; decyzja z 25.12.2026), słupki wykresu objętości (2.6), logo (także „Fit” w nazwie i poświata na ekranie powitalnym) i delikatne tło karty planu na dziś na Starcie (`AwareColors.planGradient`, z koloru karty w indygo jak w tle; decyzja z 26.12.2026). Avatar to zdjęcie profilowe, a bez niego litera na jednolitym `primaryContainer` (decyzja z 25.12.2026). Pod górnym paskiem jest linia `outlineVariant`, tak jak nad dolnym menu (decyzja z 24.12.2026); w zakładkach dopiero po przewinięciu.
+Gradient zostaje w dwóch miejscach: tło aplikacji (`Modifier.appBackground()`, rozdział 7; decyzja z 25.12.2026) i logo (także „Fit” w nazwie i poświata na ekranie powitalnym). Karta planu i słupki objętości mają od 27.12.2026 jednolite kolory. Avatar to zdjęcie profilowe, a bez niego litera na jednolitym `primaryContainer` (decyzja z 25.12.2026). Pod górnym paskiem jest linia `outlineVariant`, w zakładkach dopiero po przewinięciu.
 
 **Dwa motywy (25.12.2026, etap 14c, prośba autora).** W Ustawieniach: Ciemny (domyślny), Jasny, Jak w telefonie; wybór jest wspólny dla wszystkich kont na telefonie (`app_state.theme`). Bez kolorów dynamicznych. Wartości w tabeli wyżej są dla ciemnego motywu, jasne są w rozdziale 7. Zasady:
 
@@ -98,8 +99,11 @@ Znaków ✓, ↑ i ↓ nie ma w czcionce: to zawsze ikony, nie litery w tekście
 
 ### 1.4 Kształty i odstępy
 
-- Kształty tylko z `MaterialTheme.shapes`: 4, 8, 12, 16, 20, 28, 32, 48 dp albo pełne ([skala](https://m3.material.io/styles/shape/corner-radius-scale)). Karta 12, pole serii 8, dialog i góra arkusza 28, przycisk pełny. Wartości 10, 14, 18 i 24 px z plansz zaokrąglamy do skali.
+- Kształty tylko z `MaterialTheme.shapes`: 4, 8, 12, 16, 20, 28, 32, 48 dp albo pełne ([skala](https://m3.material.io/styles/shape/corner-radius-scale)). Karta 12, karta planu 28 (`extraLarge`), pole serii 8, dialog i góra arkusza 28, przycisk pełny. Wartości 10, 14, 18 i 24 px z plansz zaokrąglamy do skali.
 - Margines ekranu 16 dp. Padding karty 16 dp ([karty](https://m3.material.io/components/cards/specs)). Między kartami i przyciskami w pionie 12 dp. W grupie chipów lub przycisków 8 dp.
+- Odstępy są wielokrotnością 4 dp i liczą się od tego, co widać. Przycisk 40 dp ma cel dotyku 48 dp, a sam tekst przycisku jeszcze większy zapas, więc niewidoczna część wchodzi na odstęp (`Modifier.overlap`); cel dotyku zostaje cały.
+- Karta planu (`PlanSurface`): brzeg 20 dp, części co 16 dp, wiersze w części co 4 dp. „Dodaj serię” (`AddSetButton`) 16 dp od tabeli i od brzegu karty.
+- `TextButton` przy prawej krawędzi kończy się równo z treścią (`Modifier.alignTextToEnd`); od tekstu 130% stoi pod nagłówkiem, więc zostaje na miejscu.
 - Między polami formularza min. 20 dp ([pola](https://m3.material.io/components/text-fields/guidelines)).
 - Głębię dają odcienie powierzchni, nie cienie ([elewacja](https://m3.material.io/styles/elevation/applying-elevation)).
 
@@ -116,7 +120,7 @@ Znaków ✓, ↑ i ↓ nie ma w czcionce: to zawsze ikony, nie litery w tekście
 | Ekran | wspólny `AwareScaffold` (`Scaffold` z tłem aplikacji) | `innerPadding` zawsze użyty; treść przewijana |
 | Ekran z akcjami przy dolnej krawędzi | wspólny `FooterScreen` | Gdy brakuje miejsca, całość się przewija; między przyciskami widać 12 dp (`buttonSpacing()`) |
 | Górny pasek | `AwareTopBar` (`TopAppBar`) | Na 4 ekranach głównych avatar po lewej, dzwonek po prawej, bez logo (decyzja autora z 26.12.2026). Na Starcie zamiast tytułu powitanie z podtytułem (`StartTopBar`). Pod paskiem linia `outlineVariant`; w zakładkach na górze treści pasek nie ma koloru ani linii (`isSolid`, `ScrolledEffect`). Tytuł jednowierszowy, najwyżej 2 akcje ([app bar](https://m3.material.io/components/app-bars/guidelines)). Strzałka = cofnij, ✕ = porzuć edycję |
-| Dolny pasek | `ShortNavigationBar` + `ShortNavigationBarItem` | Zastępuje `NavigationBar`, który jest „no longer recommended” ([specs](https://m3.material.io/components/navigation-bar/specs)). Aktywna ikona wypełniona, pozostałe konturowe; etykieta zawsze, bez zawijania. **Napis wybranej zakładki** to `onSurface` w wadze 500, pozostałych `onSurfaceVariant` w wadze 400 (decyzja z 23.12.2026, zamiast domyślnego koloru akcentu). Jedyne miejsce, gdzie ustawiamy `fontWeight` ręcznie. Pasek tylko na 4 ekranach głównych. Gdy okno jest niższe niż 480 dp i szersze niż 600 dp (telefon w poziomie), menu przechodzi na lewą stronę jako `WideNavigationRail` (25.12.2026) |
+| Dolny pasek | `ShortNavigationBar` + `ShortNavigationBarItem` | Zastępuje `NavigationBar`, który jest „no longer recommended” ([specs](https://m3.material.io/components/navigation-bar/specs)). Aktywna ikona wypełniona, pozostałe konturowe; etykieta zawsze, bez zawijania. **Napis wybranej zakładki** to `onSurface` w wadze 500, pozostałych `onSurfaceVariant` w wadze 400 (decyzja z 23.12.2026, zamiast domyślnego koloru akcentu). Jedyne miejsce, gdzie ustawiamy `fontWeight` ręcznie. Pasek tylko na 4 ekranach głównych. **Leży prosto na tle, bez koloru i linii,** a ostatnie 16 dp treści nad nim zanika (`fadedBottom`; decyzja autora z 27.12.2026). Pływający pasek autor odrzucił: MD3 nie ma go jako zamiennika dolnego menu. Gdy okno jest niższe niż 480 dp i szersze niż 600 dp (telefon w poziomie), menu przechodzi na lewą stronę jako `WideNavigationRail` (25.12.2026) |
 | Menu na ekranie od 600 dp szerokości | `WideNavigationRail` z lewej strony | Tablet i telefon w poziomie (26.12.2026) |
 | Szerokość treści | `AwareScaffold`: najwyżej 840 dp, na środku; dolne paski mają pełne tło, a ich przyciski `Modifier.contentWidth()` | Na tablecie karty i pola się nie rozciągają (26.12.2026) |
 | Trwający trening | `keepScreenOn` na ekranie treningu | Ekran nie gaśnie, dopóki trening jest otwarty i nie jest wstrzymany (25.12.2026) |
@@ -129,17 +133,18 @@ Znaków ✓, ↑ i ↓ nie ma w czcionce: to zawsze ikony, nie litery w tekście
 | Element | Czym zbudować | Zasady |
 |---|---|---|
 | Główna akcja | `Button` | Najlepiej **jedna** wypełniona na ekran; etykieta 1–3 słowa, bez zawijania ([przyciski](https://m3.material.io/components/buttons/guidelines)) |
-| Druga w kolejności | `FilledTonalButton` | „Dodaj serię”, „Pusty trening” obok „Rozpocznij” |
-| Mało ważna, w dialogu | `TextButton` | |
+| Druga w kolejności | `FilledTonalButton` | „Dodaj serię”, „Pusty trening” w zakładce Trening |
+| Mało ważna, w dialogu | `TextButton` | „Pusty trening” na Starcie, w karcie planu pod „Rozpocznij” (27.12.2026) |
 | Mały przycisk w karcie („Przerwa 02:00”, „Notatka”, „Funkcje 2/3”) | `OutlinedButton` albo `FilledTonalButton` w rozmiarze XS (`ButtonDefaults.ExtraSmallContainerHeight`, 32 dp) | To akcje, nie chipy: `AssistChip` jest odradzany na rzecz przycisku XS ([chipy](https://m3.material.io/components/chips/specs)) |
 | Zakładanie planów („Nowy system”, „Nowy plan dnia”) | `OutlinedButton` z obrysem `outline` | Domyślny `outlineVariant` był w jasnym motywie prawie niewidoczny (25.12.2026) |
 | Ikona | `IconButton` | Domyślny rozmiar, bez `Modifier.size(40.dp)`; cel 48 dp ([ikony](https://m3.material.io/components/icon-buttons/accessibility)) |
-| Przełącznik 2–4 widoków i okresu (1RM / Ciężar / Objętość, 7 / 30 dni, 4 / 8 / 12 tyg. / Rok) | wspólny `ViewToggle`: `ToggleButton` w najmniejszym rozmiarze (32 dp, cel dotyku 48 dp), stały kształt `shapes.small`, wybrany różni się kolorem | Równe przyciski co 8 dp na całą szerokość (decyzja autora z 25.12.2026) |
+| Przełącznik 2–4 widoków i okresu (1RM / Ciężar / Objętość, 7 / 30 dni, 4 / 8 / 12 tyg. / Rok) | wspólny `ViewToggle`: połączona grupa przycisków MD3 (`ButtonGroupDefaults.connected…Shapes`, 40 dp, cel dotyku 48 dp; 27.12.2026), wybrany w pełni zaokrąglony, wybrany różni się kolorem | Równe przyciski co 8 dp na całą szerokość (decyzja autora z 25.12.2026) |
 | Filtr listy (rodzaj rekordu) | `FilterChip` z ikoną ✓ po zaznaczeniu | Do 20 znaków, odstęp 8 dp ([chipy](https://m3.material.io/components/chips/guidelines)) |
 | Zaznaczanie kilku z listy (dostępne talerze) | `AwareFilterChip` w `FlowRow` pod nagłówkiem `titleSmall` | Odstęp 8 dp; pełna nazwa z jednostką dla czytnika |
 | Skrót dla edytowanego pola (Talerze) | mały `FilledTonalButton` na pasku `surfaceContainerHigh` nad klawiaturą | Pasek ma własne miejsce, więc nie zasłania pola ani ✓; znika razem z klawiaturą |
 | Dni tygodnia planu | wspólny `WeekdayPicker`: siedem kółek z obrysem `outline`, wybrane wypełnione `primary` | Wygląd jak dni w kalendarzu Material 3; od tekstu 130% dwa rzędy (decyzja z 24.12.2026) |
-| Liczby z podpisem (czas, objętość, serie, passa) | wspólny `Stats`: kafelki jak karta z obrysem Material 3: tło `surfaceContainer`, obrys 1 dp `outlineVariant`, liczba `titleMedium` w `secondary`, podpis `bodySmall` | Jeden wzór w całej aplikacji (decyzja autora z 25.12.2026). Nazwy partii wszędzie w `primary` |
+| Najważniejsze liczby ekranu (balans, podsumowania, „Konto”) | wspólny `StatPanel`: `surfaceContainerHigh`, róg `largeIncreased`, jedna duża liczba `displaySmall` i do trzech mniejszych obok, z paskiem, gdy to część całości; przy tekście od 130% jedna pod drugą | Jeden na ekran, bo ma wyróżniać (decyzja autora z 27.12.2026). Złota może być tylko liczba rekordów |
+| Liczby z podpisem (czas, objętość, serie) | wspólne `Stats` i `StatGrid`: bez ramek, liczba `titleLarge`, podpis `bodySmall`, do lewej; przy tekście od 130% jedna pod drugą | Od 27.12.2026 bez kafelków. W Progresie i w Historii liczby są w zdaniu albo jedna jest duża |
 | Etykieta bez akcji („Dziś”, „Czwartek”, „Pusty trening”) | tekst na `Surface` z `secondaryContainer` | Bez obrysu, żeby nie wyglądała na chip |
 
 Jedna wypełniona akcja w trwającym treningu **[zalecenie]**: „Zakończ” wypełniony jasnym `primary` (zwykły `Button`, nie `AwareButton`), „Dodaj ćwiczenie” tonalny (24.12.2026). W pustym treningu bez ćwiczeń odwrotnie. Dopóki jest co robić, główny przycisk prowadzi dalej.
@@ -148,7 +153,17 @@ Jedna wypełniona akcja w trwającym treningu **[zalecenie]**: „Zakończ” wy
 
 | Element | Czym zbudować | Zasady |
 |---|---|---|
-| Karta | wspólny `AwareCard`: `OutlinedCard` z `surfaceContainer` i obrysem `outlineVariant` | Jeden temat na kartę; nie wkładaj w karty treści, której wystarczy nagłówek i odstęp ([karty](https://m3.material.io/components/cards/guidelines)) |
+| Karta | w kolorze planu `PlanSurface` (plan, trwający i ukończony trening) i otwarte ćwiczenie `ExerciseItem`; z obrysem `AwareCard` | Karta tylko dla najważniejszej rzeczy na ekranie albo osobnego tematu. Listy i sekcje stoją na tle (`AwareSection`), rozdzielone `HorizontalDivider`. Drugorzędne przyciski na karcie planu dostają widoczne kolory z `PlanCardTheme` ([karty](https://m3.material.io/components/cards/guidelines)) |
+| Kafelek z wykresem (Start) | wypełniony, bez obrysu, `surfaceContainerHigh`, róg `largeIncreased` | Tylko objętość i waga; przy tekście od 130% jeden pod drugim |
+| Rodzaj rekordu | wspólny `RecordTypeBadge`: ikona i nazwa w `record` na tle `record` 14% | Obok wyniku; ikona różni rodzaje w tych samych jednostkach |
+| Notatka | zwykły tekst `bodyMedium` w `onSurfaceVariant`, do edycji z ikoną (`EditableNote`) | Bez własnego tła, żeby nie wychodziła przed tytuł. 12 dp do sąsiadów: cel dotyku 48 dp wchodzi na odstępy |
+| Wyjaśnienie na końcu ekranu | wspólny `InfoNote`: ikona i `bodyMedium` w `onSurfaceVariant` | Bez karty (27.12.2026) |
+| Jak mierzyć | `MeasurementGuideSheet`: sylwetka z przodu, taśma w `primary`, nazwy obok i opisy pod spodem | Nazwy przy dużym tekście się zmniejszają, bo te same są w opisach |
+| Część ekranu bez karty | wspólny `AwareSection`: treść prosto na tle, margines 8 dp, między częściami linia `outlineVariant` | Progres, dół Startu, Ustawienia, „O aplikacji”, źródła, informacje o ćwiczeniu, widok systemu (decyzja autora z 27.12.2026): karta ma wyróżniać, a nie otaczać wszystko |
+| Karta planu | wspólne `PlanSurface` i `PlanHeader`: `planCard`, róg 28 dp, nazwa `headlineMedium`, z prawej sylwetka z partiami planu | Start i Trening (27.12.2026). Sylwetka pokazuje samą górę albo sam dół ciała, jeśli tylko tam są partie. Wiersze tekstu co 4 dp; sylwetka całego ciała rośnie do ich wysokości (100–148 dp). Od tekstu 130% zamiast niej są nazwy partii. W treningu bez planu sylwetka jest cała i na początku pusta, a partie dochodzą z ćwiczeniami (`isFilling`) |
+| Mała sylwetka | wspólny `MuscleFigures`: partie w `primary`, reszta ciała w `planFigure` (na karcie planu) albo `figure` (na tle) | Czytnik dostaje nazwy partii |
+| Trening w Historii | `WorkoutRow`: dzień jak kartka z kalendarza (`surfaceContainerHigh`), nazwa, partie szarym tekstem, wyniki z ikonami, z prawej sylwetka 88 dp. Rozwinięty zaczyna się od `PlanSurface` z datą, nazwą, sylwetką, wynikami i notatką, a serie leżą pod nią na tle | Lista z liniami zamiast kart (decyzja autora z 27.12.2026) |
+| Nagłówek miesiąca w Historii | `MonthHeaderWithBars`: nazwa `titleLarge`, suma pod nią, z prawej słupki objętości kolejnych treningów | Słupki od 3 treningów, tylko ozdoba dla czytnika; znikają od tekstu 130% |
 | Lista | `SegmentedListItem` z `ListItemDefaults.segmentedShapes` i odstępem `SegmentedGap` | Bez dzielników. Strony Google podają sprzecznie, czy zwykły `ListItem` jest odradzany ([overview](https://m3.material.io/components/lists/overview), [specs](https://m3.material.io/components/lists/specs)); bierzemy nowszy. Ikona w wierszu ma sens tylko wtedy, gdy robi coś innego niż dotknięcie wiersza |
 | Zaznaczony wiersz | kolor **i** ikona ✓, radio albo checkbox | |
 | Tabela serii | własny komponent, rozdział 3 | |
@@ -178,7 +193,7 @@ Jedna wypełniona akcja w trwającym treningu **[zalecenie]**: „Zakończ” wy
 | Element | Kiedy | Zasady |
 |---|---|---|
 | Dialog `AlertDialog` | Decyzja, której nie wolno przeoczyć | Najwyżej 2 akcje, potwierdzająca przy krawędzi ([dialogi](https://m3.material.io/components/dialogs/guidelines)) |
-| Arkusz `ModalBottomSheet` (OptIn) | Lista akcji z opisami, szczegóły, wybór | Domyślne tło i uchwyt; karty w środku `surfaceContainerHigh`. Otwiera się najwyżej do połowy ekranu, dalej przeciągnięciem ([arkusze](https://m3.material.io/components/bottom-sheets/guidelines)). Na pełnej wysokości przycisk ✕ |
+| Arkusz `ModalBottomSheet` (OptIn) | Lista akcji z opisami, szczegóły, wybór | Domyślne tło i uchwyt; treść bez kart, sekcje z liniami, margines 24 dp jak w nagłówku. Otwiera się najwyżej do połowy ekranu, dalej przeciągnięciem ([arkusze](https://m3.material.io/components/bottom-sheets/guidelines)). Na pełnej wysokości przycisk ✕ |
 | Boczny arkusz `SideSheet` | Balans mięśniowy, „Konto” | Decyzja autora, 24.12.2026. Własny komponent, bo `material3` 1.5.0 go nie ma: od strony przycisku, który go otwiera (balans z prawej, „Konto” z lewej), do 400 dp, zostaje co najmniej 48 dp ekranu, tło `surfaceContainerLow`, rogi od strony ekranu 16 dp. Zamyka go ✕, gest w stronę krawędzi, dotknięcie obok i wstecz |
 | Opcje ćwiczenia w sesji (⋮ w prawym górnym rogu karty) | `ModalBottomSheet` z listą akcji | Decyzja autora, 24.12.2026. Usuwanie na końcu, w `error`, zawsze z pytaniem; zamiana pyta tylko przy zatwierdzonych seriach |
 | Menu `DropdownMenuPopup` + `DropdownMenuGroup` | Do ok. 5 krótkich akcji pod ⋮ | Akcja niszcząca na końcu, w osobnej grupie. Akcję chwilowo niedostępną wyłączamy, nie ukrywamy ([menu](https://m3.material.io/components/menus/guidelines)) |
@@ -192,13 +207,13 @@ Jeśli zawartość arkusza nie mieści się na pełnej wysokości albo prowadzi 
 
 MD3 nie opisuje wykresów, więc to **[zalecenie]** oparte na kontraście i zasadzie „kolor nigdy sam”.
 
-- Jeden wygląd serii: wszystkie słupki mają ten sam gradient od fioletu u podstawy do `primary` na szczycie (`AwareColors.barGradient`, decyzja autora z 25.12.2026) i **wpisaną wartość**; linia `primary`.
-- Przełącznik okresu stoi w karcie wykresu, pod tytułem i nad kafelkami, bo „Rok” zmienia także kafelki (25.12.2026).
+- Słupki objętości (decyzja autora z 27.12.2026): zwykłe w `AwareColors.bar`, ostatni pełny okres w `primary`, a trwający ma sam obrys `primary` i podpis „trwa”. Bez osi i siatki; wartość stoi nad dwoma ostatnimi i nad dotkniętym. Linia `primary`.
+- Nad wykresem objętości stoi duża liczba ostatniego pełnego okresu ze zmianą, a przełącznik okresu jest pod wykresem (27.12.2026).
 - Postęp w ćwiczeniu: wspólny `ProgressChart`, najlepszy wynik z każdego z 8 ostatnich treningów, wartość nad każdym punktem; przełącznik pokazuje tylko te wyniki, które ćwiczenie ma.
-- Siatka `outlineVariant`, podpisy osi `bodySmall` w `onSurfaceVariant`. Najwyżej 4 linie poziome.
+- Wykres w ćwiczeniu: siatka `outlineVariant`, podpisy osi `bodySmall` w `onSurfaceVariant`. Najwyżej 4 linie poziome.
 - Oś objętości zaczyna się od zera. Oś 1RM i ciężaru może nie, ale skala jest podpisana.
 - Podpisy nie wychodzą poza kartę: ostatni jest wyrównany do prawej. Na planszy B1 „12,4” i „16.11” są ucięte.
-- Gdy wartości nie mieszczą się nad słupkami, tracą miejsce po przecinku, a przy dużym tekście wartość ma tylko bieżący albo dotknięty słupek; cel dotyku sięga całej wysokości wykresu.
+- Wartości i podpisy, które by na siebie weszły, znikają; pierwszeństwo ma dotknięty słupek, potem dwa ostatnie. Cel dotyku sięga całej wysokości wykresu.
 - Dla TalkBacka cały wykres ma jeden opis z sensem, np. „Objętość tygodniowa, 8 tygodni. Ostatni tydzień 12,4 tony, najwyższy 12,6 tony”.
 - Mniej niż 2 punkty: tekst zamiast wykresu (J10).
 - Karta pomiarów (25.12.2026): waga ma małą linię `TrendLine` bez osi, bo skalę dają wpisane wartości i daty na obu końcach; odstępy między punktami są takie jak między datami. Obwody to wiersze z samą kreską, wartością i zmianą. Zmiana ma strzałkę w `onSurfaceVariant`: wzrost nie jest z góry dobry ani zły.
@@ -219,6 +234,7 @@ Najważniejszy i najczęściej używany element, ten sam w sesji, planie, podsum
 | 6 | Czas, KG |
 | 7 | Dystans, Czas |
 
+- **Do odczytu** (Historia, arkusz dnia, podsumowanie, historia ćwiczenia; 27.12.2026): bez linii i tła, wiersze 32 dp, środki kolumn w równych odstępach (`ReadRow`): numer pod rysunkiem ćwiczenia, ostatnia kolumna pod jego menu. Ćwiczenia rozdziela sam odstęp.
 - W sesji przed wartościami są „Seria” i „Poprzednio”, za nimi RIR i ✓. Przy ćwiczeniach cardio nie ma kolumny RIR (decyzja autora, 24.12.2026).
 - W trybie 5 znak przełącza mały przycisk „+” / „−” wewnątrz pola KG, 30 × 48 dp (decyzja autora, 24.12.2026; wyjątek od celu 48 × 48 dp).
 - Wiersz ma min. 48 dp wysokości, a każde pole 48 dp celu dotyku. Szerokości kolumn przez `weight`, nie w dp.
@@ -272,7 +288,7 @@ Najważniejszy i najczęściej używany element, ten sam w sesji, planie, podsum
 - Domyślne animacje komponentów i `MotionScheme.standard()`, przeznaczony dla aplikacji użytkowych ([motion](https://m3.material.io/styles/motion/overview/how-it-works)). Własnych animacji nie dodajemy, poza trzema (26.12.2026), wszystkie w tempie `MaterialTheme.motionScheme`:
   - przejście między ekranami: nowy wchodzi z prawej, cofnięty tam wraca, obydwa z przenikaniem (`ui/navigation/Transitions.kt`; domyślne przenikanie biblioteki trwa 700 ms);
   - zakładki tylko się przenikają, bo są równorzędne;
-  - karta, którą się rozwija, płynnie zmienia wysokość: `AwareCard(isExpandable = true)` albo `Modifier.animateHeight()`.
+  - karta, którą się rozwija, płynnie zmienia wysokość: `ExerciseItem` albo `Modifier.animateHeight()`.
 
 ## 5. Dostępność i teksty
 
@@ -331,7 +347,6 @@ Przyjęty 24.12.2026 (wybór autora, „czerń granatowa”): tło i karty w odc
 | `surfaceContainerLowest` / `Low` / `Highest` | `#020308` / `#090B13` / `#202538` |
 | `surfaceBright` | `#2A3048` |
 | `AwareColors.success` | `#3DDC97` |
-| `AwareColors.savedSet` (tło serii w odczycie; numer serii w `primary`) | `#4D8BFF`, 10% |
 | `AwareColors.record` / `onRecord` (tylko rekordy) | `#F5C451` / `#3A2A00` |
 | `AwareColors.muscleLevel` (mapa mięśni: 0, poniżej 5, 5–9, 10+ serii) | `#2A3046`, `#27488C`, `#3A6BD0`, `#7FB0FF` |
 | `AwareColors.bodyMap` (ciało bez partii) | `#1B2030` |
@@ -339,37 +354,38 @@ Przyjęty 24.12.2026 (wybór autora, „czerń granatowa”): tło i karty w odc
 
 ### Jasny motyw (25.12.2026)
 
-Tło prawie białe, karty i paski białe z obrysem, pola nieco ciemniejsze od karty. Główne przyciski (`#3939BD` z białym tekstem) są takie same jak w ciemnym. Niebieski, złoty, zielony i różowy są ciemniejsze, bo na bieli jasne odcienie byłyby nieczytelne. Najgorszy kontrast tekstu to 4,9:1 (`primary` na zapisanej serii w arkuszu), a granic kontrolek 3,3:1.
+Tło prawie białe, karty i paski białe z obrysem, pola nieco ciemniejsze od karty. Główne przyciski (`#3939BD` z białym tekstem) są takie same jak w ciemnym. Niebieski, złoty, zielony i różowy są ciemniejsze, bo na bieli jasne odcienie byłyby nieczytelne. Od 27.12.2026 karty i linie są ciemniejsze, żeby odcinały się od tła. Najgorszy kontrast tekstu to 4,7:1 (`primary` na karcie planu), a granic kontrolek 3,2:1.
 
 | Rola | Wartość |
 |---|---|
 | `surface`, `background`, `surfaceContainerLow`, `surfaceBright` | `#F7F8FD` |
 | `surfaceContainer`, `surfaceContainerLowest`, `AwareColors.surfaceBar` | `#FFFFFF` |
-| `surfaceContainerHigh`, `surfaceVariant` / `surfaceContainerHighest` / `surfaceDim` | `#EEF0F9` / `#E3E6F3` / `#D9DCEA` |
+| `surfaceContainerHigh`, `surfaceVariant` / `surfaceContainerHighest` / `surfaceDim` | `#E6E9F6` / `#DADEEF` / `#D9DCEA` |
 | `onSurface` / `onSurfaceVariant` | `#12142A` / `#52566B` |
 | `primary` / `onPrimary` | `#1D54D0` / `#FFFFFF` |
 | `primaryContainer` / `onPrimaryContainer` | `#3939BD` / `#FFFFFF` |
 | `secondary` / `onSecondary` | `#30499C` / `#FFFFFF` |
-| `secondaryContainer` / `onSecondaryContainer` | `#E1E4F8` / `#1F2358` |
+| `secondaryContainer` / `onSecondaryContainer` | `#DADDF6` / `#1F2358` |
 | `tertiary` / `onTertiary`, `tertiaryContainer` / `onTertiaryContainer` | `#4B4FC4` / `#FFFFFF`, `#D6E4FF` / `#0A3568` |
-| `outline` / `outlineVariant` | `#74778F` / `#D7DAE8` |
+| `outline` / `outlineVariant` | `#74778F` / `#C9CDE0` |
 | `error` / `onError`, `errorContainer` / `onErrorContainer` | `#B3202F` / `#FFFFFF`, `#FFDAD8` / `#7A1020` |
 | `inverseSurface` / `inverseOnSurface` / `inversePrimary` | `#1C2033` / `#F3F3F8` / `#9DBBFF` |
 | `AwareColors.success`, `above` | `#0A6B42`, `#96298F` |
 | `AwareColors.record` / `onRecord` (tylko rekordy) | `#7E5200` / `#FFFFFF` |
-| `AwareColors.muscleLevel` (mapa mięśni: 0, poniżej 5, 5–9, 10+ serii) | `#C9CEDF`, `#9FBCF3`, `#5B86E5`, `#163F9E` |
-| `AwareColors.bodyMap` (ciało bez partii) | `#E4E7F2` |
-| `AwareColors.savedSet` | `#1D54D0`, 10% |
+| `AwareColors.muscleLevel` (mapa mięśni: 0, poniżej 5, 5–9, 10+ serii) | `#BEC4D9`, `#9FBCF3`, `#5B86E5`, `#163F9E` |
+| `AwareColors.bodyMap` (ciało bez partii) | `#DCE0EE` |
+| `AwareColors.planCard`, `planFigure`, `figure` | `#D6DAF8`, `#B3B9E8`, `#C6CBDF` |
+| `AwareColors.bar` (słupki objętości) | `#778BD5` |
 | Rysunek ćwiczenia | `#12142A` |
 | Sylwetka: kreska, ciało, partia | `#FFFFFF`, `#B6BBCF`, `#1D54D0` |
 
 ### Tło i zakładki
 
-**Tło aplikacji (25.12.2026, prośba autora):** na kolorze `surface` leżą dwie szerokie, delikatne poświaty (indygo `#4A4FD0`; u góry po prawej 8% w ciemnym i 7% w jasnym, na dole po lewej 5%; decyzja autora z 26.12.2026) (`ui/theme/Background.kt`), z drobnym ziarnem (w ciemnym motywie białym, w jasnym czarnym), żeby na ekranie nie było widać pierścieni. Karty, paski i arkusze zostają jednolite. Wyjątkiem jest karta planu na dziś i podsumowanie miesiąca: z koloru karty przechodzą w to samo indygo (`planGradient`, 22% w ciemnym i 10% w jasnym).
+**Tło aplikacji (25.12.2026, prośba autora):** na kolorze `surface` leżą dwie szerokie, delikatne poświaty (indygo `#4A4FD0`; u góry po prawej 8% w ciemnym i 7% w jasnym, na dole po lewej 5%; decyzja autora z 26.12.2026) (`ui/theme/Background.kt`), z drobnym ziarnem (w ciemnym motywie białym, w jasnym czarnym), żeby na ekranie nie było widać pierścieni. Karty, paski i arkusze zostają jednolite. Karta planu i nagłówki podsumowań mają jednolite `planCard` (27.12.2026).
 
 **Start: seria i dni (26.12.2026, decyzja autora):** nad kartą planu, prosto na tle, stoją wiersz „tygodnie z rzędu · cel tygodnia” (klikalny, min. 48 dp) i pod nim siedem dni z dzisiejszym na środku. Blok ma pod dniami 12 dp zapasu, jak wnętrze karty, więc do karty planu jest 24 dp.
 
-**Górny pasek w zakładkach (26.12.2026, decyzja autora):** gdy treść jest na samej górze, pasek leży prosto na tle, bez koloru i linii. Po przewinięciu płynnie dostaje `surfaceBar` i linię, a po powrocie na górę je traci. Avatar, tekst i dzwonek stoją zawsze w tym samym miejscu, przy przewijaniu się nie ruszają. Pasek zakładki ma 84 dp zamiast 64, z zawartością bliżej dołu, a pierwsza karta jest 8 dp pod nim (na Starcie wiersz serii stoi tuż pod paskiem, bo ma własny zapas). Avatar ma 44 dp, ikona dzwonka 28 dp, pola dotyku nadal 48 dp. Pozostałe ekrany, pasek treningu i dolne menu są zawsze jednolite.
+**Górny pasek w zakładkach (26.12.2026, decyzja autora):** gdy treść jest na samej górze, pasek leży prosto na tle, bez koloru i linii. Po przewinięciu płynnie dostaje `surfaceBar` i linię, a po powrocie na górę je traci. Avatar, tekst i dzwonek stoją zawsze w tym samym miejscu, przy przewijaniu się nie ruszają. Pasek zakładki ma 84 dp zamiast 64, z zawartością bliżej dołu, a pierwsza karta jest 8 dp pod nim (na Starcie wiersz serii stoi tuż pod paskiem, bo ma własny zapas). Avatar ma 44 dp, ikona dzwonka 28 dp, pola dotyku nadal 48 dp. Paski pozostałych ekranów i pasek treningu są zawsze jednolite, a dolne menu leży na tle (27.12.2026).
 
 Wybrana zakładka ma wskaźnik w `primaryContainer`, białą ikonę i napis w `primary`. Przycisk rozpoznaje się po etykiecie, nie po kontraście tła. Liczby o rozróżnianiu kolorów w rozdziale 1.2 dotyczą dawnej palety i nie były przeliczane.
 
@@ -388,4 +404,4 @@ Do czasu odpowiedzi stosujemy rekomendację.
 ## Czego nie sprawdzono
 
 - Obejrzałem ok. 60 ze 143 plansz, co najmniej dwie z każdej grupy. Wszystkie 143 przeszły przez skrypt (kontrast, rozmiary celów, czcionki, zaokrąglenia, przepełnienia).
-- Zasady są wprowadzone w aplikacji i sprawdzane na emulatorze (stan z 26.12.2026). Czytnika ekranu TalkBack nie sprawdzano.
+- Zasady są wprowadzone w aplikacji i sprawdzane na emulatorze (stan z 27.12.2026). Czytnika ekranu TalkBack nie sprawdzano.

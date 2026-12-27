@@ -9,10 +9,8 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,10 +20,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -57,7 +53,6 @@ import kotlin.math.roundToInt
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.model.AppTheme
 import pl.hedrzak.awarefit.domain.model.WEEKLY_GOAL_MAX
-import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.AwareScaffold
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.BackButton
@@ -86,18 +81,19 @@ fun SettingsScreen(
     ) { padding ->
         val settings = state.settings ?: return@AwareScaffold
         Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            // Wiersze sięgają brzegów ekranu, a ich treść stoi równo z sekcjami na innych ekranach.
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            WeeklyGoalCard(settings.weeklyGoal, viewModel::onWeeklyGoalChange)
-            OptionsCard {
+            WeeklyGoal(settings.weeklyGoal, viewModel::onWeeklyGoalChange)
+            Divider()
+            Column {
                 SwitchRow(
                     R.string.settings_rest_signal,
                     R.string.settings_rest_signal_body,
                     settings.isRestSignalEnabled,
                     viewModel::onRestSignalChange,
                 )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 SwitchRow(
                     R.string.settings_notifications,
                     R.string.settings_notifications_body,
@@ -106,7 +102,6 @@ fun SettingsScreen(
                     viewModel.onNotificationsChange(isEnabled)
                     if (isEnabled && !permission.isGranted) permission.request()
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 SwitchRow(R.string.settings_reminder, R.string.settings_reminder_body, settings.isReminderEnabled) { isEnabled ->
                     viewModel.onReminderChange(isEnabled)
                     if (isEnabled && !permission.isGranted) permission.request()
@@ -128,8 +123,10 @@ fun SettingsScreen(
                     )
                 }
             }
-            ThemeCard(state.theme, viewModel::onThemeChange)
-            OptionsCard { SheetOption(R.drawable.ic_info, stringResource(R.string.about_title), onAboutClick) }
+            Divider()
+            ThemeChoice(state.theme, viewModel::onThemeChange)
+            Divider()
+            SheetOption(R.drawable.ic_info, stringResource(R.string.about_title), onAboutClick)
         }
         if (isTimeOpen) {
             TimeOfDayDialog(
@@ -145,13 +142,13 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun WeeklyGoalCard(goal: Int, onChange: (Int) -> Unit) {
+private fun WeeklyGoal(goal: Int, onChange: (Int) -> Unit) {
     // W trakcie przesuwania liczy się położenie suwaka, a zapis dopiero po puszczeniu.
     var position by remember(goal) { mutableFloatStateOf(goal.toFloat()) }
     val shown = position.roundToInt()
     val title = stringResource(R.string.settings_weekly_goal)
     val value = pluralStringResource(R.plurals.settings_goal_value, shown, shown)
-    AwareCard {
+    Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         Text(value, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
         Slider(
@@ -175,13 +172,13 @@ private fun WeeklyGoalCard(goal: Int, onChange: (Int) -> Unit) {
 
 /** Wybór od razu widać na całym ekranie. */
 @Composable
-private fun ThemeCard(theme: AppTheme, onChange: (AppTheme) -> Unit) = OptionsCard {
+private fun ThemeChoice(theme: AppTheme, onChange: (AppTheme) -> Unit) = Column {
     Text(
         stringResource(R.string.settings_theme),
         style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp).semantics { heading() },
+        modifier = Modifier.padding(horizontal = 24.dp).semantics { heading() },
     )
-    Column(Modifier.selectableGroup().padding(vertical = 8.dp)) {
+    Column(Modifier.selectableGroup().padding(top = 8.dp)) {
         AppTheme.entries.forEach { option ->
             ChoiceRow(
                 stringResource(
@@ -192,19 +189,13 @@ private fun ThemeCard(theme: AppTheme, onChange: (AppTheme) -> Unit) = OptionsCa
                     },
                 ),
                 isSelected = option == theme,
-                horizontalPadding = 16.dp,
             ) { onChange(option) }
         }
     }
 }
 
 @Composable
-private fun OptionsCard(content: @Composable ColumnScope.() -> Unit) = OutlinedCard(
-    Modifier.fillMaxWidth(),
-    colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    content = content,
-)
+private fun Divider() = HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
 
 @Composable
 private fun SwitchRow(@StringRes title: Int, @StringRes body: Int, isChecked: Boolean, onChange: (Boolean) -> Unit) {
@@ -215,7 +206,7 @@ private fun SwitchRow(@StringRes title: Int, @StringRes body: Int, isChecked: Bo
             .fillMaxWidth()
             .toggleable(isChecked, role = Role.Switch, onValueChange = onChange)
             .heightIn(min = 72.dp)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 24.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

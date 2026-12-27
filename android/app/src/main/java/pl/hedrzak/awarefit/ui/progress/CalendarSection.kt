@@ -10,8 +10,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -41,16 +42,16 @@ import java.time.YearMonth
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.calc.CalendarMonth
 import pl.hedrzak.awarefit.domain.calc.leadingBlanks
-import pl.hedrzak.awarefit.ui.component.AwareCard
-import pl.hedrzak.awarefit.ui.component.Stats
+import pl.hedrzak.awarefit.ui.component.AwareSection
+import pl.hedrzak.awarefit.ui.component.alignTextToEnd
+import pl.hedrzak.awarefit.ui.component.overlap
 import pl.hedrzak.awarefit.ui.format.formatLongDate
 import pl.hedrzak.awarefit.ui.format.formatMonth
-import pl.hedrzak.awarefit.ui.format.formatNumber
 import pl.hedrzak.awarefit.ui.theme.AwareColors
 
 /** Kalendarz miesiąca i passa tygodni (J3). Dotknąć można tylko dni z treningiem. */
 @Composable
-fun CalendarCard(
+fun CalendarSection(
     data: CalendarMonth,
     weeklyGoal: Int,
     onMonthChange: (YearMonth) -> Unit,
@@ -58,31 +59,35 @@ fun CalendarCard(
     onSummaryClick: (YearMonth) -> Unit,
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    AwareCard {
-        Text(
-            stringResource(R.string.calendar_title),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.semantics { heading() },
-        )
-        Stats(
-            formatNumber(data.streakWeeks) to stringResource(R.string.calendar_streak),
-            formatNumber(data.workoutCount) to stringResource(R.string.calendar_workouts),
-            stringResource(R.string.calendar_goal_value, data.thisWeek, weeklyGoal) to stringResource(R.string.calendar_goal),
-        )
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { onMonthChange(data.month.minusMonths(1)) }) {
-                Icon(painterResource(R.drawable.ic_chevron_left), stringResource(R.string.calendar_previous))
+    AwareSection(
+        header = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    formatMonth(data.month),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f).semantics { heading() },
+                )
+                IconButton(onClick = { onMonthChange(data.month.minusMonths(1)) }) {
+                    Icon(painterResource(R.drawable.ic_chevron_left), stringResource(R.string.calendar_previous))
+                }
+                // Ikona stoi równo z tekstem, a cel dotyku wchodzi na margines.
+                IconButton({ onMonthChange(data.month.plusMonths(1)) }, Modifier.offset(x = 12.dp), enabled = data.hasNext) {
+                    Icon(painterResource(R.drawable.ic_chevron_right), stringResource(R.string.calendar_next))
+                }
             }
-            Text(
-                formatMonth(data.month),
-                style = MaterialTheme.typography.titleSmall,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.weight(1f),
-            )
-            IconButton(onClick = { onMonthChange(data.month.plusMonths(1)) }, enabled = data.hasNext) {
-                Icon(painterResource(R.drawable.ic_chevron_right), stringResource(R.string.calendar_next))
-            }
-        }
+        },
+    ) {
+        MutedText(
+            listOfNotNull(
+                pluralStringResource(R.plurals.workout_count, data.workoutCount, data.workoutCount),
+                if (data.streakWeeks > 0) pluralStringResource(R.plurals.streak_weeks, data.streakWeeks, data.streakWeeks) else null,
+                if (data.thisWeek < weeklyGoal) {
+                    stringResource(R.string.start_week_progress, data.thisWeek, weeklyGoal)
+                } else {
+                    stringResource(R.string.start_week_goal_reached)
+                },
+            ).joinToString(),
+        )
         Column {
             val names = stringArrayResource(R.array.weekdays_short)
             Row(Modifier.clearAndSetSemantics {}) {
@@ -105,10 +110,12 @@ fun CalendarCard(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), itemVerticalAlignment = Alignment.CenterVertically) {
             Legend(MaterialTheme.colorScheme.primaryContainer, 12, stringResource(R.string.calendar_legend_workout))
             Legend(AwareColors.record, 6, stringResource(R.string.calendar_legend_record))
-            Text(stringResource(R.string.calendar_legend_goal, weeklyGoal), style = MaterialTheme.typography.bodySmall, color = muted)
         }
         if (data.workoutCount > 0) {
-            TextButton({ onSummaryClick(data.month) }, Modifier.align(Alignment.End)) {
+            TextButton(
+                { onSummaryClick(data.month) },
+                Modifier.align(Alignment.End).alignTextToEnd().overlap(top = 6.dp, bottom = 14.dp),
+            ) {
                 Text(stringResource(R.string.month_title))
             }
         }

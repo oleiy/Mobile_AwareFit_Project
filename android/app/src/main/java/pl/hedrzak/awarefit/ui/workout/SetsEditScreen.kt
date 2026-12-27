@@ -31,11 +31,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.model.WorkoutExercise
-import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.AwareScaffold
+import pl.hedrzak.awarefit.ui.component.AwareSection
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.ConfirmDialog
-import pl.hedrzak.awarefit.ui.component.InfoCard
+import pl.hedrzak.awarefit.ui.component.InfoNote
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.component.SetTableActions
 import pl.hedrzak.awarefit.ui.component.UndoEffect
@@ -105,7 +105,7 @@ fun SetsEditScreen(onClose: () -> Unit, viewModel: SetsEditViewModel = viewModel
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            AwareCard {
+            AwareSection {
                 Column {
                     Text(
                         exercise.name,
@@ -150,7 +150,7 @@ fun SetsEditScreen(onClose: () -> Unit, viewModel: SetsEditViewModel = viewModel
                     },
                 )
             }
-            InfoCard(R.drawable.ic_info, stringResource(R.string.workout_edit_info))
+            InfoNote(R.drawable.ic_info, stringResource(R.string.workout_edit_info))
         }
     }
     state.replaced?.takeIf { state.isSwapPending }?.let { replaced ->

@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import pl.hedrzak.awarefit.appContainer
+import pl.hedrzak.awarefit.data.repository.ExerciseRepository
 import pl.hedrzak.awarefit.data.repository.NotificationRepository
 import pl.hedrzak.awarefit.data.repository.SessionRepository
 import pl.hedrzak.awarefit.domain.calc.ExerciseTotal
@@ -31,6 +32,7 @@ import pl.hedrzak.awarefit.domain.calc.elapsedSeconds
 import pl.hedrzak.awarefit.domain.calc.exerciseTotal
 import pl.hedrzak.awarefit.domain.calc.workoutVolumeKg
 import pl.hedrzak.awarefit.domain.model.ActiveSession
+import pl.hedrzak.awarefit.domain.model.MuscleGroup
 import pl.hedrzak.awarefit.domain.model.PersonalRecord
 import pl.hedrzak.awarefit.domain.model.WorkoutExercise
 import pl.hedrzak.awarefit.domain.validation.WORKOUT_TITLE_MAX
@@ -69,6 +71,7 @@ private const val TITLE = "title"
 class SummaryViewModel(
     private val sessions: SessionRepository,
     private val notifications: NotificationRepository,
+    exercises: ExerciseRepository,
     private val writeScope: CoroutineScope,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
@@ -110,6 +113,10 @@ class SummaryViewModel(
             // Bez wartości początkowej: po powrocie z tła ekran zniknąłby na chwilę.
             .drop(1)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SummaryUiState())
+
+    /** Wszystkie partie, do zaznaczania na sylwetce. */
+    val groups: StateFlow<List<MuscleGroup>> =
+        exercises.observeMuscleGroups().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private fun restoreTitle(session: ActiveSession?) {
         if (session != null && savedState.get<String>(TITLE) == null) {
@@ -223,6 +230,7 @@ class SummaryViewModel(
                 SummaryViewModel(
                     appContainer.sessionRepository,
                     appContainer.notificationRepository,
+                    appContainer.exerciseRepository,
                     appContainer.writeScope,
                     createSavedStateHandle(),
                 )

@@ -14,6 +14,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
@@ -52,7 +53,9 @@ class SessionChangesPathTest : ScreenTest() {
             container.sessionRepository.discard()
             createPlan().also { container.sessionRepository.startPlan(it) }
         }
-        // Pasek trwającego treningu.
+        // Na Starcie jest karta trwającego treningu, a w pozostałych zakładkach pasek.
+        waitFor(button(R.string.session_return))
+        click(button(R.string.tab_history))
         click(hasText(rule.activity.getString(R.string.banner_exercise, 1, 3)) and hasClickAction())
 
         // Drugie ćwiczenie na początek, bez przeciągania.
@@ -96,6 +99,24 @@ class SessionChangesPathTest : ScreenTest() {
             val plan = container.planRepository.getPlan(planId)!!
             assertEquals(listOf(REPLACEMENT, SECOND, THIRD), plan.exercises.map { it.name })
         }
+    }
+
+    /** Pusty trening ma na Starcie pustą sylwetkę, a partie dochodzą z ćwiczeniami. */
+    @Test
+    fun sylwetka_zapelnia_sie_w_pustym_treningu() {
+        enterAsGuest()
+        val catalog = runBlocking {
+            container.sessionRepository.startEmpty(replaceActive = true)
+            container.exerciseRepository.observeCatalog().first()
+        }
+        val exercise = catalog.exercises.first { it.name == FIRST }
+        val muscle = hasContentDescription(catalog.groups.first { it.id in exercise.primaryGroupIds }.name, substring = true)
+        waitFor(hasText(string(R.string.plan_no_exercises)))
+        assertFalse(exists(muscle))
+
+        runBlocking { container.sessionRepository.addExercises(listOf(exercise.id)) }
+        waitFor(muscle)
+        runBlocking { container.sessionRepository.discard() }
     }
 
     private suspend fun createPlan(): Long {

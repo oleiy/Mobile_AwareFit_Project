@@ -9,7 +9,7 @@ import pl.hedrzak.awarefit.domain.model.LogType
 import pl.hedrzak.awarefit.ui.format.formatDuration
 import pl.hedrzak.awarefit.ui.format.formatNumber
 
-/** „4 serie · 3 200 kg”; w trybach bez kilogramów powtórzenia, czas albo dystans. */
+/** „4 serie, 3 200 kg”; w trybach bez kilogramów powtórzenia, czas albo dystans. */
 @Composable
 fun setsAndTotalText(setCount: Int, total: ExerciseTotal, logType: LogType): String = stringResource(
     R.string.session_sets_and_total,

@@ -33,7 +33,7 @@ class FormatsTest {
     fun `data treningu ma dzień tygodnia i godzinę`() {
         val zone = ZoneId.of("Europe/Warsaw")
         val start = java.time.ZonedDateTime.of(2026, 11, 19, 17, 34, 0, 0, zone)
-        assertEquals("Czwartek, 19 listopada 2026 · 17:34", formatFullDate(start.toInstant().toEpochMilli(), zone))
+        assertEquals("Czwartek, 19 listopada 2026, 17:34", formatFullDate(start.toInstant().toEpochMilli(), zone))
         assertEquals("Czwartek, 19 listopada 2026", formatWeekdayDate(start.toLocalDate()))
     }
 
@@ -91,7 +91,7 @@ class FormatsTest {
     fun `daty w historii są po polsku i od wielkiej litery`() {
         val zone = ZoneId.of("Europe/Warsaw")
         val start = java.time.ZonedDateTime.of(2026, 11, 19, 17, 34, 0, 0, zone).toInstant().toEpochMilli()
-        assertEquals("Czwartek, 19 listopada 2026 · 17:34", formatFullDate(start, zone))
+        assertEquals("Czwartek, 19 listopada 2026, 17:34", formatFullDate(start, zone))
         assertEquals("19 listopada 2026", formatLongDate(start, zone))
         assertEquals("Czw., 19 lis", formatShortDate(start, zone))
         assertEquals("Listopad 2026", formatMonth(java.time.YearMonth.of(2026, 11)))
@@ -114,5 +114,14 @@ class FormatsTest {
         assertEquals("28 lis – 3 gru", range("2026-11-28", "2026-12-03"))
         assertEquals("28 gru 2025 – 3 sty 2026", range("2025-12-28", "2026-01-03"))
         assertEquals("1–7 maj 2025", range("2025-05-01", "2025-05-07"))
+    }
+
+    @Test
+    fun `krótka data ma rok tylko z innego roku`() {
+        val zone = ZoneId.of("Europe/Warsaw")
+        val today = LocalDate.parse("2026-12-27")
+        fun at(date: String) = LocalDate.parse(date).atTime(12, 0).atZone(zone).toInstant().toEpochMilli()
+        assertEquals("21 gru", formatNearDate(at("2026-12-21"), today, zone))
+        assertEquals("19 lis 2025", formatNearDate(at("2025-11-19"), today, zone))
     }
 }

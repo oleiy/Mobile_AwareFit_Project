@@ -29,7 +29,7 @@ import pl.hedrzak.awarefit.data.db.entity.*
         PlanSetEntity::class,
         WorkoutEntity::class, ActiveSessionEntity::class, WorkoutExerciseEntity::class, WorkoutSetEntity::class,
     ],
-    version = 4,
+    version = 5,
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
@@ -48,7 +48,7 @@ abstract class AppDatabase : RoomDatabase() {
         fun create(context: Context, fileName: String = FILE_NAME): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, fileName)
                 .createFromAsset("database/awarefit.db")
-                .addMigrations(ReminderAndTheme, BirthDate, Plates)
+                .addMigrations(ReminderAndTheme, BirthDate, Plates, NarrowWaist)
                 .build()
     }
 }
@@ -78,5 +78,35 @@ private object Plates : Migration(3, 4) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE user_settings ADD COLUMN available_plates TEXT NOT NULL DEFAULT '25,20,15,10,5,2.5,1.25'")
         db.execSQL("ALTER TABLE user_settings ADD COLUMN bar_kg INTEGER NOT NULL DEFAULT 20 CHECK (bar_kg IN (0, 10, 15, 20))")
+    }
+}
+
+/** Talia. Warunek „co najmniej jedna wartość” obejmuje też nowe pole, a SQLite nie zmienia warunków, więc tabela powstaje od nowa. */
+private object NarrowWaist : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE measurement_new (
+                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                owner_user_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+                measured_at INTEGER NOT NULL,
+                weight_kg REAL,
+                height_cm REAL,
+                chest_cm REAL,
+                waist_cm REAL,
+                narrow_waist_cm REAL,
+                biceps_cm REAL,
+                thigh_cm REAL,
+                hips_cm REAL,
+                neck_cm REAL,
+                CHECK (COALESCE(weight_kg, height_cm, chest_cm, waist_cm, narrow_waist_cm, biceps_cm, thigh_cm, hips_cm, neck_cm) IS NOT NULL)
+            )
+            """,
+        )
+        val columns = "id, owner_user_id, measured_at, weight_kg, height_cm, chest_cm, waist_cm, biceps_cm, thigh_cm, hips_cm, neck_cm"
+        db.execSQL("INSERT INTO measurement_new ($columns) SELECT $columns FROM measurement")
+        db.execSQL("DROP TABLE measurement")
+        db.execSQL("ALTER TABLE measurement_new RENAME TO measurement")
+        db.execSQL("CREATE INDEX idx_measurement_owner_date ON measurement(owner_user_id, measured_at)")
     }
 }

@@ -1,6 +1,5 @@
 package pl.hedrzak.awarefit.ui.history
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,6 +8,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,7 +30,7 @@ import pl.hedrzak.awarefit.domain.calc.HistoryMonth
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.EmptyState
 import pl.hedrzak.awarefit.ui.component.IconLabel
-import pl.hedrzak.awarefit.ui.component.MonthHeader
+import pl.hedrzak.awarefit.ui.component.MonthHeaderWithBars
 import pl.hedrzak.awarefit.ui.component.NoFilterResults
 import pl.hedrzak.awarefit.ui.component.PeriodFilterBar
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
@@ -122,19 +123,28 @@ fun HistoryScreen(
             Modifier.fillMaxSize(),
             state = list,
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             state.months.forEach { month ->
-                item(key = month.month.toString()) { MonthHeader(month.month, monthText(month)) }
+                item(key = month.month.toString()) {
+                    MonthHeaderWithBars(
+                        month.month,
+                        monthText(month),
+                        // Na liście najnowszy jest pierwszy, a na słupkach ostatni.
+                        month.workouts.asReversed().map { it.volumeKg },
+                        Modifier.padding(top = 12.dp, bottom = 12.dp),
+                    )
+                }
                 items(month.workouts, key = { it.workout.id }) { item ->
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     val id = item.workout.id
                     val isExpanded = id in expandedIds
-                    WorkoutCard(
+                    WorkoutRow(
                         item,
+                        state.groups,
                         isExpanded = isExpanded,
                         onToggle = {
                             if (isExpanded) {
-                                // Zwijana od dołu długa karta uciekłaby nad ekran, więc wracamy na jej początek.
+                                // Zwijana od dołu długi trening uciekłby nad ekran, więc wracamy na jej początek.
                                 val row = list.layoutInfo.visibleItemsInfo.find { it.key == id }
                                 if (row != null && row.offset < 0) list.requestScrollToItem(row.index)
                                 expandedIds -= id
@@ -142,7 +152,7 @@ fun HistoryScreen(
                                 expandedIds += id
                             }
                         },
-                        actions = WorkoutCardActions(
+                        actions = WorkoutActions(
                             onEdit = { editActions.onEdit(id) },
                             onAddExercise = { editActions.onAddExercise(id) },
                             onDelete = { viewModel.onDelete(id) },
@@ -157,12 +167,12 @@ fun HistoryScreen(
     }
 }
 
-/** „5 treningów · 43 367 kg”; bez kilogramów, gdy w miesiącu ich nie było. */
+/** „5 treningów, 43 367 kg”; bez kilogramów, gdy w miesiącu ich nie było. */
 @Composable
 private fun monthText(month: HistoryMonth): String {
     val count = month.workouts.size
     return listOfNotNull(
         pluralStringResource(R.plurals.workout_count, count, count),
         if (month.volumeKg > 0) stringResource(R.string.value_kg, formatNumber(month.volumeKg, maxDecimals = 0)) else null,
-    ).joinToString(" · ")
+    ).joinToString()
 }

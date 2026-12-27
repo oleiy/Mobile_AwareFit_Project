@@ -27,7 +27,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.model.TrainingSystem
 import pl.hedrzak.awarefit.ui.component.AwareTextField

@@ -92,10 +92,14 @@ data class MeasurementEntity(
     @ColumnInfo(name = "weight_kg") val weightKg: Double? = null,
     @ColumnInfo(name = "height_cm") val heightCm: Double? = null,
     @ColumnInfo(name = "chest_cm") val chestCm: Double? = null,
+    /** Pas, na wysokości pępka. */
     @ColumnInfo(name = "waist_cm") val waistCm: Double? = null,
+    /** Talia, w najwęższym miejscu. */
+    @ColumnInfo(name = "narrow_waist_cm") val narrowWaistCm: Double? = null,
     @ColumnInfo(name = "biceps_cm") val bicepsCm: Double? = null,
     @ColumnInfo(name = "thigh_cm") val thighCm: Double? = null,
     @ColumnInfo(name = "hips_cm") val hipsCm: Double? = null,
+    /** Szyi już się nie mierzy; pole trzyma dawne wartości. */
     @ColumnInfo(name = "neck_cm") val neckCm: Double? = null,
 )
 

@@ -1,5 +1,6 @@
 package pl.hedrzak.awarefit.ui.component
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -74,6 +76,38 @@ fun recordValueText(type: RecordType, value: Double, logType: LogType): String =
 fun recordGainText(record: PersonalRecord): String =
     stringResource(R.string.record_gain, recordValueText(record.type, record.gain, record.logType))
 
+/** Rekordy różnych rodzajów mają te same jednostki, więc rodzaj widać też po ikonie. */
+@get:DrawableRes
+private val RecordType.icon: Int
+    get() = when (this) {
+        RecordType.WEIGHT -> R.drawable.ic_nav_training
+        RecordType.ONE_REP_MAX -> R.drawable.ic_max
+        RecordType.VOLUME -> R.drawable.ic_layers
+        RecordType.REPS -> R.drawable.ic_repeat
+        RecordType.TIME -> R.drawable.ic_timer
+        RecordType.DISTANCE -> R.drawable.ic_ruler
+    }
+
+/** Rodzaj rekordu: ikona i nazwa na złotej plakietce. */
+@Composable
+fun RecordTypeBadge(type: RecordType, modifier: Modifier = Modifier) {
+    Surface(
+        modifier,
+        shape = MaterialTheme.shapes.small,
+        color = AwareColors.record.copy(alpha = 0.14f),
+        contentColor = AwareColors.record,
+    ) {
+        Row(
+            Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(painterResource(type.icon), contentDescription = null, Modifier.size(16.dp))
+            Text(stringResource(type.shortName), style = MaterialTheme.typography.labelMedium)
+        }
+    }
+}
+
 /** Kolumny, z których wynika rekord; tylko je wyróżnia złoto w tabeli. */
 val PersonalRecord.fields: List<SetField>
     get() = when (type) {
@@ -84,9 +118,9 @@ val PersonalRecord.fields: List<SetField>
         RecordType.DISTANCE -> listOf(SetField.DISTANCE)
     }
 
-/** Rekord na liście: puchar, opis i złota wartość. Przy dużym tekście wartość schodzi pod opis. */
+/** Rekord na liście: ikona rodzaju, opis i złota wartość. Przy dużym tekście wartość schodzi pod opis. */
 @Composable
-fun RecordRow(title: String, subtitle: String, value: String) {
+fun RecordRow(type: RecordType, title: String, subtitle: String, value: String) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val isStacked = LocalDensity.current.fontScale >= 1.3f
     val result = @Composable { Text(value, style = MaterialTheme.typography.titleMedium, color = AwareColors.record) }
@@ -95,7 +129,7 @@ fun RecordRow(title: String, subtitle: String, value: String) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Trophy()
+        GoldIcon(type.icon)
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = muted)
@@ -112,7 +146,7 @@ fun ExerciseRecordsRow(records: List<PersonalRecord>, modifier: Modifier = Modif
         modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Trophy()
+        GoldIcon(R.drawable.ic_trophy)
         Column(Modifier.weight(1f)) {
             Text(records.first().exerciseName, style = MaterialTheme.typography.titleMedium)
             if (date != null) {
@@ -123,11 +157,10 @@ fun ExerciseRecordsRow(records: List<PersonalRecord>, modifier: Modifier = Modif
     }
 }
 
-/** „Ciężar  +2,5 kg  102,5 kg”; przy dużym tekście wynik schodzi pod nazwę. */
+/** Plakietka „Ciężar”, „+2,5 kg” i „102,5 kg”; przy dużym tekście wynik schodzi pod nazwę. */
 @Composable
 private fun RecordLine(record: PersonalRecord) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    val name = stringResource(record.type.shortName)
     val result = @Composable { modifier: Modifier ->
         Text(recordGainText(record), modifier, muted, style = MaterialTheme.typography.bodySmall)
         Text(
@@ -138,29 +171,34 @@ private fun RecordLine(record: PersonalRecord) {
         )
     }
     if (LocalDensity.current.fontScale >= 1.3f) {
-        Text(name, Modifier.padding(top = 4.dp), muted, style = MaterialTheme.typography.bodyMedium)
+        RecordTypeBadge(record.type, Modifier.padding(top = 4.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) { result(Modifier.alignByBaseline()) }
     } else {
-        Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(name, Modifier.weight(1f).alignByBaseline(), muted, style = MaterialTheme.typography.bodyMedium)
-            result(Modifier.alignByBaseline())
+        Row(
+            Modifier.padding(top = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.weight(1f)) { RecordTypeBadge(record.type) }
+            result(Modifier)
         }
     }
 }
 
 @Composable
-private fun Trophy() = Box(
+private fun GoldIcon(@DrawableRes icon: Int) = Box(
     Modifier.size(40.dp).background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
     contentAlignment = Alignment.Center,
 ) {
-    Icon(painterResource(R.drawable.ic_trophy), contentDescription = null, Modifier.size(20.dp), tint = AwareColors.record)
+    Icon(painterResource(icon), contentDescription = null, Modifier.size(20.dp), tint = AwareColors.record)
 }
 
-/** „3 rekordy” z pucharem. */
+/** „3 rekordy” z pucharem; [isLarge] obok wyników w dużym tekście. */
 @Composable
-fun RecordCount(text: String, modifier: Modifier = Modifier) {
+fun RecordCount(text: String, modifier: Modifier = Modifier, isLarge: Boolean = false) {
+    val style = if (isLarge) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelMedium
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(painterResource(R.drawable.ic_trophy), contentDescription = null, Modifier.size(16.dp), tint = AwareColors.record)
-        Text(text, style = MaterialTheme.typography.labelMedium, color = AwareColors.record)
+        Icon(painterResource(R.drawable.ic_trophy), contentDescription = null, Modifier.size(if (isLarge) 20.dp else 16.dp), tint = AwareColors.record)
+        Text(text, style = style, color = AwareColors.record)
     }
 }

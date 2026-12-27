@@ -32,18 +32,18 @@ import pl.hedrzak.awarefit.ui.format.formatNumber
 
 /** Postęp w ćwiczeniu (J14, D11): ostatni wynik, zmiana i wykres z przełącznikiem 1RM / ciężar / objętość. */
 @Composable
-fun ExerciseProgressCard(progress: List<ExerciseProgress>, logType: LogType) {
-    SheetCard(stringResource(R.string.details_progress)) {
-        ExerciseProgressContent(progress, logType, MaterialTheme.colorScheme.surfaceContainerHigh)
+fun ExerciseProgressSection(progress: List<ExerciseProgress>, logType: LogType) {
+    SheetSection(stringResource(R.string.details_progress)) {
+        ExerciseProgressContent(progress, logType, MaterialTheme.colorScheme.surfaceContainerLow)
     }
 }
 
-/** Środek karty postępu, wspólny dla informacji o ćwiczeniu i zakładki Progres. */
+/** Wynik, zmiana i wykres, wspólny dla informacji o ćwiczeniu i zakładki Progres. */
 @Composable
 fun ExerciseProgressContent(
     progress: List<ExerciseProgress>,
     logType: LogType,
-    /** Tło karty, na którym leży wykres. */
+    /** Tło, na którym leży wykres. */
     background: Color,
 ) {
     var chosen by rememberSaveable { mutableStateOf(progress.first().type) }

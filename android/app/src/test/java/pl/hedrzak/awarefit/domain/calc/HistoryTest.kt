@@ -64,6 +64,20 @@ class HistoryTest {
     }
 
     @Test
+    fun `panel konta sumuje wszystkie treningi`() {
+        assertNull(trainingTotals(emptyList()))
+        val totals = trainingTotals(
+            listOf(
+                // Cięższa seria w drugim treningu to rekord ciężaru, 1RM i objętości; pierwszy trening niczego nie bije.
+                workout(2, 11, 9, 12, exercise(1, SetValues(weightKg = 110.0, reps = 5))),
+                workout(1, 11, 2, 12, exercise(1, SetValues(weightKg = 100.0, reps = 5))),
+            ),
+        )
+        val first = ZonedDateTime.of(2026, 11, 2, 12, 0, 0, 0, zone).toInstant().toEpochMilli()
+        assertEquals(TrainingTotals(2, durationSeconds = 120, volumeKg = 1050.0, recordCount = 3, firstStartedAt = first), totals)
+    }
+
+    @Test
     fun `najlepsza seria zależy od trybu`() {
         fun best(logType: LogType, vararg sets: SetValues) = sets.indexOf(bestSet(logType, sets.toList()))
         // Większy ciężar wygrywa z większą objętością.

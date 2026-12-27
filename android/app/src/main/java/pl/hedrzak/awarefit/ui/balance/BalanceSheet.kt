@@ -1,5 +1,6 @@
 package pl.hedrzak.awarefit.ui.balance
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -48,7 +49,8 @@ import pl.hedrzak.awarefit.ui.component.BalanceStatusText
 import pl.hedrzak.awarefit.ui.component.EmptyState
 import pl.hedrzak.awarefit.ui.component.NameValueRow
 import pl.hedrzak.awarefit.ui.component.SideSheet
-import pl.hedrzak.awarefit.ui.component.Stats
+import pl.hedrzak.awarefit.ui.component.StatItem
+import pl.hedrzak.awarefit.ui.component.StatPanel
 import pl.hedrzak.awarefit.ui.component.balanceSetsText
 import pl.hedrzak.awarefit.ui.component.balanceStatusText
 import pl.hedrzak.awarefit.ui.component.color
@@ -145,13 +147,15 @@ private fun BalanceList(
         item(key = "subtitle") { Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = muted) }
         item(key = "stats") {
             val groupCount = balance.trained.size + balance.skipped.size
-            Stats(
-                formatNumber(balance.setCount) to
-                    stringResource(if (isSystem) R.string.balance_sets_weekly else R.string.summary_sets),
-                stringResource(R.string.balance_of, balance.trained.size, groupCount) to
-                    stringResource(R.string.balance_groups),
-                stringResource(R.string.balance_of, balance.coveredCount, balance.functionCount) to
-                    stringResource(R.string.balance_functions),
+            StatPanel(
+                StatItem(
+                    formatNumber(balance.setCount),
+                    stringResource(if (isSystem) R.string.balance_sets_weekly else R.string.balance_sets_day),
+                ),
+                listOf(
+                    part(R.string.balance_groups, balance.trained.size, groupCount),
+                    part(R.string.balance_functions, balance.coveredCount, balance.functionCount),
+                ),
             )
         }
         item(key = "info") {
@@ -193,6 +197,14 @@ private fun BalanceList(
         }
     }
 }
+
+/** „Partie 11/16” z paskiem. */
+@Composable
+private fun part(@StringRes label: Int, count: Int, all: Int) = StatItem(
+    value = stringResource(R.string.balance_of, count, all),
+    label = stringResource(label),
+    fraction = if (all == 0) 0f else count / all.toFloat(),
+)
 
 /** Ostrzeżenie o pominiętych partiach; dotknięcie pokazuje ich listę. */
 @Composable

@@ -15,10 +15,10 @@ internal val BodyMetric.label: Int
         BodyMetric.HEIGHT -> R.string.metric_height
         BodyMetric.CHEST -> R.string.metric_chest
         BodyMetric.WAIST -> R.string.metric_waist
+        BodyMetric.NARROW_WAIST -> R.string.metric_narrow_waist
         BodyMetric.BICEPS -> R.string.metric_biceps
         BodyMetric.THIGH -> R.string.metric_thigh
         BodyMetric.HIPS -> R.string.metric_hips
-        BodyMetric.NECK -> R.string.metric_neck
     }
 
 /** „82,4 kg”, „181 cm”. */

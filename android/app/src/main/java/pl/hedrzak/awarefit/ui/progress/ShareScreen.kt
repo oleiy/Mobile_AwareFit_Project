@@ -7,7 +7,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,15 +24,16 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.calc.WEEK_TARGET
 import pl.hedrzak.awarefit.domain.model.TrainedGroup
-import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.AwareScaffold
+import pl.hedrzak.awarefit.ui.component.AwareSection
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.BackButton
 import pl.hedrzak.awarefit.ui.component.BalanceStatusText
 import pl.hedrzak.awarefit.ui.component.GroupNamesText
 import pl.hedrzak.awarefit.ui.component.NameValueRow
 import pl.hedrzak.awarefit.ui.component.ShareRow
-import pl.hedrzak.awarefit.ui.component.Stats
+import pl.hedrzak.awarefit.ui.component.StatItem
+import pl.hedrzak.awarefit.ui.component.StatPanel
 import pl.hedrzak.awarefit.ui.component.ViewToggle
 import pl.hedrzak.awarefit.ui.component.balanceStatusText
 import pl.hedrzak.awarefit.ui.format.formatDate
@@ -63,14 +65,17 @@ fun ShareScreen(onBack: () -> Unit, viewModel: ShareViewModel = viewModel(factor
                         selected = state.days,
                         onSelect = viewModel::onDaysSelected,
                     )
-                    Stats(
-                        formatNumber(balance.setCount, maxDecimals = 1) to stringResource(R.string.share_sets),
-                        stringResource(
-                            R.string.balance_of,
-                            balance.trained.size,
-                            balance.trained.size + balance.skipped.size,
-                        ) to stringResource(R.string.share_groups),
-                        formatNumber(balance.skipped.size) to stringResource(R.string.share_skipped),
+                    val groupCount = balance.trained.size + balance.skipped.size
+                    StatPanel(
+                        StatItem(formatNumber(balance.setCount, maxDecimals = 1), stringResource(R.string.share_sets)),
+                        listOf(
+                            StatItem(
+                                stringResource(R.string.balance_of, balance.trained.size, groupCount),
+                                stringResource(R.string.share_groups),
+                                fraction = if (groupCount == 0) 0f else balance.trained.size / groupCount.toFloat(),
+                            ),
+                            StatItem(formatNumber(balance.skipped.size), stringResource(R.string.share_skipped)),
+                        ),
                     )
                 }
             }
@@ -81,18 +86,17 @@ fun ShareScreen(onBack: () -> Unit, viewModel: ShareViewModel = viewModel(factor
                     val count = balance.trained.size
                     Header(stringResource(R.string.share_header, pluralStringResource(R.plurals.group_count, count, count)))
                 }
-                items(balance.trained, key = { it.group.id }) { item ->
-                    AwareCard {
-                        ShareRow(item) { Status(item, state.days) }
-                    }
+                itemsIndexed(balance.trained, key = { _, item -> item.group.id }) { index, item ->
+                    if (index > 0) HorizontalDivider(Modifier.padding(bottom = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                    AwareSection { ShareRow(item) { Status(item, state.days) } }
                 }
-                item(key = "note") { MutedText(stringResource(R.string.balance_helpers)) }
+                item(key = "note") { AwareSection { MutedText(stringResource(R.string.balance_helpers)) } }
             }
             if (balance.skipped.isNotEmpty()) {
                 item(key = "skipped") {
                     Header(stringResource(R.string.share_skipped_header, state.days, balance.skipped.size))
                 }
-                item(key = "skippedGroups") { SkippedCard(balance.skipped) }
+                item(key = "skippedGroups") { SkippedGroups(balance.skipped) }
             }
         }
     }
@@ -113,8 +117,8 @@ private fun Status(item: TrainedGroup, days: Int) {
 }
 
 @Composable
-private fun SkippedCard(groups: List<TrainedGroup>) {
-    AwareCard {
+private fun SkippedGroups(groups: List<TrainedGroup>) {
+    AwareSection {
         groups.forEach { item ->
             Box(Modifier.semantics(mergeDescendants = true) {}) {
                 NameValueRow(name = { GroupNamesText(listOf(item.group.name), it) }) {
@@ -134,7 +138,7 @@ private fun SkippedCard(groups: List<TrainedGroup>) {
 private fun Header(text: String) {
     Text(
         text,
-        style = MaterialTheme.typography.titleSmall,
-        modifier = Modifier.padding(top = 4.dp).semantics { heading() },
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 4.dp).semantics { heading() },
     )
 }

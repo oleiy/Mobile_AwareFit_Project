@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -33,8 +34,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import pl.hedrzak.awarefit.R
-import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.AwareScaffold
+import pl.hedrzak.awarefit.ui.component.AwareSection
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.BackButton
 
@@ -60,17 +61,20 @@ fun SourcesScreen(onBack: () -> Unit, viewModel: SourcesViewModel = viewModel(fa
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            items(state.sources) { SourceCard(it, openLink) }
-            state.apacheText?.let { item { LibrariesCard(it, openLink) } }
+            items(state.sources) {
+                SourceSection(it, openLink)
+                HorizontalDivider(Modifier.padding(top = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            }
+            state.apacheText?.let { item { Libraries(it, openLink) } }
         }
     }
 }
 
 @Composable
-private fun SourceCard(source: Source, openLink: (String) -> Unit) {
+private fun SourceSection(source: Source, openLink: (String) -> Unit) {
     var areSourcesShown by rememberSaveable { mutableStateOf(false) }
 
-    AwareCard {
+    AwareSection {
         Text(
             sourceTitle(source.license),
             style = MaterialTheme.typography.titleMedium,
@@ -115,8 +119,8 @@ private fun LicenseText(text: String) {
 }
 
 @Composable
-private fun LibrariesCard(licenseText: String, openLink: (String) -> Unit) {
-    AwareCard {
+private fun Libraries(licenseText: String, openLink: (String) -> Unit) {
+    AwareSection {
         Text(
             stringResource(R.string.sources_libraries),
             style = MaterialTheme.typography.titleMedium,

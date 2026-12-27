@@ -20,12 +20,12 @@ import pl.hedrzak.awarefit.domain.model.Measurement
 class MeasurementRepository(database: AppDatabase, private val users: UserRepository) {
     private val dao = database.measurementDao()
 
-    /** Od najnowszego, ze zmianami względem poprzednich. */
+    /** Od najnowszego, ze zmianami względem poprzednich; bez pomiarów samej szyi z dawnej wersji. */
     @OptIn(ExperimentalCoroutinesApi::class)
     fun observeHistory(): Flow<List<MeasurementEntry>> =
         users.observeCurrentUser().filterNotNull()
             .flatMapLatest { dao.observeMeasurements(it.id) }
-            .map { rows -> measurementHistory(rows.map { it.toModel() }) }
+            .map { rows -> measurementHistory(rows.map { it.toModel() }.filter { it.values.isNotEmpty() }) }
 
     /** Zakresy sprawdza ekran. */
     suspend fun add(date: LocalDate, values: Map<BodyMetric, Double>, now: ZonedDateTime = ZonedDateTime.now()) {
@@ -40,10 +40,10 @@ class MeasurementRepository(database: AppDatabase, private val users: UserReposi
                 heightCm = values[BodyMetric.HEIGHT],
                 chestCm = values[BodyMetric.CHEST],
                 waistCm = values[BodyMetric.WAIST],
+                narrowWaistCm = values[BodyMetric.NARROW_WAIST],
                 bicepsCm = values[BodyMetric.BICEPS],
                 thighCm = values[BodyMetric.THIGH],
                 hipsCm = values[BodyMetric.HIPS],
-                neckCm = values[BodyMetric.NECK],
             ),
         )
     }
@@ -61,9 +61,9 @@ class MeasurementRepository(database: AppDatabase, private val users: UserReposi
         BodyMetric.HEIGHT -> heightCm
         BodyMetric.CHEST -> chestCm
         BodyMetric.WAIST -> waistCm
+        BodyMetric.NARROW_WAIST -> narrowWaistCm
         BodyMetric.BICEPS -> bicepsCm
         BodyMetric.THIGH -> thighCm
         BodyMetric.HIPS -> hipsCm
-        BodyMetric.NECK -> neckCm
     }
 }

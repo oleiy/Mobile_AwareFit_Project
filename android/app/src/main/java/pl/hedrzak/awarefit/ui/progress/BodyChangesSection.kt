@@ -32,10 +32,11 @@ import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.calc.MetricTrend
 import pl.hedrzak.awarefit.domain.calc.TrendPeriod
 import pl.hedrzak.awarefit.domain.model.BodyMetric
-import pl.hedrzak.awarefit.ui.component.AwareCard
+import pl.hedrzak.awarefit.ui.component.AwareSection
 import pl.hedrzak.awarefit.ui.component.IconLabel
 import pl.hedrzak.awarefit.ui.component.TrendLine
 import pl.hedrzak.awarefit.ui.component.ViewToggle
+import pl.hedrzak.awarefit.ui.component.alignTextToEnd
 import pl.hedrzak.awarefit.ui.format.formatDate
 import pl.hedrzak.awarefit.ui.format.formatLongDate
 import pl.hedrzak.awarefit.ui.measurement.label
@@ -43,7 +44,7 @@ import pl.hedrzak.awarefit.ui.measurement.metricText
 
 /** Pomiary ciała w czasie: waga z linią i obwody w wierszach, ostatni pomiar wobec pierwszego w okresie. */
 @Composable
-fun BodyChangesCard(
+fun BodyChangesSection(
     changes: BodyChanges,
     onPeriodSelected: (TrendPeriod) -> Unit,
     onHistoryClick: () -> Unit,
@@ -54,14 +55,14 @@ fun BodyChangesCard(
             if (changes.hasMeasurements) {
                 // Dla czytnika pełna nazwa, bo „Historia” to także zakładka z treningami.
                 val description = stringResource(R.string.measurements_history)
-                TextButton(onHistoryClick, Modifier.semantics { contentDescription = description }) {
+                TextButton(onHistoryClick, Modifier.alignTextToEnd().semantics { contentDescription = description }) {
                     Text(stringResource(R.string.measurements_history_short), Modifier.clearAndSetSemantics {})
                 }
             }
         }
     }
     if (!changes.hasMeasurements) {
-        AwareCard {
+        AwareSection {
             title(Modifier)
             MutedText(stringResource(R.string.body_changes_empty))
             FilledTonalButton(onAddClick, Modifier.fillMaxWidth()) {
@@ -70,7 +71,7 @@ fun BodyChangesCard(
         }
         return
     }
-    AwareCard(header = { title(Modifier.padding(vertical = 8.dp)) }) {
+    AwareSection(header = { title(Modifier.padding(vertical = 8.dp)) }) {
         ViewToggle(
             options = listOf(
                 TrendPeriod.MONTHS_3 to stringResource(R.string.period_months, 3),
@@ -82,7 +83,7 @@ fun BodyChangesCard(
         )
         if (changes.trends.isEmpty()) {
             MutedText(stringResource(R.string.body_changes_none_in_period))
-            return@AwareCard
+            return@AwareSection
         }
         val (weight, circumferences) = changes.trends.partition { it.metric == BodyMetric.WEIGHT }
         weight.forEach { Weight(it) }

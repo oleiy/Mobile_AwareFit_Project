@@ -3,7 +3,6 @@ package pl.hedrzak.awarefit.ui.component
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -17,22 +16,16 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import pl.hedrzak.awarefit.ui.component.AwareSection
 
 /** Karta z obrysem. W arkuszu dostaje jaśniejsze tło. */
 @Composable
 fun AwareCard(
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
-    /** Ozdobne tło zamiast jednolitego. */
-    background: Brush? = null,
-    /** Tytuł z przyciskiem. Cel dotyku 48 dp wchodzi na margines, więc odstępy są takie jak przy samym tytule. */
-    header: (@Composable () -> Unit)? = null,
-    /** Karta, którą się rozwija: zmiana wysokości jest płynna. */
-    isExpandable: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     OutlinedCard(
@@ -44,16 +37,19 @@ fun AwareCard(
         ),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Column(
-            Modifier
-                .then(if (background == null) Modifier else Modifier.fillMaxWidth().background(background))
-                .then(if (isExpandable) Modifier.animateHeight() else Modifier)
-                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp, top = if (header == null) 16.dp else 4.dp),
-            verticalArrangement = Arrangement.spacedBy((-4).dp),
-        ) {
-            header?.invoke()
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
-        }
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
+    }
+}
+
+/**
+ * Część ekranu bez karty, prosto na tle. [header] to tytuł z przyciskiem: cel dotyku 48 dp wchodzi na odstęp,
+ * więc odległości są takie jak przy samym tytule.
+ */
+@Composable
+fun AwareSection(header: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalArrangement = Arrangement.spacedBy((-4).dp)) {
+        header?.invoke()
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
     }
 }
 
@@ -61,13 +57,12 @@ fun AwareCard(
 @Composable
 fun Modifier.animateHeight(): Modifier = animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())
 
-/** Wyjaśnienie na końcu ekranu. */
+/** Wyjaśnienie na końcu ekranu: bez karty, bo tylko dopowiada resztę. */
 @Composable
-fun InfoCard(@DrawableRes icon: Int, text: String) {
-    AwareCard {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(text, style = MaterialTheme.typography.bodyMedium)
-        }
+fun InfoNote(@DrawableRes icon: Int, text: String) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Icon(painterResource(icon), contentDescription = null, tint = muted)
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = muted)
     }
 }

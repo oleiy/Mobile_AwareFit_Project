@@ -39,7 +39,7 @@ import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.model.PersonalRecord
 import pl.hedrzak.awarefit.domain.model.TrainedBalance
 import pl.hedrzak.awarefit.ui.component.AwareButton
-import pl.hedrzak.awarefit.ui.component.AwareCard
+import pl.hedrzak.awarefit.ui.component.AwareSection
 import pl.hedrzak.awarefit.ui.component.EmptyState
 import pl.hedrzak.awarefit.ui.component.ExerciseRecordsRow
 import pl.hedrzak.awarefit.ui.component.ExerciseThumbnail
@@ -50,9 +50,12 @@ import pl.hedrzak.awarefit.ui.component.MuscleMap
 import pl.hedrzak.awarefit.ui.component.ScrolledEffect
 import pl.hedrzak.awarefit.ui.component.ShareRow
 import pl.hedrzak.awarefit.ui.component.TabContentTop
+import pl.hedrzak.awarefit.ui.component.alignTextToEnd
+import pl.hedrzak.awarefit.ui.component.overlap
 import pl.hedrzak.awarefit.ui.exercise.ExerciseProgressContent
 import pl.hedrzak.awarefit.ui.format.formatDate
 import pl.hedrzak.awarefit.ui.format.formatLongDate
+import pl.hedrzak.awarefit.ui.theme.AwareColors
 
 /** Tyle pominiętych partii wymieniamy z nazwy. */
 private const val NAMED_SKIPPED = 3
@@ -100,8 +103,8 @@ fun ProgressScreen(
     }
     val body = bodyChanges
     if (state.isLoading || body == null) return
-    val bodyCard = @Composable {
-        BodyChangesCard(body, viewModel::onTrendPeriodSelected, onMeasurementsClick, onAddMeasurementClick)
+    val bodySection = @Composable {
+        BodyChangesSection(body, viewModel::onTrendPeriodSelected, onMeasurementsClick, onAddMeasurementClick)
     }
     Column(
         Modifier.fillMaxSize().verticalScroll(scrollState).padding(start = 16.dp, end = 16.dp, top = TabContentTop, bottom = 16.dp),
@@ -118,20 +121,28 @@ fun ProgressScreen(
                 },
             )
             // Pomiary można mieć także bez żadnego treningu.
-            bodyCard()
+            bodySection()
             return@Column
         }
-        state.volume?.let { VolumeCard(it, viewModel::onPeriodSelected) }
+        val divider = @Composable { HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant) }
+        state.volume?.let { VolumeSection(it, viewModel::onPeriodSelected) }
         state.calendar?.let {
-            // Kolumna ma u góry margines, więc karta zatrzymuje się kawałek pod górnym paskiem.
+            divider()
+            // Kolumna ma u góry margines, więc kalendarz zatrzymuje się kawałek pod górnym paskiem.
             Box(Modifier.onPlaced { box -> calendarTop = box.positionInParent().y.roundToInt() }) {
-                CalendarCard(it, state.weeklyGoal, viewModel::onMonthSelected, viewModel::onDaySelected, onMonthClick)
+                CalendarSection(it, state.weeklyGoal, viewModel::onMonthSelected, viewModel::onDaySelected, onMonthClick)
             }
         }
-        state.exercise?.let { ExerciseCard(it, onPickExerciseClick) }
-        bodyCard()
-        RecordsCard(state.recentRecords, onRecordsClick)
-        BalanceCard(state.weekBalance, onBalanceClick)
+        state.exercise?.let {
+            divider()
+            ExerciseSection(it, onPickExerciseClick)
+        }
+        divider()
+        bodySection()
+        divider()
+        RecordsSection(state.recentRecords, onRecordsClick)
+        divider()
+        BalanceSection(state.weekBalance, onBalanceClick)
     }
     if (state.dayWorkouts.isNotEmpty()) {
         DaySheet(
@@ -164,12 +175,12 @@ internal fun MutedText(text: String) {
 
 /** Postęp w jednym ćwiczeniu, wybieranym ze słownika. */
 @Composable
-private fun ExerciseCard(exercise: ChartedExercise, onPickClick: () -> Unit) {
+private fun ExerciseSection(exercise: ChartedExercise, onPickClick: () -> Unit) {
     val openInfo = LocalExerciseInfo.current
-    AwareCard(
+    AwareSection(
         header = {
             CardHeader(stringResource(R.string.progress_exercise), Modifier.padding(vertical = 8.dp)) {
-                TextButton(onPickClick) { Text(stringResource(R.string.progress_change_exercise)) }
+                TextButton(onPickClick, Modifier.alignTextToEnd()) { Text(stringResource(R.string.progress_change_exercise)) }
             }
         },
     ) {
@@ -183,22 +194,22 @@ private fun ExerciseCard(exercise: ChartedExercise, onPickClick: () -> Unit) {
         if (exercise.progress.isEmpty()) {
             MutedText(stringResource(R.string.progress_exercise_empty))
         } else {
-            ExerciseProgressContent(exercise.progress, exercise.logType, MaterialTheme.colorScheme.surfaceContainer)
+            ExerciseProgressContent(exercise.progress, exercise.logType, AwareColors.backgroundBase)
         }
     }
 }
 
 @Composable
-private fun RecordsCard(records: List<List<PersonalRecord>>, onAllClick: () -> Unit) {
+private fun RecordsSection(records: List<List<PersonalRecord>>, onAllClick: () -> Unit) {
     val title = @Composable {
         CardHeader(stringResource(R.string.progress_records), if (records.isEmpty()) Modifier else Modifier.padding(vertical = 8.dp)) {
             if (records.isNotEmpty()) {
-                TextButton(onAllClick) { Text(stringResource(R.string.progress_all_records)) }
+                TextButton(onAllClick, Modifier.alignTextToEnd()) { Text(stringResource(R.string.progress_all_records)) }
             }
         }
     }
-    // Bez przycisku nagłówek to sam tytuł, więc karta ma zwykły margines.
-    AwareCard(header = title.takeIf { records.isNotEmpty() }) {
+    // Bez przycisku nagłówek to sam tytuł, ze zwykłym odstępem.
+    AwareSection(header = title.takeIf { records.isNotEmpty() }) {
         if (records.isEmpty()) title()
         if (records.isEmpty()) MutedText(stringResource(R.string.records_empty_body))
         records.forEachIndexed { index, record ->
@@ -209,8 +220,8 @@ private fun RecordsCard(records: List<List<PersonalRecord>>, onAllClick: () -> U
 }
 
 @Composable
-private fun BalanceCard(balance: TrainedBalance, onAllClick: () -> Unit) {
-    AwareCard {
+private fun BalanceSection(balance: TrainedBalance, onAllClick: () -> Unit) {
+    AwareSection {
         CardHeader(stringResource(R.string.share_title)) {
             Text(
                 stringResource(R.string.progress_last_week),
@@ -227,7 +238,9 @@ private fun BalanceCard(balance: TrainedBalance, onAllClick: () -> Unit) {
             }
             SkippedText(balance)
         }
-        TextButton(onAllClick, Modifier.align(Alignment.End)) { Text(stringResource(R.string.progress_all_groups)) }
+        TextButton(onAllClick, Modifier.align(Alignment.End).alignTextToEnd().overlap(top = 6.dp, bottom = 14.dp)) {
+            Text(stringResource(R.string.progress_all_groups))
+        }
     }
 }
 

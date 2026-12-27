@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -25,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -36,7 +38,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.calc.weeklySetCount
 import pl.hedrzak.awarefit.domain.model.TrainingSystem
-import pl.hedrzak.awarefit.ui.balance.BalanceCard
+import pl.hedrzak.awarefit.ui.balance.BalanceRow
 import pl.hedrzak.awarefit.ui.balance.BalanceSheet
 import pl.hedrzak.awarefit.ui.component.AwareButton
 import pl.hedrzak.awarefit.ui.component.AwareScaffold
@@ -121,13 +123,18 @@ fun SystemScreen(
             else -> LazyColumn(
                 Modifier.fillMaxSize().padding(padding),
                 contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                if (system.description != null) item(key = "description") { Description(system) }
-                state.balance?.let { item(key = "balance") { BalanceCard(it.balance, onClick = { isBalanceOpen = true }) } }
-                item(key = "header") { PlansHeader(system) }
+                if (system.description != null) {
+                    item(key = "description") { Description(system, Modifier.padding(start = 8.dp, end = 8.dp, bottom = 12.dp)) }
+                }
+                state.balance?.let { item(key = "balance") { BalanceRow(it.balance, onClick = { isBalanceOpen = true }) } }
+                item(key = "header") {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    PlansHeader(system)
+                }
                 items(system.plans, key = { it.id }) { plan ->
-                    PlanCard(plan, onEdit = { onPlanClick(plan.id) }, onDelete = { viewModel.onPlanDelete(plan.id) })
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    PlanRow(plan, onEdit = { onPlanClick(plan.id) }, onDelete = { viewModel.onPlanDelete(plan.id) })
                 }
             }
         }
@@ -178,7 +185,11 @@ private fun Description(system: TrainingSystem, modifier: Modifier = Modifier) {
 @Composable
 private fun PlansHeader(system: TrainingSystem) {
     val weeklySets = weeklySetCount(system.plans)
-    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+    FlowRow(
+        Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 16.dp, bottom = 12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
         Text(
             stringResource(R.string.system_plans, system.plans.size),
             style = MaterialTheme.typography.titleSmall,

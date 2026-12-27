@@ -1,9 +1,10 @@
 """Tworzy 16 obrazków partii (baza/obrazy/assets/miesnie/*.svg) z sylwetki body-muscles.
 
 Źródło ścieżek: github.com/vulovix/body-muscles (Apache 2.0), pliki w sylwetka/.
-Zmiany wobec źródła: ścieżki rozbite na kawałki, własne kolory, jedna wyróżniona
-partia na obrazku i własne przypisanie kawałków do partii (nazwy w źródle bywają
-błędne, np. sześciopak leży pod nazwami mięśnia zębatego i skośnych).
+Zmiany wobec źródła: ścieżki rozbite na kawałki, górny kawałek pleców podzielony na
+najszerszy grzbietu i tył barku, własne kolory, jedna wyróżniona partia na obrazku
+i własne przypisanie kawałków do partii (nazwy w źródle bywają błędne, np. sześciopak
+leży pod nazwami mięśnia zębatego i skośnych).
 Uruchomienie: python miesnie.py            (kolor domyślny)
               python miesnie.py "#4CAF50"  (kolor wyróżnienia z motywu aplikacji)
 """
@@ -24,17 +25,15 @@ def obie(*nazwy):
     return [n.replace("*", s) for n in nazwy for s in ("left", "right")]
 
 
-# kod partii z bazy: (widok, kawałki "id.numer"; po @ prostokąt przycięcia)
+# kod partii z bazy: (widok, kawałki "id.numer")
 PARTIE = {
     "chest": ("front", obie("chest-upper-*.0", "chest-lower-*.0")),
-    "lats": ("back", obie("lats-mid-*.0", "lats-lower-*.0")
-             + [f"lats-upper-{s}.0@42.5,20.3,20.1,8" for s in ("left", "right")]),
+    "lats": ("back", obie("lats-upper-*.0", "lats-mid-*.0", "lats-lower-*.0")),
     "trapezius": ("back", obie("traps-upper-*.0", "traps-mid-*.0", "traps-lower-*.0")),
     "lower_back": ("back", obie("lower-back-erectors-*.0", "lower-back-ql-*.0")),
     "front_delt": ("front", obie("shoulder-side-*.1")),
     "side_delt": ("front", obie("shoulder-side-*.0")),
-    "rear_delt": ("back", obie("deltoid-rear-*.0")
-                  + ["lats-upper-left.0@35,0,7.5,40", "lats-upper-right.0@62.6,0,8,40"]),
+    "rear_delt": ("back", obie("deltoid-rear-*.0", "deltoid-rear-*.1")),
     "biceps": ("front", obie("biceps-*.1")),
     "triceps": ("back", obie("triceps-long-*.0", "triceps-lateral-*.0")),
     "forearms": ("front", obie("forearm-*.0", "forearm-*.1")),
@@ -75,26 +74,31 @@ def czytaj(widok):
         assert re.fullmatch(r"[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\- ]+", d), d[:40]
         for nr, kawalek in enumerate(rozbij(d)):
             wynik[f"{nazwa}.{nr}"] = kawalek
+    if widok == "back":
+        podziel_gore_plecow(wynik)
     return wynik
+
+
+def podziel_gore_plecow(kawalki):
+    """W źródle jeden kawałek obejmuje tył barku i górę najszerszego. Granica biegnie od czubka barku
+    do wcięcia nad ramieniem, więc najszerszy sięga aż do barku (decyzja autora z 27.12.2026)."""
+    for strona in ("left", "right"):
+        nazwa = f"lats-upper-{strona}.0"
+        punkty = re.findall(r"-?[\d.]+,-?[\d.]+", kawalki[nazwa])
+        assert len(punkty) == 7, nazwa
+        bark, najszerszy = punkty[:5], [punkty[0], *punkty[4:]]
+        for cel, czesc in ((nazwa, najszerszy), (f"deltoid-rear-{strona}.1", bark)):
+            kawalki[cel] = f"M {' L '.join(czesc)} Z"
 
 
 def svg(widok, wybrane, barwa):
     kawalki = czytaj(widok)
     tlo = [f'  <path fill="{SZARY}" d="{d}"/>' for d in kawalki.values()]
-    przyciecia, kolor = [], []
-    for nr, wpis in enumerate(wybrane):
-        nazwa, _, ramka = wpis.partition("@")
-        atrybut = ""
-        if ramka:
-            x, y, w, h = ramka.split(",")
-            przyciecia.append(f'  <clipPath id="c{nr}">'
-                              f'<rect x="{x}" y="{y}" width="{w}" height="{h}"/></clipPath>')
-            atrybut = f' clip-path="url(#c{nr})"'
-        kolor.append(f'  <path fill="{barwa}"{atrybut} d="{kawalki[nazwa]}"/>')
+    kolor = [f'  <path fill="{barwa}" d="{kawalki[nazwa]}"/>' for nazwa in wybrane]
     return "\n".join(
         [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{RAMKI[widok]}" '
          f'stroke="{OBRYS}" stroke-width="0.12">',
-         *przyciecia, *tlo, *kolor, "</svg>"]) + "\n"
+         *tlo, *kolor, "</svg>"]) + "\n"
 
 
 def main():

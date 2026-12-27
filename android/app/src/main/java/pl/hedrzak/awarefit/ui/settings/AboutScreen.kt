@@ -1,9 +1,9 @@
 package pl.hedrzak.awarefit.ui.settings
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -12,10 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -28,11 +26,11 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import pl.hedrzak.awarefit.R
-import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.AwareScaffold
+import pl.hedrzak.awarefit.ui.component.AwareSection
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.BackButton
-import pl.hedrzak.awarefit.ui.component.InfoCard
+import pl.hedrzak.awarefit.ui.component.InfoNote
 import pl.hedrzak.awarefit.ui.component.SheetOption
 
 /** Wersja, prywatność, licencje i zastrzeżenie o zdrowiu. */
@@ -41,7 +39,7 @@ fun AboutScreen(onBack: () -> Unit, onPrivacyClick: () -> Unit, onSourcesClick: 
     val context = LocalContext.current
     val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
     TextScreen(R.string.about_title, onBack) {
-        AwareCard {
+        Section {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Image(painterResource(R.drawable.ic_logo), contentDescription = null, Modifier.size(56.dp))
                 Column(Modifier.weight(1f)) {
@@ -59,15 +57,13 @@ fun AboutScreen(onBack: () -> Unit, onPrivacyClick: () -> Unit, onSourcesClick: 
             }
             Text(stringResource(R.string.about_body), style = MaterialTheme.typography.bodyMedium)
         }
-        OutlinedCard(
-            colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        ) {
+        Divider()
+        Column {
             SheetOption(R.drawable.ic_lock, stringResource(R.string.privacy_title), onPrivacyClick)
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             SheetOption(R.drawable.ic_book, stringResource(R.string.sources_title), onSourcesClick)
         }
-        InfoCard(R.drawable.ic_info, stringResource(R.string.about_health))
+        Divider()
+        Box(Modifier.padding(horizontal = 16.dp)) { InfoNote(R.drawable.ic_info, stringResource(R.string.about_health)) }
     }
 }
 
@@ -75,13 +71,16 @@ fun AboutScreen(onBack: () -> Unit, onPrivacyClick: () -> Unit, onSourcesClick: 
 @Composable
 fun PrivacyScreen(onBack: () -> Unit) = TextScreen(R.string.privacy_title, onBack) {
     Section(R.string.privacy_where_title, R.string.privacy_where)
+    Divider()
     Section(R.string.privacy_what_title, R.string.privacy_what)
+    Divider()
     Section(R.string.privacy_permissions_title, R.string.privacy_permissions)
+    Divider()
     Section(R.string.privacy_delete_title, R.string.privacy_delete)
 }
 
 @Composable
-private fun Section(@StringRes title: Int, @StringRes text: Int) = AwareCard {
+private fun Section(@StringRes title: Int, @StringRes text: Int) = Section {
     Text(
         stringResource(title),
         style = MaterialTheme.typography.titleMedium,
@@ -91,12 +90,19 @@ private fun Section(@StringRes title: Int, @StringRes text: Int) = AwareCard {
 }
 
 @Composable
+private fun Section(content: @Composable ColumnScope.() -> Unit) =
+    Box(Modifier.padding(horizontal = 16.dp)) { AwareSection(content = content) }
+
+@Composable
+private fun Divider() = HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
+
+@Composable
 private fun TextScreen(@StringRes title: Int, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     AwareScaffold(
         topBar = { AwareTopBar(stringResource(title), navigationIcon = { BackButton(onBack) }) },
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             content = content,
         )

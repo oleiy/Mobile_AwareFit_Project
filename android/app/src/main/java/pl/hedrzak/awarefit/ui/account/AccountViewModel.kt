@@ -11,6 +11,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -25,8 +27,12 @@ import kotlinx.coroutines.launch
 import pl.hedrzak.awarefit.appContainer
 import pl.hedrzak.awarefit.data.photo.CameraFile
 import pl.hedrzak.awarefit.data.photo.ProfilePhotos
+import pl.hedrzak.awarefit.data.repository.GuestDataRepository
 import pl.hedrzak.awarefit.data.repository.SessionRepository
 import pl.hedrzak.awarefit.data.repository.UserRepository
+import pl.hedrzak.awarefit.data.repository.WorkoutRepository
+import pl.hedrzak.awarefit.domain.calc.TrainingTotals
+import pl.hedrzak.awarefit.domain.calc.trainingTotals
 import pl.hedrzak.awarefit.domain.model.User
 import pl.hedrzak.awarefit.ui.component.PhotoActions
 
@@ -46,6 +52,8 @@ data class AccountUiState(
 class AccountViewModel(
     private val users: UserRepository,
     sessions: SessionRepository,
+    workouts: WorkoutRepository,
+    guestData: GuestDataRepository,
     private val photos: ProfilePhotos,
     private val camera: CameraFile,
     private val writeScope: CoroutineScope,
@@ -62,6 +70,15 @@ class AccountViewModel(
     ) { state, user, hasActiveSession ->
         state.copy(user = leavingUser ?: user, hasActiveSession = hasActiveSession)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AccountUiState())
+
+    /** Osobno od [uiState], bo liczy się tylko wtedy, gdy panel „Konto” jest otwarty. */
+    val totals: StateFlow<TrainingTotals?> = workouts.observeHistory().map { trainingTotals(it) }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Czy są dane do przeniesienia na konto; jak [totals], liczone przy otwartym panelu. */
+    val hasGuestData: StateFlow<Boolean> = guestData.observeGuestData().map { !it.isEmpty }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     /** Potwierdzenie usunięcia konta; tylko w pamięci. */
     var password by mutableStateOf("")
@@ -150,6 +167,8 @@ class AccountViewModel(
                 AccountViewModel(
                     appContainer.userRepository,
                     appContainer.sessionRepository,
+                    appContainer.workoutRepository,
+                    appContainer.guestDataRepository,
                     appContainer.profilePhotos,
                     appContainer.cameraFile,
                     appContainer.writeScope,

@@ -7,11 +7,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -47,8 +50,12 @@ fun NotificationBell(onClick: () -> Unit, viewModel: NotificationBellViewModel =
             badge = {
                 if (count > 0) {
                     // Liczbę mówi już opis ikony.
-                    Badge(Modifier.clearAndSetSemantics {}) {
-                        Text(if (count > BADGE_MAX) stringResource(R.string.notifications_badge_max, BADGE_MAX) else count.toString())
+                    // Przycisk przycina treść do koła, więc plakietka rośnie z tekstem tylko do pewnej wielkości.
+                    val density = LocalDensity.current
+                    CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.3f))) {
+                        Badge(Modifier.clearAndSetSemantics {}) {
+                            Text(if (count > BADGE_MAX) stringResource(R.string.notifications_badge_max, BADGE_MAX) else count.toString())
+                        }
                     }
                 }
             },

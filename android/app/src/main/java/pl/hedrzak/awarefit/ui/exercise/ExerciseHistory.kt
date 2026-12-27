@@ -6,10 +6,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,7 +26,6 @@ import java.time.LocalDate
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.calc.ExerciseHistoryMonth
 import pl.hedrzak.awarefit.domain.calc.ExercisePerformance
-import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.EmptyState
 import pl.hedrzak.awarefit.ui.component.MonthHeader
 import pl.hedrzak.awarefit.ui.component.NoteText
@@ -64,16 +65,17 @@ fun ExerciseHistory(months: List<ExerciseHistoryMonth>, modifier: Modifier = Mod
                 val count = month.workoutCount
                 MonthHeader(month.month, pluralStringResource(R.plurals.workout_count, count, count))
             }
-            items(month.performances, key = { it.exercise.id }) { PerformanceCard(it) }
+            items(month.performances, key = { it.exercise.id }) { Performance(it) }
         }
     }
 }
 
 @Composable
-private fun PerformanceCard(item: ExercisePerformance) {
+private fun Performance(item: ExercisePerformance) {
     val exercise = item.exercise
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    AwareCard(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        HorizontalDivider(Modifier.padding(bottom = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),

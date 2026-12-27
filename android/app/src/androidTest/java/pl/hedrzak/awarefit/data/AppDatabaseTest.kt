@@ -2,6 +2,7 @@ package pl.hedrzak.awarefit.data
 
 import android.content.Context
 import android.database.sqlite.SQLiteConstraintException
+import android.database.sqlite.SQLiteDatabase
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.flow.first
@@ -142,6 +143,30 @@ class AppDatabaseTest {
         assertEquals(1, count("SELECT COUNT(*) FROM workout WHERE plan_id IS NULL AND plan_name = 'Push A' AND system_name = 'PPL'"))
     }
 
+    @Test
+    fun aktualizacja_do_wersji_5_dodaje_talie_i_zachowuje_pomiary() {
+        execute("INSERT INTO user (id, is_guest, created_at) VALUES (1, 1, 0)")
+        database.close()
+        SQLiteDatabase.openDatabase(context.getDatabasePath(TEST_FILE).path, null, SQLiteDatabase.OPEN_READWRITE).use { old ->
+            old.execSQL("DROP TABLE measurement")
+            old.execSQL(MEASUREMENT_V4)
+            old.execSQL("CREATE INDEX idx_measurement_owner_date ON measurement(owner_user_id, measured_at)")
+            old.execSQL("INSERT INTO measurement (id, owner_user_id, measured_at, weight_kg, waist_cm) VALUES (7, 1, 1000, 82.3, 84)")
+            old.execSQL("INSERT INTO measurement (id, owner_user_id, measured_at, neck_cm) VALUES (8, 1, 2000, 38)")
+            old.version = 4
+        }
+
+        database = AppDatabase.create(context, TEST_FILE)
+        assertEquals(1, count("SELECT COUNT(*) FROM measurement WHERE id = 7 AND weight_kg = 82.3 AND waist_cm = 84 AND narrow_waist_cm IS NULL"))
+        assertEquals(1, count("SELECT COUNT(*) FROM measurement WHERE id = 8 AND neck_cm = 38"))
+        assertEquals(326, count("SELECT COUNT(*) FROM exercise"))
+        assertEquals(0, count("SELECT COUNT(*) FROM pragma_foreign_key_check"))
+        execute("INSERT INTO measurement (owner_user_id, measured_at, narrow_waist_cm) VALUES (1, 3000, 76)")
+        assertThrows(SQLiteConstraintException::class.java) {
+            execute("INSERT INTO measurement (owner_user_id, measured_at) VALUES (1, 4000)")
+        }
+    }
+
     private fun insertOwnExercise(id: Long, ownerId: Long) = execute(
         "INSERT INTO exercise (id, name_pl, equipment_id, movement_pattern_id, log_type_id, owner_user_id) " +
             "VALUES ($id, 'Moje', 1, 1, 1, $ownerId)",
@@ -156,5 +181,23 @@ class AppDatabaseTest {
 
     private companion object {
         const val TEST_FILE = "test.db"
+
+        /** Tabela z poprzedniej wersji bazy. */
+        const val MEASUREMENT_V4 = """
+            CREATE TABLE measurement (
+                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                owner_user_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+                measured_at INTEGER NOT NULL,
+                weight_kg REAL,
+                height_cm REAL,
+                chest_cm REAL,
+                waist_cm REAL,
+                biceps_cm REAL,
+                thigh_cm REAL,
+                hips_cm REAL,
+                neck_cm REAL,
+                CHECK (COALESCE(weight_kg, height_cm, chest_cm, waist_cm, biceps_cm, thigh_cm, hips_cm, neck_cm) IS NOT NULL)
+            )
+        """
     }
 }

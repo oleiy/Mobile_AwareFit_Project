@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import pl.hedrzak.awarefit.data.db.AppDatabase
 import pl.hedrzak.awarefit.data.db.dao.ExerciseMuscleRow
 import pl.hedrzak.awarefit.data.db.dao.ExerciseRow
@@ -77,6 +78,8 @@ class ExerciseRepository(
                 )
             }
         }
+
+    fun observeMuscleGroups(): Flow<List<MuscleGroup>> = dao.observeGroups().map { groups -> groups.map { it.toModel() } }
 
     /** Partie i funkcje wszystkich ćwiczeń, do balansu. */
     fun observeMuscleProfile(): Flow<MuscleProfile> = combine(

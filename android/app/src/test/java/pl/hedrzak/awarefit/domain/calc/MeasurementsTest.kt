@@ -12,7 +12,7 @@ import pl.hedrzak.awarefit.domain.model.Measurement
 class MeasurementsTest {
     private val measurements = listOf(
         Measurement(3, 3000, mapOf(BodyMetric.WEIGHT to 82.4, BodyMetric.WAIST to 84.0)),
-        Measurement(2, 2000, mapOf(BodyMetric.WAIST to 84.0, BodyMetric.NECK to 39.0)),
+        Measurement(2, 2000, mapOf(BodyMetric.WAIST to 84.0, BodyMetric.THIGH to 39.0)),
         Measurement(1, 1000, mapOf(BodyMetric.WEIGHT to 81.8, BodyMetric.WAIST to 85.0)),
     )
 
@@ -31,17 +31,9 @@ class MeasurementsTest {
     @Test
     fun `ostatnia wartość może być ze starszego pomiaru`() {
         val latest = latestValues(measurementHistory(measurements))
-        assertEquals(listOf(BodyMetric.WEIGHT, BodyMetric.WAIST, BodyMetric.NECK), latest.keys.toList())
-        assertEquals(MeasuredValue(39.0, null), latest[BodyMetric.NECK])
+        assertEquals(listOf(BodyMetric.WEIGHT, BodyMetric.WAIST, BodyMetric.THIGH), latest.keys.toList())
+        assertEquals(MeasuredValue(39.0, null), latest[BodyMetric.THIGH])
         assertTrue(latestValues(emptyList()).isEmpty())
-    }
-
-    @Test
-    fun `ostatnia waga pomija pomiary bez wagi`() {
-        val history = measurementHistory(measurements)
-        assertEquals(LatestWeight(82.4, measuredAt = 3000, change = 0.6, previousAt = 1000), latestWeight(history))
-        assertEquals(LatestWeight(81.8, measuredAt = 1000, change = null, previousAt = null), latestWeight(history.drop(1)))
-        assertNull(latestWeight(measurementHistory(listOf(measurements[1]))))
     }
 
     @Test

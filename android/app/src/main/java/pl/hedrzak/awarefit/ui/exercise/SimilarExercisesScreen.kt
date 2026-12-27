@@ -31,8 +31,8 @@ import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.calc.similarExercises
 import pl.hedrzak.awarefit.domain.model.MuscleFunction
 import pl.hedrzak.awarefit.ui.component.AwareButton
-import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.AwareScaffold
+import pl.hedrzak.awarefit.ui.component.AwareSection
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.BackButton
 import pl.hedrzak.awarefit.ui.component.EmptyState
@@ -81,7 +81,7 @@ fun SimilarExercisesScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
         ) {
-            item(key = "replaced") { ReplacedCard(replacedName, functions) }
+            item(key = "replaced") { Replaced(replacedName, functions) }
             if (exercises.isEmpty()) {
                 item(key = "empty") {
                     Empty(
@@ -120,9 +120,9 @@ fun SimilarExercisesScreen(
 }
 
 @Composable
-private fun ReplacedCard(name: String, functions: List<MuscleFunction>) {
+private fun Replaced(name: String, functions: List<MuscleFunction>) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    AwareCard {
+    AwareSection {
         Column(Modifier.semantics(mergeDescendants = true) {}) {
             Text(stringResource(R.string.swap_replaced), style = MaterialTheme.typography.bodySmall, color = muted)
             Text(name, style = MaterialTheme.typography.titleMedium)

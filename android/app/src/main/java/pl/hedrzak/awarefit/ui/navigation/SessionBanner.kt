@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -81,13 +82,26 @@ fun SessionBanner(session: SessionBannerUi, viewModel: SessionBannerViewModel, o
                     containerColor = colors.primaryContainer,
                     contentColor = colors.onPrimaryContainer,
                 ),
-            ) {
-                Icon(
-                    painterResource(if (session.isPaused) R.drawable.ic_play else R.drawable.ic_pause),
-                    stringResource(if (session.isPaused) R.string.banner_resume else R.string.banner_pause),
-                )
-            }
+            ) { PauseIcon(session.isPaused) }
         }
+    }
+}
+
+@Composable
+internal fun PauseIcon(isPaused: Boolean) = Icon(
+    painterResource(if (isPaused) R.drawable.ic_play else R.drawable.ic_pause),
+    stringResource(if (isPaused) R.string.banner_resume else R.string.banner_pause),
+)
+
+/** Czas treningu, a obok trwająca przerwa; na karcie Startu, gdzie paska nie ma. */
+@Composable
+internal fun SessionTime(viewModel: SessionBannerViewModel) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val rest by viewModel.rest.collectAsStateWithLifecycle()
+    val session = state.session ?: return
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+        ElapsedText(isPaused = false, viewModel)
+        rest?.let { RestText(it, session) }
     }
 }
 
@@ -154,7 +168,7 @@ private fun SecondLine(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** „Przerwa 01:12 · seria 2 z 4”, z samą przerwą w kolorze akcentu. */
+/** „Przerwa 01:12, seria 2 z 4”, z samą przerwą w kolorze akcentu. */
 @Composable
 private fun RestText(rest: RestUi, session: SessionBannerUi) {
     val accent = MaterialTheme.colorScheme.primary

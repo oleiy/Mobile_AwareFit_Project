@@ -47,6 +47,7 @@ fun RecordSheet(exercise: WorkoutExercise, setId: Long, records: List<PersonalRe
             )
             records.forEach { record ->
                 RecordRow(
+                    type = record.type,
                     title = recordName(record.type, record.logType),
                     subtitle = stringResource(
                         R.string.record_sheet_previous,

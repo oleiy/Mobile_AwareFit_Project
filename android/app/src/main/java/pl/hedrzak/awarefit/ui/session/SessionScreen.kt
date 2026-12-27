@@ -54,7 +54,6 @@ import pl.hedrzak.awarefit.domain.calc.reorderable
 import pl.hedrzak.awarefit.domain.model.SetField
 import pl.hedrzak.awarefit.domain.model.WorkoutExercise
 import pl.hedrzak.awarefit.ui.component.AwareButton
-import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.AwareScaffold
 import pl.hedrzak.awarefit.ui.component.CheckBadge
 import pl.hedrzak.awarefit.ui.component.ConfirmDialog
@@ -63,6 +62,7 @@ import pl.hedrzak.awarefit.ui.component.EmptyState
 import pl.hedrzak.awarefit.ui.component.IconLabel
 import pl.hedrzak.awarefit.ui.component.LocalExerciseInfo
 import pl.hedrzak.awarefit.ui.component.NoteDialog
+import pl.hedrzak.awarefit.ui.component.PlanSurface
 import pl.hedrzak.awarefit.ui.component.ReorderItem
 import pl.hedrzak.awarefit.ui.component.ReorderScreen
 import pl.hedrzak.awarefit.ui.component.RestTimeSheet
@@ -70,6 +70,7 @@ import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.component.SetFocus
 import pl.hedrzak.awarefit.ui.component.Stats
 import pl.hedrzak.awarefit.ui.component.SystemNameText
+import pl.hedrzak.awarefit.ui.component.overlap
 import pl.hedrzak.awarefit.ui.component.setsAndTotalText
 import pl.hedrzak.awarefit.ui.exercise.SwapSheet
 import pl.hedrzak.awarefit.ui.format.formatDuration
@@ -216,6 +217,7 @@ fun SessionScreen(
                         ExerciseCard(
                             item = item,
                             number = index + 1,
+                            hasDivider = !item.isExpanded && state.exercises.getOrNull(index + 1)?.isExpanded == false,
                             isRestHost = item.exercise.id == state.restHostId,
                             focus = state.focus,
                             records = state.records,
@@ -243,7 +245,7 @@ fun SessionScreen(
                     }
                     item(key = "actions") {
                         Column {
-                            FilledTonalButton(onClick = onAddExerciseClick, modifier = Modifier.fillMaxWidth()) {
+                            FilledTonalButton(onClick = onAddExerciseClick, modifier = Modifier.overlap(bottom = 0.dp).fillMaxWidth()) {
                                 IconLabel(R.drawable.ic_add, stringResource(R.string.session_add_exercise))
                             }
                             DiscardButton { dialog = SessionDialog.DISCARD }
@@ -330,7 +332,7 @@ fun SessionScreen(
         NoteDialog(
             title = stringResource(R.string.session_note),
             name = listOfNotNull(state.planName ?: stringResource(R.string.start_empty_workout), state.systemName)
-                .joinToString(" · "),
+                .joinToString(),
             initialNote = state.note.orEmpty(),
             onSave = {
                 isWorkoutNoteOpen = false
@@ -554,7 +556,7 @@ private fun EmptySession(title: String, onAddClick: () -> Unit, onDiscardClick: 
 /** Nazwa planu, system i postęp (E1). Przewija się z listą, żeby nie zabierać miejsca seriom. */
 @Composable
 private fun PlanHeader(name: String, state: SessionUiState) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.padding(horizontal = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Column {
             Text(name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -578,7 +580,7 @@ private fun PlanHeader(name: String, state: SessionUiState) {
 /** Cały plan wykonany (E4). */
 @Composable
 private fun PlanCompletedCard(state: SessionUiState, viewModel: SessionViewModel, onFinishClick: () -> Unit) {
-    AwareCard {
+    PlanSurface {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             CheckBadge(contentDescription = null)
             Text(
@@ -593,12 +595,12 @@ private fun PlanCompletedCard(state: SessionUiState, viewModel: SessionViewModel
         }
         val elapsed by viewModel.elapsed.collectAsStateWithLifecycle()
         Stats(
-            formatDuration(elapsed) to stringResource(R.string.summary_time),
+            formatDuration(elapsed) to stringResource(R.string.history_time),
             formatNumber(state.doneSetCount) to stringResource(R.string.summary_sets),
             stringResource(R.string.value_kg, formatNumber(state.volumeKg, maxDecimals = 0)) to
                 stringResource(R.string.session_volume),
         )
-        AwareButton(onFinishClick, Modifier.fillMaxWidth()) { Text(stringResource(R.string.session_finish_workout)) }
+        AwareButton(onFinishClick, Modifier.overlap().fillMaxWidth()) { Text(stringResource(R.string.session_finish_workout)) }
     }
 }
 

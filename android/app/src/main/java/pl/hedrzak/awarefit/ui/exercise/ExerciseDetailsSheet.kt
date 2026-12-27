@@ -14,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -39,7 +40,7 @@ import androidx.compose.ui.unit.dp
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.model.ExerciseDetails
 import pl.hedrzak.awarefit.ui.component.AwareButton
-import pl.hedrzak.awarefit.ui.component.AwareCard
+import pl.hedrzak.awarefit.ui.component.AwareSection
 import pl.hedrzak.awarefit.ui.component.MenuOption
 import pl.hedrzak.awarefit.ui.component.OptionsMenu
 import pl.hedrzak.awarefit.ui.component.RecordRow
@@ -143,7 +144,11 @@ private fun TabContent(modifier: Modifier, content: @Composable ColumnScope.() -
 private fun Info(details: ExerciseDetails, results: ExerciseResults?, modifier: Modifier) {
     TabContent(modifier) {
         Bests(details, results)
-        if (!results?.progress.isNullOrEmpty()) ExerciseProgressCard(results.progress, details.logType)
+        Divider()
+        if (!results?.progress.isNullOrEmpty()) {
+            ExerciseProgressSection(results.progress, details.logType)
+            Divider()
+        }
         Muscles(details)
     }
 }
@@ -152,13 +157,14 @@ private fun Info(details: ExerciseDetails, results: ExerciseResults?, modifier: 
 private fun HowTo(details: ExerciseDetails, modifier: Modifier) {
     TabContent(modifier) {
         Drawings(details)
-        SheetCard(stringResource(R.string.details_instruction)) {
+        SheetSection(stringResource(R.string.details_instruction)) {
             if (details.instructionSteps.isEmpty()) Missing()
             details.instructionSteps.forEachIndexed { index, step ->
                 Text("${index + 1}. $step", style = MaterialTheme.typography.bodyMedium)
             }
         }
-        SheetCard(stringResource(R.string.details_tip), icon = R.drawable.ic_tip) {
+        Divider()
+        SheetSection(stringResource(R.string.details_tip), icon = R.drawable.ic_tip) {
             val tip = details.tip
             if (tip == null) Missing() else Text(tip, style = MaterialTheme.typography.bodyMedium)
         }
@@ -168,7 +174,7 @@ private fun HowTo(details: ExerciseDetails, modifier: Modifier) {
 @Composable
 private fun Drawings(details: ExerciseDetails) {
     if (details.imagePaths.isEmpty()) {
-        SheetCard(stringResource(if (details.isOwn) R.string.exercise_photo else R.string.details_drawing)) { Missing() }
+        SheetSection(stringResource(if (details.isOwn) R.string.exercise_photo else R.string.details_drawing)) { Missing() }
         return
     }
     ExerciseDrawings(details.name, details.imagePaths)
@@ -177,9 +183,9 @@ private fun Drawings(details: ExerciseDetails) {
 /** Najlepsze wyniki z datą, także z pierwszego treningu. */
 @Composable
 private fun Bests(details: ExerciseDetails, results: ExerciseResults?) {
-    SheetCard(stringResource(R.string.details_records)) {
+    SheetSection(stringResource(R.string.details_records)) {
         // Do wczytania historii sam nagłówek, żeby nie mignęło, że wyników nie ma.
-        if (results == null) return@SheetCard
+        if (results == null) return@SheetSection
         if (results.bests.isEmpty()) {
             Text(
                 stringResource(R.string.details_records_empty),
@@ -189,6 +195,7 @@ private fun Bests(details: ExerciseDetails, results: ExerciseResults?) {
         }
         results.bests.forEach { (type, best) ->
             RecordRow(
+                type = type,
                 title = recordName(type, details.logType),
                 subtitle = formatDate(best.startedAt),
                 value = recordValueText(type, best.value, details.logType),
@@ -199,10 +206,10 @@ private fun Bests(details: ExerciseDetails, results: ExerciseResults?) {
 
 @Composable
 private fun Muscles(details: ExerciseDetails) {
-    SheetCard(stringResource(R.string.details_muscles)) {
+    SheetSection(stringResource(R.string.details_muscles)) {
         if (details.isCardio) {
             Text(stringResource(R.string.exercises_cardio), style = MaterialTheme.typography.bodyMedium)
-            return@SheetCard
+            return@SheetSection
         }
         MuscleList(stringResource(R.string.details_primary), details.primaryMuscles, isPrimary = true)
         MuscleList(stringResource(R.string.details_secondary), details.secondaryMuscles, isPrimary = false)
@@ -239,8 +246,8 @@ private fun MuscleList(title: String, muscles: List<String>, isPrimary: Boolean)
 }
 
 @Composable
-fun SheetCard(title: String, icon: Int? = null, content: @Composable ColumnScope.() -> Unit) {
-    AwareCard(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
+fun SheetSection(title: String, icon: Int? = null, content: @Composable ColumnScope.() -> Unit) {
+    AwareSection {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (icon != null) {
                 Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
@@ -254,6 +261,9 @@ fun SheetCard(title: String, icon: Int? = null, content: @Composable ColumnScope
         content()
     }
 }
+
+@Composable
+private fun Divider() = HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
 @Composable
 private fun Missing() {

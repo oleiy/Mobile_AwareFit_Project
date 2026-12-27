@@ -37,7 +37,6 @@ private fun glow(color: Color, alpha: Float, center: Offset, radius: Float): Bru
 class AwarePalette internal constructor(
     /** Kolor kart; ten sam mają paski górny i dolny. */
     card: Color,
-    accent: Color,
     val backgroundBase: Color,
     /** Siła poświat w tle, u góry i na dole. */
     private val topGlow: Float,
@@ -48,31 +47,26 @@ class AwarePalette internal constructor(
     val onRecord: Color,
     /** „Powyżej zakresu” w balansie. */
     val above: Color,
-    /** Ile indygo jest na końcu karty planu na dziś. */
-    planTint: Float,
+    /** Karta planu: jedyna wypełniona kolorem, bo to z niej zaczyna się trening. */
+    val planCard: Color,
+    /** Ciało na sylwetce leżącej na [planCard]. */
+    val planFigure: Color,
+    /** Słupki wykresu objętości poza wyróżnionym; kontrast z tłem 3:1. */
+    val bar: Color,
     /** Pliki rysunków ćwiczeń są białe; puste = bez zmian. */
     val drawingFilter: ColorFilter?,
     /** Pliki sylwetek mają kolory ciemnego motywu; puste = bez zmian. */
     val muscleFilter: ColorFilter?,
     /** Części ciała bez partii na mapie mięśni. */
     val bodyMap: Color,
+    /** Ciało na małej sylwetce, prosto na tle. */
+    val figure: Color,
     private val muscleLevels: Map<SetLevel, Color>,
 ) {
     val surfaceBar = card
 
-    /** Tło zapisanej serii; przezroczyste, bo karta bywa w dwóch odcieniach. */
-    val savedSet = accent.copy(alpha = 0.10f)
-
-    /** Karta planu na dziś: z koloru karty w indygo jak w tle; tekst zachowuje na nim kontrast ponad 5:1. */
-    val planGradient = Brush.linearGradient(0.25f to card, 1f to lerp(card, Indigo, planTint))
-
     /** Mapa mięśni: im więcej serii, tym kolor mocniej odcina się od karty. */
     fun muscleLevel(level: SetLevel): Color = muscleLevels.getValue(level)
-
-    private val barColors = listOf(accent, Violet)
-
-    /** Słupek wykresu: od fioletu u podstawy do `primary` na szczycie. Oba końce mają na karcie kontrast ponad 3:1. */
-    fun barGradient(top: Float, bottom: Float): Brush = Brush.verticalGradient(barColors, top, bottom)
 
     /** Tylko ozdoba: logo. */
     val brandGradient = Brush.horizontalGradient(0f to Cyan, 0.55f to Blue, 1f to Violet)

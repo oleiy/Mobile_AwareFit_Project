@@ -118,6 +118,7 @@ fun TrainingScreen(
             key(system?.id, state.today) {
                 PlanPager(
                     plans = state.plans,
+                    groups = state.muscles.groups,
                     today = state.today,
                     knownIds = knownIds,
                     onPlanShown = { shownPlanId = it },

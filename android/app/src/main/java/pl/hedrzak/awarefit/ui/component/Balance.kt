@@ -55,7 +55,7 @@ fun BalanceStatusText(status: BalanceStatus, text: String, modifier: Modifier = 
     }
 }
 
-/** „Poniżej zakresu · cel 10–20”. */
+/** „Poniżej zakresu, cel 10–20”. */
 @Composable
 fun balanceStatusText(status: BalanceStatus, target: IntRange): String = stringResource(
     R.string.balance_status_target,
@@ -83,8 +83,13 @@ fun balanceSetsText(sets: Double): String {
 
 /** Pasek serii; ramka pokazuje zakres celu. Te same liczby są w tekście obok, więc czytnik go pomija. */
 @Composable
-fun BalanceBar(fraction: Float, color: Color, modifier: Modifier = Modifier, target: ClosedFloatingPointRange<Float>? = null) {
-    val track = MaterialTheme.colorScheme.outlineVariant
+fun BalanceBar(
+    fraction: Float,
+    color: Color,
+    modifier: Modifier = Modifier,
+    target: ClosedFloatingPointRange<Float>? = null,
+    track: Color = MaterialTheme.colorScheme.outlineVariant,
+) {
     val outline = MaterialTheme.colorScheme.outline
     Canvas(modifier.fillMaxWidth().height(12.dp)) {
         val barHeight = 8.dp.toPx()

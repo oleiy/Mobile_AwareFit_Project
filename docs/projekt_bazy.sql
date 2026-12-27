@@ -176,12 +176,13 @@ CREATE TABLE measurement (
     weight_kg REAL,
     height_cm REAL,
     chest_cm REAL,
-    waist_cm REAL,
+    waist_cm REAL, -- pas, na wysokości pępka
+    narrow_waist_cm REAL, -- talia, w najwęższym miejscu (wersja 5)
     biceps_cm REAL,
     thigh_cm REAL,
     hips_cm REAL,
-    neck_cm REAL,
-    CHECK (COALESCE(weight_kg, height_cm, chest_cm, waist_cm, biceps_cm, thigh_cm, hips_cm, neck_cm) IS NOT NULL)
+    neck_cm REAL, -- od wersji 5 nieużywane, zostaje dla dawnych wartości
+    CHECK (COALESCE(weight_kg, height_cm, chest_cm, waist_cm, narrow_waist_cm, biceps_cm, thigh_cm, hips_cm, neck_cm) IS NOT NULL)
 );
 CREATE INDEX idx_measurement_owner_date ON measurement(owner_user_id, measured_at);
 

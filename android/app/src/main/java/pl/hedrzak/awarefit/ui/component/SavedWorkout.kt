@@ -16,7 +16,7 @@ import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.calc.ExerciseTotal
 import pl.hedrzak.awarefit.domain.model.WorkoutExercise
 
-private val THUMBNAIL_SIZE = 56.dp
+private val THUMBNAIL_SIZE = 48.dp
 
 /** Nazwy partii; w całej aplikacji w `primary`. */
 @Composable
@@ -32,12 +32,12 @@ fun GroupNamesText(names: List<String>, modifier: Modifier = Modifier) {
 
 /** Partie główne wszystkich ćwiczeń treningu. */
 @Composable
-fun WorkoutGroupsText(exercises: List<WorkoutExercise>) {
+fun workoutGroupNames(exercises: List<WorkoutExercise>): List<String> {
     val cardio = stringResource(R.string.exercises_cardio)
-    GroupNamesText(exercises.flatMap { if (it.isCardio) listOf(cardio) else it.groupNames }.distinct())
+    return exercises.flatMap { if (it.isCardio) listOf(cardio) else it.groupNames }.distinct()
 }
 
-/** Nagłówek zapisanego ćwiczenia: rysunek, nazwa, partia oraz serie z sumą. */
+/** Nagłówek zapisanego ćwiczenia: rysunek, nazwa, a pod nią partia i serie z sumą. */
 @Composable
 fun SavedExerciseHeader(exercise: WorkoutExercise, total: ExerciseTotal, modifier: Modifier = Modifier) {
     Row(
@@ -50,12 +50,11 @@ fun SavedExerciseHeader(exercise: WorkoutExercise, total: ExerciseTotal, modifie
         Column(Modifier.weight(1f)) {
             Text(
                 exercise.name,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.semantics { heading() },
             )
-            GroupLabel(exercise.isCardio, exercise.groupNames)
             Text(
-                setsAndTotalText(exercise.sets.size, total, exercise.logType),
+                (workoutGroupNames(listOf(exercise)) + setsAndTotalText(exercise.sets.size, total, exercise.logType)).joinToString(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -57,14 +57,15 @@ import pl.hedrzak.awarefit.domain.validation.PLAN_NAME_MAX
 import pl.hedrzak.awarefit.ui.balance.BalanceSheet
 import pl.hedrzak.awarefit.ui.balance.dayBalance
 import pl.hedrzak.awarefit.ui.balance.systemBalance
+import pl.hedrzak.awarefit.ui.component.AddSetButton
 import pl.hedrzak.awarefit.ui.component.AwareButton
-import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.AwareScaffold
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.BackButton
 import pl.hedrzak.awarefit.ui.component.ConfirmDialog
 import pl.hedrzak.awarefit.ui.component.CountedTextField
 import pl.hedrzak.awarefit.ui.component.EmptyState
+import pl.hedrzak.awarefit.ui.component.ExerciseItem
 import pl.hedrzak.awarefit.ui.component.ExerciseThumbnail
 import pl.hedrzak.awarefit.ui.component.GroupLabel
 import pl.hedrzak.awarefit.ui.component.IconLabel
@@ -79,6 +80,8 @@ import pl.hedrzak.awarefit.ui.component.RestTimeSheet
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.component.UndoEffect
 import pl.hedrzak.awarefit.ui.component.WeekdayPicker
+import pl.hedrzak.awarefit.ui.component.openThumbnailSize
+import pl.hedrzak.awarefit.ui.component.overlap
 import pl.hedrzak.awarefit.ui.component.rememberGuardedBack
 import pl.hedrzak.awarefit.ui.format.formatCountdown
 
@@ -195,9 +198,11 @@ fun PlanEditScreen(
                     )
                 }
                 itemsIndexed(plan.exercises, key = { _, it -> it.id }) { index, exercise ->
-                    // Jedna karta dla obu stanów, bo inaczej nie miałaby skąd się rozwijać.
-                    AwareCard(isExpandable = true) {
-                        if (exercise.id == state.expandedId) {
+                    // Jeden element dla obu stanów, bo inaczej nie miałby skąd się rozwijać.
+                    val isExpanded = exercise.id == state.expandedId
+                    val next = plan.exercises.getOrNull(index + 1)
+                    ExerciseItem(isExpanded, hasDivider = !isExpanded && next != null && next.id != state.expandedId) {
+                        if (isExpanded) {
                             ExpandedContent(
                                 exercise = exercise,
                                 state = state,
@@ -223,7 +228,7 @@ fun PlanEditScreen(
                     }
                 }
                 item(key = "add") {
-                    FilledTonalButton(onAddClick, Modifier.fillMaxWidth()) {
+                    FilledTonalButton(onAddClick, Modifier.overlap().fillMaxWidth()) {
                         IconLabel(R.drawable.ic_add, stringResource(R.string.session_add_exercise))
                     }
                 }
@@ -372,7 +377,7 @@ private fun ExpandedContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val openInfo = LocalExerciseInfo.current
-            ExerciseThumbnail(exercise.imagePath, 64.dp, exercise.name, { openInfo(exercise.exerciseId) })
+            ExerciseThumbnail(exercise.imagePath, openThumbnailSize, exercise.name, { openInfo(exercise.exerciseId) })
             Column(Modifier.weight(1f)) {
                 Text(
                     exercise.name,
@@ -432,11 +437,5 @@ private fun ExpandedContent(
             onRevealed = viewModel::onSetRevealed,
         )
     }
-    OutlinedButton(
-        onClick = { viewModel.onAddSet(exercise.id) },
-        modifier = Modifier.fillMaxWidth(),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
-    ) {
-        IconLabel(R.drawable.ic_add, stringResource(R.string.session_add_set))
-    }
+    AddSetButton({ viewModel.onAddSet(exercise.id) }, isLastInCard = true)
 }

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -36,13 +35,15 @@ import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.model.PersonalRecord
 import pl.hedrzak.awarefit.domain.model.WorkoutExercise
 import pl.hedrzak.awarefit.ui.component.AddNoteButton
-import pl.hedrzak.awarefit.ui.component.AwareCard
+import pl.hedrzak.awarefit.ui.component.AddSetButton
 import pl.hedrzak.awarefit.ui.component.CheckBadge
 import pl.hedrzak.awarefit.ui.component.EditableNote
+import pl.hedrzak.awarefit.ui.component.ExerciseItem
 import pl.hedrzak.awarefit.ui.component.ExerciseThumbnail
 import pl.hedrzak.awarefit.ui.component.GroupLabel
 import pl.hedrzak.awarefit.ui.component.IconLabel
 import pl.hedrzak.awarefit.ui.component.LocalExerciseInfo
+import pl.hedrzak.awarefit.ui.component.NoteOverlap
 import pl.hedrzak.awarefit.ui.component.NumberedExerciseRow
 import pl.hedrzak.awarefit.ui.component.SessionSetActions
 import pl.hedrzak.awarefit.ui.component.SetFocus
@@ -50,17 +51,17 @@ import pl.hedrzak.awarefit.ui.component.SetTable
 import pl.hedrzak.awarefit.ui.component.SetTableActions
 import pl.hedrzak.awarefit.ui.component.SkipBadge
 import pl.hedrzak.awarefit.ui.component.TimeText
+import pl.hedrzak.awarefit.ui.component.openThumbnailSize
 import pl.hedrzak.awarefit.ui.component.setsAndTotalText
 import pl.hedrzak.awarefit.ui.format.formatCountdown
 import pl.hedrzak.awarefit.ui.plan.shortTargetText
-
-/** Rysunek jest tylko na otwartej karcie; zwinięta pokazuje sam znak ukończenia. */
-private val THUMBNAIL_SIZE = 64.dp
 
 @Composable
 internal fun ExerciseCard(
     item: SessionExerciseUi,
     number: Int,
+    /** Linia pod wierszem, gdy pod nim też jest wiersz, a nie otwarte ćwiczenie. */
+    hasDivider: Boolean,
     isRestHost: Boolean,
     focus: SetFocus?,
     records: List<PersonalRecord>,
@@ -72,7 +73,7 @@ internal fun ExerciseCard(
     onRestClick: (isRunning: Boolean) -> Unit,
 ) {
     val exercise = item.exercise
-    AwareCard(isExpandable = true) {
+    ExerciseItem(isOpen = item.isExpanded, hasDivider = hasDivider) {
         if (exercise.isSkipped) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 SkipBadge()
@@ -104,7 +105,7 @@ internal fun ExerciseCard(
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 val openInfo = LocalExerciseInfo.current
-                ExerciseThumbnail(exercise.imagePath, THUMBNAIL_SIZE, exercise.name, { openInfo(exercise.exerciseId) })
+                ExerciseThumbnail(exercise.imagePath, openThumbnailSize, exercise.name, { openInfo(exercise.exerciseId) })
                 Column(Modifier.weight(1f)) {
                     Text(
                         exercise.name,
@@ -118,15 +119,21 @@ internal fun ExerciseCard(
             }
         }
         if (item.isExpanded) {
+            exercise.note?.let {
+                EditableNote(
+                    it,
+                    onEdit = onNoteClick,
+                    onDelete = { viewModel.onExerciseNoteChange(exercise.id, "") },
+                    // Mały przycisk pod spodem ma jeszcze 8 dp własnego pola dotyku.
+                    bottomOverlap = NoteOverlap + 8.dp,
+                )
+            }
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 RestButton(exercise, isExpanded = true, isRestHost, viewModel, onRestClick)
                 if (exercise.note == null) AddNoteButton(onNoteClick)
-            }
-            exercise.note?.let {
-                EditableNote(it, onEdit = onNoteClick, onDelete = { viewModel.onExerciseNoteChange(exercise.id, "") })
             }
         } else {
             RestButton(exercise, isExpanded = false, isRestHost, viewModel, onRestClick)
@@ -149,13 +156,7 @@ internal fun ExerciseCard(
             }
             // Po usunięciu ostatniej serii same nagłówki nic by nie mówiły.
             if (exercise.sets.isNotEmpty()) SetTable(exercise, actions = actions, focus = focus, records = records)
-            OutlinedButton(
-                onClick = { viewModel.onAddSet(exercise.id) },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
-            ) {
-                IconLabel(R.drawable.ic_add, stringResource(R.string.session_add_set))
-            }
+            AddSetButton({ viewModel.onAddSet(exercise.id) }, isLastInCard = true)
         }
     }
 }
@@ -170,7 +171,7 @@ private fun RestoreButton(onClick: () -> Unit) {
 }
 
 /**
- * Przerwa ćwiczenia: jej długość, a gdy odlicza, pozostały czas. Zwinięta karta pokazuje tylko trwającą.
+ * Przerwa ćwiczenia: jej długość, a gdy odlicza, pozostały czas. Zwinięte ćwiczenie pokazuje tylko trwającą.
  * Osobny element, żeby co sekundę nie odświeżała się cała karta.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -212,7 +213,7 @@ private fun RestButton(
     }
 }
 
-/** ⋮ karty; sama ikona stoi 16 dp od krawędzi, a cel dotyku wchodzi na margines karty. */
+/** ⋮ ćwiczenia; sama ikona stoi równo z treścią, a cel dotyku wchodzi na margines. */
 @Composable
 private fun RowScope.OptionsButton(name: String, onClick: () -> Unit, isAtTop: Boolean) {
     IconButton(
@@ -220,7 +221,8 @@ private fun RowScope.OptionsButton(name: String, onClick: () -> Unit, isAtTop: B
         modifier = if (isAtTop) {
             Modifier.align(Alignment.Top).offset(x = 12.dp, y = (-12).dp)
         } else {
-            Modifier.offset(x = 12.dp)
+            // Zwinięty wiersz ma węższy margines.
+            Modifier.offset(x = 8.dp)
         },
     ) {
         Icon(
@@ -249,7 +251,7 @@ private fun CompletedHeader(item: SessionExerciseUi, onClick: () -> Unit, modifi
             val openInfo = LocalExerciseInfo.current
             ExerciseThumbnail(
                 item.exercise.imagePath,
-                THUMBNAIL_SIZE,
+                openThumbnailSize,
                 item.exercise.name,
                 { openInfo(item.exercise.exerciseId) },
                 isChecked = true,
@@ -291,17 +293,17 @@ internal fun waitingText(exercise: WorkoutExercise): String {
         target == null -> pluralStringResource(R.plurals.set_count, count, count)
         else -> null
     }
-    return listOfNotNull(target, sets).joinToString(" · ")
+    return listOfNotNull(target, sets).joinToString()
 }
 
-/** „Pominięte · 2 z 4 serii”; bez zatwierdzonych serii samo „Pominięte”. */
+/** „Pominięte, 2 z 4 serii”; bez zatwierdzonych serii samo „Pominięte”. */
 @Composable
 internal fun skippedText(exercise: WorkoutExercise): String {
     val doneCount = exercise.doneSets.size
     return listOfNotNull(
         stringResource(R.string.session_skipped),
         if (doneCount == 0) null else stringResource(R.string.session_sets_done, doneCount, exercise.sets.size),
-    ).joinToString(" · ")
+    ).joinToString()
 }
 
 @Composable

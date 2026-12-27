@@ -2,6 +2,7 @@ package pl.hedrzak.awarefit.ui.progress
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,17 +34,21 @@ import pl.hedrzak.awarefit.domain.calc.MonthProgress
 import pl.hedrzak.awarefit.domain.calc.MonthSummary
 import pl.hedrzak.awarefit.domain.model.PersonalRecord
 import pl.hedrzak.awarefit.domain.model.TrainedGroup
-import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.AwareScaffold
+import pl.hedrzak.awarefit.ui.component.AwareSection
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.BackButton
 import pl.hedrzak.awarefit.ui.component.GroupNamesText
 import pl.hedrzak.awarefit.ui.component.NameValueRow
-import pl.hedrzak.awarefit.ui.component.Stats
+import pl.hedrzak.awarefit.ui.component.PlanSurface
+import pl.hedrzak.awarefit.ui.component.RecordTypeBadge
+import pl.hedrzak.awarefit.ui.component.StatItem
+import pl.hedrzak.awarefit.ui.component.StatPanel
 import pl.hedrzak.awarefit.ui.component.balanceSetsText
 import pl.hedrzak.awarefit.ui.component.recordGainText
 import pl.hedrzak.awarefit.ui.component.recordValueText
 import pl.hedrzak.awarefit.ui.component.shortName
+import pl.hedrzak.awarefit.ui.component.tonnesText
 import pl.hedrzak.awarefit.ui.format.formatDuration
 import pl.hedrzak.awarefit.ui.format.formatMonth
 import pl.hedrzak.awarefit.ui.format.formatNumber
@@ -66,29 +72,24 @@ fun MonthSummaryScreen(
             HeaderCard(month)
             // Treningi mogły zniknąć, zanim ekran się odświeżył.
             if (month.workoutCount == 0) return@Column
-            Stats(
-                *listOfNotNull(
-                    if (month.volumeKg > 0) {
-                        stringResource(R.string.value_tonnes, formatNumber(month.volumeKg / 1000, maxDecimals = 1)) to
-                            stringResource(R.string.session_volume)
-                    } else {
-                        null
-                    },
-                    formatDuration(month.durationSeconds) to stringResource(R.string.history_time),
-                    formatNumber(month.setCount) to stringResource(R.string.summary_sets),
-                ).toTypedArray(),
-            )
-            month.bestRecord?.let { RecordCard(it, month.recordCount) }
-            month.topGroup?.let { GroupCard(it) }
-            month.bestProgress?.let { ProgressCard(it) }
-            ComparisonCard(month)
+            val sets = StatItem(formatNumber(month.setCount), stringResource(R.string.summary_sets))
+            val time = StatItem(formatDuration(month.durationSeconds), stringResource(R.string.history_time))
+            if (month.volumeKg > 0) {
+                StatPanel(StatItem(tonnesText(month.volumeKg), stringResource(R.string.session_volume)), listOf(time, sets))
+            } else {
+                StatPanel(sets, listOf(time))
+            }
+            month.bestRecord?.let { BestRecord(it, month.recordCount) }
+            month.topGroup?.let { TopGroup(it) }
+            month.bestProgress?.let { BestProgress(it) }
+            Comparison(month)
         }
     }
 }
 
 @Composable
 private fun HeaderCard(summary: MonthSummary) {
-    AwareCard(background = AwareColors.planGradient) {
+    PlanSurface {
         Column(Modifier.semantics(mergeDescendants = true) { heading() }) {
             Text(formatMonth(summary.month), style = MaterialTheme.typography.headlineMedium)
             MutedText(
@@ -99,16 +100,17 @@ private fun HeaderCard(summary: MonthSummary) {
                     } else {
                         pluralStringResource(R.plurals.month_goal_weeks, summary.goalWeeks, summary.goalWeeks)
                     },
-                ).joinToString(" · "),
+                ).joinToString(),
             )
         }
     }
 }
 
-/** Podpis nad treścią; czytnik czyta kartę jako całość. */
+/** Linia, podpis i treść; czytnik czyta całość naraz. */
 @Composable
-private fun LabeledCard(label: String, content: @Composable () -> Unit) {
-    AwareCard {
+private fun LabeledSection(label: String, content: @Composable () -> Unit) {
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    AwareSection {
         Column(
             Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -120,8 +122,8 @@ private fun LabeledCard(label: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun RecordCard(record: PersonalRecord, count: Int) {
-    LabeledCard(stringResource(R.string.month_record)) {
+private fun BestRecord(record: PersonalRecord, count: Int) {
+    LabeledSection(stringResource(R.string.month_record)) {
         NameValueRow(name = { Text(record.exerciseName, it, style = MaterialTheme.typography.titleMedium) }) {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(painterResource(R.drawable.ic_trophy), contentDescription = null, Modifier.size(20.dp), AwareColors.record)
@@ -132,19 +134,16 @@ private fun RecordCard(record: PersonalRecord, count: Int) {
                 )
             }
         }
-        MutedText(
-            listOf(
-                stringResource(record.type.shortName),
-                recordGainText(record),
-                pluralStringResource(R.plurals.month_records, count, count),
-            ).joinToString(" · "),
-        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+            RecordTypeBadge(record.type)
+            MutedText(listOf(recordGainText(record), pluralStringResource(R.plurals.month_records, count, count)).joinToString())
+        }
     }
 }
 
 @Composable
-private fun GroupCard(item: TrainedGroup) {
-    LabeledCard(stringResource(R.string.month_group)) {
+private fun TopGroup(item: TrainedGroup) {
+    LabeledSection(stringResource(R.string.month_group)) {
         NameValueRow(name = { GroupNamesText(listOf(item.group.name), it) }) {
             Text(
                 stringResource(R.string.balance_share, (item.share * 100).roundToInt(), balanceSetsText(item.sets)),
@@ -156,8 +155,8 @@ private fun GroupCard(item: TrainedGroup) {
 }
 
 @Composable
-private fun ProgressCard(item: MonthProgress) {
-    LabeledCard(stringResource(R.string.month_progress)) {
+private fun BestProgress(item: MonthProgress) {
+    LabeledSection(stringResource(R.string.month_progress)) {
         NameValueRow(name = { Text(item.exerciseName, it, style = MaterialTheme.typography.titleMedium) }) {
             ChangeText(R.drawable.ic_arrow_up, stringResource(R.string.month_plus_percent, formatNumber(item.percent, 1)))
         }
@@ -173,9 +172,9 @@ private fun ProgressCard(item: MonthProgress) {
 }
 
 @Composable
-private fun ComparisonCard(summary: MonthSummary) {
+private fun Comparison(summary: MonthSummary) {
     val comparison = summary.comparison
-    LabeledCard(stringResource(R.string.month_comparison)) {
+    LabeledSection(stringResource(R.string.month_comparison)) {
         if (comparison == null) {
             Text(stringResource(R.string.month_no_comparison), style = MaterialTheme.typography.bodyMedium)
         } else {

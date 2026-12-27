@@ -1,24 +1,27 @@
 package pl.hedrzak.awarefit.ui.progress
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import java.time.YearMonth
+import kotlin.math.abs
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.calc.VolumePeriod
 import pl.hedrzak.awarefit.domain.calc.VolumeSeries
-import pl.hedrzak.awarefit.ui.component.AwareCard
-import pl.hedrzak.awarefit.ui.component.Stats
+import pl.hedrzak.awarefit.ui.component.AwareSection
 import pl.hedrzak.awarefit.ui.component.ViewToggle
 import pl.hedrzak.awarefit.ui.component.VolumeChart
 import pl.hedrzak.awarefit.ui.component.tonnesText
@@ -42,36 +45,32 @@ fun PeriodToggle(periods: List<VolumePeriod>, selected: VolumePeriod, onSelect: 
     )
 }
 
-/** Objętość w Progresie (J1, J9, J10): kafelki z porównaniem i wykres. */
+/** Objętość w Progresie (J1, J9, J10): ostatni pełny tydzień albo miesiąc dużą liczbą, pod nim słupki i okres. */
 @Composable
-fun VolumeCard(series: VolumeSeries, onPeriodSelected: (VolumePeriod) -> Unit) {
+fun VolumeSection(series: VolumeSeries, onPeriodSelected: (VolumePeriod) -> Unit) {
     val isMonthly = series.period.isMonthly
-    val current = tonnesText(series.current.volumeKg) to
-        stringResource(if (isMonthly) R.string.volume_this_month else R.string.volume_this_week)
-    AwareCard {
-        Text(
-            stringResource(if (isMonthly) R.string.volume_monthly else R.string.volume_weekly),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.semantics { heading() },
-        )
-        // Nad kafelkami, bo „Rok” zmienia także je, nie tylko wykres.
-        PeriodToggle(VolumePeriod.entries, series.period, onPeriodSelected)
+    AwareSection {
         if (series.hasTrend) {
-            val change = series.changePercent
-            val changeText = if (change == null) {
-                stringResource(R.string.value_missing_word)
-            } else {
-                stringResource(R.string.volume_change, (if (change > 0) "+" else "") + formatNumber(change, maxDecimals = 1))
-            }
-            Stats(
-                current,
-                tonnesText(series.previous.volumeKg) to
-                    if (isMonthly) formatMonth(YearMonth.from(series.previous.start)) else stringResource(R.string.volume_last_week),
-                changeText to stringResource(R.string.volume_change_label),
+            BigVolume(
+                label = if (isMonthly) {
+                    stringResource(R.string.volume_month, formatMonth(YearMonth.from(series.previous.start)).lowercase())
+                } else {
+                    stringResource(R.string.volume_last_week)
+                },
+                volumeKg = series.previous.volumeKg,
+                detail = series.changePercent?.let {
+                    val sign = if (it > 0) "+" else if (it < 0) "−" else ""
+                    stringResource(R.string.volume_change, sign + formatNumber(abs(it), maxDecimals = 1))
+                },
             )
             VolumeChart(series)
         } else {
-            Stats(current, formatNumber(series.current.workoutCount) to stringResource(R.string.calendar_workouts))
+            val count = series.current.workoutCount
+            BigVolume(
+                label = stringResource(if (isMonthly) R.string.volume_this_month else R.string.volume_this_week),
+                volumeKg = series.current.volumeKg,
+                detail = pluralStringResource(R.plurals.workout_count, count, count),
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val muted = MaterialTheme.colorScheme.onSurfaceVariant
                 Icon(painterResource(R.drawable.ic_info), contentDescription = null, Modifier.size(20.dp), tint = muted)
@@ -81,6 +80,25 @@ fun VolumeCard(series: VolumeSeries, onPeriodSelected: (VolumePeriod) -> Unit) {
                     color = muted,
                 )
             }
+        }
+        PeriodToggle(VolumePeriod.entries, series.period, onPeriodSelected)
+    }
+}
+
+@Composable
+private fun BigVolume(label: String, volumeKg: Double, detail: String?) {
+    Column(Modifier.semantics(mergeDescendants = true) { heading() }) {
+        MutedText(label)
+        val style = MaterialTheme.typography.displayMedium
+        // Liczba nie może złamać się w środku, więc przy dużym tekście się zmniejsza.
+        Text(
+            tonnesText(volumeKg),
+            style = style,
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = style.fontSize * 0.5f, maxFontSize = style.fontSize),
+        )
+        if (detail != null) {
+            Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.secondary)
         }
     }
 }

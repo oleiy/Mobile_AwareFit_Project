@@ -8,7 +8,7 @@ import pl.hedrzak.awarefit.domain.model.SetField
 import pl.hedrzak.awarefit.domain.model.SetValues
 import pl.hedrzak.awarefit.ui.format.inputText
 
-/** Seria z poprzedniego treningu w jednym tekście: „30 kg × 10”, „+10 kg × 8”, „5 km · 25:30”; brak to kreska. */
+/** Seria z poprzedniego treningu w jednym tekście: „30 kg × 10”, „+10 kg × 8”, „5 km, 25:30”; brak to kreska. */
 @Composable
 fun previousText(logType: LogType, previous: SetValues?): String {
     if (previous == null) return stringResource(R.string.value_missing)

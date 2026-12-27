@@ -39,9 +39,24 @@ class AccountPathTest : ScreenTest() {
 
         waitFor(hasText(string(R.string.guest_data_title)))
         recreate()
+        click(button(R.string.guest_data_later))
+        click(button(R.string.guest_data_later_confirm))
+
+        // Odłożone przeniesienie czeka w panelu „Konto”.
+        openAccount(USERNAME)
+        click(button(R.string.guest_data_option))
+        // Otwarte z własnej woli, więc wychodzi bez pytania.
+        click(button(R.string.guest_data_later))
+        openAccount(USERNAME)
+        click(button(R.string.guest_data_option))
+        recreate()
         click(button(R.string.guest_data_move))
         waitFor(hasText(string(R.string.guest_data_done_title)))
         click(button(R.string.guest_data_enter))
+        openAccount(USERNAME)
+        waitFor(button(R.string.logout))
+        check(!exists(button(R.string.guest_data_option)))
+        click(hasContentDescription(string(R.string.action_close)))
         click(button(R.string.tab_training))
         waitFor(hasText(SYSTEM))
 

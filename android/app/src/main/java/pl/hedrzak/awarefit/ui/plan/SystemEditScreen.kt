@@ -32,7 +32,7 @@ import pl.hedrzak.awarefit.domain.validation.SYSTEM_NAME_MAX
 import pl.hedrzak.awarefit.ui.component.AwareScaffold
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.CountedTextField
-import pl.hedrzak.awarefit.ui.component.InfoCard
+import pl.hedrzak.awarefit.ui.component.InfoNote
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
 import pl.hedrzak.awarefit.ui.component.rememberGuardedBack
 
@@ -104,7 +104,7 @@ fun SystemEditScreen(
                 isSingleLine = false,
             )
             if (viewModel.isNew) {
-                InfoCard(R.drawable.ic_folder, stringResource(R.string.system_info))
+                InfoNote(R.drawable.ic_folder, stringResource(R.string.system_info))
             }
         }
     }

@@ -15,11 +15,13 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import pl.hedrzak.awarefit.appContainer
+import pl.hedrzak.awarefit.data.repository.ExerciseRepository
 import pl.hedrzak.awarefit.data.repository.WorkoutRepository
 import pl.hedrzak.awarefit.domain.calc.HistoryMonth
 import pl.hedrzak.awarefit.domain.calc.PeriodFilter
 import pl.hedrzak.awarefit.domain.calc.filteredBy
 import pl.hedrzak.awarefit.domain.calc.historyMonths
+import pl.hedrzak.awarefit.domain.model.MuscleGroup
 import pl.hedrzak.awarefit.ui.RetryableWrite
 import pl.hedrzak.awarefit.ui.component.MonthOption
 
@@ -30,6 +32,8 @@ data class HistoryUiState(
     /** Wszystkie miesiące z treningami; puste = historia jest pusta. */
     val monthOptions: List<MonthOption> = emptyList(),
     val filter: PeriodFilter? = null,
+    /** Wszystkie partie, do zaznaczania na sylwetce. */
+    val groups: List<MuscleGroup> = emptyList(),
     val hasSaveError: Boolean = false,
 )
 
@@ -37,6 +41,7 @@ private const val FILTER = "filter"
 
 class HistoryViewModel(
     private val workouts: WorkoutRepository,
+    exercises: ExerciseRepository,
     writeScope: CoroutineScope,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
@@ -45,14 +50,16 @@ class HistoryViewModel(
     val uiState: StateFlow<HistoryUiState> =
         combine(
             workouts.observeHistory().map { historyMonths(it) },
+            exercises.observeMuscleGroups(),
             savedState.getStateFlow<String?>(FILTER, null).map { PeriodFilter.decode(it) },
             writes.hasFailed,
-        ) { months, filter, hasFailed ->
+        ) { months, groups, filter, hasFailed ->
             HistoryUiState(
                 isLoading = false,
                 months = if (filter == null) months else months.mapNotNull { it.filteredBy(filter) },
                 monthOptions = months.map { MonthOption(it.month, it.workouts.size) },
                 filter = filter,
+                groups = groups,
                 hasSaveError = hasFailed,
             )
         }.flowOn(Dispatchers.Default)
@@ -73,7 +80,14 @@ class HistoryViewModel(
 
     companion object {
         val Factory = viewModelFactory {
-            initializer { HistoryViewModel(appContainer.workoutRepository, appContainer.writeScope, createSavedStateHandle()) }
+            initializer {
+                HistoryViewModel(
+                    appContainer.workoutRepository,
+                    appContainer.exerciseRepository,
+                    appContainer.writeScope,
+                    createSavedStateHandle(),
+                )
+            }
         }
     }
 }

@@ -9,13 +9,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
@@ -26,14 +24,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -60,31 +57,28 @@ import kotlin.math.ceil
 import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.calc.CalendarDay
 import pl.hedrzak.awarefit.domain.calc.DayState
-import pl.hedrzak.awarefit.domain.calc.LatestWeight
-import pl.hedrzak.awarefit.domain.model.BodyMetric
+import pl.hedrzak.awarefit.domain.model.MuscleGroup
 import pl.hedrzak.awarefit.domain.model.PlanSummary
 import pl.hedrzak.awarefit.ui.component.AwareButton
-import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.IconLabel
-import pl.hedrzak.awarefit.ui.component.MuscleMap
+import pl.hedrzak.awarefit.ui.component.PlanHeader
+import pl.hedrzak.awarefit.ui.component.PlanSurface
+import pl.hedrzak.awarefit.ui.component.PlanText
 import pl.hedrzak.awarefit.ui.component.ScrolledEffect
-import pl.hedrzak.awarefit.ui.format.formatDate
+import pl.hedrzak.awarefit.ui.component.named
+import pl.hedrzak.awarefit.ui.component.overlap
 import pl.hedrzak.awarefit.ui.format.formatLongDate
-import pl.hedrzak.awarefit.ui.measurement.metricChangeText
-import pl.hedrzak.awarefit.ui.measurement.metricText
+import pl.hedrzak.awarefit.ui.navigation.PauseIcon
+import pl.hedrzak.awarefit.ui.navigation.SessionBannerViewModel
+import pl.hedrzak.awarefit.ui.navigation.SessionTime
+import pl.hedrzak.awarefit.ui.plan.planDetails
 import pl.hedrzak.awarefit.ui.session.WorkoutStartViewModel
 import pl.hedrzak.awarefit.ui.session.WorkoutStarter
 import pl.hedrzak.awarefit.ui.theme.AwareColors
 
 private const val DAYS_VISIBLE = 7
 
-/** Tyle partii bez serii wymieniamy z nazwy. */
-private const val NAMED_GROUPS = 3
-
-/** Margines treści w [AwareCard]. */
-private val CARD_PADDING = 16.dp
-
-/** Zakładka Start (B1, B4): plan na dziś albo trwający trening, passa, waga i mapa mięśni. */
+/** Zakładka Start (B1, B4): passa, plan na dziś albo trwający trening, objętość, waga i ostatnie rekordy. */
 @Composable
 fun StartScreen(
     onAddMeasurementClick: () -> Unit,
@@ -92,13 +86,17 @@ fun StartScreen(
     onPlanClick: (planId: Long) -> Unit,
     onWorkoutClick: (workoutId: Long) -> Unit,
     onOpenSession: () -> Unit,
-    onBalanceClick: () -> Unit,
+    /** Zakładka Progres. */
+    onVolumeClick: () -> Unit,
+    onRecordsClick: () -> Unit,
     /** Kalendarz w zakładce Progres. */
     onCalendarClick: () -> Unit,
     onScrolledChange: (Boolean) -> Unit,
     snackbar: SnackbarHostState,
     /** Wspólny z [StartTopBar]. */
     viewModel: StartViewModel,
+    /** Czas, przerwa i wstrzymanie trwającego treningu, wspólne z paskiem w pozostałych zakładkach. */
+    session: SessionBannerViewModel,
     starter: WorkoutStartViewModel = viewModel(factory = WorkoutStartViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -114,7 +112,7 @@ fun StartScreen(
         val plan = state.shownPlan
         val ongoing = state.ongoing
         when {
-            ongoing != null -> OngoingCard(ongoing, onOpenSession)
+            ongoing != null -> OngoingCard(ongoing, state.groups.named(ongoing.groupNames), session, onOpenSession)
             plan == null -> NoPlanCard(starter::onEmptyWorkoutClick)
             state.doneWorkoutId != null -> DonePlanCard(plan, state, onWorkoutClick, starter::onEmptyWorkoutClick)
             else -> PlanCard(
@@ -125,8 +123,8 @@ fun StartScreen(
                 onEmptyWorkoutClick = starter::onEmptyWorkoutClick,
             )
         }
-        WeightCard(state.weight, onAddMeasurementClick, onMeasurementsClick)
-        MuscleMapCard(state, onBalanceClick)
+        StartTiles(state.volume, state.weight, onVolumeClick, onAddMeasurementClick, onMeasurementsClick)
+        RecentRecords(state.records, onRecordsClick)
     }
 }
 
@@ -238,94 +236,6 @@ private fun DayDot(day: CalendarDay, name: String, fullName: String, modifier: M
     }
 }
 
-/** Co było ćwiczone w ostatnich 7 dniach; strzałka prowadzi do pełnego balansu partii. */
-@Composable
-private fun MuscleMapCard(state: StartUiState, onBalanceClick: () -> Unit) {
-    AwareCard(
-        header = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f).padding(top = 8.dp, bottom = 12.dp)) {
-                    Text(
-                        stringResource(R.string.muscle_map_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.semantics { heading() },
-                    )
-                    SecondaryText(stringResource(R.string.progress_last_week))
-                }
-                CardArrow(stringResource(R.string.muscle_map_open), onBalanceClick)
-            }
-        },
-    ) {
-        MuscleMap(state.balance)
-        val waiting = state.balance.skipped.map { it.group.name }
-        SecondaryText(
-            when {
-                !state.hasWorkouts -> stringResource(R.string.muscle_map_empty)
-                waiting.isEmpty() -> stringResource(R.string.muscle_map_all)
-                waiting.size <= NAMED_GROUPS -> stringResource(R.string.muscle_map_waiting, waiting.joinToString())
-                else -> stringResource(
-                    R.string.muscle_map_waiting_more,
-                    waiting.take(NAMED_GROUPS).joinToString(),
-                    waiting.size - NAMED_GROUPS,
-                )
-            },
-        )
-    }
-}
-
-/** Strzałka w nagłówku karty. Ikona stoi 16 dp od krawędzi, a cel dotyku wchodzi na margines. */
-@Composable
-private fun CardArrow(description: String, onClick: () -> Unit) {
-    IconButton(onClick, Modifier.offset(x = 12.dp)) { Icon(painterResource(R.drawable.ic_chevron_right), description) }
-}
-
-/** Ostatnia waga ze zmianą. Dotknięcie karty prowadzi do historii pomiarów, a plus do nowego pomiaru. */
-@Composable
-private fun WeightCard(weight: LatestWeight?, onAddClick: () -> Unit, onHistoryClick: () -> Unit) {
-    val openLabel = stringResource(if (weight == null) R.string.measurement_add else R.string.measurements_history)
-    AwareCard(
-        Modifier
-            .clip(CardDefaults.outlinedShape)
-            .clickable(onClickLabel = openLabel, role = Role.Button, onClick = if (weight == null) onAddClick else onHistoryClick),
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(R.drawable.ic_ruler), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Column(Modifier.weight(1f)) {
-                Text(
-                    if (weight == null) {
-                        stringResource(R.string.start_weight_empty)
-                    } else {
-                        stringResource(R.string.start_weight, metricText(BodyMetric.WEIGHT, weight.weightKg))
-                    },
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                SecondaryText(if (weight == null) stringResource(R.string.start_weight_empty_body) else weightDetails(weight))
-            }
-            FilledTonalIconButton(onAddClick) {
-                Icon(painterResource(R.drawable.ic_add), stringResource(R.string.measurement_add))
-            }
-        }
-    }
-}
-
-/** „12 gru 2026 · −0,6 kg od 28 lis 2026”. */
-@Composable
-private fun weightDetails(weight: LatestWeight): String {
-    val date = formatDate(weight.measuredAt)
-    val change = weight.change ?: return date
-    val previousAt = weight.previousAt ?: return date
-    val changeText = if (change == 0.0) {
-        stringResource(R.string.measurement_no_change)
-    } else {
-        metricChangeText(BodyMetric.WEIGHT, change)
-    }
-    return stringResource(
-        R.string.plan_joined,
-        date,
-        stringResource(R.string.start_weight_change, changeText, formatDate(previousAt)),
-    )
-}
-
 /** „jutro”, „w środę”, a dla tego samego dnia tygodnia „za tydzień”. */
 @Composable
 private fun dayText(date: LocalDate, today: LocalDate): String = when (ChronoUnit.DAYS.between(today, date)) {
@@ -344,28 +254,17 @@ private fun PlanCard(
     onEmptyWorkoutClick: () -> Unit,
 ) {
     val next = state.next?.takeIf { state.plan == null }
-    AwareCard(background = AwareColors.planGradient) {
-        Column(Modifier.semantics(mergeDescendants = true) { heading() }) {
-            SecondaryText(
+    PlanSurface {
+        PlanHeader(plan.name, state.groups.named(plan.groupNames), planDetails(plan)) {
+            PlanText(
                 if (next == null) {
                     stringResource(R.string.start_today_plan)
                 } else {
                     stringResource(R.string.start_no_plan_next, dayText(next.date, state.today))
                 },
             )
-            Text(plan.name, style = MaterialTheme.typography.titleLarge)
-            SecondaryText(
-                listOfNotNull(
-                    plan.systemId?.let { state.systemNames[it] },
-                    if (plan.exerciseCount == 0) {
-                        stringResource(R.string.plan_no_exercises)
-                    } else {
-                        pluralStringResource(R.plurals.exercises_count, plan.exerciseCount, plan.exerciseCount)
-                    },
-                ).joinToString(" · "),
-            )
         }
-        CardButtons {
+        WithEmptyWorkout(onEmptyWorkoutClick) {
             // Plan bez ćwiczeń nie ma czego zaczynać, tak samo jak w zakładce Trening.
             if (plan.exerciseCount == 0) {
                 AwareButton(onAddExercises, Modifier.fillMaxWidth()) {
@@ -376,40 +275,59 @@ private fun PlanCard(
                     IconLabel(R.drawable.ic_play, stringResource(if (next == null) R.string.training_start else R.string.start_next_today))
                 }
             }
-            EmptyWorkoutButton(onEmptyWorkoutClick)
         }
     }
 }
 
-/** Dopóki trening trwa, nic nie zachęca do zaczęcia następnego. */
+/** Główny przycisk karty, a pod nim pusty trening jako sam tekst, bo to mniej ważna możliwość. */
 @Composable
-private fun OngoingCard(workout: OngoingWorkout, onOpenSession: () -> Unit) {
-    AwareCard(background = AwareColors.planGradient) {
-        Column(Modifier.semantics(mergeDescendants = true) { heading() }) {
-            SecondaryText(stringResource(if (workout.isPaused) R.string.start_session_paused else R.string.start_session))
-            Text(
-                workout.title?.ifBlank { null } ?: stringResource(R.string.start_empty_workout),
-                style = MaterialTheme.typography.titleLarge,
-            )
-            SecondaryText(
-                if (workout.exerciseCount == 0) {
-                    stringResource(R.string.plan_no_exercises)
-                } else {
-                    stringResource(
-                        R.string.plan_joined,
-                        pluralStringResource(
-                            R.plurals.session_progress,
-                            workout.exerciseCount,
-                            workout.completedCount,
-                            workout.exerciseCount,
-                        ),
-                        pluralStringResource(R.plurals.set_count, workout.doneSetCount, workout.doneSetCount),
-                    )
-                },
-            )
+private fun WithEmptyWorkout(onEmptyWorkoutClick: () -> Unit, mainButton: @Composable () -> Unit) {
+    Column(Modifier.overlap(bottom = 0.dp)) {
+        mainButton()
+        // Widać tylko tekst: 14 dp do przycisku i 16 dp do krawędzi karty.
+        TextButton(onEmptyWorkoutClick, Modifier.overlap(top = 4.dp, bottom = 18.dp).fillMaxWidth()) {
+            Text(stringResource(R.string.start_empty_workout))
         }
-        AwareButton(onOpenSession, Modifier.fillMaxWidth()) {
-            IconLabel(R.drawable.ic_play, stringResource(R.string.session_return))
+    }
+}
+
+/** Dopóki trening trwa, nic nie zachęca do zaczęcia następnego. Karta zastępuje tu pasek treningu, więc ma też czas i przerwę. */
+@Composable
+private fun OngoingCard(
+    workout: OngoingWorkout,
+    groups: List<MuscleGroup>,
+    session: SessionBannerViewModel,
+    onOpenSession: () -> Unit,
+) {
+    PlanSurface {
+        PlanHeader(
+            name = workout.title?.ifBlank { null } ?: stringResource(R.string.start_empty_workout),
+            groups = groups,
+            isFilling = !workout.isFromPlan,
+            footer = { SessionTime(session) },
+            details = if (workout.exerciseCount == 0) {
+                listOf(stringResource(R.string.plan_no_exercises))
+            } else {
+                listOf(
+                    pluralStringResource(
+                        R.plurals.session_progress,
+                        workout.exerciseCount,
+                        workout.completedCount,
+                        workout.exerciseCount,
+                    ),
+                    pluralStringResource(R.plurals.set_count, workout.doneSetCount, workout.doneSetCount),
+                )
+            },
+        ) {
+            PlanText(stringResource(if (workout.isPaused) R.string.start_session_paused else R.string.start_session))
+        }
+        Row(
+            Modifier.overlap(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AwareButton(onOpenSession, Modifier.weight(1f)) { Text(stringResource(R.string.session_return)) }
+            FilledTonalIconButton({ session.onTimerToggle(isRunning = workout.isPaused) }) { PauseIcon(workout.isPaused) }
         }
     }
 }
@@ -422,62 +340,42 @@ private fun DonePlanCard(
     onWorkoutClick: (Long) -> Unit,
     onEmptyWorkoutClick: () -> Unit,
 ) {
-    AwareCard(background = AwareColors.planGradient) {
-        Column(Modifier.semantics(mergeDescendants = true) { heading() }) {
+    PlanSurface {
+        PlanHeader(
+            name = plan.name,
+            groups = state.groups.named(plan.groupNames),
+            details = listOfNotNull(
+                state.next?.let { stringResource(R.string.start_next_plan, it.plan.name, dayText(it.date, state.today)) },
+            ),
+        ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(painterResource(R.drawable.ic_check), contentDescription = null, Modifier.size(20.dp), tint = AwareColors.success)
-                SecondaryText(stringResource(R.string.start_plan_done))
-            }
-            Text(plan.name, style = MaterialTheme.typography.titleLarge)
-            state.next?.let {
-                SecondaryText(stringResource(R.string.start_next_plan, it.plan.name, dayText(it.date, state.today)))
+                PlanText(stringResource(R.string.start_plan_done))
             }
         }
-        CardButtons {
+        WithEmptyWorkout(onEmptyWorkoutClick) {
             state.doneWorkoutId?.let { id ->
                 FilledTonalButton({ onWorkoutClick(id) }, Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.start_open_workout))
                 }
             }
-            EmptyWorkoutButton(onEmptyWorkoutClick)
         }
     }
-}
-
-@Composable
-private fun CardButtons(content: @Composable ColumnScope.() -> Unit) {
-    // Zwykły przycisk ma po 4 dp pola dotyku nad i pod sobą; przy dużym tekście już nie, więc odstęp dajemy cały.
-    val gap = if (LocalDensity.current.fontScale >= 1.3f) 12.dp else 4.dp
-    Column(verticalArrangement = Arrangement.spacedBy(gap), content = content)
-}
-
-@Composable
-private fun EmptyWorkoutButton(onClick: () -> Unit) = FilledTonalButton(onClick, Modifier.fillMaxWidth()) {
-    Text(stringResource(R.string.start_empty_workout))
 }
 
 @Composable
 private fun NoPlanCard(onEmptyWorkoutClick: () -> Unit) {
-    AwareCard(background = AwareColors.planGradient) {
-        Text(
-            stringResource(R.string.start_no_plan_title),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.semantics { heading() },
-        )
-        Text(
-            stringResource(R.string.start_no_plan_body),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        AwareButton(onEmptyWorkoutClick, Modifier.fillMaxWidth()) {
+    PlanSurface {
+        Column {
+            Text(
+                stringResource(R.string.start_no_plan_title),
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.semantics { heading() },
+            )
+            PlanText(stringResource(R.string.start_no_plan_body))
+        }
+        AwareButton(onEmptyWorkoutClick, Modifier.overlap().fillMaxWidth()) {
             IconLabel(R.drawable.ic_play, stringResource(R.string.start_empty_workout))
         }
     }
 }
-
-@Composable
-private fun SecondaryText(text: String) = Text(
-    text,
-    style = MaterialTheme.typography.bodyMedium,
-    color = MaterialTheme.colorScheme.onSurfaceVariant,
-)

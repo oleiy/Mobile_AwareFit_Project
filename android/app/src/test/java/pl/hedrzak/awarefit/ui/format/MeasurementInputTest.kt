@@ -25,8 +25,10 @@ class MeasurementInputTest {
         assertNull(parseMeasurement(BodyMetric.WEIGHT, "300,1"))
         assertFalse(isMeasurementValid(BodyMetric.WEIGHT, ","))
         assertTrue(isMeasurementValid(BodyMetric.WEIGHT, "82,"))
+        assertEquals(76.5, parseMeasurement(BodyMetric.NARROW_WAIST, "76,5")!!, 0.0)
+        assertNull(parseMeasurement(BodyMetric.NARROW_WAIST, "39,9"))
         // Każde pole jest nieobowiązkowe.
-        assertTrue(isMeasurementValid(BodyMetric.NECK, ""))
+        assertTrue(isMeasurementValid(BodyMetric.THIGH, ""))
     }
 
     @Test

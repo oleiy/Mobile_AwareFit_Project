@@ -2,9 +2,11 @@ package pl.hedrzak.awarefit.ui.measurement
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -17,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,6 +27,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -41,10 +45,12 @@ import pl.hedrzak.awarefit.domain.model.BodyMetric
 import pl.hedrzak.awarefit.ui.component.AwareScaffold
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.CountedTextField
-import pl.hedrzak.awarefit.ui.component.InfoCard
+import pl.hedrzak.awarefit.ui.component.IconLabel
+import pl.hedrzak.awarefit.ui.component.InfoNote
 import pl.hedrzak.awarefit.ui.component.PastDateDialog
 import pl.hedrzak.awarefit.ui.component.PickerField
 import pl.hedrzak.awarefit.ui.component.SaveErrorEffect
+import pl.hedrzak.awarefit.ui.component.alignTextToEnd
 import pl.hedrzak.awarefit.ui.component.rememberGuardedBack
 import pl.hedrzak.awarefit.ui.format.formatLongDate
 import pl.hedrzak.awarefit.ui.format.formatNumber
@@ -63,6 +69,7 @@ fun MeasurementEditScreen(
     val snackbar = remember { SnackbarHostState() }
     val focusManager = LocalFocusManager.current
     var isDateOpen by rememberSaveable { mutableStateOf(false) }
+    var isGuideOpen by rememberSaveable { mutableStateOf(false) }
     val onGuardedBack = rememberGuardedBack(viewModel.hasValues && !state.isSaved, onBack)
     LaunchedEffect(state.isSaved) { if (state.isSaved) onSaved() }
     SaveErrorEffect(state.hasSaveError, snackbar, viewModel::onSave, viewModel::onSaveErrorDismiss)
@@ -105,16 +112,31 @@ fun MeasurementEditScreen(
                 },
             )
             MetricFields(listOf(BodyMetric.WEIGHT, BodyMetric.HEIGHT), state, viewModel)
-            Text(
-                stringResource(R.string.measurements_circumferences),
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.semantics { heading() },
-            )
+            // Przy dużym tekście przycisk schodzi pod nagłówek.
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    stringResource(R.string.measurements_circumferences),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.semantics { heading() },
+                )
+                TextButton(
+                    onClick = {
+                        focusManager.clearFocus()
+                        isGuideOpen = true
+                    },
+                    modifier = Modifier.alignTextToEnd(),
+                ) { IconLabel(R.drawable.ic_ruler, stringResource(R.string.measure_guide_open)) }
+            }
             MetricFields(BodyMetric.circumferences, state, viewModel)
-            InfoCard(R.drawable.ic_info, stringResource(R.string.measurement_info))
+            InfoNote(R.drawable.ic_info, stringResource(R.string.measurement_info))
         }
     }
 
+    if (isGuideOpen) MeasurementGuideSheet { isGuideOpen = false }
     if (isDateOpen) {
         PastDateDialog(
             initial = state.date,

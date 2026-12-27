@@ -47,6 +47,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
@@ -60,6 +61,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import pl.hedrzak.awarefit.R
@@ -84,6 +86,12 @@ private const val PREVIOUS_WEIGHT = 1.5f
 private const val NARROW_NUMBER_WEIGHT = 0.65f
 /** Na jedną jednostkę wagi kolumny; przy tej wartości kolumna mieści się na ekranie 360 dp. */
 private val MIN_COLUMN_UNIT = 38.dp
+
+/** Do odczytu numer serii stoi pod rysunkiem ćwiczenia ([SavedExerciseHeader]), a ostatnia kolumna pod jego menu. */
+private val READ_EDGE_WIDTH = 48.dp
+
+/** Numer i trzy wartości; przy mniejszej liczbie wartości ostatnie miejsca zostają puste. */
+private const val READ_COLUMNS = 4
 
 /** Część pola „± KG” zajęta przez przełącznik znaku. */
 private val SIGN_WIDTH = 30.dp
@@ -125,6 +133,7 @@ class SessionSetActions(
 
 /**
  * Tabela serii. Kolumny wynikają z trybu ćwiczenia, a cardio nie ma RIR. Bez [actions] jest tylko do odczytu.
+ * Wtedy nie ma też linii: serie trzymają razem równe kolumny i mały odstęp.
  * Przy dużym tekście numer serii i ✓ stoją nad polami, bo w jednym wierszu się nie mieszczą.
  */
 @Composable
@@ -152,26 +161,16 @@ fun SetTable(
     }
     val numberWeight = if (hasPreviousColumn) NARROW_NUMBER_WEIGHT else NUMBER_WEIGHT
     // Bez pól i przycisków nie ma celów dotyku, więc wiersze mogą być niższe.
-    val rowHeight = if (actions == null) 40.dp else 48.dp
+    val rowHeight = if (actions == null) 32.dp else 48.dp
     // Kosz odsłania najwyżej jedna seria naraz.
     var openSetId by remember { mutableStateOf<Long?>(null) }
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(CELL_GAP)) {
-        Header(logType, fields, isStacked, hasPreviousColumn, numberWeight, hasButtons = session != null)
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(if (actions == null) 0.dp else CELL_GAP)) {
+        Header(logType, fields, isStacked, hasPreviousColumn, numberWeight, isReadOnly = actions == null, hasButtons = session != null)
         sets.forEachIndexed { index, set ->
             key(set.id) {
                 val recordFields = records.filter { it.setId == set.id }.flatMap { it.fields }
                 val isRecord = recordFields.isNotEmpty()
-                val shape = MaterialTheme.shapes.small
-                val rowModifier = Modifier
-                    .fillMaxWidth()
-                    // W odczycie kolor oddziela serie od reszty karty, w treningu znaczy „zatwierdzona”.
-                    .then(
-                        when {
-                            actions == null -> Modifier.background(AwareColors.savedSet, shape)
-                            session != null && set.isDone -> Modifier.background(MaterialTheme.colorScheme.secondaryContainer, shape)
-                            else -> Modifier
-                        },
-                    )
+                val rowModifier = Modifier.fillMaxWidth()
                 val cells: @Composable RowScope.() -> Unit = {
                     fields.forEach { field ->
                         if (actions != null && (session == null || !set.isDone)) {
@@ -188,7 +187,14 @@ fun SetTable(
                                 actions = actions,
                             )
                         } else {
-                            ValueCell(logType, field, set.values, index + 1, isRecord = field in recordFields)
+                            ValueCell(
+                                logType,
+                                field,
+                                set.values,
+                                index + 1,
+                                isRecord = field in recordFields,
+                                modifier = Modifier.weight(if (actions == null) 1f else field.weight),
+                            )
                         }
                     }
                 }
@@ -223,12 +229,17 @@ fun SetTable(
                                 number(
                                     stringResource(R.string.set_number, index + 1),
                                     Alignment.CenterStart,
-                                    Modifier.weight(1f).padding(start = if (actions == null) 8.dp else 0.dp),
+                                    Modifier.weight(1f),
                                 )
                                 button()
                             }
                             CellRow(minHeight = rowHeight, content = cells)
                             previousLine()
+                        }
+                    } else if (actions == null) {
+                        ReadRow(Modifier.heightIn(min = rowHeight)) {
+                            number((index + 1).toString(), Alignment.Center, Modifier)
+                            fields.forEach { ValueCell(logType, it, set.values, index + 1, isRecord = it in recordFields) }
                         }
                     } else {
                         Column(rowModifier) {
@@ -296,8 +307,8 @@ private fun SetNumber(
                 Text(
                     text,
                     Modifier.clearAndSetSemantics {},
-                    style = MaterialTheme.typography.titleMedium,
-                    color = if (onDelete == null) MaterialTheme.colorScheme.primary else Color.Unspecified,
+                    style = if (onDelete == null) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleMedium,
+                    color = if (onDelete == null) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
                 )
             }
         }
@@ -387,6 +398,24 @@ internal fun CellRow(minHeight: Dp = 48.dp, content: @Composable RowScope.() -> 
     )
 }
 
+/** Wiersz tabeli do odczytu: środki wszystkich kolumn, także numeru, są w równych odstępach, takich samych przy każdym ćwiczeniu. */
+@Composable
+private fun ReadRow(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Layout(content, modifier.fillMaxWidth()) { measurables, constraints ->
+        val edge = READ_EDGE_WIDTH.roundToPx()
+        val step = (constraints.maxWidth - edge) / (READ_COLUMNS - 1)
+        val cells = measurables.mapIndexed { index, cell ->
+            cell.measure(Constraints(maxWidth = if (index == 0 || index == READ_COLUMNS - 1) edge else step))
+        }
+        val height = maxOf(constraints.minHeight, cells.maxOf { it.height })
+        layout(constraints.maxWidth, height) {
+            cells.forEachIndexed { index, cell ->
+                cell.placeRelative(edge / 2 + index * step - cell.width / 2, (height - cell.height) / 2)
+            }
+        }
+    }
+}
+
 /** Każde pole ma pełny opis dla czytnika, więc nagłówki czytnik pomija. */
 @Composable
 private fun Header(
@@ -395,8 +424,31 @@ private fun Header(
     isStacked: Boolean,
     hasPreviousColumn: Boolean,
     numberWeight: Float,
+    isReadOnly: Boolean,
     hasButtons: Boolean,
 ) {
+    val label: @Composable (SetField, Modifier) -> Unit = { field, modifier ->
+        HeaderText(
+            stringResource(
+                when (field) {
+                    SetField.WEIGHT -> R.string.set_column_weight
+                    SetField.LOAD -> R.string.set_column_load
+                    SetField.REPS -> R.string.set_column_reps
+                    SetField.TIME -> R.string.set_column_time
+                    SetField.DISTANCE -> if (logType.isDistanceInKm) R.string.set_column_km else R.string.set_column_meters
+                    SetField.RIR -> R.string.set_column_rir
+                },
+            ),
+            modifier,
+        )
+    }
+    if (isReadOnly && !isStacked) {
+        ReadRow(Modifier.clearAndSetSemantics {}) {
+            HeaderText(stringResource(R.string.set_column_number), Modifier)
+            fields.forEach { label(it, Modifier) }
+        }
+        return
+    }
     Row(
         Modifier.fillMaxWidth().clearAndSetSemantics {},
         horizontalArrangement = Arrangement.spacedBy(CELL_GAP),
@@ -406,22 +458,7 @@ private fun Header(
         if (hasPreviousColumn) {
             HeaderText(stringResource(R.string.set_column_previous), Modifier.weight(PREVIOUS_WEIGHT))
         }
-        fields.forEach { field ->
-            HeaderText(
-                stringResource(
-                    when (field) {
-                        SetField.WEIGHT -> R.string.set_column_weight
-                        SetField.LOAD -> R.string.set_column_load
-                        SetField.REPS -> R.string.set_column_reps
-                        SetField.TIME -> R.string.set_column_time
-                        SetField.DISTANCE ->
-                            if (logType.isDistanceInKm) R.string.set_column_km else R.string.set_column_meters
-                        SetField.RIR -> R.string.set_column_rir
-                    },
-                ),
-                Modifier.weight(field.weight),
-            )
-        }
+        fields.forEach { label(it, Modifier.weight(if (isReadOnly) 1f else it.weight)) }
         if (!isStacked && hasButtons) Spacer(Modifier.width(BUTTON_WIDTH))
     }
 }
@@ -454,7 +491,14 @@ private fun fieldName(logType: LogType, field: SetField, isAssist: Boolean): Str
 )
 
 @Composable
-private fun RowScope.ValueCell(logType: LogType, field: SetField, values: SetValues, number: Int, isRecord: Boolean) {
+private fun ValueCell(
+    logType: LogType,
+    field: SetField,
+    values: SetValues,
+    number: Int,
+    isRecord: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val input = values.inputText(logType, field)
     val isAssist = field == SetField.LOAD && values.assistKg != null
     val sign = when {
@@ -473,7 +517,7 @@ private fun RowScope.ValueCell(logType: LogType, field: SetField, values: SetVal
         style = MaterialTheme.typography.titleMedium,
         color = if (isRecord) AwareColors.record else Color.Unspecified,
         textAlign = TextAlign.Center,
-        modifier = Modifier.weight(field.weight).clearAndSetSemantics { contentDescription = description },
+        modifier = modifier.clearAndSetSemantics { contentDescription = description },
     )
 }
 

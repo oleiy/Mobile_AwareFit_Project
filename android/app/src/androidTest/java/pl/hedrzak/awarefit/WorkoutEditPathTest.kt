@@ -88,7 +88,8 @@ class WorkoutEditPathTest : ScreenTest() {
         click(button(R.string.action_save))
         waitFor(value("100"))
 
-        // Ostatnie ćwiczenie znika razem z treningiem.
+        // Ostatnie ćwiczenie znika razem z treningiem. Komunikat na dole przez chwilę zasłania menu drugiego.
+        waitUntil("komunikat nie zniknął") { !exists(hasText(string(R.string.workout_saved))) }
         openExerciseMenu(ADDED, R.string.workout_delete_exercise)
         click(inDialog(R.string.action_delete))
         waitUntil("ćwiczenie nie zniknęło") { !exists(value("100")) }

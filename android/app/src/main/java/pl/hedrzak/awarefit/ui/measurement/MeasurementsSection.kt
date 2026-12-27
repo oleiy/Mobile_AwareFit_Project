@@ -19,7 +19,7 @@ import pl.hedrzak.awarefit.domain.calc.MeasuredValue
 import pl.hedrzak.awarefit.domain.calc.MeasurementEntry
 import pl.hedrzak.awarefit.domain.calc.latestValues
 import pl.hedrzak.awarefit.domain.model.BodyMetric
-import pl.hedrzak.awarefit.ui.component.AwareCard
+import pl.hedrzak.awarefit.ui.component.AwareSection
 import pl.hedrzak.awarefit.ui.component.EmptyState
 import pl.hedrzak.awarefit.ui.component.IconLabel
 import pl.hedrzak.awarefit.ui.component.NameValueRow
@@ -29,9 +29,9 @@ import pl.hedrzak.awarefit.ui.format.formatDate
 
 /** Ostatnie pomiary na profilu (K2, K5) albo zachęta do pierwszego (K3). */
 @Composable
-fun MeasurementsCard(history: List<MeasurementEntry>, onAddClick: () -> Unit, onHistoryClick: () -> Unit) {
+fun MeasurementsSection(history: List<MeasurementEntry>, onAddClick: () -> Unit, onHistoryClick: () -> Unit) {
     val last = history.firstOrNull()
-    AwareCard {
+    AwareSection {
         NameValueRow(
             name = {
                 Text(
@@ -51,7 +51,7 @@ fun MeasurementsCard(history: List<MeasurementEntry>, onAddClick: () -> Unit, on
         }
         if (last == null) {
             MeasurementsEmpty(onAddClick, isScrollable = false)
-            return@AwareCard
+            return@AwareSection
         }
         val latest = latestValues(history)
         val main = latest.filterKeys { it !in BodyMetric.circumferences }

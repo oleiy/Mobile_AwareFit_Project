@@ -46,11 +46,27 @@ class MeasurementTrendsTest {
     }
 
     @Test
+    fun `mały wykres wagi ma osiem ostatnich dni i pomija pomiary bez wagi`() {
+        val weights = (1..10).reversed().map { at("2025-03-%02d".format(it)) to mapOf(BodyMetric.WEIGHT to 80.0 + it) }
+        val history = listOf(at("2026-12-20") to mapOf(BodyMetric.WAIST to 84.0)) + weights
+        fun recent(data: List<Pair<Long, Map<BodyMetric, Double>>>) = recentWeight(
+            measurementHistory(data.mapIndexed { index, (time, values) -> Measurement(index.toLong(), time, values) }),
+            today,
+            zone,
+        )
+        val trend = recent(history)!!
+        assertEquals((3..10).map { 80.0 + it }, trend.points.map { it.value })
+        assertEquals(7.0, trend.change!!, 0.0)
+        assertNull(recent(weights.takeLast(1))!!.change)
+        assertNull(recent(history.take(1)))
+    }
+
+    @Test
     fun `z jednego dnia liczy się ostatni pomiar`() {
         val weight = trends(
             TrendPeriod.ALL,
             at("2026-12-20", hour = 9) to mapOf(BodyMetric.WEIGHT to 82.0),
-            at("2026-12-20", hour = 8) to mapOf(BodyMetric.WEIGHT to 28.0, BodyMetric.NECK to 39.0),
+            at("2026-12-20", hour = 8) to mapOf(BodyMetric.WEIGHT to 28.0, BodyMetric.THIGH to 39.0),
             at("2026-12-01") to mapOf(BodyMetric.WEIGHT to 82.0),
         ).first()
         assertEquals(listOf(82.0, 82.0), weight.points.map { it.value })

@@ -49,10 +49,10 @@ fun formatStopwatch(seconds: Long): String =
 /** Minutnik przerwy: „01:12”. */
 fun formatCountdown(seconds: Int): String = "%02d:%02d".format(Locale.ROOT, seconds / 60, seconds % 60)
 
-/** „Czwartek, 19 listopada 2026 · 17:34”. */
+/** „Czwartek, 19 listopada 2026, 17:34”. */
 fun formatFullDate(time: Long, zone: ZoneId = ZoneId.systemDefault()): String {
     val date = Instant.ofEpochMilli(time).atZone(zone)
-    return "${fullDateFormat.format(date).capitalized()} · ${timeFormat.format(date)}"
+    return "${fullDateFormat.format(date).capitalized()}, ${timeFormat.format(date)}"
 }
 
 /** „Czwartek, 19 listopada 2026”. */
@@ -84,6 +84,12 @@ fun formatTime(time: LocalTime): String = timeFormat.format(time)
 /** „19 lis”; rok stoi w nagłówku miesiąca. */
 fun formatDayMonth(time: Long, zone: ZoneId = ZoneId.systemDefault()): String =
     dayMonthFormat.format(Instant.ofEpochMilli(time).atZone(zone))
+
+/** „19 lis”, a z innego roku „19 lis 2025”. */
+fun formatNearDate(time: Long, today: LocalDate = LocalDate.now(), zone: ZoneId = ZoneId.systemDefault()): String {
+    val date = Instant.ofEpochMilli(time).atZone(zone).toLocalDate()
+    return formatDateRange(date, date, today)
+}
 
 /** „12–19 lis”, „28 lis – 3 gru”; rok tylko wtedy, gdy nie jest to bieżący. */
 fun formatDateRange(from: LocalDate, to: LocalDate, today: LocalDate = LocalDate.now()): String {

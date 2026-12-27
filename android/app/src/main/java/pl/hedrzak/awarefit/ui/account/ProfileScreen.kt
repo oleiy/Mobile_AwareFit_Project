@@ -41,12 +41,12 @@ import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.model.Gender
 import pl.hedrzak.awarefit.domain.model.User
 import pl.hedrzak.awarefit.ui.component.AwareButton
-import pl.hedrzak.awarefit.ui.component.AwareCard
 import pl.hedrzak.awarefit.ui.component.AwareScaffold
+import pl.hedrzak.awarefit.ui.component.AwareSection
 import pl.hedrzak.awarefit.ui.component.AwareTopBar
 import pl.hedrzak.awarefit.ui.component.BackButton
 import pl.hedrzak.awarefit.ui.component.IconLabel
-import pl.hedrzak.awarefit.ui.component.InfoCard
+import pl.hedrzak.awarefit.ui.component.InfoNote
 import pl.hedrzak.awarefit.ui.component.NameValueRow
 import pl.hedrzak.awarefit.ui.component.PasswordField
 import pl.hedrzak.awarefit.ui.component.PhotoErrorEffect
@@ -56,7 +56,7 @@ import pl.hedrzak.awarefit.ui.component.UserAvatar
 import pl.hedrzak.awarefit.ui.component.userDescription
 import pl.hedrzak.awarefit.ui.component.userName
 import pl.hedrzak.awarefit.ui.format.formatLongDate
-import pl.hedrzak.awarefit.ui.measurement.MeasurementsCard
+import pl.hedrzak.awarefit.ui.measurement.MeasurementsSection
 import pl.hedrzak.awarefit.ui.measurement.MeasurementsViewModel
 
 /** Profil konta (K1) albo gościa (K4), oba z ostatnimi pomiarami ciała. */
@@ -108,12 +108,14 @@ fun ProfileScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (user.isGuest) {
-                GuestCard(user, onLoginClick, onRegisterClick)
-                history?.let { MeasurementsCard(it, onAddMeasurementClick, onMeasurementsClick) }
-                InfoCard(R.drawable.ic_info, stringResource(R.string.profile_guest_info))
+                GuestDetails(user, onLoginClick, onRegisterClick)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                history?.let { MeasurementsSection(it, onAddMeasurementClick, onMeasurementsClick) }
+                InfoNote(R.drawable.ic_info, stringResource(R.string.profile_guest_info))
             } else {
-                AccountCard(user, viewModel)
-                history?.let { MeasurementsCard(it, onAddMeasurementClick, onMeasurementsClick) }
+                AccountDetails(user, viewModel)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                history?.let { MeasurementsSection(it, onAddMeasurementClick, onMeasurementsClick) }
                 FilledTonalButton({ isLogOutOpen = true }, Modifier.fillMaxWidth()) {
                     IconLabel(R.drawable.ic_logout, stringResource(R.string.logout))
                 }
@@ -146,8 +148,8 @@ fun ProfileScreen(
 }
 
 @Composable
-private fun AccountCard(user: User, viewModel: AccountViewModel) {
-    AwareCard {
+private fun AccountDetails(user: User, viewModel: AccountViewModel) {
+    AwareSection {
         UserHeader(user) { ProfilePhotoButton(user, AVATAR_SIZE, viewModel) }
         ProfileRow(R.string.profile_email, user.email)
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -160,8 +162,8 @@ private fun AccountCard(user: User, viewModel: AccountViewModel) {
 }
 
 @Composable
-private fun GuestCard(user: User, onLoginClick: () -> Unit, onRegisterClick: () -> Unit) {
-    AwareCard {
+private fun GuestDetails(user: User, onLoginClick: () -> Unit, onRegisterClick: () -> Unit) {
+    AwareSection {
         UserHeader(user) { UserAvatar(user, AVATAR_SIZE, MaterialTheme.typography.headlineMedium) }
         ProfileRow(R.string.profile_account, stringResource(R.string.profile_account_none))
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

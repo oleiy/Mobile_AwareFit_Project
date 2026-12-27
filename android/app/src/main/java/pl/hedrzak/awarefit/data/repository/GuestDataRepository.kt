@@ -1,7 +1,9 @@
 package pl.hedrzak.awarefit.data.repository
 
 import androidx.room.withTransaction
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import pl.hedrzak.awarefit.data.db.AppDatabase
 import pl.hedrzak.awarefit.data.db.entity.UserEntity
 import pl.hedrzak.awarefit.domain.model.GuestData
@@ -15,9 +17,11 @@ class GuestDataRepository(private val database: AppDatabase, private val users: 
     private val planDao = database.planDao()
     private val sessionDao = database.sessionDao()
 
-    suspend fun getGuestData(): GuestData = dao.count(GUEST).run {
-        GuestData(workoutCount, systemCount, planCount, exerciseCount, measurementCount)
+    fun observeGuestData(): Flow<GuestData> = dao.observeCount(GUEST).map {
+        GuestData(it.workoutCount, it.systemCount, it.planCount, it.exerciseCount, it.measurementCount)
     }
+
+    suspend fun getGuestData(): GuestData = observeGuestData().first()
 
     /**
      * Dopisuje dane gościa do konta, niczego na nim nie nadpisując. Wszystko w jednej transakcji: przenosi się

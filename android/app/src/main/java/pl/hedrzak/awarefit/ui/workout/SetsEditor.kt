@@ -1,21 +1,14 @@
 package pl.hedrzak.awarefit.ui.workout
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import pl.hedrzak.awarefit.R
 import pl.hedrzak.awarefit.domain.model.LogType
 import pl.hedrzak.awarefit.domain.model.PlanExercise
 import pl.hedrzak.awarefit.domain.model.SetValues
 import pl.hedrzak.awarefit.domain.model.WorkoutExercise
 import pl.hedrzak.awarefit.domain.model.WorkoutSet
 import pl.hedrzak.awarefit.domain.validation.firstMissingField
+import pl.hedrzak.awarefit.ui.component.AddSetButton
 import pl.hedrzak.awarefit.ui.component.ErrorText
-import pl.hedrzak.awarefit.ui.component.IconLabel
 import pl.hedrzak.awarefit.ui.component.SetFocus
 import pl.hedrzak.awarefit.ui.component.SetTable
 import pl.hedrzak.awarefit.ui.component.SetTableActions
@@ -61,11 +54,5 @@ fun SetsEditor(
     // Bez serii same nagłówki nic by nie mówiły.
     if (exercise.sets.isNotEmpty()) SetTable(exercise, actions = actions, focus = focus, invalid = invalid)
     if (emptyError != null) ErrorText(emptyError)
-    OutlinedButton(
-        onClick = onAddSet,
-        modifier = Modifier.fillMaxWidth(),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
-    ) {
-        IconLabel(R.drawable.ic_add, stringResource(R.string.session_add_set))
-    }
+    AddSetButton(onAddSet)
 }

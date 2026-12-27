@@ -28,6 +28,28 @@ data class HistoryMonth(val month: YearMonth, val workouts: List<HistoryWorkout>
 fun HistoryMonth.filteredBy(filter: PeriodFilter, zone: ZoneId = ZoneId.systemDefault()): HistoryMonth? =
     workouts.filter { filter.contains(it.workout.startedAt, zone) }.takeIf { it.isNotEmpty() }?.let { copy(workouts = it) }
 
+/** Wszystkie zapisane treningi razem, do panelu „Konto”. */
+data class TrainingTotals(
+    val workoutCount: Int,
+    val durationSeconds: Long,
+    val volumeKg: Double,
+    val recordCount: Int,
+    /** Początek najstarszego treningu. */
+    val firstStartedAt: Long,
+)
+
+/** Puste = nie ma jeszcze zapisanego treningu. */
+fun trainingTotals(workouts: List<Workout>): TrainingTotals? {
+    if (workouts.isEmpty()) return null
+    return TrainingTotals(
+        workoutCount = workouts.size,
+        durationSeconds = workouts.sumOf { it.durationSeconds },
+        volumeKg = workouts.sumOf { workoutVolumeKg(it.exercises, it.bodyWeightKg) },
+        recordCount = recordHistory(workouts).size,
+        firstStartedAt = workouts.minOf { it.startedAt },
+    )
+}
+
 /** Jedno wystąpienie ćwiczenia w zapisanym treningu. */
 data class ExercisePerformance(
     val workoutId: Long,

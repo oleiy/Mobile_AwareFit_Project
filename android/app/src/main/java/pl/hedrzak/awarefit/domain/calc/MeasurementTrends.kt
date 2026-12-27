@@ -19,6 +19,14 @@ data class MetricTrend(val metric: BodyMetric, val points: List<TrendPoint>) {
     val change: Double? get() = if (points.size > 1) roundToTenth(last.value - first.value) else null
 }
 
+/** Tyle ostatnich dni z pomiarem wagi mieści się czytelnie na małym wykresie. */
+private const val RECENT_WEIGHTS = 8
+
+/** Ostatnie pomiary wagi, bez względu na to, jak dawno były; puste = wagi jeszcze nie mierzono. */
+fun recentWeight(history: List<MeasurementEntry>, today: LocalDate, zone: ZoneId = ZoneId.systemDefault()): MetricTrend? =
+    measurementTrends(history, TrendPeriod.ALL, today, zone).find { it.metric == BodyMetric.WEIGHT }
+        ?.let { it.copy(points = it.points.takeLast(RECENT_WEIGHTS)) }
+
 /**
  * Zmiany wagi i obwodów w [period]; to, czego wtedy nie mierzono, jest pominięte. Wzrost nie służy do porównań.
  * Pomyłkę w pomiarze poprawia się następnym, więc z jednego dnia liczy się ostatni.

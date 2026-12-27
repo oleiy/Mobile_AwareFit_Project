@@ -69,6 +69,10 @@ class OwnDataPathTest : ScreenTest() {
         enterAsGuest()
         click(button(R.string.tab_start))
         click(hasContentDescription(string(R.string.measurement_add)))
+        click(button(R.string.measure_guide_open))
+        waitFor(hasText(string(R.string.measure_guide_narrow_waist)))
+        click(hasContentDescription(string(R.string.action_close)) and hasAnyAncestor(isDialog()))
+        waitUntil("arkusz się nie zamknął") { !exists(hasText(string(R.string.measure_guide_narrow_waist))) }
         val weight = rule.activity.getString(R.string.metric_label_kg, string(R.string.metric_weight))
         type(hasText(weight) and hasSetTextAction(), "8")
         click(button(R.string.action_save))

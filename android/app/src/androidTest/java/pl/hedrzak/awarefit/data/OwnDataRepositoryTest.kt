@@ -217,8 +217,15 @@ class OwnDataRepositoryTest {
     }
 
     @Test
+    fun talia_i_pas_to_osobne_pomiary() = runBlocking {
+        measurements.add(LocalDate.now(), mapOf(BodyMetric.NARROW_WAIST to 76.0, BodyMetric.WAIST to 79.0))
+        val values = measurements.observeHistory().first().single().values
+        assertEquals(mapOf(BodyMetric.NARROW_WAIST to 76.0, BodyMetric.WAIST to 79.0), values.mapValues { it.value.value })
+    }
+
+    @Test
     fun wczorajsza_waga_liczy_sie_w_dzisiejszym_podciaganiu() = runBlocking {
-        measurements.add(LocalDate.now().minusDays(1), mapOf(BodyMetric.WEIGHT to 80.0, BodyMetric.NECK to 39.0))
+        measurements.add(LocalDate.now().minusDays(1), mapOf(BodyMetric.WEIGHT to 80.0, BodyMetric.THIGH to 39.0))
         measurements.add(LocalDate.now().minusDays(9), mapOf(BodyMetric.WEIGHT to 79.5))
         val history = measurements.observeHistory().first()
         assertEquals(MeasuredValue(80.0, 0.5), history.first().values[BodyMetric.WEIGHT])

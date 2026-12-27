@@ -1,6 +1,5 @@
 package pl.hedrzak.awarefit.ui.navigation
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
@@ -43,6 +41,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -255,7 +259,18 @@ private fun Screens(navController: NavHostController, startsInApp: Boolean) {
             )
         }
         composable<GuestDataRoute> {
-            GuestDataScreen(onDone = { navController.startOver(MainRoute) })
+            // Po zalogowaniu to jedyny ekran, a z panelu „Konto” leży na zakładkach.
+            val isAfterSignIn = remember { navController.previousBackStackEntry == null }
+            GuestDataScreen(
+                onDone = {
+                    if (isAfterSignIn) {
+                        navController.startOver(MainRoute)
+                    } else {
+                        navController.popBackStack<GuestDataRoute>(inclusive = true)
+                    }
+                },
+                asksBeforeLeaving = isAfterSignIn,
+            )
         }
         composable<ProfileRoute> { entry ->
             val isMeasurementSaved by entry.savedStateHandle.getStateFlow(MEASUREMENT_SAVED, false)
@@ -318,6 +333,7 @@ private fun Screens(navController: NavHostController, startsInApp: Boolean) {
                     onProfileClick = { navController.navigate(ProfileRoute) { launchSingleTop = true } },
                     onLoginClick = { navController.navigate(LoginRoute) { launchSingleTop = true } },
                     onRegisterClick = { navController.navigate(RegisterRoute) { launchSingleTop = true } },
+                    onGuestDataClick = { navController.navigate(GuestDataRoute) { launchSingleTop = true } },
                     onMeasurementsClick = navController::openMeasurements,
                     onSettingsClick = { navController.navigate(SettingsRoute) { launchSingleTop = true } },
                 ),
@@ -638,7 +654,9 @@ private fun MainTabs(
     LaunchedEffect(accountState.hasLeft) { if (accountState.hasLeft) onAccountLeft() }
     SaveErrorEffect(accountState.hasSaveError, snackbar, account::onLogOut, account::onSaveErrorDismiss)
     accountState.user?.takeIf { isAccountOpen }?.let {
-        AccountSheet(it, accountActions, onExercisesClick, { isLogOutOpen = true }) { isAccountOpen = false }
+        val totals by account.totals.collectAsStateWithLifecycle()
+        val hasGuestData by account.hasGuestData.collectAsStateWithLifecycle()
+        AccountSheet(it, totals, hasGuestData, accountActions, onExercisesClick, { isLogOutOpen = true }) { isAccountOpen = false }
     }
     if (isLogOutOpen) {
         LogOutDialog(
@@ -688,9 +706,9 @@ private fun MainTabs(
             },
             bottomBar = {
                 // Bez dolnego menu miejsce na pasek systemu trzeba zostawić samemu.
-                val background = if (bannerState.session == null) Modifier else Modifier.background(AwareColors.surfaceBar)
-                Column(if (hasRail) background.navigationBarsPadding() else Modifier) {
-                    bannerState.session?.let { SessionBanner(it, banner, onOpenSession) }
+                Column(if (hasRail) Modifier.navigationBarsPadding() else Modifier) {
+                    // Na Starcie to samo pokazuje karta „Trwa trening”.
+                    bannerState.session?.takeIf { current != MainTab.START }?.let { SessionBanner(it, banner, onOpenSession) }
                     if (!hasRail) MainBar(current, onTabClick = tabController::switchTo)
                 }
             },
@@ -700,7 +718,7 @@ private fun MainTabs(
             NavHost(
                 tabController,
                 startDestination = StartRoute,
-                modifier = Modifier.padding(padding).consumeWindowInsets(padding),
+                modifier = Modifier.padding(padding).consumeWindowInsets(padding).fadedBottom(),
                 enterTransition = { transitions.enter },
                 exitTransition = { transitions.exit },
             ) {
@@ -718,11 +736,13 @@ private fun MainTabs(
                             tabController.switchTo(MainTab.HISTORY)
                         },
                         onOpenSession = onOpenSession,
-                        onBalanceClick = onShareClick,
+                        onVolumeClick = { tabController.switchTo(MainTab.PROGRESS) },
+                        onRecordsClick = onRecordsClick,
                         onCalendarClick = onCalendarClick,
                         onScrolledChange = onScrolledChange(MainTab.START),
                         snackbar = snackbar,
                         viewModel = start,
+                        session = banner,
                     )
                 }
                 composable<TrainingRoute> {
@@ -795,23 +815,35 @@ private fun AccountButton(user: User, onClick: () -> Unit) {
 
 @Composable
 private fun MainBar(current: MainTab, onTabClick: (MainTab) -> Unit) {
-    // Linia oddziela menu od treści, tak samo jak pod górnym paskiem.
-    Column {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        ShortNavigationBar(containerColor = AwareColors.surfaceBar) {
-            MainTab.entries.forEach { tab ->
-                val isSelected = tab == current
-                ShortNavigationBarItem(
-                    selected = isSelected,
-                    onClick = { onTabClick(tab) },
-                    icon = { Icon(painterResource(if (isSelected) tab.selectedIcon else tab.icon), null) },
-                    label = { TabLabel(stringResource(tab.label), isSelected) },
-                    colors = tabColors(ShortNavigationBarItemDefaults.colors()),
-                )
-            }
+    // Bez własnego koloru i linii: pasek leży na tle aplikacji, a treść nad nim zanika.
+    ShortNavigationBar(containerColor = Color.Transparent) {
+        MainTab.entries.forEach { tab ->
+            val isSelected = tab == current
+            ShortNavigationBarItem(
+                selected = isSelected,
+                onClick = { onTabClick(tab) },
+                icon = { Icon(painterResource(if (isSelected) tab.selectedIcon else tab.icon), null) },
+                label = { TabLabel(stringResource(tab.label), isSelected) },
+                colors = tabColors(ShortNavigationBarItemDefaults.colors()),
+            )
         }
     }
 }
+
+/** Tyle co dolny margines treści, więc na końcu listy nic nie jest przygaszone. */
+private val FADE_HEIGHT = 16.dp
+
+/** Dolny brzeg treści przechodzi w tło zamiast uciąć się nad menu. */
+private fun Modifier.fadedBottom(): Modifier =
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
+        drawContent()
+        val fade = Brush.verticalGradient(
+            listOf(Color.Black, Color.Transparent),
+            startY = size.height - FADE_HEIGHT.toPx(),
+            endY = size.height,
+        )
+        drawRect(fade, blendMode = BlendMode.DstIn)
+    }
 
 /** Od tej szerokości Material 3 zaleca menu z boku zamiast na dole. */
 private val RAIL_MIN_WIDTH = 600.dp
