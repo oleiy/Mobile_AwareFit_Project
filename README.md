@@ -4,6 +4,8 @@ Dziennik treningowy na Androida. Zapisuje treningi siłowe i pomiary ciała, a z
 
 Projekt zaliczeniowy z przedmiotu *Programowanie Urządzeń Mobilnych* (Uniwersytet Rzeszowski).
 
+**[Dokumentacja projektowa (PDF)](docs/AwareFit_dokumentacja_projektowa.pdf)**, jej źródła w LaTeX są w folderze [`Dokumentacja/`](Dokumentacja/).
+
 Aplikacja działa bez internetu i bez serwera. Wszystkie dane są w bazie na telefonie. Interfejs jest po polsku.
 
 ## Zrzuty ekranu
@@ -122,6 +124,7 @@ Kontrola kodu:
 | `android/` | aplikacja |
 | `baza/` | źródło słownika ćwiczeń i skrypty, które budują z niego bazę |
 | `docs/` | [lista funkcji](docs/AwareFit_funkcjonalnosci.md), [wymagania](docs/wymagania/AwareFit_wymagania.md), [projekt bazy](docs/projekt_bazy.md), [zasady wyglądu](docs/zasady_ui.md), [pierwotny projekt ekranów](docs/ekrany/README.md) i dwa opisy PDF z początku projektu |
+| `Dokumentacja/` | źródła dokumentacji projektowej (LaTeX, diagramy, zrzuty) |
 | `assets/logo/` | logo |
 
 ## Źródła i licencje

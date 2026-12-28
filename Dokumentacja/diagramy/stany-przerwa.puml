@@ -1,0 +1,24 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam backgroundColor white
+!pragma layout smetana
+hide empty description
+state "Odliczanie" as O
+state "Wstrzymana" as W
+state "Zakończona" as K
+O : ±15 s: zmiana czasu
+O : nowa seria: odliczanie od początku
+W : ±15 s: zmiana czasu
+[*] --> O : zatwierdzenie serii
+O --> W : wstrzymanie
+W --> O : wznowienie
+O --> K : upływ czasu\nlub skrócenie do zera
+W --> O : nowa seria
+W --> [*] : pominięcie
+K --> O : dodanie 15 s
+O --> [*] : pominięcie
+K --> [*] : zamknięcie komunikatu\nlub po 120 s
+@enduml

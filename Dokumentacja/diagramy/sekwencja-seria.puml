@@ -1,0 +1,33 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam backgroundColor white
+actor "Użytkownik" as U
+participant "Session\nScreen" as S
+participant "Session\nViewModel" as VM
+participant "Session\nRepository" as R
+participant "Session\nDao" as D
+participant "AwareFit\nApp" as A
+participant "Rest\nAlarm" as AL
+U -> S : zatwierdza\nserię
+S -> VM : onSet\nConfirmed()
+VM -> R : confirmSet\n(setId)
+R -> D : getSet()
+D --> R : seria
+alt brakuje wartości
+  R --> VM : SetField
+  VM --> S : kursor\nw polu
+else komplet danych
+  R -> D : updateSet()
+  R -> D : zapis przerwy\n(oprócz ostatniej\nserii planu)
+  R --> VM : null
+  VM -> R : observe\nSession()
+  R --> VM : trening\nz rekordami
+  VM --> S : rekord,\nnastępne\nćwiczenie
+  R --> A : observeRest()
+  A -> AL : sync(rest)
+  AL -> AL : alarm na\nkoniec przerwy
+end
+@enduml

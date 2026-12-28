@@ -1,0 +1,23 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam backgroundColor white
+!pragma layout smetana
+left to right direction
+actor "Użytkownik" as U
+rectangle "AwareFit" {
+  usecase "UC01 Przeglądanie\nsłownika ćwiczeń" as UC01
+  usecase "UC02 Zarządzanie\nwłasnym ćwiczeniem" as UC02
+  usecase "UC03 Układanie\nplanu dnia" as UC03
+  usecase "UC04 Układanie\nsystemu treningowego" as UC04
+  usecase "UC05 Kontrola\nbalansu mięśniowego" as UC05
+}
+U -- UC01
+U -- UC02
+U -- UC03
+U -- UC04
+UC03 <.. UC05 : <<extend>>
+UC04 <.. UC05 : <<extend>>
+@enduml

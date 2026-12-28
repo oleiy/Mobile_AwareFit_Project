@@ -1,0 +1,217 @@
+% Kryteria oceny: diagramy UML (przypadki użycia, aktywności, sekwencji, stanów)
+
+\chapter{Modelowanie systemu i jego otoczenia}
+\label{cha:modelowanie}
+
+\newcommand{\diagram}[4][0.8]{%
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=#1\linewidth,height=0.82\textheight,keepaspectratio]{figures/diagramy/#2}
+  \caption{#3}
+  \label{#4}
+  \zrodlo{Opracowanie własne (PlantUML).}
+\end{figure}}
+
+\section{Przypadki użycia}
+\label{sec:przypadki}
+
+W systemie występuje jeden rodzaj aktora, użytkownik, w dwóch odmianach. \emph{Gość} korzysta z aplikacji bez zakładania konta, a \emph{zalogowany użytkownik} posiada lokalne konto chronione hasłem. Obie odmiany mają dostęp do tych samych funkcji treningowych. Różnią się tylko obsługą konta. System nie ma roli administratora ani zewnętrznych usług, z którymi by się łączył.
+
+Przypadki użycia podzielono na trzy obszary: planowanie (rysunek~\ref{fig:uc-planowanie}), trening (rysunek~\ref{fig:uc-trening}) oraz analizę postępu i konto (rysunek~\ref{fig:uc-konto}). Pełne scenariusze w układzie czynność aktora i odpowiedź systemu opracowano dla dwóch najważniejszych przypadków, a pozostałe opisano w skróconej formie.
+
+\diagram[0.75]{przypadki-planowanie}{Diagram przypadków użycia: planowanie}{fig:uc-planowanie}
+\diagram[0.75]{przypadki-trening}{Diagram przypadków użycia: trening}{fig:uc-trening}
+\diagram[0.52]{przypadki-konto}{Diagram przypadków użycia: analiza i konto}{fig:uc-konto}
+
+\subsection*{UC03: Układanie planu dnia}
+
+\begin{table}[H]
+  \centering
+  \caption{Scenariusz przypadku użycia UC03}
+  \label{tab:uc03}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \multicolumn{2}{@{}p{\linewidth}@{}}{\textbf{Cel:} przygotowanie planu treningu z kontrolą obciążenia partii mięśniowych.} \\
+    \multicolumn{2}{@{}p{\linewidth}@{}}{\textbf{Aktor:} Użytkownik.} \\
+    \multicolumn{2}{@{}p{\linewidth}@{}}{\textbf{Warunki początkowe:} otwarta zakładka Trening.} \\
+    \midrule
+    \textbf{Czynność aktora} & \textbf{Odpowiedź systemu} \\
+    \midrule
+    1. Wybiera utworzenie nowego planu. & Wyświetla pusty formularz planu. \\
+    2. Podaje nazwę, opcjonalnie wybiera dni tygodnia i system treningowy (jeżeli jakiś istnieje). & Zapamiętuje wprowadzone dane. \\
+    3. Dodaje ćwiczenia ze słownika. & Umieszcza je w planie w wybranej kolejności. \\
+    4. Ustawia serie, zakresy powtórzeń, RIR i czas przerwy. & Aktualizuje opis ćwiczeń i sprawdza zakresy. \\
+    5. Otwiera balans mięśniowy. & Pokazuje liczbę serii na partię i pokrycie funkcji mięśni. \\
+    6. Przy brakującej funkcji wybiera przycisk dodania. & Pokazuje ćwiczenia, które ją uzupełniają. \\
+    7. Zapisuje plan. & Zapisuje plan w bazie i wyświetla go w zakładce Trening. \\
+    \midrule
+    \multicolumn{2}{@{}p{\linewidth}@{}}{\textbf{Przebiegi alternatywne:} 7a. Brak nazwy lub błędny zakres powtórzeń: system wskazuje pole i nie zapisuje planu. 7b. Użytkownik rezygnuje z edycji: zmiany nie są zapisywane.} \\
+    \midrule
+    \multicolumn{2}{@{}p{\linewidth}@{}}{\textbf{Po sukcesie:} plan jest dostępny do rozpoczęcia treningu.} \\
+    \multicolumn{2}{@{}p{\linewidth}@{}}{\textbf{Po niepowodzeniu:} w bazie nie pojawia się niekompletny plan.} \\
+    \bottomrule
+  \end{tabularx}
+  \zrodlo{Opracowanie własne.}
+\end{table}
+
+\subsection*{UC06: Przeprowadzenie treningu}
+
+\begin{table}[H]
+  \centering
+  \caption{Scenariusz przypadku użycia UC06}
+  \label{tab:uc06}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \multicolumn{2}{@{}p{\linewidth}@{}}{\textbf{Cel:} zarejestrowanie wykonanych serii.} \\
+    \multicolumn{2}{@{}p{\linewidth}@{}}{\textbf{Aktor:} Użytkownik.} \\
+    \multicolumn{2}{@{}p{\linewidth}@{}}{\textbf{Warunki początkowe:} użytkownik jest gościem lub jest zalogowany.} \\
+    \midrule
+    \textbf{Czynność aktora} & \textbf{Odpowiedź systemu} \\
+    \midrule
+    1. Rozpoczyna trening pusty albo według planu. & Tworzy trening, przy planie kopiuje ćwiczenia i serie, uruchamia stoper. \\
+    2. Wpisuje wartości serii. & Pokazuje obok wynik z poprzedniego treningu. \\
+    3. Zatwierdza serię. & Zapisuje serię, sprawdza rekordy i uruchamia minutnik przerwy (oprócz ostatniej serii planu). \\
+    4. Powtarza kroki 2 i 3. & Po ostatniej serii ćwiczenia z planu otwiera następne. \\
+    5. Kończy trening. & Wyświetla podsumowanie. \\
+    6. W razie potrzeby poprawia dane i zapisuje. & Zapisuje trening w historii i usuwa niezatwierdzone serie. \\
+    \midrule
+    \multicolumn{2}{@{}p{\linewidth}@{}}{\textbf{Przebiegi alternatywne:} 1a. Trwa już inny trening: system proponuje powrót do niego albo jego odrzucenie. 3a. Brakuje wartości: kursor trafia do brakującego pola. 5a. Brak zatwierdzonej serii: treningu nie można zapisać, można do niego wrócić albo go odrzucić. 6a. Brak tytułu: system wymaga jego podania.} \\
+    \midrule
+    \multicolumn{2}{@{}p{\linewidth}@{}}{\textbf{Po sukcesie:} trening widnieje w historii i jest uwzględniany w analizach.} \\
+    \multicolumn{2}{@{}p{\linewidth}@{}}{\textbf{Po niepowodzeniu:} trwający trening pozostaje w bazie i można do niego wrócić.} \\
+    \bottomrule
+  \end{tabularx}
+  \zrodlo{Opracowanie własne.}
+\end{table}
+
+\subsection*{Pozostałe przypadki użycia}
+
+Pozostałe przypadki zestawiono w tabelach~\ref{tab:uc-plan}--\ref{tab:uc-konto}. Ich aktorem jest użytkownik, z wyjątkiem UC14 i UC15 (gość) oraz UC16 i UC17 (zalogowany użytkownik).
+
+{\small
+\begin{longtable}{@{}p{14mm}>{\raggedright\arraybackslash}p{128mm}@{}}
+  \caption{Skrócone scenariusze: planowanie}\label{tab:uc-plan}\\
+  \toprule
+  \textbf{ID} & \textbf{Scenariusz} \\
+  \endfirsthead
+  \toprule
+  \textbf{ID} & \textbf{Scenariusz} \\
+  \endhead
+  \bottomrule
+  \endfoot
+  \bottomrule
+  \zrodloLT{2}{Opracowanie własne.}
+  \endlastfoot
+  \midrule
+  \textbf{UC01} & \textbf{Przeglądanie słownika ćwiczeń}\newline \emph{Cel:} znalezienie ćwiczenia i poznanie techniki. \emph{Warunki początkowe:} brak.\newline \emph{Przebieg:} Użytkownik wyszukuje po nazwie lub filtruje po partii, a następnie po funkcji mięśnia, po czym otwiera szczegóły z rysunkami, instrukcją i wskazówką.\newline \emph{Alternatywy i wyjątki:} Brak wyników: system wyświetla stan pusty. Ćwiczenia domowe można ukryć lub pokazać. \\
+  \midrule
+  \textbf{UC02} & \textbf{Zarządzanie własnym ćwiczeniem}\newline \emph{Cel:} uzupełnienie słownika. \emph{Warunki początkowe:} brak.\newline \emph{Przebieg:} Użytkownik podaje nazwę, tryb zapisu serii i tagi, może dodać zdjęcie z telefonu i zapisuje ćwiczenie.\newline \emph{Alternatywy i wyjątki:} Po pierwszym użyciu trybu zapisu nie można zmienić. Usunięcie użytego ćwiczenia ukrywa je w słowniku, lecz zostaje ono w historii i planach. \\
+  \midrule
+  \textbf{UC04} & \textbf{Układanie systemu treningowego}\newline \emph{Cel:} połączenie planów w tygodniowy schemat. \emph{Warunki początkowe:} brak.\newline \emph{Przebieg:} Użytkownik tworzy system z nazwą i opisem, przypisuje do niego plany i ich dni tygodnia.\newline \emph{Alternatywy i wyjątki:} Nazwa musi być niepowtarzalna. Usunięcie systemu usuwa jego plany, a historia pozostaje. \\
+  \midrule
+  \textbf{UC05} & \textbf{Kontrola balansu mięśniowego}\newline \emph{Cel:} wykrycie braków i nadmiaru w planie. \emph{Warunki początkowe:} plan zawiera ćwiczenia.\newline \emph{Przebieg:} System liczy serie na partię mięśniową dla dnia lub całego systemu w ujęciu tygodniowym i porównuje je z przyjętymi zakresami.\newline \emph{Alternatywy i wyjątki:} W edytorze planu przy funkcji bez ćwiczenia można od razu dodać brakujące. \\
+\end{longtable}}
+
+{\small
+\begin{longtable}{@{}p{14mm}>{\raggedright\arraybackslash}p{128mm}@{}}
+  \caption{Skrócone scenariusze: trening}\label{tab:uc-tren}\\
+  \toprule
+  \textbf{ID} & \textbf{Scenariusz} \\
+  \endfirsthead
+  \toprule
+  \textbf{ID} & \textbf{Scenariusz} \\
+  \endhead
+  \bottomrule
+  \endfoot
+  \bottomrule
+  \zrodloLT{2}{Opracowanie własne.}
+  \endlastfoot
+  \midrule
+  \textbf{UC07} & \textbf{Obsługa czasu i przerw}\newline \emph{Cel:} kontrola czasu treningu i odpoczynku. \emph{Warunki początkowe:} trwa trening.\newline \emph{Przebieg:} Po zatwierdzeniu serii system odlicza przerwę. Użytkownik może ją wstrzymać, pominąć lub zmienić o 15~s, a także wstrzymać stoper i poprawić czas treningu.\newline \emph{Alternatywy i wyjątki:} Po upływie przerwy system sygnalizuje to dźwiękiem i wibracją, a poza aplikacją powiadomieniem. \\
+  \midrule
+  \textbf{UC08} & \textbf{Modyfikowanie treningu w trakcie}\newline \emph{Cel:} dopasowanie treningu do warunków. \emph{Warunki początkowe:} trwa trening.\newline \emph{Przebieg:} Użytkownik dodaje, usuwa, pomija, przestawia lub zamienia ćwiczenie (także na podobne) i dodaje notatki.\newline \emph{Alternatywy i wyjątki:} Zamiana ćwiczenia z zatwierdzonymi seriami wymaga zgody na ich usunięcie. Przy kończeniu treningu według planu można wybrać, czy zamienione i dodane ćwiczenia mają trafić do planu. \\
+  \midrule
+  \textbf{UC09} & \textbf{Obliczanie talerzy}\newline \emph{Cel:} załadowanie sztangi bez liczenia w pamięci. \emph{Warunki początkowe:} trwa trening z ćwiczeniem na sztandze lub maszynie Smitha.\newline \emph{Przebieg:} System pokazuje talerze na każdą stronę dla ciężaru serii, z uwzględnieniem gryfu i posiadanych talerzy.\newline \emph{Alternatywy i wyjątki:} Gdy ciężaru nie da się złożyć, system podaje brakującą wartość. \\
+  \midrule
+  \textbf{UC10} & \textbf{Zapis treningu}\newline \emph{Cel:} utrwalenie wyników. \emph{Warunki początkowe:} trwa trening z zatwierdzoną serią.\newline \emph{Przebieg:} Użytkownik przegląda podsumowanie, poprawia tytuł, czas, serie i notatkę, a następnie zapisuje trening.\newline \emph{Alternatywy i wyjątki:} Użytkownik może odrzucić trening. \\
+\end{longtable}}
+
+{\small\linespread{1.16}\selectfont
+\begin{longtable}{@{}p{14mm}>{\raggedright\arraybackslash}p{128mm}@{}}
+  \caption{Skrócone scenariusze: analiza i konto}\label{tab:uc-konto}\\
+  \toprule
+  \textbf{ID} & \textbf{Scenariusz} \\
+  \endfirsthead
+  \toprule
+  \textbf{ID} & \textbf{Scenariusz} \\
+  \endhead
+  \bottomrule
+  \endfoot
+  \bottomrule
+  \zrodloLT{2}{Opracowanie własne.}
+  \endlastfoot
+  \midrule
+  \textbf{UC11} & \textbf{Przeglądanie i edycja historii}\newline \emph{Cel:} wgląd w wykonane treningi i poprawa błędów. \emph{Warunki początkowe:} zapisany trening.\newline \emph{Przebieg:} Użytkownik filtruje listę po miesiącu lub zakresie dat, otwiera szczegóły i edytuje trening.\newline \emph{Alternatywy i wyjątki:} Usunięcie treningu wymaga potwierdzenia. \\
+  \midrule
+  \textbf{UC12} & \textbf{Analiza postępów}\newline \emph{Cel:} ocena efektów treningu. \emph{Warunki początkowe:} zapisana historia.\newline \emph{Przebieg:} System prezentuje objętość, wykresy ćwiczeń, rekordy, balans partii, kalendarz z passą i podsumowanie miesiąca.\newline \emph{Alternatywy i wyjątki:} Bez danych system wyświetla stan pusty z wyjaśnieniem. \\
+  \midrule
+  \textbf{UC13} & \textbf{Zapisywanie pomiarów ciała}\newline \emph{Cel:} śledzenie zmian sylwetki. \emph{Warunki początkowe:} brak.\newline \emph{Przebieg:} Użytkownik wybiera datę, wpisuje masę i obwody, korzystając w razie potrzeby z instrukcji „Jak mierzyć”, i zapisuje pomiar.\newline \emph{Alternatywy i wyjątki:} Wartość spoza zakresu jest odrzucana. Zapisanego pomiaru nie można zmienić ani usunąć. \\
+  \midrule
+  \textbf{UC14} & \textbf{Praca w trybie gościa}\newline \emph{Cel:} korzystanie bez rejestracji. \emph{Warunki początkowe:} nikt nie jest zalogowany.\newline \emph{Przebieg:} Gość wybiera na ekranie powitalnym kontynuację bez konta.\newline \emph{Alternatywy i wyjątki:} Później może założyć konto i przenieść dane. \\
+  \midrule
+  \textbf{UC15} & \textbf{Rejestracja i logowanie}\newline \emph{Cel:} oddzielenie własnych danych. \emph{Warunki początkowe:} ekran powitalny lub tryb gościa.\newline \emph{Przebieg:} Użytkownik podaje nazwę i hasło. Przy rejestracji powtarza hasło, a przy logowaniu może pozostać zalogowany.\newline \emph{Alternatywy i wyjątki:} Błędne dane logowania, zajęta nazwa lub słabe hasło: system wyświetla komunikat. \\
+  \midrule
+  \textbf{UC16} & \textbf{Zarządzanie kontem}\newline \emph{Cel:} utrzymanie danych konta. \emph{Warunki początkowe:} użytkownik zalogowany.\newline \emph{Przebieg:} Użytkownik edytuje profil, wylogowuje się lub usuwa konto.\newline \emph{Alternatywy i wyjątki:} Usunięcie konta wymaga hasła i kasuje wszystkie jego dane. Wylogowanie wstrzymuje stoper trwającego treningu. \\
+  \midrule
+  \textbf{UC17} & \textbf{Przeniesienie danych gościa}\newline \emph{Cel:} zachowanie dotychczasowej historii. \emph{Warunki początkowe:} zalogowanie przy istniejących danych gościa.\newline \emph{Przebieg:} Użytkownik potwierdza przeniesienie, a system dopisuje dane do konta, niczego na nim nie nadpisując. System treningowy o zajętej nazwie otrzymuje dopisek z numerem.\newline \emph{Alternatywy i wyjątki:} Przeniesienie można odłożyć. Gdy trening trwa u gościa i na koncie, system nic nie przenosi. \\
+  \midrule
+  \textbf{UC18} & \textbf{Ustawienia i powiadomienia}\newline \emph{Cel:} dopasowanie aplikacji. \emph{Warunki początkowe:} brak.\newline \emph{Przebieg:} Użytkownik ustawia cel tygodniowy, motyw, sygnał przerwy, powiadomienia i przypomnienie o treningu oraz przegląda listę powiadomień.\newline \emph{Alternatywy i wyjątki:} Bez zgody systemu Android na powiadomienia aplikacja o tym informuje. \\
+\end{longtable}}
+
+\newpage
+\section{Diagramy aktywności}
+\label{sec:aktywnosci}
+
+Diagramy aktywności przedstawiają dwa procesy, które decydują o wartości aplikacji. Rysunek~\ref{fig:akt-plan} pokazuje układanie planu. Jego istotą jest pętla, w której użytkownik po dodaniu ćwiczeń sprawdza balans mięśniowy i koryguje plan przed zapisem.
+
+\diagram[0.5]{aktywnosc-plan}{Diagram aktywności: układanie planu dnia}{fig:akt-plan}
+
+Rysunek~\ref{fig:akt-trening} przedstawia trening od jego rozpoczęcia do zapisu. Uwzględnia kontrolę jedynego trwającego treningu (reguła RB-01) i zasadę, że do historii trafiają wyłącznie zatwierdzone serie (RB-02). Przy próbie zakończenia treningu bez zatwierdzonej serii użytkownik może też do niego wrócić, co na diagramie pominięto dla czytelności.
+
+\diagram[0.68]{aktywnosc-trening}{Diagram aktywności: przeprowadzenie treningu}{fig:akt-trening}
+
+Pozostałe procesy mają przebieg liniowy. Analiza postępu polega na odczycie historii i obliczeniu z niej wskaźników w chwili wyświetlenia, dzięki czemu poprawka zapisanego treningu od razu zmienia rekordy, objętość i wykresy. Dodanie pomiaru ciała obejmuje wypełnienie formularza, sprawdzenie zakresów i zapis. Przy rejestracji system sprawdza nazwę i hasło, zapisuje skrót hasła i loguje użytkownika, a gdy istnieją dane gościa, proponuje ich przeniesienie.
+
+\section{Diagramy sekwencji}
+\label{sec:sekwencje}
+
+Diagramy sekwencji pokazują współpracę klas w warstwach aplikacji: ekranu, klasy \texttt{ViewModel}, repozytorium i obiektu dostępu do danych. Nazwy uczestników i wywołań odpowiadają nazwom w kodzie.
+
+Zatwierdzenie serii (rysunek~\ref{fig:sekw-seria}) jest najczęstszą operacją podczas treningu. Repozytorium sprawdza kompletność danych i zapisuje serię wraz z przerwą. Po ostatniej serii całego planu przerwa się nie rozpoczyna. Stan przerwy obserwuje klasa \texttt{AwareFitApp}, która zleca klasie \texttt{RestAlarm} ustawienie alarmu systemowego. Dzięki temu sygnał pojawia się także po zablokowaniu telefonu.
+
+\diagram[1.0]{sekwencja-seria}{Diagram sekwencji: zatwierdzenie serii}{fig:sekw-seria}
+
+Przeniesienie danych gościa (rysunek~\ref{fig:sekw-gosc}) odbywa się w jednej transakcji bazy danych: przenoszone jest wszystko albo nic. Jeżeli trening trwa jednocześnie u gościa i na koncie, dane pozostają bez zmian, a użytkownik otrzymuje komunikat.
+
+\diagram[1.0]{sekwencja-przeniesienie}{Diagram sekwencji: przeniesienie danych gościa na konto}{fig:sekw-gosc}
+
+Ten sam układ warstw obowiązuje w pozostałych operacjach. Zapis planu, pomiaru czy ustawień przebiega od ekranu przez klasę \texttt{ViewModel} i repozytorium do bazy, a ekrany odświeżają się same, ponieważ obserwują strumienie danych z bazy.
+
+\newpage
+\section{Diagramy stanów}
+\label{sec:stany}
+
+Szczegółowo przedstawiono dwa obiekty, których stan zmienia się w trakcie pracy z aplikacją: trening i przerwę między seriami. Pozostałe obiekty mają proste cykle życia. Plan i system treningowy są tworzone, edytowane i usuwane. Własne ćwiczenie po usunięciu przechodzi w stan zarchiwizowany, jeżeli było już użyte, a w przeciwnym razie znika z bazy. Sesja użytkownika może być w jednym z trzech stanów: brak zalogowanego, tryb gościa albo zalogowane konto.
+
+Cykl życia treningu przedstawia rysunek~\ref{fig:stany-trening}. Trwający trening jest zapisany w bazie od chwili rozpoczęcia, a jego czas jest obliczany ze znaczników czasu, więc zamknięcie aplikacji go nie przerywa. Stoper można wstrzymać ręcznie, a wylogowanie wstrzymuje go automatycznie. Dotyczy to również konta bez opcji „Pozostań zalogowany”, wylogowywanego przy ponownym uruchomieniu aplikacji; sam trening pozostaje zapisany.
+
+\diagram[0.5]{stany-trening}{Diagram stanów: trening}{fig:stany-trening}
+
+\newpage
+Drugim obiektem o wyraźnych stanach jest przerwa między seriami (rysunek~\ref{fig:stany-przerwa}). Nowa zatwierdzona seria zastępuje dotychczasową przerwę, z wyjątkiem poprawki wcześniejszej serii tego samego ćwiczenia, która nie zeruje trwającego odliczania. Przerwę można pominąć lub zmienić o 15~s także wtedy, gdy jest wstrzymana. Przerwa znika również po cofnięciu zatwierdzenia serii, która ją uruchomiła, oraz po wykonaniu ostatniej serii planu.
+
+\diagram[0.95]{stany-przerwa}{Diagram stanów: przerwa między seriami}{fig:stany-przerwa}
+
+

@@ -1,0 +1,22 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam backgroundColor white
+!pragma layout smetana
+hide empty description
+state "Trwający" as T {
+  state "Stoper działa" as D
+  state "Stoper wstrzymany" as W
+  [*] --> D
+  D --> W : wstrzymanie lub wylogowanie
+  W --> D : wznowienie
+}
+state "Zapisany w historii" as Z
+[*] --> T : rozpoczęcie treningu
+T --> Z : zapis [co najmniej jedna\nzatwierdzona seria i tytuł]
+T --> [*] : odrzucenie
+Z --> Z : edycja
+Z --> [*] : usunięcie
+@enduml

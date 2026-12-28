@@ -1,0 +1,36 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam backgroundColor white
+package "Interfejs (ui)" {
+  [Ekrany\n(Jetpack Compose)] as E
+  [Klasy ViewModel] as VM
+}
+package "Logika (domain)" {
+  [Obliczenia, modele\ni walidacja] as DOM
+}
+package "Dane (data)" {
+  [Repozytoria] as R
+  [Obiekty DAO\n(Room)] as DAO
+  [Zdjęcia] as PH
+}
+database "Baza SQLite" as DB
+folder "Pliki aplikacji" as F
+package "Usługi systemowe (rest, reminder)" {
+  [Sygnał przerwy\ni przypomnienie] as SYS
+}
+cloud "Android: alarmy\ni powiadomienia" as A
+E --> VM : zdarzenia
+VM --> R
+VM ..> DOM
+R ..> DOM
+R --> DAO
+R --> PH
+DAO --> DB
+PH --> F
+SYS --> A
+SYS ..> R
+@enduml

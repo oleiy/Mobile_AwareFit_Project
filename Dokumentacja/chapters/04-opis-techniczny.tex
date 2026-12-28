@@ -1,0 +1,83 @@
+% Kryteria oceny: technologie, architektura, wymagania sprzętowe i środowiskowe
+
+\chapter{Opis techniczny projektowanego systemu}
+\label{cha:opis-techniczny}
+
+\section{Zastosowane technologie}
+\label{sec:technologie}
+
+AwareFit jest natywną aplikacją na Androida napisaną w języku Kotlin. Interfejs zbudowano w Jetpack Compose z biblioteką Material~3, co pozwala stosować wymagany standard Material Design~3 bez odtwarzania komponentów od zera. Dane przechowuje baza SQLite obsługiwana przez bibliotekę Room, która sprawdza zapytania już podczas kompilacji i udostępnia zmiany w bazie jako strumienie danych. Zestawienie technologii i ich wersji przedstawia tabela~\ref{tab:technologie}.
+
+\begin{table}[H]
+  \centering
+  \caption{Zastosowane technologie}
+  \label{tab:technologie}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{52mm}p{22mm}X@{}}
+    \toprule
+    \textbf{Technologia} & \textbf{Wersja} & \textbf{Zastosowanie} \\
+    \midrule
+    Kotlin & 2.5.0 & język programowania \\
+    Jetpack Compose (BOM) i Material~3 & 2026.12.00 & interfejs użytkownika \\
+    Navigation Compose & 2.10.2 & przejścia między ekranami \\
+    Lifecycle (ViewModel) & 2.11.1 & stan ekranów \\
+    Room i KSP & 2.8.5, 2.3.16 & dostęp do bazy SQLite \\
+    Coil z obsługą SVG & 3.7.0 & rysunki ćwiczeń i zdjęcia \\
+    kotlinx.serialization & 1.13.0 & trasy nawigacji \\
+    JUnit & 4.13.2 & testy jednostkowe \\
+    Compose UI Test & z BOM & testy ekranów \\
+    Gradle i Android Gradle Plugin & 9.9.4, 9.5.3 & budowanie aplikacji \\
+    Android Studio & 2026.2.2 & środowisko programistyczne \\
+    \bottomrule
+  \end{tabularx}
+  \zrodlo{Opracowanie własne na podstawie plików budowania projektu.}
+\end{table}
+
+Aplikacja korzysta z zasobów udostępnionych na otwartych licencjach. Rysunki ćwiczeń pochodzą z projektów Everkinetic i Workout Guide (CC BY-SA~4.0), sylwetki mięśni z projektu body-muscles (Apache~2.0), a czcionka to Poppins (SIL Open Font License~1.1). Źródła i licencje wymienia osobny ekran w aplikacji. Diagramy w tej dokumentacji wykonano w PlantUML, a sam dokument w systemie \LaTeX.
+
+\subsection*{Wykorzystanie narzędzi sztucznej inteligencji}
+
+Jako narzędzia wspomagającego używano modelu Claude firmy Anthropic w środowisku Claude Code, głównie przy implementacji kodu i przygotowaniu dokumentacji, co znacząco przyspieszyło prace. Pomagał też przy opracowaniu słownika ćwiczeń. Znak graficzny aplikacji również wygenerowano narzędziem AI (punkt~\ref{sec:charakterystyka-ui}). Po stronie autora pozostały koncepcja aplikacji, zakres i wymagania, decyzje dotyczące działania i wyglądu, ocena proponowanych rozwiązań oraz akceptacja kolejnych etapów prac.
+
+W wersji~1.0 instrukcjom wykonania ćwiczeń nie poświęcono szczególnej uwagi: pełnią na razie rolę pomocniczą i powstały z ogólnej wiedzy modelu o technice. Przed ewentualnym udostępnieniem aplikacji szerszemu gronu, np. w sklepie Google Play, zostałyby dokładnie przejrzane i dopracowane z troski o użytkownika.
+
+\subsection*{Repozytorium i plik instalacyjny}
+
+Kod źródłowy znajduje się w publicznym repozytorium \url{https://github.com/oleiy/Mobile_AwareFit_Project}. Gotowy plik instalacyjny APK udostępniono w wydaniu v1.0: \url{https://github.com/oleiy/Mobile_AwareFit_Project/releases/tag/v1.0}. Aplikacja nie jest publikowana w sklepie Google Play ani w innych sklepach z aplikacjami.
+
+\section{Architektura systemu}
+\label{sec:architektura}
+
+Aplikacja działa w całości na urządzeniu i nie ma części serwerowej. Kod podzielono na warstwy (rysunek~\ref{fig:architektura}): ekran przekazuje zdarzenia do klasy \texttt{ViewModel}, ta korzysta z repozytorium, a repozytorium z bazy danych. Dane płyną w przeciwnym kierunku jako strumienie, dlatego ekran odświeża się po każdej zmianie w bazie.
+
+\diagram[0.9]{architektura}{Architektura aplikacji}{fig:architektura}
+
+Kod znajduje się w pakiecie \texttt{pl.hedrzak.awarefit}. Pakiet \texttt{ui} zawiera ekrany pogrupowane według obszarów aplikacji, motyw i wspólne komponenty. Pakiet \texttt{domain} obejmuje modele, walidację i obliczenia, m.in. objętość, rekordy, balans partii i talerze; nie zależy od bibliotek Androida, więc można go testować bez urządzenia. W pakiecie \texttt{data} znajdują się repozytoria, obiekty dostępu do danych, encje bazy i obsługa zdjęć, a pakiety \texttt{rest} i \texttt{reminder} odpowiadają za sygnał końca przerwy i przypomnienie o treningu. Repozytoria tworzy klasa \texttt{AppContainer}, która łączy zależności ręcznie, bez dodatkowej biblioteki.
+
+\subsection*{Najważniejsze obliczenia}
+
+Wskaźniki prezentowane w aplikacji powstają z zapisanych serii w następujący sposób:
+
+\begin{itemize}
+  \item \textbf{Szacowane 1RM} obliczane jest ze wzoru Wathena~\cite{wathen}, w którym $w$ oznacza ciężar w kilogramach, a $r$ liczbę powtórzeń:
+  \begin{equation}
+    \label{eq:wathen}
+    \mathrm{1RM} = \frac{100\,w}{48{,}8 + 53{,}8\,e^{-0{,}075\,r}}
+  \end{equation}
+  Wzór stosowany jest dla ćwiczeń z ciężarem i serii od 2 do 10 powtórzeń; przy jednym powtórzeniu wynikiem jest podniesiony ciężar.
+  \item \textbf{Objętość} serii to iloczyn ciężaru i liczby powtórzeń. W ćwiczeniach z masą ciała, takich jak podciąganie, ciężarem jest suma masy ciała z ostatniego pomiaru sprzed treningu i dodatkowego obciążenia, pomniejszona o asystę. Bez pomiaru aplikacja podaje samą liczbę powtórzeń.
+  \item \textbf{Balans mięśniowy} to suma serii, w której partia główna liczy się jako 1, a pomocnicza jako $\frac{1}{2}$. Wynik porównywany jest z zakresem 5--10 serii dla dnia i 10--20 serii dla tygodnia.
+\end{itemize}
+
+\section{Wymagania sprzętowe i środowiskowe}
+\label{sec:wymagania-sprzetowe}
+
+\subsection*{Urządzenie użytkownika}
+
+Do działania potrzebny jest telefon lub tablet z systemem Android 8.0 (API~26) albo nowszym; aplikację przygotowano pod API~37. Połączenie z internetem nie jest wymagane. Plik instalacyjny zajmuje około 22~MB, a instalacja spoza sklepu wymaga zezwolenia w ustawieniach systemu. Aparat jest potrzebny tylko do robienia zdjęć profilu i własnych ćwiczeń.
+
+Aplikacja korzysta z uprawnień do powiadomień, wibracji, dokładnych alarmów i uruchomienia po restarcie urządzenia. Służą one do sygnału końca przerwy i przypomnienia o treningu. Bez zgody na powiadomienia pozostałe funkcje działają bez zmian.
+
+\subsection*{Środowisko programistyczne}
+
+Do zbudowania aplikacji potrzebne są Android Studio z zestawem Android SDK (API~37), JDK dostarczane z tym środowiskiem oraz Git. Wersję Gradle pobiera skrypt \texttt{gradlew} z repozytorium, a plik APK w wersji testowej powstaje po wykonaniu w katalogu \texttt{android} polecenia \texttt{gradlew assembleDebug}.

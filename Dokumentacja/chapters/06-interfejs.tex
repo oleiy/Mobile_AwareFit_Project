@@ -1,0 +1,284 @@
+% Kryteria oceny: 7 pkt
+
+\chapter{Projekt interfejsu użytkownika}
+\label{cha:interfejs}
+
+% Rząd zrzutów ekranu: \ekran{plik}{podpis}; szerokość ustawia \szerekranu
+\newcommand{\szerekranu}{0.42}
+\newcommand{\ekran}[2]{%
+  \begin{subfigure}[t]{\szerekranu\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/zrzuty/#1}
+    \caption{#2}
+  \end{subfigure}}
+
+% Dwa zrzuty obok siebie: \para{plik}{podpis}{plik}{podpis}{tytuł}{etykieta}
+\newcommand{\para}[6]{%
+\begin{figure}[H]
+  \centering
+  \ekran{#1}{#2}\hspace{0.07\linewidth}\ekran{#3}{#4}
+  \caption{#5}
+  \label{#6}
+  \zrodlozrzutu
+\end{figure}}
+
+% Zrzut po lewej, opis po prawej: \obok{plik}{tytuł}{etykieta}{tekst}
+\newcommand{\obok}[4]{%
+\par\medskip\noindent
+\begin{minipage}[c]{0.44\linewidth}
+  \centering
+  \captionsetup{margin=0pt, width=\linewidth}%
+  \includegraphics[width=0.92\linewidth]{figures/zrzuty/#1}
+  \captionof{figure}{#2}\label{#3}
+  \zrodlozrzutu
+\end{minipage}\hfill
+\begin{minipage}[c]{0.52\linewidth}
+  \setlength{\parskip}{6pt}#4
+\end{minipage}\par\medskip}
+
+\newcommand{\zrodlozrzutu}{\zrodlo{Opracowanie własne (zrzuty ekranu z emulatora).}}
+
+\section{Charakterystyka interfejsu i zasady obsługi}
+\label{sec:charakterystyka-ui}
+
+Interfejs zaprojektowano według wytycznych Material Design~3~\cite{md3} i zbudowano w całości w Jetpack Compose z biblioteką Material~3. Projektowi wyglądu poświęcono znaczną część prac, ponieważ z aplikacji korzysta się w trakcie ćwiczeń: ekran ogląda się przez kilka sekund między seriami, często jedną ręką. Przyjęto następujące zasady:
+
+\begin{itemize}
+  \item przyciski, listy, arkusze i okna dialogowe to komponenty Material~3, a kolory pochodzą ze schematu motywu i jednej wspólnej palety barw dodatkowych, nie z wartości wpisanych na ekranie;
+  \item najważniejsza czynność na ekranie ma jeden wypełniony przycisk, pozostałe są przyciskami słabszymi lub tekstowymi;
+  \item tekst korzysta ze skali typograficznej Material~3 z krojem Poppins w odmianach 400 i~500;
+  \item status przedstawiany jest ikoną, tekstem i kolorem jednocześnie, a kropki w kalendarzu objaśnia legenda;
+  \item złoty kolor oznacza wyłącznie rekordy;
+  \item elementy dotykowe zaprojektowano z zachowaniem minimum 48~dp;
+  \item usunięcie treningu, planu, systemu, własnego ćwiczenia i konta wymaga potwierdzenia, a serię usuniętą w edytorze planu lub zapisanego treningu można przywrócić. W trwającym treningu seria znika od razu, ale jej usunięcie wymaga dwóch czynności: przesunięcia i dotknięcia kosza;
+  \item listy bez danych pokazują stan pusty z wyjaśnieniem.
+\end{itemize}
+
+Projekt powstał w motywie ciemnym i to on jest domyślny. Tło ma barwę bardzo ciemnego granatu, a kolor pojawia się w akcentach: na głównych przyciskach, w zaznaczeniach i nazwach partii mięśniowych. Aplikacja ma również motyw jasny (punkt~\ref{sec:motyw-jasny}). Tabela~\ref{tab:komponenty} zestawia najważniejsze komponenty Material~3 z miejscami ich użycia.
+
+\begin{table}[H]
+  \centering
+  \caption{Główne komponenty Material 3 w aplikacji}
+  \label{tab:komponenty}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{0.38\linewidth}|>{\raggedright\arraybackslash}X|}
+    \hline
+    \textbf{Komponent} & \textbf{Zastosowanie} \\ \hline
+    pasek nawigacji, boczna szyna nawigacji & cztery główne zakładki \\ \hline
+    górny pasek aplikacji, karty, listy & układ ekranów \\ \hline
+    przyciski wypełnione, tonalne, obrysowane i tekstowe & czynności o różnej ważności \\ \hline
+    arkusz dolny & minutnik, opcje i szczegóły ćwiczenia, filtry \\ \hline
+    okno dialogowe, pasek komunikatu (snackbar) & potwierdzenia, cofanie, błędy \\ \hline
+    karty zakładek, chipy filtrów, przyciski przełączane & przełączanie widoków i zakresów danych \\ \hline
+    pole wyboru daty i godziny, suwak, przełącznik & daty, cel tygodniowy, ustawienia \\ \hline
+  \end{tabularx}
+  \zrodlo{Opracowanie własne.}
+\end{table}
+
+Panel boczny, wykresy i sylwetka z zaznaczonymi mięśniami to elementy własne, zbudowane z tych samych kolorów, kształtów i typografii.
+
+\subsection*{Logo i kolorystyka}
+
+Znak aplikacji (rysunek~\ref{fig:logo}) łączy litery A i F, czyli inicjały członów nazwy AwareFit. Ramię litery A przechodzi w literę F, a jej górna belka jest zakończona jak grot strzałki. Projekt znaku wykonało narzędzie sztucznej inteligencji, natomiast barwy i kolorystykę dobrał autor. Przejście od błękitu do fioletu współgra z niebiesko-indygowymi akcentami interfejsu. W aplikacji logo widać na ekranie powitalnym, w ikonie i w informacjach o aplikacji.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.36\linewidth]{figures/logo-awarefit}
+  \caption{Logo aplikacji AwareFit}
+  \label{fig:logo}
+  \zrodlo{Opracowanie własne z użyciem narzędzia sztucznej inteligencji.}
+\end{figure}
+
+\section{Widoki aplikacji}
+\label{sec:widoki}
+
+Zrzuty aktualnej wersji wykonano na emulatorze o rozdzielczości 1080$\times$2400 pikseli. Przedstawiają dane autora: historia treningów pochodzi z eksportu z aplikacji Hevy~\cite{hevyapple} z jego konta, a pomiary ciała wpisano z przesuniętymi datami. Trening w toku i jego podsumowanie to próbny trening wykonany na potrzeby dokumentacji. Oznaczenia UC odnoszą się do przypadków użycia z rozdziału~\ref{cha:modelowanie}.
+
+Zrzuty z emulatora nie oddają w pełni wyglądu aplikacji na telefonie. Nie widać na nich ruchu, na przykład animacji na ekranie powitalnym, gdzie gradientowa poświata za logo pulsuje, logo przesuwa się w górę, a przyciski wchodzą pod nim.
+
+\newpage
+\subsection*{Pierwsze uruchomienie}
+
+Ekran powitalny (rysunek~\ref{fig:ui-start}) daje trzy drogi: logowanie, założenie konta i pracę w trybie gościa. Rejestracja wymaga tylko nazwy i hasła, a reguły dla obu pól są widoczne przed ich wypełnieniem.
+
+\para{powitanie}{powitanie (UC14)}{rejestracja}{rejestracja (UC15)}{Pierwsze uruchomienie}{fig:ui-start}
+
+\newpage
+\subsection*{Ekran Start}
+
+Start (rysunek~\ref{fig:ui-motywy}) odpowiada na pytanie, co dziś zrobić. Nad kartą planu widać passę tygodni i bieżący tydzień, a na karcie sylwetkę z partiami trenowanymi tego dnia i szacowany czas treningu. Niżej są objętość tygodnia, masa ciała i ostatnie rekordy. Po wykonaniu zaplanowanego treningu karta zmienia stan na „Zrobione dzisiaj”. Dzwonek w górnym pasku otwiera listę powiadomień, m.in. o zapisanym treningu, passie i osiągniętym celu tygodniowym.
+
+\para{start}{motyw ciemny}{start-jasny}{motyw jasny}{Ekran Start w obu motywach}{fig:ui-motywy}
+
+\newpage
+\subsection*{Planowanie treningu}
+
+Zakładka Trening (rysunek~\ref{fig:ui-plan}) pokazuje wybrany system treningowy, a jego plany dnia przewija się w bok. Edytor planu ma nazwę, dni tygodnia i listę ćwiczeń, z których rozwinięte jest jedno.
+
+\para{trening}{zakładka Trening (UC04)}{edycja-planu-serie}{edytor planu (UC03)}{Układanie planu}{fig:ui-plan}
+
+\obok{balans-funkcje}{Balans mięśniowy (UC05)}{fig:ui-balans}{%
+Balans mięśniowy (rysunek~\ref{fig:ui-balans}) otwiera się jako panel boczny z zakładki Trening, z ekranu systemu i z edytora planu. Ma dwa zakresy: jeden dzień i cały system.
+
+Dla każdej partii pokazuje liczbę serii na tle zalecanego zakresu, a po rozwinięciu funkcje mięśnia z ćwiczeniami, które je pokrywają.
+
+Jeżeli funkcja nie ma ćwiczenia, w edytorze planu można je od razu dodać. Lista zawiera wtedy tylko ćwiczenia spełniające tę funkcję.}
+
+\newpage
+\subsection*{Trening w toku}
+
+W treningu według planu (rysunek~\ref{fig:ui-sesja}) otwarte jest tylko bieżące ćwiczenie. Tabela serii ma kolumnę „Poprzednio” z wynikiem tej samej serii z poprzedniego razu. Puste pola podpowiadają wartości z planu lub poprzedniego treningu, a zatwierdzenie serii je przyjmuje, więc powtórzenie wyniku wymaga jednego dotknięcia. Po zatwierdzeniu serii rusza minutnik przerwy, który można wstrzymać, skrócić lub wydłużyć o 15~s albo pominąć. Dopóki stoper działa, ekran treningu nie gaśnie.
+
+\para{trening-serie}{zapis serii (UC06)}{minutnik}{minutnik przerwy (UC07)}{Prowadzenie treningu}{fig:ui-sesja}
+
+\obok{opcje-cwiczenia}{Opcje ćwiczenia (UC08)}{fig:ui-opcje}{%
+Arkusz opcji ćwiczenia (rysunek~\ref{fig:ui-opcje}) pozwala dopasować trening do warunków na siłowni, na przykład gdy maszyna jest zajęta. Ćwiczenie można:
+\begin{itemize}
+  \item zamienić na podobne lub dowolne inne;
+  \item pominąć albo usunąć z treningu;
+  \item przestawić w kolejności.
+\end{itemize}
+Z tego samego miejsca zmienia się czas przerwy i otwiera szczegóły ćwiczenia z historią.}
+
+\newpage
+\subsection*{Zakończenie i historia}
+
+\obok{podsumowanie}{Podsumowanie treningu (UC10)}{fig:ui-podsumowanie}{%
+Po zakończeniu treningu podsumowanie (rysunek~\ref{fig:ui-podsumowanie}) pokazuje objętość, czas, liczbę serii i trenowane partie.
+
+Przed zapisem można poprawić tytuł, czas i serie oraz dodać notatkę. Jeżeli trening trwał ponad cztery godziny, aplikacja prosi o sprawdzenie czasu.
+
+Zapisane dane trafiają do historii, a rekordy i statystyki są od razu przeliczane.}
+
+\newpage
+Historia (rysunek~\ref{fig:ui-historia}) to lista pogrupowana według miesięcy, z datą, partiami, czasem, objętością, liczbą rekordów i małą sylwetką. Po rozwinięciu treningu widać tabele serii, w których rekordowy wynik wyróżnia puchar i złota liczba.
+
+\para{historia}{lista treningów}{historia-szczegoly}{szczegóły treningu}{Historia treningów (UC11)}{fig:ui-historia}
+
+\newpage
+\subsection*{Progres i rekordy}
+
+Zakładka Progres (rysunek~\ref{fig:ui-progres}) zaczyna się od objętości tygodniowej z wyborem zakresu. Niżej są kalendarz z dniami treningów i rekordów, wykres wybranego ćwiczenia, zmiany pomiarów ciała, ostatnie rekordy oraz balans partii z mapą mięśni.
+
+\para{progres}{objętość i kalendarz}{progres-kalendarz}{ćwiczenie i pomiary}{Zakładka Progres (UC12)}{fig:ui-progres}
+
+\newpage
+Podsumowanie miesiąca zbiera najważniejsze liczby i porównanie z poprzednim miesiącem, a lista rekordów filtruje je według rodzaju i okresu (rysunek~\ref{fig:ui-miesiac}).
+
+\para{miesiac}{podsumowanie miesiąca}{rekordy}{lista rekordów}{Podsumowanie miesiąca i rekordy (UC12)}{fig:ui-miesiac}
+
+\newpage
+\subsection*{Słownik ćwiczeń}
+
+Słownik (rysunek~\ref{fig:ui-slownik}) ma na stałe widoczne wyszukiwanie i filtry, a na początku listy ostatnio używane ćwiczenia. Filtr funkcji mięśnia uaktywnia się po wybraniu partii. Ćwiczenia domowe są domyślnie ukryte. Szczegóły ćwiczenia zawierają rekordy, rysunki, instrukcję i historię.
+
+\para{cwiczenia}{lista ćwiczeń}{cwiczenie-wykonanie}{sposób wykonania}{Słownik ćwiczeń (UC01)}{fig:ui-slownik}
+
+\newpage
+\subsection*{Konto, ustawienia i pomiary}
+
+Panel „Konto” (rysunek~\ref{fig:ui-konto}) otwiera się po dotknięciu awatara. Pokazuje łączne statystyki i prowadzi do profilu, pomiarów, słownika i ustawień. Ustawienia obejmują cel tygodniowy, sygnał przerwy, powiadomienia, przypomnienie o treningu i motyw.
+
+\para{konto}{panel „Konto” (UC16)}{ustawienia}{ustawienia (UC18)}{Konto i ustawienia}{fig:ui-konto}
+
+\obok{pomiary}{Historia pomiarów (UC13)}{fig:ui-pomiary}{%
+Historia pomiarów (rysunek~\ref{fig:ui-pomiary}) to tabela z datą, masą ciała i obwodami, w której wiersz rozwija się do pełnego pomiaru.
+
+Przy dodawaniu pomiaru wypełnia się dowolne z pól, a arkusz „Jak mierzyć” pokazuje na sylwetce miejsce przyłożenia miarki.
+
+Zmiany masy i obwodów w wybranym okresie przedstawia zakładka Progres.}
+
+\section{Motyw jasny}
+\label{sec:motyw-jasny}
+
+W ustawieniach można wybrać motyw ciemny, jasny lub zgodny z telefonem. Motyw jasny powstał po ciemnym, gdy układ ekranów był już gotowy. Ma ten sam układ i komponenty, a różni się paletą, co pokazuje rysunek~\ref{fig:ui-motywy}:
+
+\begin{itemize}
+  \item tło jest prawie białe, karty białe, a karta planu jasnoindygowa;
+  \item akcent ma ciemniejszy odcień niebieskiego, aby pozostał czytelny na jasnym tle, natomiast wypełnienie głównego przycisku jest takie samo w obu motywach;
+  \item złoto rekordów zastąpiono ciemniejszym, brązowozłotym odcieniem;
+  \item białe rysunki ćwiczeń są przy wyświetlaniu przyciemniane, a sylwetki mięśni mają osobny zestaw barw.
+\end{itemize}
+
+\newpage
+\section{Nawigacja między widokami}
+\label{sec:nawigacja}
+
+Główne obszary aplikacji to cztery zakładki: Start, Trening, Progres i~Historia (rysunek~\ref{fig:nawigacja}). Na ekranach o szerokości co najmniej 600~dp dolny pasek zastępuje szyna z boku, a treść ma najwyżej 840~dp szerokości. Konto otwiera się jako panel nad bieżącą zakładką. Ekrany zadaniowe, takie jak edytor planu czy trening, zakrywają pasek nawigacji i mają w górnym pasku przycisk powrotu lub zamknięcia. Trwający trening można zminimalizować; na zakładkach innych niż Start wraca się do niego z paska sesji, a na Starcie z karty „Trwa trening”. Diagram pokazuje najważniejsze przejścia; pominięto m.in. powrót do ekranu powitalnego po wylogowaniu.
+
+\diagram[0.9]{nawigacja}{Mapa nawigacji}{fig:nawigacja}
+
+\section{Interakcja użytkownika z systemem}
+\label{sec:interakcja}
+
+Tabela~\ref{tab:interakcja} opisuje przebieg głównego scenariusza, czyli treningu według planu, a tabela~\ref{tab:interakcja-alt} przebieg alternatywny, w którym zaplanowane ćwiczenie jest niedostępne.
+
+\begin{table}[H]
+  \centering
+  \caption{Scenariusz główny: trening według planu}
+  \label{tab:interakcja}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{0.2\linewidth}|}
+    \hline
+    \textbf{Działanie użytkownika} & \textbf{Reakcja systemu} & \textbf{Widok} \\ \hline
+    dotyka „Rozpocznij” na karcie planu & tworzy trening z kopią planu i uruchamia stoper & Start, trening \\ \hline
+    zatwierdza serię & zapisuje ją w bazie i rozpoczyna odliczanie przerwy, z wyjątkiem ostatniej serii planu & trening \\ \hline
+    czeka na koniec przerwy & sygnalizuje koniec dźwiękiem i wibracją, a poza aplikacją powiadomieniem & minutnik, powiadomienie \\ \hline
+    kończy ostatnią serię ćwiczenia & zwija je i otwiera następne & trening \\ \hline
+    dotyka „Zakończ” & przy niezatwierdzonych seriach lub zmianach względem planu prosi o potwierdzenie, a następnie pokazuje podsumowanie & okno dialogowe, podsumowanie \\ \hline
+    dotyka „Zapisz trening” & zapisuje trening w historii i przelicza statystyki & podsumowanie \\ \hline
+  \end{tabularx}
+  \zrodlo{Opracowanie własne.}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Scenariusz alternatywny: zamiana ćwiczenia}
+  \label{tab:interakcja-alt}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{0.2\linewidth}|}
+    \hline
+    \textbf{Działanie użytkownika} & \textbf{Reakcja systemu} & \textbf{Widok} \\ \hline
+    otwiera opcje ćwiczenia i wybiera „Zamień ćwiczenie” & pozwala wskazać podobne ćwiczenie (o tej samej funkcji mięśnia) lub dowolne inne & arkusz opcji, wybór ćwiczenia \\ \hline
+    wybiera ćwiczenie & wstawia je w miejsce poprzedniego, a jeżeli miało ono zatwierdzone serie, prosi o zgodę na ich usunięcie & trening \\ \hline
+    kończy trening & pyta, czy przenieść zamianę do planu; wcześniejsza historia pozostaje bez zmian & okno dialogowe \\ \hline
+  \end{tabularx}
+  \zrodlo{Opracowanie własne.}
+\end{table}
+
+\section{Rozwój wyglądu aplikacji}
+\label{sec:rozwoj-ui}
+
+Ostateczny wygląd nie powstał za pierwszym razem. Pierwsze widoki szkicowano na papierze, następnie powstał cyfrowy projekt ekranów, a gotowe ekrany kilkakrotnie przeprojektowano po obejrzeniu ich na emulatorze. Pierwsza działająca wersja wyglądała mało estetycznie i tanio: granatowe tło, paski i karty w zbliżonych odcieniach zlewały się, jasnoniebieskie przyciski mocno od nich odstawały, a prawie każdy element leżał na osobnej karcie. Zmiany następowały w kolejnych krokach:
+
+\begin{itemize}
+  \item 24~grudnia: nowa paleta „czerń granatowa”, kolor ograniczony do akcentów, rysunki ćwiczeń na ekranie treningu;
+  \item 25~grudnia: nowy układ Startu z planem na górze i kartą masy ciała oraz motyw jasny;
+  \item 26~grudnia: mapa mięśni na Starcie, powitanie w górnym pasku, awatar po lewej i szyna nawigacji na szerokich ekranach;
+  \item 27~grudnia: ograniczenie liczby kart. Kolorową kartę zachowały plan, podsumowania i otwarte ćwiczenie, Historia stała się listą z sylwetkami, a Start otrzymał dwa kafelki i ostatnie rekordy w miejsce mapy mięśni, która pozostała w Progresie.
+\end{itemize}
+
+Rysunek~\ref{fig:ui-ewolucja-start} pokazuje kolejne wersje ekranu Start, a rysunek~\ref{fig:ui-ewolucja} porównanie pierwszej i ostatecznej wersji treningu oraz słownika. W pierwszej wersji Start nie był jeszcze zaprojektowany i zawierał tylko przejścia do treningu i słownika. Na zrzutach wersji z 25 i~26~grudnia widać dane przykładowe.
+
+\renewcommand{\szerekranu}{0.23}
+\begin{figure}[H]
+  \centering
+  \ekran{stare-start}{24 grudnia}\hfill
+  \ekran{wersja-2512-start}{25 grudnia}\hfill
+  \ekran{wersja-2612-start}{26 grudnia}\hfill
+  \ekran{start}{wersja końcowa}
+  \caption{Kolejne wersje ekranu Start}
+  \label{fig:ui-ewolucja-start}
+  \zrodlozrzutu
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \ekran{stare-sesja}{trening, 24 grudnia}\hfill
+  \ekran{trening-serie}{trening, wersja końcowa}\hfill
+  \ekran{stare-cwiczenia}{słownik, 24 grudnia}\hfill
+  \ekran{cwiczenia}{słownik, wersja końcowa}
+  \caption{Pierwsza i ostateczna wersja wybranych ekranów}
+  \label{fig:ui-ewolucja}
+  \zrodlozrzutu
+\end{figure}

@@ -1,0 +1,150 @@
+% Kryteria oceny: 14 pkt (próg zaliczenia: 7)
+
+\chapter{Opis biznesowy projektowanego systemu}
+\label{cha:opis-biznesowy}
+
+\section{Charakterystyka systemu}
+\label{sec:charakterystyka}
+
+\subsection*{Środowisko użytkowania}
+
+System działa na telefonach i tabletach z Androidem 8.0 lub nowszym. Jest przeznaczony do użytku na siłowni i w domu: przed treningiem przy układaniu planu, w trakcie treningu przy zapisie serii oraz po nim przy ocenie wyników. Nie wymaga dostępu do internetu, a wszystkie dane przechowuje na urządzeniu.
+
+\subsection*{Cel i przeznaczenie}
+
+AwareFit jest dziennikiem treningu siłowego, który ma pomagać trenować świadomie: planować trening według jasnych zasad, rejestrować go i na podstawie zapisanych danych kontrolować postęp. Aplikacja nie zastępuje trenera ani specjalisty medycznego.
+
+\subsection*{Użytkownicy i interesariusze}
+
+Aplikacja jest skierowana do osób trenujących siłowo, zarówno w domu, jak i na siłowni, przede wszystkim do tych, które chcą monitorować swój trening, dbają o dokładność i nie chcą dobierać ćwiczeń oraz obciążeń w sposób przypadkowy. Aplikację przystosowano także do potrzeb osób początkujących. Interesariuszy zestawiono w tabeli~\ref{tab:interesariusze}.
+
+\begin{table}[H]
+  \centering
+  \caption{Interesariusze systemu}
+  \label{tab:interesariusze}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{42mm}X@{}}
+    \toprule
+    \textbf{Interesariusz} & \textbf{Oczekiwania i rola} \\
+    \midrule
+    Użytkownik początkujący & Czytelne wskazówki przy układaniu planu, instrukcje ćwiczeń, prosty zapis treningu. \\
+    Użytkownik zaawansowany & Dokładny zapis serii (w tym RIR, czyli liczby powtórzeń w zapasie), rekordy, analiza objętości i balansu. \\
+    Autor projektu & Zaprojektowanie, wykonanie i utrzymanie aplikacji. \\
+    Prowadzący przedmiot & Ocena zgodności projektu z wymaganiami, w tym ze standardem Material Design~3. \\
+    \bottomrule
+  \end{tabularx}
+  \zrodlo{Opracowanie własne.}
+\end{table}
+
+\subsection*{Wspierane procesy}
+
+Głównym procesem wspieranym przez system jest trening siłowy, obejmujący planowanie, realizację i analizę. Obecnie (stan \emph{AS-IS}) osoba bez dedykowanego narzędzia układa plan na podstawie przypadkowych źródeł lub własnego wyczucia, wyniki zapisuje w zeszycie albo notatniku lub nie zapisuje ich wcale, a postęp ocenia z pamięci. W stanie docelowym (\emph{TO-BE}) przebieg jest następujący:
+
+\begin{enumerate}[itemsep=0pt, topsep=2pt]
+  \item użytkownik układa plany dnia i łączy je w system treningowy, a aplikacja na bieżąco pokazuje obciążenie partii i brakujące funkcje mięśni;
+  \item na siłowni lub w domu rozpoczyna trening według planu albo pusty, zapisuje serie z podglądem poprzednich wyników i korzysta z minutnika przerwy;
+  \item po treningu przegląda podsumowanie i historię, a na ich podstawie ocenia postęp i koryguje plan.
+\end{enumerate}
+
+Procesami uzupełniającymi są prowadzenie konta (lub praca w trybie gościa) oraz zapisywanie pomiarów ciała. Zidentyfikowane problemy, na które odpowiada system, przedstawia tabela~\ref{tab:problemy}.
+
+\begin{table}[H]
+  \centering
+  \caption{Zidentyfikowane problemy}
+  \label{tab:problemy}
+  \small
+  \begin{tabularx}{\linewidth}{@{}p{14mm}X@{}}
+    \toprule
+    \textbf{ID} & \textbf{Problem} \\
+    \midrule
+    P-01 & Trudność w ułożeniu planu, który równomiernie obciąża partie mięśniowe. \\
+    P-02 & Brak pod ręką poprzednich wyników i kontroli czasu przerw podczas treningu. \\
+    P-03 & Zapisane wyniki nie są przetwarzane, więc trudno ocenić postęp. \\
+    P-04 & Pomiary ciała są rozproszone lub nie są prowadzone. \\
+    \bottomrule
+  \end{tabularx}
+  \zrodlo{Opracowanie własne.}
+\end{table}
+
+\section{Wymagania funkcjonalne}
+\label{sec:wf}
+
+Wymagania pogrupowano według procesów. W nawiasie podano problem z tabeli~\ref{tab:problemy}, na który odpowiada dane wymaganie.
+
+\subsection*{Planowanie}
+
+Ta grupa odpowiada na trudność w ułożeniu zrównoważonego planu (P-01). System umożliwia:
+\begin{itemize}[leftmargin=19mm, labelwidth=16mm, labelsep=3mm, align=left, itemsep=2pt]
+  \item[\textbf{WF01}] tworzenie, edycję i usuwanie planów dnia z ćwiczeniami, seriami, zakresem powtórzeń, RIR, przerwą i notatką;
+  \item[\textbf{WF02}] łączenie planów w systemy treningowe i przypisywanie planów do dni tygodnia;
+  \item[\textbf{WF03}] podgląd liczby serii na partię mięśniową w planie dnia i w całym systemie w ujęciu tygodniowym;
+  \item[\textbf{WF04}] wskazanie funkcji mięśni bez przypisanego ćwiczenia i dodanie ćwiczenia, które je uzupełni;
+  \item[\textbf{WF05}] przeglądanie, wyszukiwanie i filtrowanie słownika ćwiczeń z instrukcjami i rysunkami, w tym ukrywanie ćwiczeń domowych;
+  \item[\textbf{WF06}] dodawanie, edycję i usuwanie własnych ćwiczeń ze zdjęciem i tagami.
+\end{itemize}
+
+\subsection*{Realizacja treningu}
+
+Wymagania tej grupy wspierają użytkownika w trakcie ćwiczeń (P-02) i przy zapisie wyników (P-03). System umożliwia:
+\begin{itemize}[leftmargin=19mm, labelwidth=16mm, labelsep=3mm, align=left, itemsep=2pt]
+  \item[\textbf{WF07}] rozpoczęcie treningu pustego albo według planu;
+  \item[\textbf{WF08}] zapisywanie i zatwierdzanie serii w trybie zależnym od ćwiczenia (np. ciężar i powtórzenia, czas, dystans), z podglądem poprzedniego wyniku;
+  \item[\textbf{WF09}] pomiar czasu treningu i minutnik przerwy z sygnałem po jej zakończeniu;
+  \item[\textbf{WF10}] zamianę ćwiczenia (także na podobne), pominięcie, zmianę kolejności i dodanie notatki;
+  \item[\textbf{WF11}] obliczenie talerzy potrzebnych do załadowania sztangi;
+  \item[\textbf{WF12}] podsumowanie treningu z możliwością poprawek przed zapisem.
+\end{itemize}
+
+\subsection*{Analiza postępu}
+
+Zapisane dane służą do oceny postępu (P-03) i śledzenia zmian sylwetki (P-04). System umożliwia:
+\begin{itemize}[leftmargin=19mm, labelwidth=16mm, labelsep=3mm, align=left, itemsep=2pt]
+  \item[\textbf{WF13}] przeglądanie historii treningów z filtrowaniem oraz edycję i usuwanie zapisanych treningów;
+  \item[\textbf{WF14}] wykrywanie rekordów i obliczanie szacowanego 1RM;
+  \item[\textbf{WF15}] prezentację objętości, wykresów ćwiczeń, balansu partii, kalendarza, passy i podsumowania miesiąca;
+  \item[\textbf{WF16}] zapisywanie masy i obwodów ciała oraz przegląd ich zmian.
+\end{itemize}
+
+\subsection*{Konto i ustawienia}
+
+Konta wprowadzono z myślą o dalszym rozwoju aplikacji: stanowią gotową podstawę pod ewentualne funkcje społecznościowe, a już teraz pozwalają przechowywać dane w osobnym profilu chronionym hasłem. System umożliwia:
+\begin{itemize}[leftmargin=19mm, labelwidth=16mm, labelsep=3mm, align=left, itemsep=2pt]
+  \item[\textbf{WF17}] korzystanie bez konta w trybie gościa;
+  \item[\textbf{WF18}] rejestrację, logowanie, edycję i usunięcie lokalnego konta;
+  \item[\textbf{WF19}] przeniesienie danych gościa na konto;
+  \item[\textbf{WF20}] ustawienie celu tygodniowego, sygnału przerwy, powiadomień, przypomnienia o treningu i motywu.
+\end{itemize}
+
+Poza zakresem pozostały: sugerowanie obciążenia na kolejny trening, automatyczne rozpoznawanie rodzaju systemu treningowego, wybór chwytu, funkcje społecznościowe oraz eksport i synchronizacja danych.
+
+\subsection*{Reguły biznesowe}
+
+W całej aplikacji obowiązują następujące zasady:
+\begin{itemize}[leftmargin=19mm, labelwidth=16mm, labelsep=3mm, align=left, itemsep=2pt]
+  \item[\textbf{RB-01}] Użytkownik może mieć w danej chwili tylko jeden trwający trening (WF07).
+  \item[\textbf{RB-02}] Do historii trafiają wyłącznie zatwierdzone serie (WF08).
+  \item[\textbf{RB-03}] Seria liczy się jako 1 dla partii głównej i $\frac{1}{2}$ dla partii pomocniczej (WF03).
+  \item[\textbf{RB-04}] Szacowane 1RM oblicza się tylko dla serii z ciężarem do 10 powtórzeń (WF14).
+  \item[\textbf{RB-05}] Pierwsze wykonanie ćwiczenia jest punktem odniesienia, a nie rekordem (WF14).
+  \item[\textbf{RB-06}] Zmiana lub usunięcie planu nie zmienia historii treningów (WF13).
+  \item[\textbf{RB-07}] Hasło podawane przy rejestracji ma co najmniej 8 znaków, małą i wielką literę, cyfrę i znak specjalny (WF18).
+\end{itemize}
+
+\newpage
+\section{Wymagania niefunkcjonalne}
+\label{sec:wnf}
+
+Każde wymaganie niefunkcjonalne opisano wraz ze sposobem jego weryfikacji.
+
+\begin{itemize}[leftmargin=19mm, labelwidth=16mm, labelsep=3mm, align=left, itemsep=2pt]
+  \item[\textbf{WNF01}] \textbf{Dostępność.} Wszystkie funkcje działają bez połączenia z siecią. \emph{Weryfikacja:} praca w trybie samolotowym.
+  \item[\textbf{WNF02}] \textbf{Prywatność.} Dane pozostają na urządzeniu; aplikacja nie ma uprawnienia do internetu ani automatycznej kopii zapasowej. \emph{Weryfikacja:} przegląd manifestu aplikacji.
+  \item[\textbf{WNF03}] \textbf{Bezpieczeństwo.} Hasła są przechowywane wyłącznie jako skrót z solą (PBKDF2). Konto rozdziela profile, lecz nie szyfruje bazy. \emph{Weryfikacja:} przegląd kodu i zawartości bazy.
+  \item[\textbf{WNF04}] \textbf{Niezawodność.} Trwający trening nie ginie po zamknięciu aplikacji ani po restarcie urządzenia. \emph{Weryfikacja:} zamknięcie aplikacji i restart w czasie treningu.
+  \item[\textbf{WNF05}] \textbf{Sygnał przerwy.} Koniec przerwy jest sygnalizowany także przy zablokowanym ekranie, jeśli użytkownik zezwolił na powiadomienia. \emph{Weryfikacja:} próba z wygaszonym ekranem.
+  \item[\textbf{WNF06}] \textbf{Szybkość rozpoczęcia.} Po zainstalowaniu aplikacji nie trzeba zakładać konta. Można pracować jako gość, a po założeniu konta w prosty sposób przenieść na nie zapisane dane. \emph{Weryfikacja:} pierwsze uruchomienie, trening w trybie gościa, rejestracja i przeniesienie danych.
+  \item[\textbf{WNF07}] \textbf{Szybkość rejestracji.} Do założenia konta wystarczają nazwa użytkownika i hasło (z powtórzeniem). Pozostałe dane można uzupełnić później w panelu konta, dzięki czemu użytkownik nie podaje zbędnych informacji, zanim zacznie korzystać z aplikacji. \emph{Weryfikacja:} przejście formularza rejestracji.
+  \item[\textbf{WNF08}] \textbf{Użyteczność.} Obsługa jest wygodna na siłowni: elementy dotykowe są duże, a poprzednie wyniki widoczne przy seriach. \emph{Weryfikacja:} przejście scenariusza treningu jedną ręką.
+  \item[\textbf{WNF09}] \textbf{Interfejs.} Język polski, standard Material Design~3~\cite{md3}, motyw ciemny i jasny. \emph{Weryfikacja:} przegląd ekranów w obu motywach.
+  \item[\textbf{WNF10}] \textbf{Kompatybilność.} Android 8.0 lub nowszy; na szerokim ekranie menu boczne i treść o szerokości do 840~dp. \emph{Weryfikacja:} uruchomienie na telefonie i tablecie.
+\end{itemize}

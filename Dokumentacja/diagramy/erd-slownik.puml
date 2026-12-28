@@ -1,0 +1,75 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam backgroundColor white
+hide circle
+hide methods
+
+entity exercise {
+  * id : INTEGER <<PK>>
+  --
+  source_id : TEXT
+  * name_pl : TEXT
+  name_en : TEXT
+  * equipment_id : INTEGER <<FK>>
+  * movement_pattern_id : INTEGER <<FK>>
+  * log_type_id : INTEGER <<FK>>
+  instruction : TEXT
+  tip : TEXT
+  owner_user_id : INTEGER <<FK>>
+  * is_archived : INTEGER
+  base_exercise_id : INTEGER <<FK>>
+  * is_home : INTEGER
+  photo_path : TEXT
+}
+entity equipment {
+  * id : INTEGER <<PK>>
+  --
+  * code : TEXT
+  * name_pl : TEXT
+}
+entity movement_pattern {
+  * id : INTEGER <<PK>>
+  --
+  * code : TEXT
+  * name_pl : TEXT
+}
+entity log_type {
+  * id : INTEGER <<PK>>
+  --
+  * name_pl : TEXT
+  * uses_weight : INTEGER
+  * uses_reps : INTEGER
+  * uses_time : INTEGER
+  * uses_distance : INTEGER
+}
+entity exercise_image {
+  * exercise_id : INTEGER <<PK>> <<FK>>
+  * frame_no : INTEGER <<PK>>
+  --
+  * path : TEXT
+  * attribution_id : INTEGER <<FK>>
+}
+entity attribution {
+  * id : INTEGER <<PK>>
+  --
+  * author : TEXT
+  * license : TEXT
+  * license_url : TEXT
+  * source_url : TEXT
+  changes : TEXT
+}
+entity user <<z innego diagramu>> {
+  * id : INTEGER <<PK>>
+}
+user |o--o{ exercise : owner_user_id
+exercise |o--o{ exercise : base_exercise_id
+log_type ||--o{ exercise : log_type_id
+movement_pattern ||--o{ exercise : movement_pattern_id
+equipment ||--o{ exercise : equipment_id
+attribution ||--o{ exercise_image : attribution_id
+exercise ||--o{ exercise_image : exercise_id
+@enduml

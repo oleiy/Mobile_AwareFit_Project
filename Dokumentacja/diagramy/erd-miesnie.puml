@@ -1,0 +1,80 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam backgroundColor white
+hide circle
+hide methods
+
+entity exercise_muscle {
+  * exercise_id : INTEGER <<PK>> <<FK>>
+  * muscle_id : INTEGER <<PK>> <<FK>>
+  --
+  * weight : REAL
+  region_id : INTEGER <<FK>>
+}
+entity muscle {
+  * id : INTEGER <<PK>>
+  --
+  * group_id : INTEGER <<FK>>
+  * code : TEXT
+  * name_pl : TEXT
+  * sort_order : INTEGER
+}
+entity muscle_group {
+  * id : INTEGER <<PK>>
+  --
+  * code : TEXT
+  * name_pl : TEXT
+  * is_lower_body : INTEGER
+  * sort_order : INTEGER
+  * target_sets_min : INTEGER
+  * target_sets_max : INTEGER
+  * image_path : TEXT
+  * attribution_id : INTEGER <<FK>>
+}
+entity muscle_region {
+  * id : INTEGER <<PK>>
+  --
+  * muscle_id : INTEGER <<FK>>
+  * name_pl : TEXT
+}
+entity exercise_function {
+  * exercise_id : INTEGER <<PK>> <<FK>>
+  * muscle_function_id : INTEGER <<PK>> <<FK>>
+  --
+  * is_primary : INTEGER
+}
+entity muscle_function {
+  * id : INTEGER <<PK>>
+  --
+  * muscle_id : INTEGER <<FK>>
+  * movement_id : INTEGER <<FK>>
+  * in_awarefit : INTEGER
+  * in_thesis : INTEGER
+}
+entity movement {
+  * id : INTEGER <<PK>>
+  --
+  * code : TEXT
+  * name_pl : TEXT
+}
+entity exercise <<z innego diagramu>> {
+  * id : INTEGER <<PK>>
+}
+entity attribution <<z innego diagramu>> {
+  * id : INTEGER <<PK>>
+}
+muscle_region |o--o{ exercise_muscle : region_id
+muscle ||--o{ exercise_muscle : muscle_id
+exercise ||--o{ exercise_muscle : exercise_id
+muscle_group ||--o{ muscle : group_id
+attribution ||--o{ muscle_group : attribution_id
+muscle ||--o{ muscle_region : muscle_id
+muscle_function ||--o{ exercise_function : muscle_function_id
+exercise ||--o{ exercise_function : exercise_id
+movement ||--o{ muscle_function : movement_id
+muscle ||--o{ muscle_function : muscle_id
+@enduml

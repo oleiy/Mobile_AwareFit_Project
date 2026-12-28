@@ -1,0 +1,106 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam backgroundColor white
+skinparam classAttributeIconSize 0
+hide circle
+hide empty members
+skinparam nodesep 40
+skinparam ranksep 50
+class TrainingSystem {
+  +id: Long
+  +name: String
+  +description: String?
+}
+class Plan {
+  +id: Long
+  +systemId: Long?
+  +name: String
+  +weekdays: Set<Int>
+}
+class PlanExercise {
+  +exerciseId: Long
+  +restSeconds: Int?
+  +note: String?
+  +shownRestSeconds: Int
+}
+class PlanSet {
+  +repsMin: Int?
+  +repsMax: Int?
+  +rir: Int?
+  +durationSeconds: Int?
+  +distanceM: Int?
+}
+class ActiveSession {
+  +workoutId: Long
+  +startedAt: Long
+  +durationSeconds: Long
+  +runningSince: Long?
+  +currentExerciseNumber: Int
+}
+class Rest {
+  +totalSeconds: Int
+  +endsAt: Long?
+  +leftSeconds: Int?
+  +isPaused: Boolean
+}
+class Workout {
+  +id: Long
+  +title: String
+  +startedAt: Long
+  +durationSeconds: Long
+  +setCount: Int
+}
+class WorkoutExercise {
+  +exerciseId: Long
+  +name: String
+  +restSeconds: Int
+  +isSkipped: Boolean
+  +setFields: List<SetField>
+  +doneSets: List<WorkoutSet>
+  +isCompleted: Boolean
+}
+class WorkoutSet {
+  +id: Long
+  +isDone: Boolean
+  +hint: SetValues?
+}
+class SetValues {
+  +weightKg: Double?
+  +assistKg: Double?
+  +reps: Int?
+  +durationSeconds: Int?
+  +distanceM: Int?
+  +rir: Int?
+}
+enum LogType {
+  WEIGHT_REPS
+  REPS
+  TIME
+  DISTANCE_WEIGHT
+  LOAD_REPS
+  TIME_WEIGHT
+  DISTANCE_TIME
+}
+class PersonalRecord {
+  +type: RecordType
+  +value: Double
+  +previous: Double
+  +gain: Double
+}
+Plan "0..*" --> "0..1\n " TrainingSystem : systemId
+Plan *-- "0..*\n " PlanExercise
+PlanExercise *-- "0..*\n " PlanSet
+ActiveSession *-- "0..*\n " WorkoutExercise
+Workout *-- "0..*\n " WorkoutExercise
+ActiveSession *-- "0..1\n " Rest
+ActiveSession o-- "0..*\n " PersonalRecord
+WorkoutExercise *-- "0..*\n " WorkoutSet
+WorkoutExercise --> "1\n " LogType
+WorkoutSet *-- "1\n " SetValues : values
+WorkoutSet --> "0..1\n " SetValues : previous
+WorkoutSet --> "0..1\n " PlanSet : target
+@enduml

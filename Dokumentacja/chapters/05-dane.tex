@@ -1,0 +1,68 @@
+% Kryteria oceny: ERD, encje i atrybuty, klucze, relacje, diagram klas
+
+\chapter{Struktura danych i modeli}
+\label{cha:dane}
+
+\section{Model danych}
+\label{sec:model-danych}
+
+Dane aplikacji przechowuje jedna baza SQLite obsługiwana przez bibliotekę Room. Zawiera zarówno słownik ćwiczeń dostarczany z aplikacją, jak i dane użytkowników. Składa się z 28 tabel, a jej schemat ma wersję~5. Ze względu na rozmiar model przedstawiono na sześciu diagramach: ćwiczeń, mięśni i ich funkcji, planów, treningów, użytkownika oraz powiadomień i preferencji. Na diagramach podano wszystkie atrybuty tabel; znak przed nazwą oznacza pole wymagane, \texttt{PK} klucz główny, a \texttt{FK} klucz obcy. Tabele opisane na innym diagramie pokazano tylko z kluczem.
+
+Większość tabel ma sztuczny klucz główny \texttt{id}. Klucze złożone występują w tabelach łączących, np. \texttt{exercise\_muscle} czy \texttt{plan\_day}. Niepowtarzalność wymuszona w bazie dotyczy m.in. nazwy użytkownika, adresu e-mail i nazwy systemu treningowego w obrębie jednego właściciela. Reguły usuwania wynikają z kluczy obcych: usunięcie konta kasuje wszystkie jego dane, usunięcie systemu usuwa jego plany, a usunięcie planu nie narusza historii, ponieważ trening przechowuje kopię nazwy planu i systemu oraz własne kopie ćwiczeń i serii. Przy zmianie wersji schematu dane użytkownika zachowują migracje.
+
+\subsection*{Słownik ćwiczeń}
+
+Centralną encją jest \texttt{exercise} (rysunek~\ref{fig:erd-slownik}). Każde ćwiczenie ma jeden sprzęt (\texttt{equipment}), wzorzec ruchu (\texttt{movement\_pattern}) i tryb zapisu serii (\texttt{log\_type}), a jego rysunki (\texttt{exercise\_image}) wskazują swoje źródło i licencję (\texttt{attribution}). Własne ćwiczenia leżą w tej samej tabeli i różnią się wypełnionym polem \texttt{owner\_user\_id}, wskazującym użytkownika. Usunięte po użyciu są tylko oznaczane polem \texttt{is\_archived}.
+
+\diagram[0.8]{erd-slownik}{Diagram ERD: słownik ćwiczeń}{fig:erd-slownik}
+
+Powiązania ćwiczeń z mięśniami (rysunek~\ref{fig:erd-miesnie}) są podstawą balansu mięśniowego:
+
+\begin{itemize}
+  \item ćwiczenia z mięśniami łączy relacja wiele do wielu przez \texttt{exercise\_muscle}, która przechowuje wagę udziału (1 lub $\frac{1}{2}$) i opcjonalnie część mięśnia (\texttt{muscle\_region});
+  \item ćwiczenia z funkcjami mięśni łączy relacja wiele do wielu przez \texttt{exercise\_function}, a funkcja (\texttt{muscle\_function}) to para mięsień i ruch;
+  \item mięśnie należą do grup (\texttt{muscle\_group}), których sylwetki również wskazują źródło i licencję. Kolumny z docelowymi zakresami serii nie są obecnie używane, ponieważ aplikacja stosuje jeden zakres dla wszystkich partii.
+\end{itemize}
+
+\diagram[0.86]{erd-miesnie}{Diagram ERD: mięśnie i ich funkcje}{fig:erd-miesnie}
+
+\subsection*{Plany treningowe}
+
+\diagram[0.6]{erd-plany}{Diagram ERD: plany treningowe}{fig:erd-plany}
+
+System treningowy (\texttt{training\_system}) obejmuje wiele planów dnia (\texttt{plan}), przy czym plan może istnieć bez systemu (rysunek~\ref{fig:erd-plany}). Dni tygodnia planu przechowuje \texttt{plan\_day}. Plan składa się z ćwiczeń (\texttt{plan\_exercise}), a każde z nich z planowanych serii (\texttt{plan\_set}). Pole \texttt{position} zapamiętuje kolejność, więc to samo ćwiczenie może wystąpić w planie kilka razy.
+
+\subsection*{Treningi}
+
+\diagram[0.78]{erd-treningi}{Diagram ERD: treningi}{fig:erd-treningi}
+
+Trening (\texttt{workout}) należy do użytkownika i zawiera ćwiczenia (\texttt{workout\_exercise}) z seriami (\texttt{workout\_set}), co pokazuje rysunek~\ref{fig:erd-treningi}. Seria ma pola na wartości wykonane i docelowe dla wszystkich siedmiu trybów zapisu. Tabela \texttt{active\_session} wskazuje trwający trening i przechowuje stan stopera oraz przerwy. Jej kluczem głównym jest identyfikator użytkownika, dlatego baza nie dopuszcza dwóch trwających treningów jednej osoby (reguła RB-01).
+
+\subsection*{Użytkownik i jego dane}
+
+\diagram[0.85]{erd-uzytkownik}{Diagram ERD: użytkownik, ustawienia i pomiary}{fig:erd-uzytkownik}
+
+Gość i konta są wierszami tabeli \texttt{user}; hasło konta zapisane jest jako skrót (rysunki~\ref{fig:erd-uzytkownik} i~\ref{fig:erd-aktywnosc}). Z użytkownikiem wiążą się:
+
+\begin{itemize}
+  \item ustawienia (\texttt{user\_settings}), w relacji jeden do jednego;
+  \item pomiary ciała (\texttt{measurement}) i powiadomienia (\texttt{notification});
+  \item własne czasy przerw dla ćwiczeń (\texttt{exercise\_preference}).
+\end{itemize}
+
+\diagram[0.7]{erd-aktywnosc}{Diagram ERD: powiadomienia i preferencje ćwiczeń}{fig:erd-aktywnosc}
+
+Tabela \texttt{app\_state} ma jeden wiersz z informacją o zalogowanym użytkowniku i wybranym motywie. Rekordów, objętości ani szacowanego 1RM baza nie przechowuje; aplikacja oblicza je z serii. W tabeli pomiarów pozostała nieużywana kolumna \texttt{neck\_cm}, ponieważ pomiar szyi zastąpiono pomiarem talii.
+
+\section{Diagram klas}
+\label{sec:klasy}
+
+Klasy modelu z pakietu \texttt{domain} (rysunek~\ref{fig:klasy-model}) odpowiadają pojęciom treningowym i nie zależą od bazy ani od Androida. Plan i trwający lub zapisany trening tworzą osobne hierarchie, co pozwala zmieniać plan bez wpływu na historię. Klasy \texttt{ActiveSession} i \texttt{Workout} zawierają ćwiczenia z seriami, a \texttt{WorkoutSet} przechowuje wartości wykonane, wynik poprzedni i cel z planu.
+
+\diagram[1.0]{klasy-model}{Diagram klas: model dziedzinowy}{fig:klasy-model}
+
+Rysunek~\ref{fig:klasy-trening} pokazuje klasy obsługujące trwający trening, z wybranymi atrybutami i metodami.
+
+\diagram[0.95]{klasy-trening}{Diagram klas: obsługa treningu}{fig:klasy-trening}
+
+Pozostałe obszary aplikacji zbudowano według tego samego wzorca. Plany obsługują repozytorium \texttt{PlanRepository} i klasy \texttt{PlanEditViewModel} oraz \texttt{SystemViewModel}, historię \texttt{WorkoutRepository} i \texttt{HistoryViewModel}, słownik \texttt{ExerciseRepository}, pomiary \texttt{MeasurementRepository}, konta \texttt{UserRepository} i \texttt{GuestDataRepository}, a powiadomienia \texttt{NotificationRepository}. Obliczenia, takie jak rekordy, objętość czy balans, to funkcje w pakiecie \texttt{domain.calc}, niezależne od ekranów.

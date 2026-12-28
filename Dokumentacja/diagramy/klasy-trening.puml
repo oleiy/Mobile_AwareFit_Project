@@ -1,0 +1,61 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam backgroundColor white
+skinparam classAttributeIconSize 0
+hide circle
+class SessionViewModel {
+  -sessions: SessionRepository
+  -users: UserRepository
+  -writeScope: CoroutineScope
+  +uiState: StateFlow<SessionUiState>
+  +rest: StateFlow<RestUi?>
+  +onSetConfirmed(exerciseId: Long, setId: Long)
+  +onAddSet(exerciseId: Long)
+  +onSkippedChange(exerciseId: Long, isSkipped: Boolean)
+  +onRestShift(seconds: Int)
+  +onDiscard()
+}
+class SessionUiState {
+  +isLoading: Boolean
+  +exercises: List<SessionExerciseUi>
+  +volumeKg: Double
+  +records: List<PersonalRecord>
+  +skippedCount: Int
+  +isPlanCompleted: Boolean
+}
+class SessionRepository {
+  -database: AppDatabase
+  -users: UserRepository
+  +observeSession(): Flow<ActiveSession?>
+  +observeRest(): Flow<Rest?>
+  +startEmpty(replaceActive: Boolean): StartResult
+  +startPlan(planId: Long, replaceActive: Boolean): StartResult
+  +confirmSet(setId: Long): SetField?
+  +deleteSet(setId: Long)
+  +save(title: String, durationSeconds: Long,\n   updatesPlan: Boolean): Boolean
+  +discard()
+}
+interface SessionDao <<interface>> {
+  +getSet(setId: Long, userId: Long): WorkoutSetEntity?
+  +updateSet(set: WorkoutSetEntity)
+  +insertWorkout(workout: WorkoutEntity): Long
+  +insertSet(set: WorkoutSetEntity): Long
+  +countDoneSets(workoutId: Long): Int
+  +deleteWorkout(workoutId: Long)
+}
+abstract class AppDatabase {
+  +sessionDao(): SessionDao
+  +planDao(): PlanDao
+}
+class UserRepository
+SessionViewModel --> "1\n " SessionRepository
+SessionViewModel --> "1\n " UserRepository
+SessionViewModel ..> SessionUiState
+SessionRepository --> "1\n " AppDatabase
+SessionRepository --> "1\n " UserRepository
+AppDatabase ..> SessionDao
+@enduml

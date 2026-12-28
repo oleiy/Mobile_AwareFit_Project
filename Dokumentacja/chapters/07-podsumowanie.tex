@@ -1,0 +1,131 @@
+% Kryteria oceny: razem z jakością dokumentu 5 pkt
+
+\chapter{Podsumowanie}
+\label{cha:podsumowanie}
+
+\section{Zrealizowane prace}
+
+Powstała aplikacja AwareFit w wersji~1.0 na system Android, obejmująca cały cykl treningu siłowego: układanie systemu i planów z kontrolą balansu mięśniowego, prowadzenie treningu z zapisem serii i pomiarem przerw oraz analizę historii, rekordów i pomiarów ciała. Aplikacja ma słownik 326 ćwiczeń, tryb gościa i lokalne konta, motyw ciemny i jasny. Kod źródłowy i gotowy plik APK udostępniono w repozytorium projektu.
+
+\section{Przebieg prac}
+\label{sec:przebieg}
+
+Pomysł na aplikację powstał pod koniec października 2026~r. Pierwsze widoki szkicowano na zajęciach, na kartkach papieru. W listopadzie spisano wymagania i przygotowano cyfrowy projekt ekranów wraz z systemem wizualnym. W grudniu opracowano słownik ćwiczeń i podjęto pierwszą próbę implementacji, z której zrezygnowano, aby napisać aplikację od nowa według uporządkowanego planu etapów. Cały harmonogram przedstawia rysunek~\ref{fig:gantt}. Daty szkiców na papierze są przybliżone.
+
+\begin{figure}[H]
+  \centering
+  \input{diagramy/gantt-projekt}
+  \caption{Diagram Gantta: harmonogram projektu}
+  \label{fig:gantt}
+  \zrodlo{Opracowanie własne.}
+\end{figure}
+
+Implementację podzielono na 17 etapów (rysunek~\ref{fig:gantt-etapy}), z których każdy kończył się działającą aplikacją. Najpierw powstały baza danych, słownik i zapis treningu, następnie plany, historia i analiza, a na końcu konta, funkcje dodatkowe i dopracowanie wyglądu. Tak krótki czas był możliwy dzięki wcześniejszemu przygotowaniu wymagań i projektu ekranów oraz wykorzystaniu narzędzi AI. Daty etapów pochodzą z historii repozytorium.
+
+\begin{figure}[H]
+  \centering
+  \input{diagramy/gantt-etapy}
+  \caption{Diagram Gantta: etapy implementacji w grudniu 2026 r.}
+  \label{fig:gantt-etapy}
+  \zrodlo{Opracowanie własne na podstawie historii repozytorium.}
+\end{figure}
+
+\section{Testowanie aplikacji}
+\label{sec:testy}
+
+Testy prowadzono równolegle z implementacją. Prace podzielono na etapy, a etap uznawano za gotowy po przejściu testów, sprawdzeniu ekranów na emulatorze (także przy tekście powiększonym do 200\% i szerokości 360~dp), przejrzeniu kodu przez osobną, niezaangażowaną w jego pisanie instancję modelu AI oraz po akceptacji autora. Znalezione błędy poprawiano przed rozpoczęciem kolejnego etapu. Na koniec aplikację sprawdzono w całości.
+
+\subsection*{Testy automatyczne}
+
+Testy jednostkowe obejmują logikę niezależną od Androida: objętość, rekordy i szacowane 1RM, balans mięśniowy, statystyki i passę, minutnik przerwy, dobór talerzy, filtrowanie ćwiczeń, walidację danych i formatowanie. Testy uruchamiane na urządzeniu sprawdzają bazę danych i repozytoria (treningi, plany, konta, przenoszenie danych, powiadomienia) oraz przejścia przez ekrany, od ułożenia planu po zapis treningu i jego edycję. Działają one na osobnym, pustym pliku bazy. Wyniki końcowego przebiegu z 28~grudnia 2026~r. przedstawia tabela~\ref{tab:testy}.
+
+\begin{table}[H]
+  \centering
+  \caption{Wyniki testów wersji 1.0}
+  \label{tab:testy}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|c|c|}
+    \hline
+    \textbf{Rodzaj sprawdzenia} & \textbf{Zakres} & \textbf{Wynik} \\ \hline
+    testy jednostkowe & 163 testy & wszystkie zaliczone \\ \hline
+    testy na emulatorze (baza, repozytoria, ekrany) & 108 testów & wszystkie zaliczone \\ \hline
+    analiza statyczna kodu (Android Lint) & cały moduł & 0 błędów, 25 ostrzeżeń \\ \hline
+  \end{tabularx}
+  \zrodlo{Opracowanie własne.}
+\end{table}
+
+\subsection*{Testy na telefonie i w użyciu}
+
+Poza emulatorem autor przetestował aplikację na telefonie Samsung A55~5G, a następnie używał jej na siłowni, czyli w warunkach, dla których powstała. Aplikacja działała poprawnie. Z tych prób wynika część ograniczeń i propozycji rozwoju opisanych w dalszych punktach.
+
+Rysunek~\ref{fig:telefon} pokazuje aplikację na telefonie autora: przypomnienie o treningu w dniu zaplanowanym oraz ekran Start z utworzonym kontem, z własnym awatarem i powitaniem po imieniu.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.46\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/zrzuty/telefon-powiadomienie}
+    \caption{powiadomienie o treningu}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.3\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/zrzuty/telefon-start}
+    \caption{Start na koncie autora}
+  \end{subfigure}
+  \caption{Aplikacja na telefonie Samsung A55 5G}
+  \label{fig:telefon}
+  \zrodlo{Opracowanie własne (zrzuty ekranu z telefonu).}
+\end{figure}
+
+\section{Zgodność z wymaganiami}
+
+Zrealizowano wszystkie wymagania funkcjonalne WF01--WF20 z rozdziału~\ref{cha:opis-biznesowy}. Zakres świadomie nie obejmuje rekomendowania obciążeń ani automatycznego rozpoznawania systemu treningowego. Sposób spełnienia wymagań niefunkcjonalnych zestawia tabela~\ref{tab:zgodnosc}.
+
+\begin{table}[H]
+  \centering
+  \caption{Realizacja wymagań niefunkcjonalnych}
+  \label{tab:zgodnosc}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{|l|>{\raggedright\arraybackslash}X|}
+    \hline
+    \textbf{Wymaganie} & \textbf{Sposób spełnienia} \\ \hline
+    WNF01, WNF02 & wszystkie dane w bazie na telefonie; brak uprawnienia do internetu i kopii zapasowej w manifeście \\ \hline
+    WNF03 & skróty haseł PBKDF2 z solą \\ \hline
+    WNF04 & trwający trening zapisywany w bazie na bieżąco, czas liczony ze znaczników czasu \\ \hline
+    WNF05 & alarm systemowy i powiadomienie o końcu przerwy \\ \hline
+    WNF06, WNF07 & tryb gościa, przeniesienie danych na konto, rejestracja nazwą i hasłem \\ \hline
+    WNF08 & duże elementy dotykowe, poprzednie wyniki przy seriach; próba na siłowni \\ \hline
+    WNF09 & Material Design~3, język polski, dwa motywy \\ \hline
+    WNF10 & minimalna wersja Androida 8.0, menu boczne i ograniczona szerokość treści na szerokich ekranach \\ \hline
+  \end{tabularx}
+  \zrodlo{Opracowanie własne.}
+\end{table}
+
+\section{Najważniejsze decyzje projektowe}
+
+\begin{itemize}
+  \item \textbf{Aplikacja lokalna.} Brak serwera oznacza działanie bez sieci i dane, które nie opuszczają telefonu.
+  \item \textbf{Jedna baza danych.} Słownik ćwiczeń i dane użytkownika są w jednym pliku SQLite, więc treningi i plany odwołują się do ćwiczeń kluczami obcymi.
+  \item \textbf{Ścisłe stosowanie Material Design~3.} Gotowe komponenty i role kolorów dały spójny wygląd i pozwoliły dodać motyw jasny bez zmian układu.
+  \item \textbf{Balans mięśniowy przy planowaniu.} Braki i nadmiar widać w trakcie układania planu, zanim użytkownik zacznie według niego ćwiczyć.
+\end{itemize}
+
+\section{Ograniczenia rozwiązania}
+
+\begin{itemize}
+  \item Brak synchronizacji, kopii zapasowej i eksportu: utrata telefonu lub odinstalowanie aplikacji oznacza utratę danych.
+  \item Hasła nie można zmienić ani odzyskać, a konto nie szyfruje bazy.
+  \item Interfejs tylko w języku polskim.
+  \item Instrukcje wykonania ćwiczeń mają charakter pomocniczy i wymagają przeglądu.
+  \item Kolumny RIR nie można ukryć. Jest widoczna przy każdym ćwiczeniu poza cardio, choć jej wypełnienie nie jest wymagane.
+  \item Nie można wyłączyć automatycznego uruchamiania minutnika przerwy. Przerwę można pominąć, wstrzymać lub zmienić jej długość.
+  \item Edytor planu nie ma zamiany ćwiczenia. Trzeba je usunąć, dodać nowe i przesunąć na właściwe miejsce.
+\end{itemize}
+
+\section{Kierunki dalszego rozwoju}
+
+W nowej wersji w pierwszej kolejności warto dopracować elementy zauważone podczas korzystania z aplikacji: dodać ustawienia, czy zapisywać RIR i czy kontrolować przerwy między seriami, zamianę ćwiczenia w edytorze planu z zachowaniem jego miejsca w kolejności oraz zmianę hasła.
+
+Kluczowym elementem, który autor chce wdrożyć, jest społeczność: obserwowanie innych użytkowników, porównywanie wyników i podobne funkcje. Lokalne konta są do tego punktem wyjścia, a sama funkcja wymaga serwera i synchronizacji danych, która przy okazji zapewni kopię zapasową.
+
+Dalsze możliwości to wersja na system iOS oraz podpowiedzi obciążeń. Obecnie autor nie planuje publikacji aplikacji, ale w ramach rozwoju ta decyzja może się zmienić. Gdyby uznał, że warto udostępnić ją w sklepach, na przykład w Google Play, wcześniej dokładnie przejrzałby instrukcje ćwiczeń i mógłby dodać logowanie za pomocą konta Google.

@@ -1,0 +1,106 @@
+% Kryteria oceny: 8 pkt (próg zaliczenia: 4)
+
+\chapter{Analiza problemu i przegląd istniejących rozwiązań}
+\label{cha:analiza}
+
+\section{Charakterystyka problemu}
+\label{sec:problem}
+
+Trening siłowy jest procesem długotrwałym, którego efekty zależą od sposobu jego zaplanowania, konsekwentnej realizacji oraz oceny osiąganych wyników. Na każdym z tych etapów osoba trenująca napotyka trudności, a pierwsza z nich pojawia się jeszcze przed wejściem na siłownię. Ułożenie planu treningowego wymaga doboru ćwiczeń, liczby serii i ich rozłożenia w tygodniu tak, aby żadna partia mięśniowa nie została pominięta ani nadmiernie obciążona. Badania wskazują na zależność między tygodniową liczbą serii a przyrostem masy mięśniowej~\cite{schoenfeld2017,bazvalle2022}. Dla przeciętnej osoby policzenie tej liczby dla poszczególnych partii jest kłopotliwe, ponieważ jedno ćwiczenie angażuje zwykle kilka mięśni w różnym stopniu.
+
+Również sam trening stawia określone wymagania. Potrzebna jest informacja o ciężarze i liczbie powtórzeń z poprzedniego razu oraz kontrola czasu przerw między seriami. Notowanie wyników nie powinno przy tym odrywać uwagi od ćwiczeń, a zapisane dane nie mogą zostać utracone po zamknięciu aplikacji ani zależeć od dostępu do sieci. Zapis wyników nie wystarcza jednak do oceny postępu. Zeszyt lub notatnik w telefonie przechowuje liczby, lecz ich nie przetwarza, dlatego objętość treningową, rekordy, szacowany ciężar maksymalny na jedno powtórzenie (ang. \emph{one repetition maximum}, 1RM) oraz zmiany masy i obwodów ciała trzeba zestawiać ręcznie.
+
+Problem polega więc na tym, że osoba trenująca siłowo często nie dysponuje narzędziem, które pozwalałoby w jednym miejscu zaplanować trening, sprawnie go zarejestrować i ocenić, czy przynosi on postęp. W konsekwencji decyzje o doborze ćwiczeń i obciążeń podejmowane są intuicyjnie, bez kontroli nad przebiegiem całego procesu.
+
+\section{Uzasadnienie potrzeby rozwiązania}
+\label{sec:uzasadnienie}
+
+Brak kontroli nad treningiem prowadzi do sytuacji, w której użytkownik nie wie, czy jego plan jest zrównoważony, czy obciążenia rosną i które elementy wymagają zmiany. Rozwiązaniem jest system, który towarzyszy użytkownikowi na wszystkich trzech etapach i przedstawia zebrane dane w sposób umożliwiający świadome podejmowanie decyzji. AwareFit odpowiada na tę potrzebę przez:
+
+\begin{itemize}
+  \item narzędzie balansu mięśniowego, które podczas układania planu pokazuje liczbę serii na partię, porównuje ją z przyjętym zakresem i wskazuje funkcje mięśni bez przypisanego ćwiczenia;
+  \item rejestrowanie treningu z podglądem poprzednich wyników i minutnikiem przerwy;
+  \item automatyczne obliczanie objętości, rekordów i szacowanego 1RM oraz prezentację postępu na wykresach i w kalendarzu;
+  \item dziennik masy i obwodów ciała.
+\end{itemize}
+
+Aplikacja przyjmuje zakres 5--10 serii na partię mięśniową w jednym dniu i 10--20 serii w tygodniu. Zakres tygodniowy jest zbliżony do wniosków z przeglądów systematycznych: wskazują one na większe przyrosty przy większej tygodniowej liczbie serii~\cite{schoenfeld2017}, a dla młodych, wytrenowanych mężczyzn jako optymalny podają przedział 12--20 serii~\cite{bazvalle2022}. Oba zakresy mają charakter orientacyjny i nie zastępują porady trenera.
+
+\section{Cele systemu}
+\label{sec:cele}
+
+Celem głównym jest dostarczenie mobilnego dziennika treningowego, który wspiera i upraszcza cały proces treningu siłowego, od ułożenia planu do oceny postępów, oraz zwiększa świadomość użytkownika. Cele szczegółowe:
+
+\begin{enumerate}[label=C\arabic*., itemsep=0pt]
+  \item wsparcie w układaniu planów dnia i systemów treningowych z kontrolą balansu partii mięśniowych;
+  \item sprawne rejestrowanie serii podczas treningu;
+  \item analiza zapisanej historii i przedstawienie postępu w czytelnej formie;
+  \item śledzenie masy i obwodów ciała;
+  \item przechowywanie danych wyłącznie na urządzeniu użytkownika;
+  \item interfejs w języku polskim, zgodny z Material Design~3~\cite{md3}.
+\end{enumerate}
+
+Zgodnie z obecną decyzją autora aplikacja nie jest publikowana w sklepie Google Play ani w innych sklepach z aplikacjami. Możliwość publikacji opisano w kierunkach dalszego rozwoju (rozdział~\ref{cha:podsumowanie}).
+
+\section{Przegląd istniejących rozwiązań}
+\label{sec:przeglad}
+
+Do porównania wybrano trzy dzienniki treningu siłowego dostępne na Androida i iOS: Hevy, Strong i Gravitus. Porównanie dotyczy przede wszystkim funkcjonalności. Informacje pochodzą ze stron producentów i ze sklepów z aplikacjami, stan na 28 grudnia 2026~r.
+
+\subsection*{Hevy}
+
+Hevy pozwala zapisywać treningi i układać rutyny, czyli gotowe plany, dodawać własne ćwiczenia i ustawiać automatyczny licznik przerwy. Oblicza 1RM, pokazuje wykresy postępów i zaangażowania partii mięśniowych~\cite{hevyplay}, a kalkulator talerzy podpowiada, jak załadować sztangę~\cite{hevyplates}. Zapisuje też masę ciała i obwody, działa bez internetu i synchronizuje dane między urządzeniami~\cite{hevyapple}. Do jego mocnych stron należą obsługa zegarków, funkcje społecznościowe, filmy instruktażowe i polska wersja językowa~\cite{hevyplay,hevyapple}. Część możliwości, w tym nieograniczona liczba rutyn i pełna historia, wymaga płatnej wersji~\cite{hevyapple}. Na tym tle AwareFit nie oferuje zegarka ani społeczności, natomiast większy nacisk kładzie na kontrolę układanego planu.
+
+\subsection*{Strong}
+
+Strong oferuje zapis treningów, własne plany i ćwiczenia, automatyczny licznik przerwy, rekordy z obliczaniem 1RM, pomiary ciała i kalkulator talerzy~\cite{strongapple}. Działa na Androidzie, iPhonie i zegarku Apple Watch~\cite{strongweb}. Darmowa wersja zapisuje dowolną liczbę treningów, lecz pozwala utworzyć tylko trzy własne plany, a część narzędzi jest dostępna w wersji PRO~\cite{strongapple,strongpro}. Lista języków w sklepie firmy Apple nie obejmuje polskiego~\cite{strongapple}. AwareFit pokrywa podstawowy zakres funkcji Strong, nie ogranicza liczby planów i dodatkowo analizuje ich zawartość.
+
+\subsection*{Gravitus}
+
+Gravitus zapisuje treningi, odmierza przerwy, śledzi rekordy i szacowany maksymalny ciężar oraz pokazuje mapy mięśni. Ma też rozbudowaną część społecznościową i dużą bazę ćwiczeń~\cite{gravitusapple}. Jest dostępny na Androida, iPhone'a i zegarek Apple Watch~\cite{gravitusweb}. W darmowej wersji widać historię tylko z ostatnich sześciu tygodni, a rozbudowana analiza wymaga płatnej wersji~\cite{gravitusweb}. W sprawdzonych źródłach nie znaleziono informacji o dzienniku obwodów ciała. AwareFit nie ma funkcji społecznościowych, za to udostępnia całą historię i dziennik obwodów.
+
+\subsection*{Porównanie}
+
+Zestawienie najważniejszych cech przedstawia tabela~\ref{tab:porownanie}. Określenie \emph{nie potwierdzono} oznacza, że w sprawdzonych źródłach nie znaleziono informacji; nie oznacza to braku funkcji.
+
+\begin{table}[H]
+  \centering
+  \caption{Porównanie AwareFit z wybranymi dziennikami treningowymi}
+  \label{tab:porownanie}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{27mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Cecha} & \textbf{Hevy} & \textbf{Strong} & \textbf{Gravitus} & \textbf{AwareFit} \\
+    \midrule
+    Platformy & Android, iOS, zegarki & Android, iOS, Apple Watch & Android, iOS, Apple Watch & Android 8.0+ \\
+    Język polski & tak & nie (wersja iOS) & tak (wersja iOS) & tak (jedyny) \\
+    Ograniczenia wersji darmowej & liczba rutyn i ćwiczeń, historia & 3 własne plany & historia z 6 tygodni & brak \\
+    Własne ćwiczenia & tak & tak & nie potwierdzono & tak \\
+    Licznik przerwy & tak & tak & tak & tak \\
+    Rekordy i 1RM & tak & tak & tak & tak \\
+    Analiza partii mięśniowych & wykresy partii & mapa mięśni & mapa mięśni & mapa i cele serii \\
+    Kontrola pokrycia funkcji mięśni w planie & nie potwierdzono & nie potwierdzono & nie potwierdzono & tak \\
+    Pomiary ciała & tak & tak (PRO) & nie potwierdzono & tak \\
+    Kalkulator talerzy & tak & tak (PRO) & tak (Pro) & tak \\
+    Funkcje społecznościowe & tak & udostępnianie treningów & tak & nie \\
+    Zegarek & tak & tak & tak & nie \\
+    \bottomrule
+  \end{tabularx}
+  \zrodlo{Opracowanie własne na podstawie \cite{hevyplay,hevyapple,hevyplates,strongweb,strongapple,strongpro,gravitusweb,gravitusapple}.}
+\end{table}
+
+\newpage
+\section{Wyróżniki projektowanego systemu}
+\label{sec:wyrozniki}
+
+Od opisanych aplikacji AwareFit odróżniają następujące cechy:
+
+\begin{itemize}
+  \item \textbf{Wsparcie w planowaniu treningu.} Jest to najważniejszy wyróżnik projektu. Zestaw powiązanych funkcji pomaga ułożyć plan w sposób świadomy: użytkownik już podczas jego tworzenia widzi, jak obciąża poszczególne partie mięśniowe i czego w planie brakuje. W opisach porównanych aplikacji nie znaleziono analizy pokrycia funkcji mięśni podczas układania planu.
+  \item \textbf{Dane tylko na urządzeniu.} Aplikacja nie ma uprawnienia dostępu do internetu i nie korzysta z serwera. Można korzystać z niej jako gość albo założyć lokalne konto chronione hasłem.
+  \item \textbf{Brak ograniczeń funkcji.} Liczba planów i ćwiczeń ani długość historii nie są ograniczone.
+  \item \textbf{Autorski słownik ćwiczeń w języku polskim.} Zaprojektowano go tak, aby obejmował najpopularniejsze ćwiczenia wykonywane na siłowni i w domu (326 pozycji), przy czym ćwiczenia domowe można odfiltrować. Ćwiczenia siłowe opisano autorskimi tagami, takimi jak partie i funkcje mięśni, na których opiera się działanie systemu. Tagi ułatwiają też zrozumienie zasad programowania treningowego.
+\end{itemize}
+
+Na tle porównanych aplikacji ograniczeniami są: obsługa wyłącznie systemu Android oraz brak wersji na zegarek, synchronizacji i kopii zapasowej. Funkcje społecznościowe, sugerowanie obciążenia podczas treningu i pozostałe brakujące elementy stanowią potencjał dalszego rozwoju aplikacji.

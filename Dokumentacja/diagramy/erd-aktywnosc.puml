@@ -1,0 +1,44 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam backgroundColor white
+hide circle
+hide methods
+
+entity exercise_preference {
+  * user_id : INTEGER <<PK>> <<FK>>
+  * exercise_id : INTEGER <<PK>> <<FK>>
+  --
+  * rest_seconds : INTEGER
+}
+entity notification {
+  * id : INTEGER <<PK>>
+  --
+  * owner_user_id : INTEGER <<FK>>
+  * type : TEXT
+  * event_key : TEXT
+  * title : TEXT
+  body : TEXT
+  workout_id : INTEGER <<FK>>
+  exercise_id : INTEGER <<FK>>
+  * created_at : INTEGER
+  read_at : INTEGER
+}
+entity user <<z innego diagramu>> {
+  * id : INTEGER <<PK>>
+}
+entity exercise <<z innego diagramu>> {
+  * id : INTEGER <<PK>>
+}
+entity workout <<z innego diagramu>> {
+  * id : INTEGER <<PK>>
+}
+exercise ||--o{ exercise_preference : exercise_id
+user ||--o{ exercise_preference : user_id
+exercise |o--o{ notification : exercise_id
+workout |o--o{ notification : workout_id
+user ||--o{ notification : owner_user_id
+@enduml

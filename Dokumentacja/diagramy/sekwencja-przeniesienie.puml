@@ -1,0 +1,30 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam backgroundColor white
+actor "Użytkownik" as U
+participant "GuestData\nScreen" as S
+participant "GuestData\nViewModel" as VM
+participant "GuestData\nRepository" as R
+participant "Session\nDao" as SD
+participant "GuestData\nDao" as D
+U -> S : „Przenieś na\nmoje konto”
+S -> VM : onMoveClick()
+VM -> R : moveToAccount()
+group transakcja bazy danych
+  R -> SD : getActive\nWorkoutId()
+  SD --> R : trwające\ntreningi
+  opt trening nie trwa jednocześnie u gościa i na koncie
+    R -> D : przeniesienie systemów,\nplanów, ćwiczeń, treningów,\npomiarów, czasów przerw\ni powiadomień
+  end
+end
+alt dane przeniesione
+  R --> VM : true
+  VM --> S : postęp\ni potwierdzenie
+else trwają dwa treningi
+  R --> VM : false
+  VM --> S : komunikat\no konflikcie
+end
+@enduml

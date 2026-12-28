@@ -1,0 +1,163 @@
+%==============================================================================
+% AwareFit — dokumentacja projektu, plik główny
+%==============================================================================
+
+\documentclass{urdpl}
+
+%------------------------------------------------------------------------------
+% JĘZYK / KODOWANIE (pdfLaTeX)
+%------------------------------------------------------------------------------
+\usepackage[main=polish,english]{babel}
+\usepackage[utf8]{inputenc} % tylko pdfLaTeX
+
+%------------------------------------------------------------------------------
+% MATEMATYKA
+%------------------------------------------------------------------------------
+\usepackage{mathtools}
+
+
+%------------------------------------------------------------------------------
+% HYPERLINKI
+%------------------------------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+
+%------------------------------------------------------------------------------
+% FLOATY (tylko jeśli używasz [H])
+%------------------------------------------------------------------------------
+\usepackage{float}
+\raggedbottom % bez rozciągania odstępów na niepełnych stronach
+\AtBeginDocument{\raggedbottom}
+
+%------------------------------------------------------------------------------
+% TABELE (wg potrzeby)
+%------------------------------------------------------------------------------
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage[flushleft]{threeparttable}
+
+%------------------------------------------------------------------------------
+% PODKREŚLANIE
+%------------------------------------------------------------------------------
+\usepackage[normalem]{ulem}
+
+%------------------------------------------------------------------------------
+% CYTOWANIA
+%------------------------------------------------------------------------------
+\usepackage{csquotes}
+
+%------------------------------------------------------------------------------
+% DIAGRAMY GANTTA (diagramy/gantt-*.tex)
+%------------------------------------------------------------------------------
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric}
+
+%------------------------------------------------------------------------------
+% METADANE PRACY (dla urdpl.cls)
+%------------------------------------------------------------------------------
+\author{Oliwier Hędrzak}
+\shortauthor{O. Hędrzak}
+\noAlbum{134913}
+
+\titlePL{AwareFit: mobilny dziennik treningowy}
+\titleEN{AwareFit: a mobile workout log} % Podajemy tytuł w obu językach
+
+\shorttitlePL{AwareFit: mobilny dziennik treningowy}
+\shorttitleEN{AwareFit: a mobile workout log}
+
+\thesistype{Projekt zaliczeniowy}
+\course{Programowanie Urządzeń Mobilnych}
+\thesisDone{Prowadzący: }
+\supervisor{dr inż. Przemysław Pardel}
+
+\degreeprogramme{Informatyka}
+
+\date{2027}
+
+\department{Instytut Informatyki}
+\faculty{Wydział Nauk Ścisłych i Technicznych}
+
+%==============================================================================
+\begin{document}
+%==============================================================================
+
+
+%------------------------------------------------------------------------------
+% Strona tytułowa
+%------------------------------------------------------------------------------
+\titlepages
+
+
+%------------------------------------------------------------------------------
+% Streszczenie (PL) – NIE dodajemy do spisu treści
+%------------------------------------------------------------------------------
+ 
+\cleardoublepage
+\selectlanguage{polish}
+\include{chapters/abstract-pl}
+
+%------------------------------------------------------------------------------
+% Abstract (EN) – NIE dodajemy do spisu treści
+%------------------------------------------------------------------------------
+ 
+\cleardoublepage
+\selectlanguage{english}
+\include{chapters/abstract-en}
+
+%------------------------------------------------------------------------------
+% Spis treści
+%------------------------------------------------------------------------------
+\selectlanguage{polish}
+\begingroup
+\linespread{1.1}\selectfont
+\tableofcontents
+\endgroup
+
+\clearpage
+
+%------------------------------------------------------------------------------
+% Rozdziały
+%------------------------------------------------------------------------------
+\include{chapters/01-analiza}
+\include{chapters/02-opis-biznesowy}
+\include{chapters/03-modelowanie}
+\include{chapters/04-opis-techniczny}
+\include{chapters/05-dane}
+\include{chapters/06-interfejs}
+\include{chapters/07-podsumowanie}
+
+
+%------------------------------------------------------------------------------
+% Bibliografia (przed spisami)
+%------------------------------------------------------------------------------
+
+\cleardoublepage
+\begingroup
+  \addcontentsline{toc}{chapter}{Bibliografia}
+  \bibliographystyle{plainurl}
+  \bibliography{bibliografia}
+\endgroup
+
+%------------------------------------------------------------------------------
+% Spisy
+%------------------------------------------------------------------------------
+
+\cleardoublepage
+\addcontentsline{toc}{chapter}{Spis rysunków}
+\begingroup
+\linespread{1.0}\selectfont
+\listoffigures
+\endgroup
+
+\cleardoublepage
+\addcontentsline{toc}{chapter}{Spis tabel}
+\listoftables
+
+% Spis listingów (wymagany tylko, gdy w tekście są listingi):
+% \cleardoublepage
+% \addcontentsline{toc}{chapter}{Spis listingów}
+% \lstlistoflistings
+
+
+
+
+\end{document}

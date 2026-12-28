@@ -1,0 +1,65 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam backgroundColor white
+hide circle
+hide methods
+
+entity training_system {
+  * id : INTEGER <<PK>>
+  --
+  * owner_user_id : INTEGER <<FK>>
+  * name : TEXT
+  description : TEXT
+  * created_at : INTEGER
+}
+entity plan {
+  * id : INTEGER <<PK>>
+  --
+  * owner_user_id : INTEGER <<FK>>
+  system_id : INTEGER <<FK>>
+  * name : TEXT
+  * position : INTEGER
+}
+entity plan_day {
+  * plan_id : INTEGER <<PK>> <<FK>>
+  * weekday : INTEGER <<PK>>
+  --
+}
+entity plan_exercise {
+  * id : INTEGER <<PK>>
+  --
+  * plan_id : INTEGER <<FK>>
+  * exercise_id : INTEGER <<FK>>
+  * position : INTEGER
+  rest_seconds : INTEGER
+  note : TEXT
+}
+entity plan_set {
+  * id : INTEGER <<PK>>
+  --
+  * plan_exercise_id : INTEGER <<FK>>
+  * position : INTEGER
+  reps_min : INTEGER
+  reps_max : INTEGER
+  rir : INTEGER
+  duration_seconds : INTEGER
+  distance_m : INTEGER
+}
+entity user <<z innego diagramu>> {
+  * id : INTEGER <<PK>>
+}
+entity exercise <<z innego diagramu>> {
+  * id : INTEGER <<PK>>
+}
+user ||--o{ training_system : owner_user_id
+training_system |o--o{ plan : system_id
+user ||--o{ plan : owner_user_id
+plan ||--o{ plan_day : plan_id
+exercise ||--o{ plan_exercise : exercise_id
+plan ||--o{ plan_exercise : plan_id
+plan_exercise ||--o{ plan_set : plan_exercise_id
+@enduml

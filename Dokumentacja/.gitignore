@@ -1,0 +1,23 @@
+# Pliki budowania LaTeX
+*.aux
+*.bbl
+*.blg
+*.loc
+*.lof
+*.log
+*.lol
+*.lot
+*.out
+*.soc
+*.toc
+praca-blx.bib
+# Gotowy PDF leży w docs/AwareFit_dokumentacja_projektowa.pdf
+praca.pdf
+podglad-struktury.pdf
+# Przykłady z szablonu, nieużywane w dokumencie
+chapters/chapter00*.tex
+figures/fig_0001*
+figures/ur.jpg
+src/
+trackchanges.sty
+.vscode/

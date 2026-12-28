@@ -1,0 +1,84 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam backgroundColor white
+hide circle
+hide methods
+
+entity workout {
+  * id : INTEGER <<PK>>
+  --
+  * owner_user_id : INTEGER <<FK>>
+  plan_id : INTEGER <<FK>>
+  plan_name : TEXT
+  system_name : TEXT
+  title : TEXT
+  note : TEXT
+  * started_at : INTEGER
+  * duration_seconds : INTEGER
+}
+entity workout_exercise {
+  * id : INTEGER <<PK>>
+  --
+  * workout_id : INTEGER <<FK>>
+  * exercise_id : INTEGER <<FK>>
+  plan_exercise_id : INTEGER <<FK>>
+  planned_set_count : INTEGER
+  * position : INTEGER
+  * rest_seconds : INTEGER
+  note : TEXT
+  * is_skipped : INTEGER
+}
+entity workout_set {
+  * id : INTEGER <<PK>>
+  --
+  * workout_exercise_id : INTEGER <<FK>>
+  * position : INTEGER
+  * is_done : INTEGER
+  weight_kg : REAL
+  assist_kg : REAL
+  reps : INTEGER
+  duration_seconds : INTEGER
+  distance_m : INTEGER
+  rir : INTEGER
+  target_reps_min : INTEGER
+  target_reps_max : INTEGER
+  target_rir : INTEGER
+  target_duration_seconds : INTEGER
+  target_distance_m : INTEGER
+}
+entity active_session {
+  * user_id : INTEGER <<PK>> <<FK>>
+  --
+  * workout_id : INTEGER <<FK>>
+  running_since : INTEGER
+  rest_exercise_id : INTEGER <<FK>>
+  rest_total_seconds : INTEGER
+  rest_ends_at : INTEGER
+  rest_left_seconds : INTEGER
+}
+entity user <<z innego diagramu>> {
+  * id : INTEGER <<PK>>
+}
+entity exercise <<z innego diagramu>> {
+  * id : INTEGER <<PK>>
+}
+entity plan <<z innego diagramu>> {
+  * id : INTEGER <<PK>>
+}
+entity plan_exercise <<z innego diagramu>> {
+  * id : INTEGER <<PK>>
+}
+plan |o--o{ workout : plan_id
+user ||--o{ workout : owner_user_id
+plan_exercise |o--o{ workout_exercise : plan_exercise_id
+exercise ||--o{ workout_exercise : exercise_id
+workout ||--o{ workout_exercise : workout_id
+workout_exercise ||--o{ workout_set : workout_exercise_id
+workout_exercise |o--o{ active_session : rest_exercise_id
+workout ||--o| active_session : workout_id
+user ||--o| active_session : user_id
+@enduml

@@ -1,0 +1,39 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam backgroundColor white
+skinparam nodesep 22
+skinparam ranksep 36
+!pragma layout smetana
+
+rectangle "Powitanie" as P
+rectangle "Logowanie\ni rejestracja" as LR
+rectangle "Przeniesienie\ndanych gościa" as GD
+rectangle "Zakładki (pasek nawigacji):\nStart, Trening, Progres, Historia" as M
+rectangle "Konto (panel boczny):\nprofil, pomiary,\nćwiczenia, ustawienia" as K
+rectangle "Powiadomienia" as N
+rectangle "Trening w toku\n(minutnik, opcje\nćwiczenia)" as SE
+rectangle "Edytor systemu\ni planu, balans\nmięśniowy" as PL
+rectangle "Rekordy,\npodsumowanie\nmiesiąca" as R
+rectangle "Edycja\ntreningu" as ED
+rectangle "Podsumowanie" as PO
+rectangle "Wybór\nćwiczenia" as W
+
+P --> M : gość
+P --> LR
+LR --> M
+LR --> GD
+GD --> M
+M --> K : awatar
+M --> N : dzwonek
+M --> SE : Start,\nTrening
+M --> PL : Trening
+M --> R : Start,\nProgres
+M --> ED : Historia
+PL --> W
+SE --> W
+SE --> PO
+PO --> M : zapis (ostatnio\notwarta zakładka)
+@enduml

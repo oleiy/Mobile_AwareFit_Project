@@ -1,0 +1,24 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam backgroundColor white
+start
+:Utworzenie planu dnia;
+:Nadanie nazwy, wybór systemu
+i dni tygodnia;
+repeat
+  :Dodanie ćwiczeń ze słownika;
+  :Ustawienie serii, powtórzeń,
+  RIR i przerwy;
+  :Sprawdzenie balansu mięśniowego;
+repeat while (Czegoś brakuje\nlub jest za dużo?) is (tak) not (nie)
+:Wybór „Zapisz”;
+while (Brak nazwy lub błędny\nzakres powtórzeń?) is (tak)
+  :Wskazanie błędnego pola,
+  poprawa i ponowny zapis;
+endwhile (nie)
+:Zapis planu w bazie;
+stop
+@enduml

@@ -1,0 +1,44 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam backgroundColor white
+start
+:Wybór treningu pustego
+albo według planu;
+if (Trwa inny trening?) then (tak)
+  if (Decyzja użytkownika) then (wróć)
+    :Otwarcie trwającego treningu;
+  else (odrzuć i rozpocznij nowy)
+    :Usunięcie poprzedniego
+    i utworzenie nowego treningu;
+  endif
+else (nie)
+  :Utworzenie treningu (przy planie:
+  kopia ćwiczeń i serii);
+endif
+repeat
+  :Wpisanie wartości serii
+  i jej zatwierdzenie;
+  if (Komplet danych?) then (tak)
+    :Zapis serii i start przerwy
+    (oprócz ostatniej serii planu);
+    if (Nowy rekord?) then (tak)
+      :Komunikat o rekordzie;
+    else (nie)
+    endif
+  else (nie)
+    :Ustawienie kursora
+    w brakującym polu;
+  endif
+repeat while (Kolejna seria?) is (tak) not (nie)
+:Zakończenie treningu;
+if (Jest zatwierdzona seria?) then (tak)
+  :Podsumowanie, poprawki i tytuł;
+  :Zapis do historii;
+else (nie)
+  :Odrzucenie pustego treningu;
+endif
+stop
+@enduml

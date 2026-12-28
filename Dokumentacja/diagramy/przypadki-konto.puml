@@ -1,0 +1,32 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam backgroundColor white
+!pragma layout smetana
+left to right direction
+actor "Użytkownik" as U
+actor "Gość" as G
+actor "Zalogowany\nużytkownik" as Z
+U <|-- G
+U <|-- Z
+rectangle "AwareFit" {
+  usecase "UC11 Przeglądanie\ni edycja historii" as UC11
+  usecase "UC12 Analiza\npostępów" as UC12
+  usecase "UC13 Zapisywanie\npomiarów ciała" as UC13
+  usecase "UC14 Praca\nw trybie gościa" as UC14
+  usecase "UC15 Rejestracja\ni logowanie" as UC15
+  usecase "UC16 Zarządzanie\nkontem" as UC16
+  usecase "UC17 Przeniesienie\ndanych gościa" as UC17
+  usecase "UC18 Ustawienia\ni powiadomienia" as UC18
+}
+U -- UC11
+U -- UC12
+U -- UC13
+U -- UC18
+G -- UC14
+G -- UC15
+Z -- UC16
+Z -- UC17
+@enduml
